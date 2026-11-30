@@ -235,6 +235,23 @@ shizuku_tree df-prose-absent 4
 run_guard df-prose-absent doc-facts
 expect_pass "AMH_PROSE_VERSION absent entirely passes — the key is ours and optional"
 
+# AGENTS.md byte cap (DE-060). Pad the baseline to the exact boundary: the cap is inclusive
+# ("within 24,000 bytes"), so 24,000 passes and one byte more is the ade8486 drift in miniature.
+agents_pad() { # <dir> <total bytes>
+	local f=$SANDBOX/$1/AGENTS.md have
+	have=$(wc -c <"$f" | tr -d ' ')
+	head -c "$(($2 - have))" /dev/zero | tr '\0' 'x' >>"$f"
+}
+shizuku_tree df-size-cap 4
+agents_pad df-size-cap 24000
+run_guard df-size-cap doc-facts
+expect_pass "AGENTS.md at exactly 24,000 bytes passes — the cap is inclusive"
+
+shizuku_tree df-size-over 4
+agents_pad df-size-over 24001
+run_guard df-size-over doc-facts
+expect_fail "AGENTS.md one byte over 24,000 fails" "AGENTS.md is 24001 bytes"
+
 # =============================================================================
 printf '· ledger-prefix\n'
 

@@ -17,7 +17,7 @@ Harness AMH 17.0.0, scripts and hand-applied seed prose together (DE-042); the l
 (`scripts/session-facts.sh`, DC-030), settled by hand with
 `git ls-remote --tags --refs origin 'refs/tags/v*'`.
 
-The tree declares 1.15.3 / vc33; whether that is already tagged, so that the next code unit owes
+The tree declares 1.16.0 / vc34; whether that is already tagged, so that the next code unit owes
 a bump, is the session banner's call. Never bump twice in one train. Tideo reads and
 writes the brightness setting as 0–255 on every device, with no config lookup (DE-023, overruling
 DC-026); DE-019 holds the fix if a device is ever shown to read 0–4095. The light-stall findings
@@ -56,9 +56,6 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
   2026-11-21).
   [x] 0 plan · [x] 1 predictable background flashes, a truthful status and bump · [ ] 2 the
   three-state setting · [ ] 3 §19 steps and e2e scenarios · [ ] 4 phone run · [ ] 5 close-out.
-- **AGENTS.md size guard, before flash Unit 2 (owner, 2026-11-30)** — `doc-facts.sh` fails over
-  24,000 bytes (DE-060), with a `local-guards.sh` fixture; DE-060's and AGENTS.md's "prose" tags
-  become "guard"; rule review.
 
 ## Owner queue
 
@@ -114,6 +111,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-11-30 — **`doc-facts.sh` fails if `AGENTS.md` grows past 24,000 bytes, so Antigravity's
+  load limit is guard-held, not prose (DE-061).**
 - 2026-11-30 — **The owner's OnePlus 13 runs ColorOS 17, which meets the fast-paths plan's device
   gate; no unit started. Plan reviews that named Astra now name Neon (owner).**
 - 2026-11-30 — **1.16.0 / vc34. Flash visibility Unit 1 (#161, DE-059): a flash while Tideo is

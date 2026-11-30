@@ -61,11 +61,13 @@ session while drifting against every upstream release.
 - **`doc-facts.sh`** — one machine anchor per load-bearing prose claim that has *already* drifted
   in a shipped commit. The incident-only bar is binding (DA-015): this is not a doc-testing
   framework, and a fact proposed without a named drift commit was reviewed out once already.
-  Three anchors today: the Shizuku runtime-site count (`d66de4c`), the parenthesised sub-item
+  Five anchors today: the Shizuku runtime-site count (`d66de4c`), the parenthesised sub-item
   citation form (`3949383` — the whole-word matcher makes the bare-suffixed form resolve to
-  nothing, so the shipped citation rung stays green while a row loses its pointer, DB-022), and
+  nothing, so the shipped citation rung stays green while a row loses its pointer, DB-022),
   the constitution's AMH version against `AMH_VERSION` (DB-019, where the two drifted apart
-  because the constitution carried no number to compare).
+  because the constitution carried no number to compare), the `AMH_PROSE_VERSION` disclosure
+  (`4e22273`, DC-031, the one warn branch below), and `AGENTS.md`'s 24,000-byte cap
+  (`ade8486`, which left it at 24,088 and Antigravity's copy truncated, DE-060, DE-061).
 - **`staged-secrets.sh`** — the shipped scan reads the working tree, which misses a secret that
   was staged and then edited out of the file on disk. The index is what `git commit` records.
 - **`ledger-prefix.sh`** — the shipped citation guard pools every volume and asks only whether an
@@ -194,7 +196,7 @@ session while drifting against every upstream release.
   members it drops from the map diff show it), a feature nobody registers is invisible to every
   query and no check asks, and a Kotlin file not yet `git add`ed is outside the scan.
 
-`scripts/tests/local-guards.sh` is their fixture suite — 152 cases, run by `scripts/verify.sh`.
+`scripts/tests/local-guards.sh` is their fixture suite — 154 cases, run by `scripts/verify.sh`.
 Nothing upstream knows these guards exist, so without it their failure paths never execute. Its
 negative cases are the point: each was checked by mutating the guard it covers and confirming
 exactly one case turns red.

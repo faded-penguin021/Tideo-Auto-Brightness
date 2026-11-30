@@ -22,8 +22,9 @@ scripts are upstream's and unfixable locally, each local guard and its verdict t
 > ledger named by `docs/STATE.md`, with one pointer in the STATE changelog. Do not move a rule that
 > still applies out of this file: that repeals it. Moving material out is legislation under the
 > rule-review protocol, and a bulk move needs the owner's approval. Keep this file within 24,000
-> bytes, Antigravity's per-file load limit (owner, 2026-11-30; prose); within that, what matters
-> is whether the content is current.
+> bytes, Antigravity's per-file load limit (owner, 2026-11-30; guard partial: `doc-facts.sh`
+> counts raw bytes and never expands an `@[label](path)` include); within that, what matters is
+> whether the content is current.
 
 ## Binding rules
 

@@ -644,8 +644,13 @@
   flashes vanished until Android destroyed it. On 2026-11-30 `e2e/run.sh --preflight` on the owner's
   OnePlus 13 (SDK 37) read the release build's entry in the **short** form, which the old string
   compare missed; the card also reads "Listed but not running" when the service is not bound.
-- DE-060: **`AGENTS.md` stays within 24,000 bytes, Antigravity's per-file load limit (owner,
+- DE-060 [cited]: **`AGENTS.md` stays within 24,000 bytes, Antigravity's per-file load limit (owner,
   2026-11-30, from https://antigravity.google/docs/rules/), replacing "There is no byte limit".**
   At 24,088 bytes Neon's copy was cut 186 bytes short, losing the hook paragraph's last sentence;
   rephrasing brought it to 23,816 with no rule changed. The cap counts bytes after expanding
   `@[label](path)` includes, which this file has none of. Prose only until a guard lands.
+  Corrected by DE-061.
+- DE-061: **`doc-facts.sh` fails when `AGENTS.md` exceeds 24,000 bytes, so DE-060's cap is
+  guard-held (owner, 2026-11-30).** Raw bytes on disk, LF-pinned by `.gitattributes`; includes are
+  not expanded, so adding one makes it an undercount. `local-guards.sh` fixtures the boundary, and
+  removing the check turns the over-cap case red.
