@@ -9,9 +9,12 @@ import com.tideo.autobrightness.app.AppModule
 import com.tideo.autobrightness.app.runtime.AabFlash
 import com.tideo.autobrightness.app.runtime.AabToastAccessibilityService
 import com.tideo.autobrightness.app.runtime.AutoBrightnessRuntime
+import com.tideo.autobrightness.app.runtime.FlashPrefsStore
+import com.tideo.autobrightness.app.runtime.FlashVisibility
 import com.tideo.autobrightness.app.runtime.LiveRuntimeState
 import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.runtime.SensorCallbacks
+import com.tideo.autobrightness.app.storage.flashPrefsDataStore
 import com.tideo.autobrightness.app.storage.settingsDataStore
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.Tier
@@ -38,6 +41,7 @@ data class LiveDebugUiState(
     val panicRequiresPlugged: Boolean = false,
     // G2R-F50: the global-flash AccessibilityService's status
     val globalFlash: GlobalFlashStatus = GlobalFlashStatus.OFF,
+    val flashVisibility: FlashVisibility = FlashVisibility.EVERYWHERE,
     val nightLight: NightLightDebug = NightLightDebug(),
 )
 
@@ -80,14 +84,15 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
     private val globalToasts = combine(a11ySetting, AabFlash.bound) { setting, bound ->
         globalFlashStatus(setting, service, bound)
     }
+    private val flashStore = FlashPrefsStore(app.flashPrefsDataStore)
 
     val state: StateFlow<LiveDebugUiState> = combine(
         combine(LiveRuntimeState.pipeline, LiveRuntimeState.sensorCallbacks.state, ::Pair),
         combine(LiveRuntimeState.activeContext, LiveRuntimeState.serviceRunning, ::Pair),
         combine(LiveRuntimeState.nightLightRampKelvin, privilegeManager.tierFlow(), ::Pair),
         settingsFlow,
-        globalToasts,
-    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings, global ->
+        combine(globalToasts, flashStore.visibility, ::Pair),
+    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings, (global, visibility) ->
         LiveDebugUiState(
             pipeline = pipeline,
             sensorCallbacks = callbacks,
@@ -99,6 +104,7 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             panicSensitivity = settings.panicSensitivity,
             panicRequiresPlugged = settings.panicRequiresPlugged,
             globalFlash = global,
+            flashVisibility = visibility,
             nightLight = NightLightDebug(
                 enabled = settings.nightLightEnabled,
                 circadian = settings.nightLightCircadian,
@@ -130,6 +136,10 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             app.settingsDataStore.updateData { it.copy(panicRequiresPlugged = value) }
         }
+    }
+
+    fun setFlashVisibility(value: FlashVisibility) {
+        viewModelScope.launch { flashStore.setVisibility(value) }
     }
 
     fun refreshGlobalToastStatus() {

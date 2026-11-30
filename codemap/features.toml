@@ -32,3 +32,8 @@ keywords = ["ssid", "trigger"]
 [privilege]
 anchors = ["PrivilegeManager", "ShizukuShell", "ShizukuGrantGateway", "ShizukuUserService"]
 keywords = ["shizuku", "privilege", "privileged"]
+
+[flash]
+anchors = ["AabFlash", "AabFlashHost", "AabToastAccessibilityService", "ToastDebugSink",
+           "FlashPrefsStore", "FlashVisibility", "Toaster"]
+keywords = ["flash", "toast"]

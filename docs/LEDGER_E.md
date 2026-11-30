@@ -654,3 +654,9 @@
   guard-held (owner, 2026-11-30).** Raw bytes on disk, LF-pinned by `.gitattributes`; includes are
   not expanded, so adding one makes it an undercount. `local-guards.sh` fixtures the boundary, and
   removing the check turns the over-cap case red.
+- DE-062 [cited]: **#161's three-state flash setting shipped (flash-visibility Unit 2): one gate in
+  `AabFlash.show`, fed by a `flash_prefs` store that `AabApplication` follows once per process.**
+  Until the store's first value it acts as On, not the plan's Off (outside Tideo), so tests and
+  sinks keep their behaviour (owner, 2026-11-30). `AppModule` is built per caller and
+  `ControlPrefsStore` is not registered there, so neither owns the store; the context-load flash
+  is `flash_context_loaded` (D5), and three reworded strings lost their stale Chinese.

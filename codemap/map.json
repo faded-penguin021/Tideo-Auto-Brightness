@@ -419,6 +419,171 @@
         ]
       }
     },
+    "flash": {
+      "declared": [
+        {
+          "anchor": "AabFlash",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AabFlash.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.runtime.AabFlash"
+        },
+        {
+          "anchor": "AabToastAccessibilityService",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AabToastAccessibilityService.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.runtime.AabToastAccessibilityService"
+        },
+        {
+          "anchor": "FlashPrefsStore",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/FlashPrefsStore.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.runtime.FlashPrefsStore"
+        },
+        {
+          "anchor": "FlashVisibility",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/FlashPrefsStore.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.runtime.FlashVisibility"
+        },
+        {
+          "anchor": "ToastDebugSink",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/ToastDebugSink.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.runtime.ToastDebugSink"
+        },
+        {
+          "anchor": "AabFlashHost",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/AabFlashHost.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.ui.components.AabFlashHost"
+        },
+        {
+          "anchor": "Toaster",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/Toaster.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.ui.components.Toaster"
+        }
+      ],
+      "derived": {
+        "consumers": [
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AabFlash",
+              "FlashPrefsStore"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/AabApplication.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ToastDebugSink"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/AppModule.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ToastDebugSink"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/control/ControlReceiver.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "FlashVisibility"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AabFlash.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AabFlash"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AabToastAccessibilityService.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AabFlash"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AmbientMonitoringService.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AabFlash"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/ToastDebugSink.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AabFlash",
+              "AabToastAccessibilityService",
+              "FlashPrefsStore",
+              "FlashVisibility"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/LiveDebugViewModel.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AabFlashHost",
+              "ToastDebugSink"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/AutoBrightnessApp.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AabFlash"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/AabFlashHost.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AabFlash"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/Toaster.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "FlashVisibility"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/LiveDebugScreen.kt"
+          }
+        ],
+        "owners": [
+          "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AabFlash.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AabToastAccessibilityService.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/FlashPrefsStore.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/ToastDebugSink.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/AabFlashHost.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/Toaster.kt"
+        ],
+        "tests": [
+          "app/src/test/kotlin/com/tideo/autobrightness/app/control/ControlReceiverTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/AabFlashTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/AabToastAccessibilityServiceTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/AmbientMonitoringServiceTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/FlashPrefsStoreTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/FlashVisibilityTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/RuntimeDebugTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/ToastContextLoadSinkTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/SettingsScreensTest.kt"
+        ]
+      }
+    },
     "handoff": {
       "declared": [
         {

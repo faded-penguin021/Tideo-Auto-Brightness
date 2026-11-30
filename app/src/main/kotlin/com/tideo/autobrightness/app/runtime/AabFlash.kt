@@ -2,8 +2,13 @@ package com.tideo.autobrightness.app.runtime
 
 import android.content.Context
 import android.widget.Toast
+import androidx.annotation.VisibleForTesting
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 // Process-wide flash channel (S12.7e): cancel-previous + system-wide presenter (G2R-F50/F51/F52).
 object AabFlash {
@@ -33,10 +38,7 @@ object AabFlash {
         boundState.value = presenter != null
     }
 
-    /**
-     * Register (or clear) the foreground in-app presenter ([AabFlashHost]); lower priority than the
-     * global overlay. Cleared when the host's activity stops (app not on screen). (F88)
-     */
+    /** Foreground in-app presenter ([AabFlashHost], F88): below the overlay, cleared on activity stop. */
     fun registerForeground(presenter: Presenter?) {
         if (presenter == null) foregroundPresenter?.hide()
         this.foregroundPresenter = presenter
@@ -51,9 +53,33 @@ object AabFlash {
     /** True when a global presenter (the Accessibility overlay) is active. */
     fun isGlobal(): Boolean = presenter != null
 
+    // DE-062: On until the store's first value arrives.
+    @Volatile private var visibility: FlashVisibility = FlashVisibility.EVERYWHERE
+    private var visibilityJob: Job? = null
+
+    fun setVisibility(value: FlashVisibility) {
+        val stricter = value > visibility
+        visibility = value
+        if (stricter) cancel()
+    }
+
+    fun followVisibility(source: Flow<FlashVisibility>) {
+        visibilityJob?.cancel()
+        visibilityJob = AppProcessScope.launch(Dispatchers.Main.immediate) { source.collect(::setVisibility) }
+    }
+
+    @VisibleForTesting
+    fun stopFollowingVisibility() {
+        visibilityJob?.cancel()
+        visibilityJob = null
+    }
+
     // Show text, cancel previous (G2R-F51). Priority: global → foreground → plain Toast (A11+ blocks custom-view from background).
     fun show(context: Context, text: String) {
         cancel()
+        val state = visibility
+        if (state == FlashVisibility.OFF) return
+        if (state == FlashVisibility.INSIDE_TIDEO && foregroundPresenter == null) return
         val p = presenter ?: foregroundPresenter
         if (p != null) {
             p.show(text)

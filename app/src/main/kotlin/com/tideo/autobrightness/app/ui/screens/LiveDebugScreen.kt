@@ -6,14 +6,18 @@ import com.tideo.autobrightness.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -25,8 +29,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +45,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.tideo.autobrightness.app.runtime.FlashVisibility
 import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.runtime.SensorCallback
 import com.tideo.autobrightness.app.runtime.SensorCallbacks
@@ -96,6 +103,7 @@ fun LiveDebugScreen(navController: NavHostController, vm: LiveDebugViewModel = v
                 )
             }
         },
+        onSetFlashVisibility = vm::setFlashVisibility,
         onBack = { navController.popBackStack() },
     )
 }
@@ -109,6 +117,7 @@ fun LiveDebugContent(
     onSetPanicSensitivity: (Int) -> Unit = {},
     onSetPanicRequiresPlugged: (Boolean) -> Unit = {},
     onEnableGlobalToasts: () -> Unit = {},
+    onSetFlashVisibility: (FlashVisibility) -> Unit = {},
 ) {
     val p = state.pipeline
     Scaffold(topBar = { AabTopBar(title = stringResource(R.string.title_live_debug), onBack = onBack) }) { padding ->
@@ -171,8 +180,14 @@ fun LiveDebugContent(
             LightSensorCard(p.sensor, state.sensorCallbacks)
 
             DebugLevelSelector(state.debugLevel, onSelectDebug)
+            if (state.flashVisibility == FlashVisibility.OFF && state.debugLevel != 0) {
+                Text(
+                    stringResource(R.string.flash_visibility_debug_muted),
+                    modifier = Modifier.testTag("flash_visibility_debug_muted"),
+                )
+            }
 
-            GlobalFlashCard(state.globalFlash, onEnableGlobalToasts)
+            FlashesCard(state.flashVisibility, onSetFlashVisibility, state.globalFlash, onEnableGlobalToasts)
 
             // %AAB_PanicSensitivity slider (D-116) — mirrors Tasker Debug scene placement.
             PanicSensitivityCard(
@@ -238,11 +253,40 @@ private fun PanicSensitivityCard(
  * Opt-in system-wide flash overlay (G2R-F50), an optional AccessibilityService.
  */
 @Composable
-private fun GlobalFlashCard(status: GlobalFlashStatus, onEnable: () -> Unit) {
+private fun FlashesCard(
+    visibility: FlashVisibility,
+    onSelect: (FlashVisibility) -> Unit,
+    status: GlobalFlashStatus,
+    onEnable: () -> Unit,
+) {
     DiagnosticCard(
         title = stringResource(R.string.title_global_flash),
-        testTag = "global_flash_card",
+        testTag = "flash_visibility_card",
     ) {
+        Column(Modifier.selectableGroup()) {
+            FLASH_OPTIONS.forEach { (state, label, tag) ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .selectable(selected = visibility == state, role = Role.RadioButton) { onSelect(state) }
+                        .testTag(tag),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = visibility == state, onClick = null)
+                    Text(stringResource(label), modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+        }
+        Text(
+            stringResource(
+                when (visibility) {
+                    FlashVisibility.EVERYWHERE -> R.string.flash_visibility_everywhere_help
+                    FlashVisibility.INSIDE_TIDEO -> R.string.flash_visibility_inside_help
+                    FlashVisibility.OFF -> R.string.flash_visibility_off_help
+                },
+            ),
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp).testTag("flash_visibility_help"),
+        )
         val statusLabel = stringResource(R.string.livedebug_flash_status)
         val statusValue = stringResource(
             when (status) {
@@ -261,12 +305,19 @@ private fun GlobalFlashCard(status: GlobalFlashStatus, onEnable: () -> Unit) {
         )
         OutlinedButton(
             onClick = onEnable,
+            enabled = visibility == FlashVisibility.EVERYWHERE,
             modifier = Modifier.fillMaxWidth().testTag("global_flash_enable"),
         ) {
             Text(stringResource(if (status != GlobalFlashStatus.OFF) R.string.livedebug_flash_open_settings else R.string.livedebug_flash_enable_settings))
         }
     }
 }
+
+private val FLASH_OPTIONS = listOf(
+    Triple(FlashVisibility.EVERYWHERE, R.string.flash_visibility_everywhere, "flash_visibility_everywhere"),
+    Triple(FlashVisibility.INSIDE_TIDEO, R.string.flash_visibility_inside, "flash_visibility_inside"),
+    Triple(FlashVisibility.OFF, R.string.flash_visibility_off, "flash_visibility_off"),
+)
 
 /** DC-007: identifies a mechanism CLASS — clamp, refusal, mode conflict — never the writer. */
 @Composable

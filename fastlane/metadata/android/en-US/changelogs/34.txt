@@ -1,5 +1,7 @@
+New:
+- Live Debug → Flashes: show flashes over other apps, only inside Tideo, or never (#161)
 Fixes:
-- flashes no longer vanish while Tideo is open in the background; they show over the app you are using (#161)
-- Live Debug's flash overlay status no longer reads Off while the service is on, and says when it is listed but not running (#161)
+- flashes no longer vanish while Tideo is in the background
+- Live Debug's overlay status no longer reads Off while the service is on, and says when it is listed but not running
 - brightness readouts agree everywhere, labelled "Perceived" or "Hardware (written)", and the dimming readout clears when dimming stops
 - the Super Dimming chart no longer crashes with a threshold below the minimum

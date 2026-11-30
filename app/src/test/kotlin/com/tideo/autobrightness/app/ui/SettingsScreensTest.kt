@@ -10,7 +10,10 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import com.tideo.autobrightness.app.runtime.FlashVisibility
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -1079,6 +1082,45 @@ class SettingsScreensTest {
             status = value
             compose.onNodeWithTag("global_flash_status").performScrollTo().assertTextEquals(label)
         }
+    }
+
+    @Test
+    fun liveDebug_flashesCard_eachOptionSelectsItsState_andGatesTheOverlayButton() {
+        var visibility by mutableStateOf(FlashVisibility.EVERYWHERE)
+        compose.setContent {
+            MaterialTheme {
+                LiveDebugContent(
+                    state = LiveDebugUiState(serviceRunning = true, flashVisibility = visibility),
+                    onSelectDebug = {}, onBack = {},
+                    onSetFlashVisibility = { visibility = it },
+                )
+            }
+        }
+        for ((tag, state, help) in listOf(
+            Triple("flash_visibility_inside", FlashVisibility.INSIDE_TIDEO, "Flashes show only while Tideo is open."),
+            Triple("flash_visibility_off", FlashVisibility.OFF, "No flashes, including confirmations inside Tideo."),
+            Triple("flash_visibility_everywhere", FlashVisibility.EVERYWHERE, "Flashes show over the app you are using."),
+        )) {
+            compose.onNodeWithTag(tag).performScrollTo().performClick()
+            assertEquals(state, visibility)
+            compose.onNodeWithTag(tag).assertIsSelected()
+            compose.onNodeWithTag("flash_visibility_help").performScrollTo().assertTextEquals(help)
+            val button = compose.onNodeWithTag("global_flash_enable").performScrollTo()
+            if (state == FlashVisibility.EVERYWHERE) button.assertIsEnabled() else button.assertIsNotEnabled()
+        }
+    }
+
+    @Test
+    fun liveDebug_debugNote_showsOnlyWhenFlashesAreOffAndACategoryIsPicked() {
+        var state by mutableStateOf(LiveDebugUiState(flashVisibility = FlashVisibility.OFF, debugLevel = 3))
+        compose.setContent {
+            MaterialTheme { LiveDebugContent(state = state, onSelectDebug = {}, onBack = {}) }
+        }
+        compose.onNodeWithTag("flash_visibility_debug_muted").performScrollTo().assertExists()
+        state = state.copy(debugLevel = 0)
+        compose.onNodeWithTag("flash_visibility_debug_muted").assertDoesNotExist()
+        state = state.copy(debugLevel = 3, flashVisibility = FlashVisibility.INSIDE_TIDEO)
+        compose.onNodeWithTag("flash_visibility_debug_muted").assertDoesNotExist()
     }
 
     @Test

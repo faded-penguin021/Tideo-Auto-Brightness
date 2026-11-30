@@ -2,6 +2,9 @@ package com.tideo.autobrightness.app
 
 import android.app.Application
 import android.content.Context
+import com.tideo.autobrightness.app.runtime.AabFlash
+import com.tideo.autobrightness.app.runtime.FlashPrefsStore
+import com.tideo.autobrightness.app.storage.flashPrefsDataStore
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -13,6 +16,7 @@ class AabApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         installCrashLogHandler(CrashLogStore.of(this))
+        AabFlash.followVisibility(FlashPrefsStore(flashPrefsDataStore).visibility)
     }
 }
 

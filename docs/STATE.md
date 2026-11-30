@@ -54,7 +54,7 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
   Unit 1 made the train's one bump, 1.16.0 / vc34 (DE-043, DE-059); Unit 2 adds its line to
   `changelogs/34.txt` and does not bump. The train's one PR waits until this plan is done (owner,
   2026-11-21).
-  [x] 0 plan · [x] 1 predictable background flashes, a truthful status and bump · [ ] 2 the
+  [x] 0 plan · [x] 1 predictable background flashes, a truthful status and bump · [x] 2 the
   three-state setting · [ ] 3 §19 steps and e2e scenarios · [ ] 4 phone run · [ ] 5 close-out.
 
 ## Owner queue
@@ -71,15 +71,16 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 > fork, options, recommendation (D-167), dated (DA-006); credential leaks and external-content
 > escalations land here too.
 
-1. **[2026-10-04] Get 90 Chinese strings translated; they show in English until then.** Ask on
+1. **[2026-10-04] Get 101 Chinese strings translated; they show in English until then.** Ask on
    #143 for every key the command below lists: #143's 65 (some since replaced by eight
    `calibration_failed_*` messages, and `handoff_calibration_note_failed` reworded, DE-032), ten
    `debug_night_light_*` labels (DE-038), six relabelled brightness readouts (DE-045), two PWM
-   chart strings (DE-046) and Live Debug's "Listed but not running" (DE-059). Missing keys fall back to English, so it does not block a release
+   chart strings (DE-046), Live Debug's "Listed but not running" (DE-059), and the Flashes card's
+   eight new strings plus three reworded ones (DE-062). Missing keys fall back to English, so it does not block a release
    (owner, 2026-10-08). Paste the replies into the file. Settles it: `comm -23 <(grep -v
    'translatable="false"' app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort)
    <(grep -o 'name="[^"]*"' app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints
-   0 (90 on 2026-11-30).
+   0 (101 on 2026-11-30).
 
 2. **[2026-10-13] Decide whether to add a check that the output-redaction hook is still wired.**
    Both adapters run `scripts/redact-tool-output.sh` after every tool call (AMH 15.0.0), but
@@ -111,6 +112,10 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-11-30 — **Flash visibility Unit 2 (#161, DE-062): Live Debug → Flashes chooses On, Off
+  (outside Tideo) or Off (everywhere), and every flash follows it; flashes can now be limited to
+  inside Tideo or turned off, which AAB has no switch for (owner waived AAB-first on #161;
+  `parity_gaps.md` dev-04).**
 - 2026-11-30 — **`doc-facts.sh` fails if `AGENTS.md` grows past 24,000 bytes, so Antigravity's
   load limit is guard-held, not prose (DE-061).**
 - 2026-11-30 — **The owner's OnePlus 13 runs ColorOS 17, which meets the fast-paths plan's device

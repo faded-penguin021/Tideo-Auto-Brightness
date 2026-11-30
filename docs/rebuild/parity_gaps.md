@@ -217,3 +217,10 @@ such feature. Three departures were owner-approved on 2026-10-15:
 
 Tideo also never saves its own AUTOMATIC as the user's pre-service mode (DD-073); AAB keeps no
 saved mode, so it has nothing to depart from. The HBM readout's departures are DD-079 and DD-080.
+
+### dev-04 — flashes can be limited to inside Tideo or turned off (DE-041, DE-062, 1.16.0)
+
+AAB's Flash action always draws over every app and has no switch. Tideo keeps that as the default,
+**On**, and adds **Off (outside Tideo)** and **Off (everywhere)** in Live Debug → Flashes; the
+owner waived AAB-first for it on #161. The state gates every flash in `AabFlash`, confirmations
+included, while the manual override keeps its heads-up notification.
