@@ -42,6 +42,7 @@ ALLOWED = {
     "broadcast": f"am broadcast -a {PANIC} -n {RECEIVER}",
     "shade_collapse": "cmd statusbar collapse",
     "keyevent": "input keyevent KEYCODE_WAKEUP",
+    "home": "input keyevent KEYCODE_HOME",
     "force_stop_debug": f"am force-stop {DEBUG_PKG}",
     "force_stop_release": f"am force-stop {RELEASE_PKG}",
     "launch": f"am start -n {RELEASE_PKG}/com.tideo.autobrightness.app.MainActivity",

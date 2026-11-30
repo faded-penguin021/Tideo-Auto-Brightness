@@ -660,3 +660,9 @@
   sinks keep their behaviour (owner, 2026-11-30). `AppModule` is built per caller and
   `ControlPrefsStore` is not registered there, so neither owns the store; the context-load flash
   is `flash_context_loaded` (D5), and three reworded strings lost their stale Chinese.
+- DE-063: **Flash-visibility Unit 3 scripted §19 (steps 62–66) and rows `s19_62`…`s19_66`, with
+  the Log level left to the owner: a Compose dropdown is a focusable pop-up whose window title
+  `ui.focus_in_dump` cannot attribute to Tideo, so the harness cannot tap it.** Inside Tideo the
+  oracle is the pill or the overlay, since `AabFlash.show` prefers the overlay; the overlay and
+  toast parsers are AOSP-shaped until Unit 4's phone sample. Home is its own `home` template, so
+  `keyevent` stays SLEEP/WAKEUP under `screen_wake`.

@@ -55,7 +55,7 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
   `changelogs/34.txt` and does not bump. The train's one PR waits until this plan is done (owner,
   2026-11-21).
   [x] 0 plan · [x] 1 predictable background flashes, a truthful status and bump · [x] 2 the
-  three-state setting · [ ] 3 §19 steps and e2e scenarios · [ ] 4 phone run · [ ] 5 close-out.
+  three-state setting · [x] 3 §19 steps and e2e scenarios · [ ] 4 phone run · [ ] 5 close-out.
 
 ## Owner queue
 
@@ -123,6 +123,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-11-30 — **Flash visibility Unit 3 (#161, DE-063): `DEVICE_TEST_SCRIPT.md` §19 (steps
+  62–66) and e2e rows `s19_62`…`s19_66`, three of them auto; the owner sets Live Debug's Log level
+  to 8 by hand before the Unit 4 phone run, since the harness cannot tap a pop-up menu.**
 - 2026-11-30 — **Flash visibility Unit 2 (#161, DE-062): Live Debug → Flashes chooses On, Off
   (outside Tideo) or Off (everywhere), and every flash follows it; flashes can now be limited to
   inside Tideo or turned off, which AAB has no switch for (owner waived AAB-first on #161;

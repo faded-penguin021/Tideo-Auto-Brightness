@@ -22,8 +22,10 @@ ONGOING_ID = "1001"
 # Tideo's private stores, relative to its data dir (device._PRIVATE_FILE admits these).
 SETTINGS_STORE = "files/datastore/aab_settings.json"
 CONTROL_STORE = "files/datastore/control_prefs.preferences_pb"
+FLASH_STORE = "files/datastore/flash_prefs.preferences_pb"
 SAVED_MODE_STORE = "shared_prefs/screen_brightness_controller.xml"
-PREF_STORES = {"aab_settings": SETTINGS_STORE, "control_prefs": CONTROL_STORE}
+PREF_STORES = {"aab_settings": SETTINGS_STORE, "control_prefs": CONTROL_STORE,
+               "flash_prefs": FLASH_STORE}
 # The preferences the harness may read, with the app's default. Both stores omit a value equal
 # to its default (kotlinx JSON without encodeDefaults; DataStore keys never written), so an
 # absent value IS the default. Values are as each store renders them.
@@ -40,8 +42,10 @@ PREF_DEFAULTS = {
     "aab_settings/nightLightTemperature": "null",
     "aab_settings/alwaysOnDisplayEnabled": "false",
     "aab_settings/hdrForceSdrEnabled": "false",
+    "aab_settings/debugLevel": "0",
     "control_prefs/external_control_enabled": "false",
     "control_prefs/force_dark_enabled": "false",
+    "flash_prefs/flash_visibility": "EVERYWHERE",  # FlashVisibilityStore (DE-062)
 }
 OVERRIDE_POINTS_STORE = "files/datastore/aab_override_points.json"
 OVERRIDE_POINTS_CAP = 50  # OverridePoints.MAX_POINTS (task561): one more evicts the oldest
@@ -153,6 +157,57 @@ def paused_in_dump(dump: str, package: str) -> bool:
             raise StateError("notification actions are present but their titles are unreadable")
         return "Resume" in titles
     return False
+
+
+# `dumpsys window windows`: each window's block opens with `Window #n Window{hash uN title}:`,
+# with an ` EXITING` suffix inside the braces while it animates away; WindowState.dump prints
+# `package=` and the LayoutParams' `ty=` in the block. Both shapes are AOSP's, unconfirmed on
+# the owner's phone until the flash plan's Unit 4 run, so the presence readers accept the
+# variants an OEM might print: a miss would let an absence check pass vacuously.
+_WINDOW = re.compile(r"(?m)^( *)Window #\d+ (Window\{[^\n]*\}):[ \t]*$")
+_OVERLAY_TYPE = re.compile(r"\bty=(?:(?:TYPE_)?ACCESSIBILITY_OVERLAY|2032)\b")
+# NotificationManagerService lists each queued toast under `Toast Queue:` as
+# `TextToastRecord{hash pid:pkg/uid …}` (CustomToastRecord for a custom view) while it shows.
+_TOAST = re.compile(r"\w*ToastRecord\{(?:0x)?[0-9a-fA-F]+ -?\d+:([\w.]+)/")
+
+
+def a11y_entry_form(setting: str | None, pkg: str) -> str:
+    """How `secure/enabled_accessibility_services` lists `pkg`'s service: "long" (full class
+    name), "short" (class relative to the package, `.app.runtime…`) or "absent" (#161 Finding 2).
+    Only the verdict leaves this function: the setting names other apps' services."""
+    for entry in (setting or "").split(":"):
+        p, sep, cls = entry.strip().partition("/")
+        if sep and p == pkg and cls:
+            return "short" if cls.startswith(".") else "long"
+    return "absent"
+
+
+def _block(text: str, indent: int) -> str:
+    """`text` up to the next line indented `indent` spaces or less: the rest of one block whose
+    heading sat at `indent`."""
+    return re.split(r"(?m)^ {0,%d}\S" % indent, text, maxsplit=1)[0]
+
+
+def overlay_in_dump(dump: str, package: str) -> bool:
+    """Whether `package` holds an accessibility-overlay window that is not exiting: the flash
+    overlay adds one per flash and removes it after (AabToastAccessibilityService). Only the
+    verdict leaves this function: the dump lists every app's windows."""
+    parts = _WINDOW.split(dump.replace("\r", ""))
+    for indent, header, body in zip(parts[1::3], parts[2::3], parts[3::3]):
+        body = _block(body, len(indent))
+        if " EXITING}" not in header and _OVERLAY_TYPE.search(body) \
+                and re.search(r"\bpackage=" + re.escape(package) + r"(?![\w.])", body):
+            return True
+    return False
+
+
+def toast_in_dump(dump: str, package: str) -> bool:
+    """Whether a toast attributed to `package` is queued, from `dumpsys notification`. Partial:
+    a text toast is drawn by SystemUI since Android 11, and this record's shape on the owner's
+    phone waits for the flash plan's Unit 4 sample (FLASH_VISIBILITY_TOGGLE.md)."""
+    dump = dump.replace("\r", "")
+    m = re.search(r"(?m)^( *)Toast Queue:.*$", dump)
+    return bool(m) and package in _TOAST.findall(_block(dump[m.end():], len(m.group(1))))
 
 
 # Live Debug lines render as "<label>: <value>" (LiveDebugScreen.Metric).
@@ -323,6 +378,14 @@ def service_running(s: device.Session, package: str = DEBUG_PKG) -> bool:
 
 def channels(s: device.Session, package: str = DEBUG_PKG) -> frozenset[str]:
     return notification_channels(_out(s, "dumpsys", "notification"), package)
+
+
+def overlay_shown(s: device.Session, package: str = DEBUG_PKG) -> bool:
+    return overlay_in_dump(_out(s, "dumpsys", "window", "windows"), package)
+
+
+def toast_shown(s: device.Session, package: str = DEBUG_PKG) -> bool:
+    return toast_in_dump(_out(s, "dumpsys", "notification"), package)
 
 
 def title_posters(s: device.Session, title: str) -> frozenset[str]:

@@ -129,7 +129,13 @@ Recorded rather than fixed, mostly from the final safety and vacuity review (S9)
 - **A skip is not a pass.** The fixture skips every runtime row when `serviceEnabled` and the
   running service disagree, and `steps.py` skips when enabling Override Detection itself pauses.
   Compare the skips with preflight's "would run" list.
+- **Pop-up menus are out of reach.** A Compose dropdown opens a focusable pop-up window whose
+  title does not name Tideo, so `ui.focus_in_dump` cannot attribute it and every tap in it is
+  refused. Live Debug's Log level is therefore the owner's: s19_62–64 skip unless it reads 8.
 - **What a PASS does not prove:**
+  - s19_62–64 read the overlay and toast from AOSP's dump shapes, unconfirmed on the owner's
+    phone until the flash plan's Unit 4; with the overlay service off, their over-the-launcher
+    halves skip unless a toast record names Tideo. Step 62's destroyed-activity half is manual.
   - s00_tier reads one tier, and s06_16 needs a revoked start to see the BASIC→ELEVATED change.
   - s01_4, s02_8, s13_43's PAUSE/RESUME: lifecycle and presentation, not whether brightness is
     still being controlled.

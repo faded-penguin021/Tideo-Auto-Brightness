@@ -3,7 +3,10 @@
 ## Status
 
 - **Unit 1 is done (2026-11-30, DE-059):** the preflight read the short form, so Finding 2's cause
-  is confirmed, and the train is bumped to 1.16.0 / vc34. Units 2–5 remain.
+  is confirmed, and the train is bumped to 1.16.0 / vc34. Unit 2 is done (DE-062).
+- **Unit 3 is done (2026-11-30, DE-063)**, with two departures from its text below: the Log
+  level is the owner's, since its menu is a pop-up the UI boundary cannot tap, and the inside
+  oracle is the pill **or** the overlay, which `AabFlash.show` prefers. Units 4–5 remain.
 - **Unit 0 (spec).** The owner asked for this plan on 2026-11-17, from issue
   [#161](https://github.com/faded-penguin021/Tideo-Auto-Brightness/issues/161). That request
   authorised **Unit 0 only**: committing this file, ledger rows DE-040 and DE-041 and the STATE
@@ -350,14 +353,16 @@ them explicitly.
 ### Unit 4 — the phone run (runner and owner, RUNBOOK playbook 9)
 
 Preconditions, from the owner: the phone unlocked on wireless adb, `TIDEO_E2E_SERIAL` set,
-English, and display settings left alone for the run. `TIDEO_E2E_CONFIRM=automation` is enough,
-since no row needs `contexts` or `unlock`.
+English, display settings left alone for the run, and Live Debug → Log level set to 8 by hand
+(DE-063); put it back after step 5. `TIDEO_E2E_CONFIRM=automation`, plus `contexts` if preflight
+reports context state, since the rows' `broadcast` effect carries the service-start footprint.
 
 1. `e2e/run.sh tests/unit`, then `e2e/run.sh --preflight`. Anything but exit 0 stops the run.
 2. Build the debug APK from the train's head. Install it with `e2e/run.sh --install <apk>`; the
    owner types `INSTALL`.
 3. Capture the plain-toast sample for Unit 3's parser. Under On, trigger a flash with Tideo in the
-   background, take the READ dumps, and keep only the sanitised toast record. If the phone shows
+   background, take the READ dumps, and keep only the sanitised toast record; with the service on,
+   keep the overlay's window block too, since `state.overlay_in_dump` is AOSP-shaped. If the phone shows
    no toast record, record that. Steps 62–64's toast halves then stay `partial`, and the owner
    confirms them by eye during the run. If the record's shape differs from what Unit 3's parser
    expects, fix the parser and its unit test, rerun `e2e/run.sh tests/unit`, and commit before

@@ -20,9 +20,11 @@ from .device import DEBUG_PKG, RELEASE_PKG, Grade
 from .effects import EVERY_TIDEO_KEY, SNAPSHOT_KEYS, DeviceFacts, footprint, skip_reason
 from .journal import Journal
 from .scenarios import load
+from .state import a11y_entry_form
 
 ARCHIVE_DIRS = ("files", "shared_prefs", "no_backup", "databases")
-_PRIVATE_DIGESTS = (state.SETTINGS_STORE, state.CONTROL_STORE, state.SAVED_MODE_STORE,
+_PRIVATE_DIGESTS = (state.SETTINGS_STORE, state.CONTROL_STORE, state.FLASH_STORE,
+                    state.SAVED_MODE_STORE,
                     state.OVERRIDE_POINTS_STORE, state.CONTEXT_RULES_STORE, state.BASELINE_STORE)
 
 
@@ -64,17 +66,6 @@ def language_problem(app: list[str], system: list[str]) -> str | None:
         return None
     return (f"Tideo's language resolves through {','.join(chain)}; the suite reads English "
             "text, so set Tideo's language to English (Misc → Language) before running")
-
-
-def a11y_entry_form(setting: str | None, pkg: str) -> str:
-    """How `secure/enabled_accessibility_services` lists `pkg`'s service: "long" (full class
-    name), "short" (class relative to the package, `.app.runtime…`) or "absent" (#161 Finding 2).
-    Only the verdict leaves this function: the setting names other apps' services."""
-    for entry in (setting or "").split(":"):
-        p, sep, cls = entry.strip().partition("/")
-        if sep and p == pkg and cls:
-            return "short" if cls.startswith(".") else "long"
-    return "absent"
 
 
 # ── the check ───────────────────────────────────────────────────────────────────────────────

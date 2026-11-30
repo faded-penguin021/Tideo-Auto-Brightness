@@ -526,6 +526,40 @@ id = "s18_61"
 status = "manual"
 reason = "calibration sweeps the live panel, a ceiling case needs a Pixel or the POCO F4, the HBM readout needs direct sunlight, and each failure cause needs its own device state"
 
+# §19 Flash visibility (#161)
+[[scenario]]
+id = "s19_62"
+status = "auto"
+effects = ["prefs_ui", "flash_prefs", "broadcast", "automation_events", "ui_nav"]
+test = "tests/test_s19_flash.py::test_s19_62_on_shows_inside_and_over_other_apps"
+note = "Log level 8 is the owner's (pop-up menu); the toast half skips until Unit 4's sample; the destroyed-activity half is manual"
+
+[[scenario]]
+id = "s19_63"
+status = "auto"
+effects = ["prefs_ui", "flash_prefs", "broadcast", "automation_events", "ui_nav"]
+test = "tests/test_s19_flash.py::test_s19_63_off_outside_tideo_keeps_the_inside_flash"
+note = "the launcher's absence is paired with an On control; without the overlay it waits on the toast oracle"
+
+[[scenario]]
+id = "s19_64"
+status = "auto"
+effects = ["prefs_ui", "flash_prefs", "broadcast", "automation_events", "ui_nav"]
+test = "tests/test_s19_flash.py::test_s19_64_off_everywhere_is_silent"
+note = "both absences paired with On controls; without the overlay the launcher's waits on the toast oracle"
+
+[[scenario]]
+id = "s19_65"
+status = "partial"
+effects = ["ui_nav"]
+test = "tests/test_s19_flash.py::test_s19_65_overlay_status_follows_the_setting"
+reason = "the harness never writes enabled_accessibility_services: the owner switches the service between two runs"
+
+[[scenario]]
+id = "s19_66"
+status = "manual"
+reason = "the reporter's scenario needs an hour of idle and real context switches in another app"
+
 # §20 Readouts in PWM-sensitive mode (light refactor, Unit 9's phone check)
 [[scenario]]
 id = "s20_67"

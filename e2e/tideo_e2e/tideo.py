@@ -47,6 +47,13 @@ PD_PREFS = (*PD_SWITCHES, "aab_settings/nightLightTemperature", "aab_settings/da
 AUTOMATION = "control_prefs/external_control_enabled"
 STRENGTH = "aab_settings/dimmingStrength"
 DETECT = "aab_settings/detectOverrides"  # Reactivity's Override Detection (owner, 2026-10-05)
+# Read, never written: its Live Debug menu is a pop-up window, whose focus ui.focus_in_dump
+# cannot attribute to Tideo, so a §19 run needs the owner to set it by hand.
+DEBUG = "aab_settings/debugLevel"
+FLASH = "flash_prefs/flash_visibility"
+# Live Debug → Flashes, one radio row per stored value (DE-062).
+FLASH_OPTIONS = {"EVERYWHERE": "flash_visibility_everywhere",
+                 "INSIDE_TIDEO": "flash_visibility_inside", "OFF": "flash_visibility_off"}
 
 # Every Tideo control the suite may act on, with the effect kinds a tap on it can have; a scenario
 # may tap a target only when its row declares one of them (harness.Run.tap). Reads change nothing.
@@ -67,6 +74,7 @@ TARGETS: dict[str, tuple[Target, frozenset[str]]] = {
         *((_t(f"daltonizer_{m.lower()}", "click"), ("privileged_apply",))
           for m in DALTONIZER_MODES),
         (_t("pd_stay_awake_custom_preserved_overwrite", "click"), ("privileged_apply",)),
+        *((_t(row, "click"), ("flash_prefs",)) for row in FLASH_OPTIONS.values()),
         (_shade("shade_resume", "Resume"), ("notification_action",)),
         (_shade("shade_discard", "Discard"), ("override_record",)),
         (_shade("shade_reset", "Reset"), ("panic",)),
@@ -83,7 +91,8 @@ TARGETS: dict[str, tuple[Target, frozenset[str]]] = {
             ("pd_stay_awake_custom_preserved", None), ("pd_daltonizer_custom_preserved", None),
             ("debug_override", None), ("debug_service", None), ("debug_current_bright", None),
             ("debug_override_disposition", None), ("debug_override_values", None),
-            ("debug_override_age", None),
+            ("debug_override_age", None), ("global_flash_status", None),
+            ("flash_visibility_debug_muted", None),
         )),
     )
 }
@@ -96,6 +105,7 @@ TARGET_PREFS: dict[str, frozenset[str]] = {
     "pd_stay_awake_custom_preserved_overwrite": frozenset(PD_PREFS),
     **{switch: frozenset(PD_PREFS) for switch in PD_SWITCHES.values()},
     **{f"daltonizer_{m.lower()}": frozenset(PD_PREFS) for m in DALTONIZER_MODES},
+    **{row: frozenset({FLASH}) for row in FLASH_OPTIONS.values()},
 }
 def scenario_ui(effects) -> UiAllowlist:
     """One scenario's UI allowlist: every read, and each control one of its effects covers."""
@@ -105,7 +115,7 @@ def scenario_ui(effects) -> UiAllowlist:
 # What recovery may touch: the service switch, and every control a pref restorer uses.
 PORT_UI = UiAllowlist(*(TARGETS[n][0] for n in (
     "menu_dashboard", "menu_dashboard_shown", "menu_privileged_display", "menu_super_dimming",
-    "menu_tools", "menu_reactivity", "service_switch", "service_switch_state", "automation_toggle",
+    "menu_tools", "menu_reactivity", "menu_live_debug", *FLASH_OPTIONS.values(), "service_switch", "service_switch_state", "automation_toggle",
     "automation_toggle_state", "switch_detectOverrides", "switch_detectOverrides_state",
     "field_dimmingStrength", "apply_settings", "apply_settings_shown",
     *PD_SWITCHES.values(), *(f"{s}_state" for s in PD_SWITCHES.values()),
@@ -161,8 +171,16 @@ def _restore_privileged(key: str) -> PrefRestorer:
     return restore
 
 
+def _restore_flash(port: DevicePort, value: str) -> None:
+    if value not in FLASH_OPTIONS:
+        raise RecoveryError(f"no Flashes row for {value!r}")
+    port.open_screen("live_debug")
+    _retry(lambda: port.ui.click(FLASH_OPTIONS[value]), UI_POLLS, port.sleep)
+
+
 PREF_RESTORERS: dict[str, PrefRestorer] = {
     AUTOMATION: _restore_automation,
+    FLASH: _restore_flash,
     DETECT: _restore_detect,
     STRENGTH: _restore_strength,
     **{key: _restore_privileged(key) for key in PD_PREFS},

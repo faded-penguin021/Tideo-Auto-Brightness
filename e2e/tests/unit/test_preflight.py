@@ -79,7 +79,8 @@ def server(tmp_path, monkeypatch):
     for path in (state.SETTINGS_STORE, state.CONTEXT_RULES_STORE, state.BASELINE_STORE,
                  state.OVERRIDE_POINTS_STORE):
         r[_cat(path)] = (b"{}", 0)
-    r[_cat(state.CONTROL_STORE)] = (b"", 0)
+    for path in (state.CONTROL_STORE, state.FLASH_STORE):
+        r[_cat(path)] = (b"", 0)
     r[_cat(state.SAVED_MODE_STORE)] = (b"<map />", 0)
     r[f"run-as {DEBUG_PKG} tar cf - files shared_prefs no_backup databases"] = (b"TAR", 1)
     yield s

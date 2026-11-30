@@ -850,12 +850,39 @@ N lx". Watch Live Debug's Light Sensor card for smoothed lux.
     asks to turn Adaptive Brightness off; with battery saver on, it says the calibration was not
     started, and the screen does not change at all. No other cause mentions DUMP.
 
+## 19. Flash visibility (#161; DE-059, DE-062)
+
+E2E auto: `s19_62` `s19_63` `s19_64`; the other rows, with reasons, are in `e2e/scenarios.toml`.
+
+Live Debug Info → **Flashes** chooses where Tideo's short messages show: **On**, **Off (outside
+Tideo)** or **Off (everywhere)**. Setup: set **Live Debug Info → Log level** to **8 — Context
+Automation** and switch **Tools → Automation control** off. Any verb sent as in step 42 is then
+dropped with the flash "Control command ignored — external control is off" (step 44a). Inside
+Tideo the flash is the pill at the foot of the screen, or the overlay while the Accessibility
+service (Flashes card → Enable) is on, since the overlay comes first; outside Tideo it is the
+overlay, else a plain Android toast. Run steps 62–64 once with the service off and once with it
+on, and afterwards put back the Log level, the Flashes choice and Automation control.
+
+62. **On.** Choose **On**, stay on Live Debug Info and send the verb. **Expected:** the flash.
+    Press Home and send it again. **Expected:** the flash over the launcher, as the overlay or a
+    toast; before 1.16.0 nothing showed there, because the stopped activity still held the flash
+    (DE-059). Repeat the Home half with **Developer options → Don't keep activities** on, so the
+    activity is destroyed instead, and switch it off after. **Expected:** the same.
+63. **Off (outside Tideo).** Choose **Off (outside Tideo)** and repeat both halves of step 62.
+    **Expected:** the flash inside Tideo; nothing over the launcher.
+64. **Off (everywhere).** Choose **Off (everywhere)**. **Expected:** "Flashes are off, so debug
+    messages will not show." under the Log level. Repeat both halves of step 62. **Expected:**
+    nothing in either place.
+65. **Overlay status (DE-059).** Switch the service on in Android's Accessibility settings and
+    return. **Expected:** the Flashes card's **Status** reads **Enabled**. Switch it off there and
+    return. **Expected:** **Off**. A service Android lists but has not bound reads **Listed but
+    not running**.
+66. **The reporter's scenario (#161).** Choose **Off (outside Tideo)**, leave the phone idle for
+    an hour, then use another app while context rules switch profiles. **Expected:** no toast.
+
 ## 20. Readouts in PWM-sensitive mode [ELEVATED] (DE-044…DE-046)
 
 E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
-
-§19 and steps 62–66 are reserved for the flash plan's section (`docs/plans/FLASH_VISIBILITY_TOGGLE.md`),
-which goes above this one.
 
 Setup: on **Reactivity**, switch **Use override detection** on. On **Super Dimming**, switch
 **Use software dimming (PWM-sensitive)** on, set **PWM threshold** to 40, keep **Software exponent

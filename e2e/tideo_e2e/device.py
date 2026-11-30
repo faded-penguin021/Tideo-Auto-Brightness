@@ -220,6 +220,8 @@ def _templates() -> tuple[Template, ...]:
         Template("shade_collapse", Grade.MUTATE, ("cmd", "statusbar", "collapse")),
         Template("keyevent", Grade.MUTATE,
                  ("input", "keyevent", one_of("key", "KEYCODE_SLEEP", "KEYCODE_WAKEUP"))),
+        # Puts Tideo in the background for §19's "outside Tideo" (#161); wakes and locks nothing.
+        Template("home", Grade.MUTATE, ("input", "keyevent", "KEYCODE_HOME")),
         Template("force_stop_debug", Grade.MUTATE, ("am", "force-stop", DEBUG_PKG)),
         # Owner decision 2026-09-13: only while its service is running.
         Template("force_stop_release", Grade.MUTATE, ("am", "force-stop", RELEASE_PKG),
