@@ -16,8 +16,8 @@ from .steps import automation
 ON, INSIDE, OFF = "EVERYWHERE", "INSIDE_TIDEO", "OFF"
 FLASH_TEXT = "Control command ignored"  # strings.xml flash_control_gate_off
 WINDOW_S = 3  # longer than the 2.5 s flash
-TOAST_PARTIAL = ("the overlay service is off and no toast record names Tideo: the plain-toast "
-                 "oracle is partial until the flash plan's Unit 4 sample (state.toast_in_dump)")
+TOAST_PARTIAL = ("the overlay is unbound and no toast record names Tideo: the plain-toast oracle "
+                 "(state.toast_in_dump) matches the owner's phone but not this one (DE-064)")
 
 
 def _ready(run) -> bool:
@@ -115,5 +115,11 @@ def test_s19_65_overlay_status_follows_the_setting(run):
     run.open("live_debug")
     listed = run.a11y_form() != "absent"
     status = run.metric("global_flash_status")
-    assert status == ("Enabled" if listed else "Off"), \
-        f"Flashes card reads {status!r} with the service {'listed' if listed else 'not listed'}"
+    if not listed:
+        assert status == "Off", f"Flashes card reads {status!r} with the service not listed"
+        return
+    assert status in ("Enabled", "Listed but not running"), \
+        f"Flashes card reads {status!r} with the service listed"
+    if status != "Enabled":  # uiautomator2's UiAutomation unbinds accessibility services
+        pytest.skip("the service is listed but unbound while the harness drives the UI; the "
+                    "owner confirms Enabled by eye once the run ends (DE-064)")

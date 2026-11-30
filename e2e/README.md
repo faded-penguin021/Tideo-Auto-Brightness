@@ -133,9 +133,10 @@ Recorded rather than fixed, mostly from the final safety and vacuity review (S9)
   title does not name Tideo, so `ui.focus_in_dump` cannot attribute it and every tap in it is
   refused. Live Debug's Log level is therefore the owner's: s19_62–64 skip unless it reads 8.
 - **What a PASS does not prove:**
-  - s19_62–64 read the overlay and toast from AOSP's dump shapes, unconfirmed on the owner's
-    phone until the flash plan's Unit 4; with the overlay service off, their over-the-launcher
-    halves skip unless a toast record names Tideo. Step 62's destroyed-activity half is manual.
+  - s19_62–64 reach only the toast branch: while uiautomator2 drives the UI, Android keeps
+    Tideo's accessibility service unbound, so the overlay branch and s19_65's "Enabled" are the
+    owner's by eye (DE-064). The toast record matched on the owner's phone in the flash plan's
+    Unit 4. Step 62's destroyed-activity half is manual.
   - s00_tier reads one tier, and s06_16 needs a revoked start to see the BASIC→ELEVATED change.
   - s01_4, s02_8, s13_43's PAUSE/RESUME: lifecycle and presentation, not whether brightness is
     still being controlled.

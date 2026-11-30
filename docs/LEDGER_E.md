@@ -666,3 +666,12 @@
   oracle is the pill or the overlay, since `AabFlash.show` prefers the overlay; the overlay and
   toast parsers are AOSP-shaped until Unit 4's phone sample. Home is its own `home` template, so
   `keyevent` stays SLEEP/WAKEUP under `screen_wake`.
+- DE-064: **Flash-visibility Unit 4 on 1.16.0-debug vc34 (a cloud-runner build holding
+  c730e44, the train's last `app/` change; owner's CPH2653, 2026-11-30): every `s19_` row passes or
+  skips by rule, the journal is empty and step 5 found only DD-086's `saved_brightness_mode`
+  churn.** Service off: 4 pass, 0 skip, 0 fail, so the toast oracle matches this phone and no
+  sample was needed. Service on (entry listed long): 3 pass, 1 fail, all on the toast branch, as
+  uiautomator2's UiAutomation unbinds accessibility services while connected; `s19_65` read
+  "Listed but not running", now skips there (rerun: 1 skip), and the owner saw Enabled about 2 s
+  after the harness let go. The owner walked steps 62–65 by hand on this build, overlay included;
+  step 66 is deferred to them.
