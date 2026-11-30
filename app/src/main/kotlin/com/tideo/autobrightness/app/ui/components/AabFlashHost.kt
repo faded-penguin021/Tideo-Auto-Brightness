@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,26 +21,27 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.tideo.autobrightness.app.runtime.AabFlash
 import com.tideo.autobrightness.app.ui.theme.AabTeal
 import kotlinx.coroutines.delay
 
 /**
  * In-app tap-to-dismiss flash surface (G2R-F88).
- * Registers as [AabFlash] foreground presenter while composed (app foreground).
+ * Registers as [AabFlash] foreground presenter while the activity is started (#161, DE-059).
  * Falls back to Toast when neither this nor the global overlay exists.
  */
 @Composable
 fun AabFlashHost(content: @Composable () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
 
-    DisposableEffect(Unit) {
+    LifecycleStartEffect(Unit) {
         val presenter = object : AabFlash.Presenter {
             override fun show(text: String) { message = text }
             override fun hide() { message = null }
         }
         AabFlash.registerForeground(presenter)
-        onDispose {
+        onStopOrDispose {
             AabFlash.unregisterForeground(presenter)
             message = null
         }

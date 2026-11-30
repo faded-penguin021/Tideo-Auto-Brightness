@@ -2,7 +2,9 @@
 
 ## Status
 
-- **Spec only. No code has changed.** The owner asked for this plan on 2026-11-17, from issue
+- **Unit 1 is done (2026-11-30, DE-059):** the preflight read the short form, so Finding 2's cause
+  is confirmed, and the train is bumped to 1.16.0 / vc34. Units 2–5 remain.
+- **Unit 0 (spec).** The owner asked for this plan on 2026-11-17, from issue
   [#161](https://github.com/faded-penguin021/Tideo-Auto-Brightness/issues/161). That request
   authorised **Unit 0 only**: committing this file, ledger rows DE-040 and DE-041 and the STATE
   entries on the session branch `ccr-a2faaccb-6q3tw1`. Every later unit needs the owner's separate
@@ -333,7 +335,7 @@ against its row):
   inside Tideo. Row `auto`.
 - **64 Off (everywhere).** The same two cases. **Expected:** nothing in either place, and the debug
   selector's note is shown. Row `auto`.
-- **65 Overlay status.** With the service switched on by the owner, the card reads On. After the
+- **65 Overlay status.** With the service switched on by the owner, the card reads Enabled. After the
   owner switches it off, the card reads Off on return. The harness reads both the card and the
   setting, and the owner flips the switch. Row `partial`: "the harness never writes
   enabled_accessibility_services".

@@ -13,9 +13,11 @@
   life, so the plan targets ColorOS 17.
   - Units 0 and 1 need no phone.
   - Unit 3 (docs only) needs no phone either. It may move earlier if the owner says so.
-  - Observed 2026-11-11, from press reports: ColorOS 17 for the OnePlus 13 began rolling out in
-    October 2026, India first (CPH2649). Whether CPH2653 has it is the owner's check:
-    `adb shell getprop ro.build.version.sdk` prints 37.
+  - **The gate is met (owner, 2026-11-30):** the owner's phone now runs ColorOS 17. That opens
+    nothing by itself: no unit has started, and each still waits for the owner's go-ahead.
+    Unit 2's F1 confirms it over adb (`getprop ro.build.version.sdk` prints 37).
+- **Unit 1's reviewer is Neon** (Gemini 4 Neon, `.orch/neon.sh`), replacing Astra (owner,
+  2026-11-30).
 - **Testability rule (owner, 2026-10-19).** The plan covers only what works on that phone and can
   be checked there.
   - A unit whose device check fails is dropped and recorded, never shipped untested.
@@ -162,8 +164,8 @@ becomes a new DD row in the unit that acts on it:
 - Add a STATE Changelog line.
 - Run `--guards-only`, commit, run `--guards-only` again, push. **Stop.**
 
-**1. Astra review of the plan (the owner runs it).**
-- The owner gives Astra this file, pointing it at the "Review brief for Astra" section.
+**1. Neon review of the plan (the owner runs it).**
+- The owner gives Neon this file, pointing it at the "Review brief for Neon" section.
 - Agent, next session: triage every finding by user-visible impact, as DD-057 did. An accepted
   finding amends the plan; a rejected one gets its reason.
 - Commit the revised plan, one DD row (the findings and each disposition, naming the plan in
@@ -274,7 +276,7 @@ becomes a new DD row in the unit that acts on it:
   - `daemon(false)`, so the helper dies with Tideo;
   - bind on first use;
   - the existing `serial` Mutex keeps calls from overlapping (DD-077);
-  - after an idle window longer than the 60 s Night Light tick (Astra Q1), unbind with
+  - after an idle window longer than the 60 s Night Light tick (Neon Q1), unbind with
     `remove = true`. Never while a subscription from Unit 10 is active;
   - rebind after binder death or a Shizuku restart;
   - release on `AmbientMonitoringService` teardown;
@@ -329,14 +331,14 @@ becomes a new DD row in the unit that acts on it:
   - Build and all four F-Droid compatibility stages are green at PR time (CI runs only on PRs
     and main).
 - If F-Droid can't provide 36.1, call the two public methods reflectively behind the same gate
-  instead (Astra Q2).
+  instead (Neon Q2).
 - Platforms 37 and 37.2 now exist too. Compiling against 36.1 still covers every method Units 9
   and 12 call. Choose 37.x only if a unit needs a 37.2 member, and only once F1 shows it on the
   phone. The QPR2 release notes give no AGP minimum, so check it before choosing 37.x.
 
 **9. Event-driven readout (BASIC tier; deviates from AAB's 2 s tick, DD-078).**
 - While handed off, `HighBrightnessUpdates` reads on `EVENT_TYPE_DISPLAY_BRIGHTNESS` (no
-  permission). A slow safety poll (Astra Q3) and coalescing back it up, and the fixed 2 s loop
+  permission). A slow safety poll (Neon Q3) and coalescing back it up, and the fixed 2 s loop
   goes.
 - If the device step shows the event doesn't fire under OPlus's controller, trigger on the
   `SCREEN_BRIGHTNESS` observer instead, but only if F5 showed the setting tracks auto. Build
@@ -406,7 +408,7 @@ becomes a new DD row in the unit that acts on it:
 - A STATE Owner-queue item: "run §19 on `<version>`-debug".
 - Delete this file. Its durable content lives in DD rows and changelog lines.
 
-## Review brief for Astra (Unit 1)
+## Review brief for Neon (Unit 1)
 
 **Scope.**
 - In scope:

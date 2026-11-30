@@ -36,8 +36,8 @@ data class LiveDebugUiState(
     // D-116: global %AAB_PanicSensitivity (0..10)
     val panicSensitivity: Int = 8,
     val panicRequiresPlugged: Boolean = false,
-    // G2R-F50: global-flash AccessibilityService enabled
-    val globalToastsEnabled: Boolean = false,
+    // G2R-F50: the global-flash AccessibilityService's status
+    val globalFlash: GlobalFlashStatus = GlobalFlashStatus.OFF,
     val nightLight: NightLightDebug = NightLightDebug(),
 )
 
@@ -74,8 +74,12 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val privilegeManager: PrivilegeManager = AppModule(application).privilegeManager
 
-    // G2R-F50: re-read on demand (system settings outside DataStore)
-    private val globalToasts = MutableStateFlow(isGlobalToastServiceEnabled())
+    // G2R-F50: the setting is re-read on demand (outside DataStore); the binding is pushed (#161).
+    private val a11ySetting = MutableStateFlow(readA11ySetting())
+    private val service = ComponentName(app, AabToastAccessibilityService::class.java)
+    private val globalToasts = combine(a11ySetting, AabFlash.bound) { setting, bound ->
+        globalFlashStatus(setting, service, bound)
+    }
 
     val state: StateFlow<LiveDebugUiState> = combine(
         combine(LiveRuntimeState.pipeline, LiveRuntimeState.sensorCallbacks.state, ::Pair),
@@ -94,7 +98,7 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             debugLevel = settings.debugLevel,
             panicSensitivity = settings.panicSensitivity,
             panicRequiresPlugged = settings.panicRequiresPlugged,
-            globalToastsEnabled = global,
+            globalFlash = global,
             nightLight = NightLightDebug(
                 enabled = settings.nightLightEnabled,
                 circadian = settings.nightLightCircadian,
@@ -129,16 +133,23 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun refreshGlobalToastStatus() {
-        globalToasts.value = isGlobalToastServiceEnabled()
+        a11ySetting.value = readA11ySetting()
     }
 
     fun refreshTier() = privilegeManager.refresh()
 
-    private fun isGlobalToastServiceEnabled(): Boolean {
-        val flattened = Settings.Secure.getString(
-            app.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-        ) ?: return false
-        val component = ComponentName(app, AabToastAccessibilityService::class.java).flattenToString()
-        return flattened.split(':').any { it.equals(component, ignoreCase = true) }
+    private fun readA11ySetting(): String? =
+        Settings.Secure.getString(app.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+}
+
+enum class GlobalFlashStatus { ON, LISTED_NOT_RUNNING, OFF }
+
+// #161: Settings may list the service in short or long form, so compare components, not strings.
+internal fun globalFlashStatus(setting: String?, service: ComponentName, bound: Boolean): GlobalFlashStatus {
+    val listed = setting.orEmpty().split(':').any { ComponentName.unflattenFromString(it.trim()) == service }
+    return when {
+        !listed -> GlobalFlashStatus.OFF
+        bound -> GlobalFlashStatus.ON
+        else -> GlobalFlashStatus.LISTED_NOT_RUNNING
     }
 }

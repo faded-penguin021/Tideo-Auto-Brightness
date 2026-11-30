@@ -32,6 +32,7 @@ import com.tideo.autobrightness.app.settings.SettingsValidator
 import com.tideo.autobrightness.app.state.AppEntry
 import com.tideo.autobrightness.app.state.CalibrationBadge
 import com.tideo.autobrightness.app.state.DisplayCalibrationUi
+import com.tideo.autobrightness.app.state.GlobalFlashStatus
 import com.tideo.autobrightness.app.state.LiveDebugUiState
 import com.tideo.autobrightness.app.state.NightLightDebug
 import com.tideo.autobrightness.app.ui.components.ChartPager
@@ -1048,16 +1049,36 @@ class SettingsScreensTest {
         compose.setContent {
             MaterialTheme {
                 LiveDebugContent(
-                    state = LiveDebugUiState(serviceRunning = true, globalToastsEnabled = false),
+                    state = LiveDebugUiState(serviceRunning = true, globalFlash = GlobalFlashStatus.OFF),
                     onSelectDebug = {}, onBack = {},
                     onEnableGlobalToasts = { enableClicked = true },
                 )
             }
         }
-        compose.onNodeWithTag("global_flash_status").performScrollTo().assertExists()
-        compose.onNodeWithText("Off (foreground only)", substring = true).assertExists()
+        compose.onNodeWithTag("global_flash_status").performScrollTo().assertTextEquals("Status: Off")
         compose.onNodeWithTag("global_flash_enable").performScrollTo().performClick()
         assertTrue(enableClicked, "the Accessibility CTA invokes the enable callback")
+    }
+
+    @Test
+    fun liveDebug_globalFlashCard_rendersEachOverlayStatus() {
+        var status by mutableStateOf(GlobalFlashStatus.ON)
+        compose.setContent {
+            MaterialTheme {
+                LiveDebugContent(
+                    state = LiveDebugUiState(serviceRunning = true, globalFlash = status),
+                    onSelectDebug = {}, onBack = {}, onEnableGlobalToasts = {},
+                )
+            }
+        }
+        for ((value, label) in listOf(
+            GlobalFlashStatus.ON to "Status: Enabled",
+            GlobalFlashStatus.LISTED_NOT_RUNNING to "Status: Listed but not running",
+            GlobalFlashStatus.OFF to "Status: Off",
+        )) {
+            status = value
+            compose.onNodeWithTag("global_flash_status").performScrollTo().assertTextEquals(label)
+        }
     }
 
     @Test

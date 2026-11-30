@@ -482,7 +482,7 @@
     <string name="debug_last_sample">上次采样</string>
     <string name="livedebug_flash_status">状态</string>
     <string name="livedebug_flash_enabled">已启用</string>
-    <string name="livedebug_flash_off">关闭（仅在应用前台显示）</string>
+    <string name="livedebug_flash_off">关闭</string>
     <string name="livedebug_flash_open_settings">打开无障碍设置</string>
     <string name="livedebug_flash_enable_settings">在无障碍设置中启用</string>
     <string name="livedebug_current">调试：%1$s</string>

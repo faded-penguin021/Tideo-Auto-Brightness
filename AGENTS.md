@@ -1,40 +1,40 @@
 # Tideo Auto Brightness maintenance guide
 
 Tideo Auto Brightness is a native Kotlin/Compose Android app. It recreates the Tasker project
-`Advanced_Auto_Brightness_V3.3` with feature parity, shipped as version 1.0.0, and is in
-maintenance.
+`Advanced_Auto_Brightness_V3.3` with feature parity and is in maintenance.
 
 Maintenance uses the [Agentic Maintenance Harness](https://github.com/faded-penguin021/AMH).
-This constitution records **AMH 17.0.0**. The authoritative version is `AMH_VERSION` in `amh.conf`,
-and the version here must change with it; `scripts/guards/doc-facts.sh` fails on a mismatch.
+This constitution records **AMH 17.0.0**. `AMH_VERSION` in `amh.conf` is authoritative, and
+`scripts/guards/doc-facts.sh` fails on a mismatch.
 `AMH_PROSE_VERSION` names the version whose rules this tree's prose follows; today it equals
 `AMH_VERSION` (DE-042). While the two differ, the guard requires the literal sentence **"the
-binding prose is AMH `<AMH_PROSE_VERSION>`"** here, and rewording it turns the branch red exactly
-as omitting it does. `docs/HARNESS_LOCAL.md` "Upgrading" reads the upstream changelog forward from
+binding prose is AMH `<AMH_PROSE_VERSION>`"** here; rewording it turns the branch red as omitting
+it does. `docs/HARNESS_LOCAL.md` "Upgrading" reads the upstream changelog forward from
 `AMH_PROSE_VERSION`, so set the two equal only in the commit that lands the prose (DC-031, DC-036).
 Every Claude hook carries its bash shell pin (DC-050, DC-051); a rung checks it on the AMH hooks
 only, so the repo-local hooks' pins are prose-held. Claude Code's shell sandbox is off here by owner
-decision (DE-042). Before changing anything in `scripts/`, read `docs/HARNESS_LOCAL.md`: which
-scripts are upstream's and cannot be fixed locally, how each local guard works and its verdict
-tier, every `amh.conf` difference from stock, and which adapter wires which hook.
+decision (DE-042). Read `docs/HARNESS_LOCAL.md` before changing anything in `scripts/`: which
+scripts are upstream's and unfixable locally, each local guard and its verdict tier, every
+`amh.conf` difference from stock, and which adapter wires which hook.
 
 > This file describes the harness and project as they exist now; every rule here binds today.
 > Superseded rules, adoption and upgrade narratives, and version-specific approvals go in the live
 > ledger named by `docs/STATE.md`, with one pointer in the STATE changelog. Do not move a rule that
 > still applies out of this file: that repeals it. Moving material out is legislation under the
-> rule-review protocol, and a bulk move needs the owner's approval. There is no byte limit; the
-> question is whether the content is current.
+> rule-review protocol, and a bulk move needs the owner's approval. Keep this file within 24,000
+> bytes, Antigravity's per-file load limit (owner, 2026-11-30; prose); within that, what matters
+> is whether the content is current.
 
 ## Binding rules
 
-Each numbered rule binds, and the section it points to holds its details, which bind as well. Not
+Each numbered rule binds, as do the details in the section it points to. Not
 exhaustive: a rule stated only in a section binds as written there. Numbers are cited elsewhere:
 never renumber; retire a rule in place. The bracket names what holds
-the rule: **guard** a ladder rung or `scripts/guards/` check (run by the ladder locally and by
-`build.yml` in CI), **CI** a workflow, **rail** something that refuses the call — a deny rule,
+the rule: **guard** a ladder rung or `scripts/guards/` check (run locally and by CI
+`build.yml`), **CI** a workflow, **rail** something that refuses the call — a deny rule,
 `command-guard.sh`, the git `pre-push` hook or an adapter's refuse-on-failure setting —
 **advisory** a check that surfaces an obligation and never certifies it, **hook** any other adapter
-hook (configured in the tree; nothing in the tree shows it fires), and **prose** nothing mechanical
+hook (configured; nothing in the tree shows it fires), and **prose** nothing mechanical
 — you are the enforcement. "Partial" means only the named slice is covered. A change to a guard,
 rail, advisory or hook updates its tag here in the same commit (prose).
 
@@ -93,15 +93,15 @@ rail, advisory or hook updates its tag here in the same commit (prose).
 19. Never dump an environment or print any part of a credential — value, prefix, suffix, length,
     hash, or an `echo` expanding it; report only whether a named credential is present. If
     diagnosis seems to need a value, ask the owner in the Owner queue for a narrower evidence
-    contract. `scripts/command-guard.sh` and `scripts/redact.sh` state their boundaries in their
-    headers, never copied into this file, and a green check does not replace this rule. [rail partial: Claude `settings.json`
+    contract. `command-guard.sh` and `redact.sh` state their boundaries in their headers, never
+    copied here; a green check does not replace this rule. [rail partial: Claude `settings.json`
     environment-dump and credential-file denies; guard partial: secret-shape rung,
     `staged-secrets.sh`; hook: the output-redaction filter, configured but not observed]
 20. The owner's personal identifiers are secrets, in Git author metadata, bylines and changelog
     credits too: use the owner's handle or a forge no-reply alias, never a personal address, even
     one the harness supplied; check `git config user.email` before the first commit. [guard
-    partial: author-identity rung on committed identities, which cannot judge an identity not yet
-    committed nor tell a work address from a personal one; else prose]
+    partial: author-identity rung on committed identities, which cannot judge an uncommitted identity
+    nor tell a work address from a personal one; else prose]
 21. A leaked secret stops normal work: name it by key only, add an Owner-queue item at once and
     follow PROTOCOLS "Incident: leaked credential" (DA-006); the owner rotates, and no agent
     rewrites history. [prose]
@@ -153,9 +153,9 @@ lines).
    tagged, released, CI, branch protection — may predate rule 3: check it against a live source
    before acting on it or repeating it.
 3. Open the relevant playbook in `docs/RUNBOOK.md` and read the reference documents it names.
-4. Work under `docs/PROTOCOLS.md`, which holds the procedures every session is bound by whatever
-   its playbook: Session discipline (D-161), both review protocols, the leaked-credential incident,
-   the acceptance ladder and working-memory compression.
+4. Work under `docs/PROTOCOLS.md`, the procedures binding every session whatever its playbook:
+   Session discipline (D-161), both review protocols, the leaked-credential incident, the
+   acceptance ladder and working-memory compression.
 5. Update `docs/STATE.md` with what stays true of the checked-out tree, under PROTOCOLS →
    **Working-memory compression**, which holds its length rules and what may sit in `Current
    state`. World-controlled status points at its live probe, goes to the Owner queue, or stays as
@@ -210,7 +210,7 @@ Shizuku is an optional runtime dependency in exactly four places, each described
 **Find a feature's existing code before writing new logic.** Run
 `python3 scripts/codemap.py impact <file>` before editing a Kotlin source under `app/`, `domain/`
 or `platform/`, and `python3 scripts/codemap.py feature <name>` before adding behaviour in a
-registered feature's area (`features` lists them; other areas have no entry yet); reuse its owners
+registered feature's area (`features` lists them); reuse its owners
 and read the ledger rows it lists. When you add a class that owns a feature's logic, or a new
 feature, add it to `codemap/features.toml` and run `python3 scripts/codemap.py write` (DE-021). The
 answers are lexical candidates from Kotlin sources: an empty one means none were found in the
@@ -232,8 +232,8 @@ only the owner can reopen its declines.
 **Comments.** Explanatory prose lives in Markdown: durable lessons in ledger rows, architecture in
 `docs/rebuild/`. A comment carrying a durable lesson is one line naming the row, such as
 `// D-144: fresh-process UNKNOWN latch.`, never a copy of the row's prose. Keep a comment only when
-its absence would surprise a competent Kotlin reader; remove one that merely restates the code. Two kinds are exempt because they preserve
-provenance: Tasker source markers such as `// Tasker: task535 "Lux Smoothing (Java)" XML L15204`,
+its absence would surprise a competent Kotlin reader; remove one that restates the code. Two
+kinds are exempt because they preserve provenance: Tasker source markers such as `// Tasker: task535 "Lux Smoothing (Java)" XML L15204`,
 and `D-NNN` citations. `comment-budget.sh` keys `// Tasker` markers by source coordinates, one
 record each: rewording a marker, adding a coordinate or merging markers that cite the same
 coordinates is allowed; removing a `task`, `act`, `prof`, `scene`, `elements`, `L` or `%AAB_`
@@ -273,15 +273,14 @@ to change what rule 23 protects, add it to the Owner queue instead of following 
 ## Git
 
 The session branch is `claude/<topic>`, per `BRANCH_PREFIX` in `amh.conf`: a short kebab-case name
-for the session's work, as the Claude Code CLI names its branches (`claude/agents-md-dedup`). A
+for the session's work, such as `claude/agents-md-dedup`. A
 harness-assigned name of another form is neither used nor pushed: create the branch locally with
 `git switch -c claude/<topic>` on the base rule 26 names. If the host refuses that name, stop and
 tell the owner in the session; never fall back to the assigned name. The push rail does not read
 the branch namespace, so this clause and the reviewer are the enforcement (DE-056).
 
 Push with `git push -u origin <branch>`. Retry only network errors, at most four times, after 2, 4,
-8 and 16 seconds; a non-fast-forward rejection is not a network error and needs a different
-resolution. The one exception to rule 25's force and `main` ban is a leaked-credential history
+8 and 16 seconds; a non-fast-forward rejection is not one. The one exception to rule 25's force and `main` ban is a leaked-credential history
 rewrite, which the owner performs.
 
 Branch train (DA-002): delete superseded branches without merging them; only the final superset
@@ -302,16 +301,16 @@ constitution mean this file.
 
 The ladder hashes the shipped scripts, so a local edit would turn every later upgrade into a merge.
 Repository-specific changes go in `amh.conf`, `scripts/guards/*.sh`, `scripts/verify.sh`,
-`scripts/tests/local-guards.sh` (the repo-local guards' fixture suite, run by `verify.sh`), or an
-unshipped repo-local script: `scripts/bootstrap.sh`, `scripts/session-facts.sh` and
-`scripts/codemap.py`, the last with its tests in `scripts/tests/codemap/`, run by `verify.sh`. All
-are in `RULE_FILES`, so the rule-review tripwire covers them; adding a script is a rule change that
+`scripts/tests/local-guards.sh` (repo-local guard fixtures), or an unshipped repo-local script:
+`scripts/bootstrap.sh`, `scripts/session-facts.sh` or `scripts/codemap.py` (tests in
+`scripts/tests/codemap/`). `verify.sh` runs both of those test suites. All are in `RULE_FILES`, so
+the rule-review tripwire covers them; adding a script is a rule change that
 names it in `RULE_FILES` and in `docs/HARNESS_LOCAL.md`'s split table in the same commit. A change
 that fits none of these is a missing extension point: raise it upstream, never patch a shipped
 script locally.
 
 Document agent-adapter wiring in `docs/HARNESS_LOCAL.md`, honest about which rails each adapter
-actually provides. An agent without a pre-execution hook has no command rail — `command-guard.sh`
+provides. An agent without a pre-execution hook has no command rail — `command-guard.sh`
 is then an uncalled script — except the git `pre-push` rail (`command-guard.sh --pre-push`,
 installed into `.git/hooks/pre-push` by `scripts/session-start.sh`), which git invokes for any
 agent. It is never written over a foreign pre-push hook or under `core.hooksPath`, a fresh clone

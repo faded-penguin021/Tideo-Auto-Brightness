@@ -27,10 +27,11 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 ## Active work
 
 - **Faster Shizuku paths and Android 17 display APIs** — `docs/plans/PRIVILEGED_FAST_PATHS.md`,
-  spec only (owner, 2026-10-19). Unit 1 is the owner's Astra review; Units 2–13 wait until the
-  owner's OnePlus 13 runs ColorOS 17, each on the owner's go-ahead. Unit 5 also lets an
+  spec only (owner, 2026-10-19). Unit 1 is the owner's Neon review. The phone runs ColorOS 17
+  now (owner, 2026-11-30), so Units 2–13 are no longer gated on it, but none has started; each
+  waits for the owner's go-ahead. Unit 5 also lets an
   adb-elevated user authorise Shizuku (#157, DE-017).
-  [x] 0 plan · [ ] 1 Astra review · [ ] 2 ColorOS 17 baseline · [ ] 3 split `SHIZUKU_USAGE.md` ·
+  [x] 0 plan · [ ] 1 Neon review · [ ] 2 ColorOS 17 baseline · [ ] 3 split `SHIZUKU_USAGE.md` ·
   [ ] 4 helper metrics and bump · [ ] 5 one-tap Shizuku grants · [ ] 6 resident helper ·
   [ ] 7 BrightnessInfo readout · [ ] 8 compileSdk 36.1 · [ ] 9 event-driven readout · [ ] 10 push
   foreground app · [ ] 11 live HDR · [ ] 12 finer steps (optional) · [ ] 13 close-out.
@@ -43,17 +44,21 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
   [x] 0 plan · [x] 1 one scale (DE-023) · [ ] 2 reporter's device checks · [ ] 3 close-out.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16). Unit 1 is the owner's
-  Astra `-e high` review of every decision; each later unit runs on the owner's go-ahead.
-  [x] 0 plan · [ ] 1 Astra review · [ ] 2 Claude Design system and canvas · [ ] 3 design rules ·
+  Neon `-e high` review of every decision; each later unit runs on the owner's go-ahead.
+  [x] 0 plan · [ ] 1 Neon review · [ ] 2 Claude Design system and canvas · [ ] 3 design rules ·
   [ ] 4 Dashboard card and bump · [ ] 5 labels and mono · [ ] 6 status · [ ] 7 headers ·
   [ ] 8 copy · [ ] 9 Claude Design catch-up · [ ] 10 device check and close-out.
 - **Flash visibility: On, Off (outside Tideo), Off (everywhere), and two bugs (#161)** —
-  `docs/plans/FLASH_VISIBILITY_TOGGLE.md`, spec only; D1–D5 decided (DE-040, DE-041); each unit
-  runs on the owner's go-ahead, from the Docker host's plan-runner with device work only via
-  `e2e/run.sh`. It is next in this train, its Unit 1 makes the train's one bump (DE-043), and
-  the train's one PR waits until this plan is done (owner, 2026-11-21).
-  [x] 0 plan · [ ] 1 predictable background flashes and a truthful status · [ ] 2 the three-state
-  setting and bump · [ ] 3 §19 steps and e2e scenarios · [ ] 4 phone run · [ ] 5 close-out.
+  `docs/plans/FLASH_VISIBILITY_TOGGLE.md`; D1–D5 decided (DE-040, DE-041); each unit runs on the
+  owner's go-ahead, from the Docker host's plan-runner with device work only via `e2e/run.sh`.
+  Unit 1 made the train's one bump, 1.16.0 / vc34 (DE-043, DE-059); Unit 2 adds its line to
+  `changelogs/34.txt` and does not bump. The train's one PR waits until this plan is done (owner,
+  2026-11-21).
+  [x] 0 plan · [x] 1 predictable background flashes, a truthful status and bump · [ ] 2 the
+  three-state setting · [ ] 3 §19 steps and e2e scenarios · [ ] 4 phone run · [ ] 5 close-out.
+- **AGENTS.md size guard, before flash Unit 2 (owner, 2026-11-30)** — `doc-facts.sh` fails over
+  24,000 bytes (DE-060), with a `local-guards.sh` fixture; DE-060's and AGENTS.md's "prose" tags
+  become "guard"; rule review.
 
 ## Owner queue
 
@@ -69,15 +74,15 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 > fork, options, recommendation (D-167), dated (DA-006); credential leaks and external-content
 > escalations land here too.
 
-1. **[2026-10-04] Get 89 Chinese strings translated; they show in English until then.** Ask on
+1. **[2026-10-04] Get 90 Chinese strings translated; they show in English until then.** Ask on
    #143 for every key the command below lists: #143's 65 (some since replaced by eight
    `calibration_failed_*` messages, and `handoff_calibration_note_failed` reworded, DE-032), ten
-   `debug_night_light_*` labels (DE-038), six relabelled brightness readouts (DE-045) and two PWM
-   chart strings (DE-046). Missing keys fall back to English, so it does not block a release
+   `debug_night_light_*` labels (DE-038), six relabelled brightness readouts (DE-045), two PWM
+   chart strings (DE-046) and Live Debug's "Listed but not running" (DE-059). Missing keys fall back to English, so it does not block a release
    (owner, 2026-10-08). Paste the replies into the file. Settles it: `comm -23 <(grep -v
    'translatable="false"' app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort)
    <(grep -o 'name="[^"]*"' app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints
-   0 (89 on 2026-11-21).
+   0 (90 on 2026-11-30).
 
 2. **[2026-10-13] Decide whether to add a check that the output-redaction hook is still wired.**
    Both adapters run `scripts/redact-tool-output.sh` after every tool call (AMH 15.0.0), but
@@ -109,6 +114,14 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-11-30 — **The owner's OnePlus 13 runs ColorOS 17, which meets the fast-paths plan's device
+  gate; no unit started. Plan reviews that named Astra now name Neon (owner).**
+- 2026-11-30 — **1.16.0 / vc34. Flash visibility Unit 1 (#161, DE-059): a flash while Tideo is
+  in the background goes to the overlay or a toast, never a pill nobody sees; Live Debug's overlay
+  status compares components, so the short form the owner's phone lists reads On, and a listed
+  but unbound service reads "Listed but not running" (Owner-queue item 5 closed).**
+- 2026-11-30 — **`AGENTS.md` 24,088 → 23,816 bytes by rephrasing, now held under Antigravity's
+  24,000-byte load limit (owner, Owner-queue item 4 closed).**
 - 2026-11-23 — **`AGENTS.md` 29,137 → 24,088 bytes: Invariants moved to RUNBOOK, still binding;
   Secrets folded into rules 19–21; Destructive work and Architecture cut to a paragraph each
   (owner, DE-058).**

@@ -638,3 +638,14 @@
   (owner, 2026-11-23).** Measured with `wc -c AGENTS.md`: 29,137 bytes before, 24,088 after. No
   rule was repealed or weakened; each removed sentence is restated in a rule, in the kept
   paragraph, or in the document the pointer names.
+- DE-059 [cited]: **#161's two bugs are fixed (flash-visibility Unit 1, 1.16.0 / vc34): `AabFlashHost`
+  registers between `ON_START` and `ON_STOP`, and Live Debug's overlay status compares
+  `ComponentName`s.** A stopped activity had kept the in-app pill registered, so background
+  flashes vanished until Android destroyed it. On 2026-11-30 `e2e/run.sh --preflight` on the owner's
+  OnePlus 13 (SDK 37) read the release build's entry in the **short** form, which the old string
+  compare missed; the card also reads "Listed but not running" when the service is not bound.
+- DE-060: **`AGENTS.md` stays within 24,000 bytes, Antigravity's per-file load limit (owner,
+  2026-11-30, from https://antigravity.google/docs/rules/), replacing "There is no byte limit".**
+  At 24,088 bytes Neon's copy was cut 186 bytes short, losing the hook paragraph's last sentence;
+  rephrasing brought it to 23,816 with no rule changed. The cap counts bytes after expanding
+  `@[label](path)` includes, which this file has none of. Prose only until a guard lands.

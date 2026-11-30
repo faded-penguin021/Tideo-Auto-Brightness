@@ -43,6 +43,7 @@ import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.runtime.SensorCallback
 import com.tideo.autobrightness.app.runtime.SensorCallbacks
 import com.tideo.autobrightness.app.runtime.SensorDiagnostics
+import com.tideo.autobrightness.app.state.GlobalFlashStatus
 import com.tideo.autobrightness.app.state.LiveDebugUiState
 import com.tideo.autobrightness.app.state.LiveDebugViewModel
 import com.tideo.autobrightness.app.state.NightLightDebug
@@ -171,7 +172,7 @@ fun LiveDebugContent(
 
             DebugLevelSelector(state.debugLevel, onSelectDebug)
 
-            GlobalFlashCard(state.globalToastsEnabled, onEnableGlobalToasts)
+            GlobalFlashCard(state.globalFlash, onEnableGlobalToasts)
 
             // %AAB_PanicSensitivity slider (D-116) — mirrors Tasker Debug scene placement.
             PanicSensitivityCard(
@@ -234,16 +235,22 @@ private fun PanicSensitivityCard(
 }
 
 /**
- * Opt-in system-wide flash overlay (G2R-F50). Foreground-only by default; optional AccessibilityService.
+ * Opt-in system-wide flash overlay (G2R-F50), an optional AccessibilityService.
  */
 @Composable
-private fun GlobalFlashCard(enabled: Boolean, onEnable: () -> Unit) {
+private fun GlobalFlashCard(status: GlobalFlashStatus, onEnable: () -> Unit) {
     DiagnosticCard(
         title = stringResource(R.string.title_global_flash),
         testTag = "global_flash_card",
     ) {
         val statusLabel = stringResource(R.string.livedebug_flash_status)
-        val statusValue = stringResource(if (enabled) R.string.livedebug_flash_enabled else R.string.livedebug_flash_off)
+        val statusValue = stringResource(
+            when (status) {
+                GlobalFlashStatus.ON -> R.string.livedebug_flash_enabled
+                GlobalFlashStatus.LISTED_NOT_RUNNING -> R.string.livedebug_flash_listed_not_running
+                GlobalFlashStatus.OFF -> R.string.livedebug_flash_off
+            },
+        )
         DiagnosticLine("global_flash_status") {
             append("$statusLabel: ")
             goldValue(statusValue)
@@ -256,7 +263,7 @@ private fun GlobalFlashCard(enabled: Boolean, onEnable: () -> Unit) {
             onClick = onEnable,
             modifier = Modifier.fillMaxWidth().testTag("global_flash_enable"),
         ) {
-            Text(stringResource(if (enabled) R.string.livedebug_flash_open_settings else R.string.livedebug_flash_enable_settings))
+            Text(stringResource(if (status != GlobalFlashStatus.OFF) R.string.livedebug_flash_open_settings else R.string.livedebug_flash_enable_settings))
         }
     }
 }

@@ -66,6 +66,17 @@ def language_problem(app: list[str], system: list[str]) -> str | None:
             "text, so set Tideo's language to English (Misc → Language) before running")
 
 
+def a11y_entry_form(setting: str | None, pkg: str) -> str:
+    """How `secure/enabled_accessibility_services` lists `pkg`'s service: "long" (full class
+    name), "short" (class relative to the package, `.app.runtime…`) or "absent" (#161 Finding 2).
+    Only the verdict leaves this function: the setting names other apps' services."""
+    for entry in (setting or "").split(":"):
+        p, sep, cls = entry.strip().partition("/")
+        if sep and p == pkg and cls:
+            return "short" if cls.startswith(".") else "long"
+    return "absent"
+
+
 # ── the check ───────────────────────────────────────────────────────────────────────────────
 
 
@@ -135,6 +146,9 @@ def check(s: device.Session, store: Path, confirmed: frozenset[str]) -> Report:
     rep.note(f"tideo      grant {grant}, context state {contexts}, curve points {len(points)}, "
              f"automation {prefs['control_prefs/external_control_enabled']}, force-dark "
              f"{prefs['control_prefs/force_dark_enabled']}")
+    a11y = state.read_setting(s, "secure", "enabled_accessibility_services")
+    rep.note(f"a11y       Tideo's entry: debug {a11y_entry_form(a11y, DEBUG_PKG)}, release "
+             f"{a11y_entry_form(a11y, RELEASE_PKG)}")
     if absent:
         rep.note("absent     " + ", ".join(f"{ns}/{k}" for ns, k in sorted(absent)))
     if enabled != running:

@@ -2,6 +2,8 @@ package com.tideo.autobrightness.app.runtime
 
 import android.content.Context
 import android.widget.Toast
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 // Process-wide flash channel (S12.7e): cancel-previous + system-wide presenter (G2R-F50/F51/F52).
 object AabFlash {
@@ -17,6 +19,9 @@ object AabFlash {
     // F88: foreground in-app tap-to-dismiss surface (AabFlashHost); lower priority than overlay.
     @Volatile private var foregroundPresenter: Presenter? = null
     private var lastToast: Toast? = null
+    private val boundState = MutableStateFlow(false)
+
+    val bound: StateFlow<Boolean> = boundState
 
     /**
      * Register (or clear, with `null`) the global presenter. Called by [AabToastAccessibilityService]
@@ -25,11 +30,12 @@ object AabFlash {
     fun register(presenter: Presenter?) {
         cancel()
         this.presenter = presenter
+        boundState.value = presenter != null
     }
 
     /**
      * Register (or clear) the foreground in-app presenter ([AabFlashHost]); lower priority than the
-     * global overlay. Cleared when the host leaves composition (app backgrounded). (F88)
+     * global overlay. Cleared when the host's activity stops (app not on screen). (F88)
      */
     fun registerForeground(presenter: Presenter?) {
         if (presenter == null) foregroundPresenter?.hide()

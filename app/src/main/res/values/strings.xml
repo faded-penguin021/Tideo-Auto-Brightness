@@ -552,7 +552,8 @@
     <string name="debug_last_sample">Last sample</string>
     <string name="livedebug_flash_status">Status</string>
     <string name="livedebug_flash_enabled">Enabled</string>
-    <string name="livedebug_flash_off">Off (foreground only)</string>
+    <string name="livedebug_flash_off">Off</string>
+    <string name="livedebug_flash_listed_not_running">Listed but not running</string>
     <string name="livedebug_flash_open_settings">Open Accessibility settings</string>
     <string name="livedebug_flash_enable_settings">Enable in Accessibility settings</string>
     <string name="livedebug_current">Debug: %1$s</string>
