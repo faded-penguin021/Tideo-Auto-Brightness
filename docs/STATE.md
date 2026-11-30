@@ -102,6 +102,17 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
    waits for the flash plan anyway. Settles it: the owner reports 71–74 passed, or names the step
    that failed; record either as a Changelog line.
 
+4. **[2026-11-30] Waiting on #165's reporter: is this DE-019's device?** On a Fairphone 6
+   (Android 16), 1.15.3 sends brightness to 0 whatever the curve says, even after a reinstall on
+   defaults. 1.15.3 is the release that fixed the setting at 0–255 (DE-023), so a device whose app
+   reads 0–4095 would do exactly this. The owner asked the reporter for Live Debug → Brightness
+   Writes → `Settings API max` on 1.15.2, which still read the device config. If it is 4095,
+   apply DE-019's fix, a scale choice that defaults to 255 and offers the config's number where it
+   is not 255, as its own unit, in a row that amends DE-018's D1 to (a) plus (b). If it is 255,
+   the cause is elsewhere: reopen the diagnosis. Settles it: `gh issue view 165 --json comments
+   --jq '.comments[-1].author.login'` prints the reporter's login, not the owner's, and the reply
+   gives the number.
+
 ## Decided non-items
 
 Binding owner declines live in `docs/rebuild/DECIDED_NON_ITEMS.md` (moved there by the owner's
