@@ -55,8 +55,8 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
   `changelogs/34.txt` and does not bump. The train's one PR waits until this plan is done (owner,
   2026-11-21).
   [x] 0 plan · [x] 1 predictable background flashes, a truthful status and bump · [x] 2 the
-  three-state setting · [x] 3 §19 steps and e2e scenarios · [x] 4 phone run (step 66: Owner
-  queue) · [ ] 5 close-out.
+  three-state setting · [x] 3 §19 steps and e2e scenarios · [x] 4 phone run (step 66 by the
+  owner) · [ ] 5 close-out.
 
 ## Owner queue
 
@@ -114,12 +114,6 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
    --jq '.comments[-1].author.login'` prints the reporter's login, not the owner's, and the reply
    gives the number.
 
-5. **[2026-11-30] Walk `DEVICE_TEST_SCRIPT.md` §19 step 66 on the phone when you have the
-   patience.** It needs an hour of idle and real context switches in another app, so it is yours
-   by hand; the other §19 steps passed on 1.16.0-debug vc34 (DE-064). It worked if step 66's
-   **Expected** holds. The flash plan's close-out (Unit 5) waits on it. Settles it: the owner
-   reports 66 passed or how it failed; record either as a Changelog line.
-
 ## Decided non-items
 
 Binding owner declines live in `docs/rebuild/DECIDED_NON_ITEMS.md` (moved there by the owner's
@@ -129,6 +123,11 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 ## Changelog
 
 Newest first; ledger rows are the durable detail.
+
+- 2026-12-01 — **`DEVICE_TEST_SCRIPT.md` §19 step 66 passed by hand (owner, #161): Flashes on
+  Off (outside Tideo), the phone idle overnight, then opening the camera fired a context rule to
+  Outdoors; brightness changed visibly and no toast showed. The context-load flash ignores the Log
+  level, so this exercised the reported path (Owner-queue item 5 closed; Unit 5 is unblocked).**
 
 - 2026-11-30 — **Flash visibility Unit 4 (#161, DE-064): every `s19_` row passes or skips by rule
   on 1.16.0-debug vc34, and the owner passed steps 62–65 by hand; step 66 is queued. While the
