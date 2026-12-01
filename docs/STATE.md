@@ -126,8 +126,9 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-01 — **`DEVICE_TEST_SCRIPT.md` §19 step 66 passed by hand (owner, #161): Flashes on
   Off (outside Tideo), the phone idle overnight, then opening the camera fired a context rule to
-  Outdoors; brightness changed visibly and no toast showed. The context-load flash ignores the Log
-  level, so this exercised the reported path (Owner-queue item 5 closed; Unit 5 is unblocked).**
+  Outdoors; brightness changed visibly and no toast showed. With Flashes on On, the same camera
+  switch showed the toast, so the silence was the setting's. The context-load flash ignores the
+  Log level (Owner-queue item 5 closed; Unit 5 is unblocked).**
 
 - 2026-11-30 — **Flash visibility Unit 4 (#161, DE-064): every `s19_` row passes or skips by rule
   on 1.16.0-debug vc34, and the owner passed steps 62–65 by hand; step 66 is queued. While the
