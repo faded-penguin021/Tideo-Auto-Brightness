@@ -70,20 +70,13 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (106 on 2026-12-02).
 
-2. **[2026-11-22] Run the light-refactor follow-up checks on the phone.** Install this train's
-   debug APK (`./gradlew :app:assembleDebug`, then `e2e/run.sh --install`) and walk
-   `docs/rebuild/DEVICE_TEST_SCRIPT.md` §21, steps 71–74, on the OnePlus 13. It worked if each
-   step's **Expected** holds. Two cases a phone cannot stage have only unit tests as evidence
-   (DE-052, DE-054, DE-055). Settles it: the owner reports 71–74 passed, or names the step that
-   failed; record either as a Changelog line.
-
-3. **[2026-12-02] Wait for #165's reporter to try the Brightness scale switch.** The owner sent
+2. **[2026-12-02] Wait for #165's reporter to try the Brightness scale switch.** The owner sent
    the Fairphone 6 reporter a release-signed test build on 2026-12-02, so Play Protect need not be
    disabled. They open Live Debug → Brightness scale, pick "0–4095", and check that brightness
    follows the light instead of staying near 0. If it does not, reopen the diagnosis (DE-065).
    Settles it: the reporter's reply, read with `gh issue view 165 --comments`.
 
-4. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
+3. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
    `softprops/action-gh-release` to v3.0.4, which only `release.yml` uses, and that workflow runs
    only on a release tag, so no PR check exercised it (RUNBOOK §8 step 5). It worked if that
    release's GitHub Release is published with the APK attached. Settles it: `gh run list
@@ -100,6 +93,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-02 — **`DEVICE_TEST_SCRIPT.md` §21 steps 71–74 passed on the owner's OnePlus 13,
+  reported 2026-12-02 for a run some time earlier (DE-052…DE-055); the refused-write and
+  pre-1.14.0 profile cases rest on unit tests alone.**
 - 2026-12-02 — **`shellcheck -x` (0.9) is clean on every repo-local `scripts/` shell script —
   `guards/*.sh`, `tests/local-guards.sh`, `session-facts.sh`, `verify.sh`, `bootstrap.sh`,
   `setup-android-sdk.sh`, `warm-gradle.sh`. Its 43 findings held no bug: each carries a disable
