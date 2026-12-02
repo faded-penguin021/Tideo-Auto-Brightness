@@ -135,8 +135,8 @@ Recorded rather than fixed, mostly from the final safety and vacuity review (S9)
 - **What a PASS does not prove:**
   - s19_62–64 reach only the toast branch: while uiautomator2 drives the UI, Android keeps
     Tideo's accessibility service unbound, so the overlay branch and s19_65's "Enabled" are the
-    owner's by eye (DE-064). The toast record matched on the owner's phone in the flash plan's
-    Unit 4. Step 62's destroyed-activity half is manual.
+    owner's by eye, and the toast record matched on the owner's phone (DE-064). Step 62's
+    destroyed-activity half is manual.
   - s00_tier reads one tier, and s06_16 needs a revoked start to see the BASIC→ELEVATED change.
   - s01_4, s02_8, s13_43's PAUSE/RESUME: lifecycle and presentation, not whether brightness is
     still being controlled.

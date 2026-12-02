@@ -161,9 +161,9 @@ def paused_in_dump(dump: str, package: str) -> bool:
 
 # `dumpsys window windows`: each window's block opens with `Window #n Window{hash uN title}:`,
 # with an ` EXITING` suffix inside the braces while it animates away; WindowState.dump prints
-# `package=` and the LayoutParams' `ty=` in the block. Both shapes are AOSP's, unconfirmed on
-# the owner's phone until the flash plan's Unit 4 run, so the presence readers accept the
-# variants an OEM might print: a miss would let an absence check pass vacuously.
+# `package=` and the LayoutParams' `ty=` in the block. This shape is AOSP's, unconfirmed on the
+# owner's phone because the harness keeps the overlay unbound (DE-064), so the presence readers
+# accept the variants an OEM might print: a miss would let an absence check pass vacuously.
 _WINDOW = re.compile(r"(?m)^( *)Window #\d+ (Window\{[^\n]*\}):[ \t]*$")
 _OVERLAY_TYPE = re.compile(r"\bty=(?:(?:TYPE_)?ACCESSIBILITY_OVERLAY|2032)\b")
 # NotificationManagerService lists each queued toast under `Toast Queue:` as
@@ -202,9 +202,9 @@ def overlay_in_dump(dump: str, package: str) -> bool:
 
 
 def toast_in_dump(dump: str, package: str) -> bool:
-    """Whether a toast attributed to `package` is queued, from `dumpsys notification`. Partial:
-    a text toast is drawn by SystemUI since Android 11, and this record's shape on the owner's
-    phone waits for the flash plan's Unit 4 sample (FLASH_VISIBILITY_TOGGLE.md)."""
+    """Whether a toast attributed to `package` is queued, from `dumpsys notification`. A text
+    toast is drawn by SystemUI since Android 11; this record's shape matched the owner's phone
+    (DE-064)."""
     dump = dump.replace("\r", "")
     m = re.search(r"(?m)^( *)Toast Queue:.*$", dump)
     return bool(m) and package in _TOAST.findall(_block(dump[m.end():], len(m.group(1))))

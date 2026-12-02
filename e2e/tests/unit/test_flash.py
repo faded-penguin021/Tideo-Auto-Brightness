@@ -1,5 +1,5 @@
 """§19 flash visibility (#161): the overlay and toast parsers, the flash store's gates and its
-UI restorer. Both dump shapes are AOSP's until the flash plan's Unit 4 sample replaces them."""
+UI restorer. The toast shape matched the owner's phone (DE-064); the overlay's is still AOSP's."""
 
 from __future__ import annotations
 

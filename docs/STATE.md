@@ -43,11 +43,6 @@ Every unit below runs on the owner's go-ahead.
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision.
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–10, none started, named in the plan.
-- **Flash visibility (#161)** — `docs/plans/FLASH_VISIBILITY_TOGGLE.md` (DE-040, DE-041). Unit 1
-  made the train's one bump, 1.16.0 / vc34 (DE-043, DE-059). The train's one PR waits until this
-  plan is done (owner, 2026-11-21).
-  [x] 0 plan · [x] 1 background flashes and bump · [x] 2 three-state setting · [x] 3 §19 steps
-  and e2e scenarios · [x] 4 phone run · [ ] 5 close-out.
 
 ## Owner queue
 
@@ -93,6 +88,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-02 — **Flash visibility (#161) closed out: its plan is deleted, its facts are in
+  DE-040, DE-041, DE-059 and DE-062…DE-064 and `parity_gaps.md`; the e2e comments that waited on
+  its Unit 4 sample now cite DE-064. The owner closes #161.**
 - 2026-12-02 — **`DEVICE_TEST_SCRIPT.md` §21 steps 71–74 passed on the owner's OnePlus 13,
   reported 2026-12-02 for a run some time earlier (DE-052…DE-055); the refused-write and
   pre-1.14.0 profile cases rest on unit tests alone.**
