@@ -7,6 +7,7 @@
 #
 # Every case builds a throwaway tree and runs the real guard against it. The point is the
 # NEGATIVE cases: a guard that only passes on a clean tree is indistinguishable from `exit 0`.
+# shellcheck disable=SC2016 # fixture text is literal: Markdown backticks, Android %1$d placeholders
 set -uo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -35,6 +36,7 @@ run_guard() { # <sandbox-subdir> <guard-name>
 }
 
 expect_pass() { # <label>
+	# shellcheck disable=SC2015 # ok only increments a counter, so it never returns non-zero
 	[ "$RC" = 0 ] && ok || bad "$1 — expected pass, got rc=$RC: $OUT"
 }
 expect_rc() { # <label> <exact rc> [substring the output must contain]
@@ -1277,7 +1279,7 @@ cp "$ROOT/scripts/guards/python-edit.sh" "$pe_fallback_root/scripts/guards/pytho
 pe_fallback_marker="/tmp/amh-python-edit-advisory-${UID:-unknown}-$(printf '%s' "${pe_fallback_root//\//_}" | tr ' ' '_')"
 rm -f "$pe_fallback_marker"
 pe_edit_cmd="python3 -c \"open('a.kt','w').write('x')\""
-OUT=$(PYTHON_EDIT_ADVISORY_STATE= bash "$pe_fallback_root/scripts/guards/python-edit.sh" --command "$pe_edit_cmd" 2>&1)
+OUT=$(PYTHON_EDIT_ADVISORY_STATE='' bash "$pe_fallback_root/scripts/guards/python-edit.sh" --command "$pe_edit_cmd" 2>&1)
 RC=$?
 expect_fail "an EMPTY state override falls back to the real marker instead of disarming" "stopping this ONCE"
 if [ -e "$pe_fallback_marker" ]; then
@@ -1285,7 +1287,7 @@ if [ -e "$pe_fallback_marker" ]; then
 else
 	bad "the empty-override fallback did not create its marker — the advisory is not armed, it is off"
 fi
-OUT=$(PYTHON_EDIT_ADVISORY_STATE= bash "$pe_fallback_root/scripts/guards/python-edit.sh" --command "$pe_edit_cmd" 2>&1)
+OUT=$(PYTHON_EDIT_ADVISORY_STATE='' bash "$pe_fallback_root/scripts/guards/python-edit.sh" --command "$pe_edit_cmd" 2>&1)
 RC=$?
 expect_pass "the fallback marker is then honoured on the next invocation"
 rm -f "$pe_fallback_marker"

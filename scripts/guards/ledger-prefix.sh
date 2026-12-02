@@ -79,6 +79,7 @@ for f in "$LEDGER_DIR/$LEDGER_BASENAME.md" "$LEDGER_DIR/${LEDGER_BASENAME}"_*.md
 	# guard catches a TOTAL parse failure via unresolved citations; a partial one, in a volume
 	# nothing currently cites, is only visible here.
 	if [ "$rows" = 0 ]; then
+		# shellcheck disable=SC2016 # the backticks are literal Markdown
 		printf '%s yielded 0 parseable rows — this guard checked NOTHING for that volume. A row header must read `- D-NNN[ [cited]]: …`; anything else (a bold opener, say) is invisible to every ledger parser in the tree.\n' "$f" >&2
 		fails=$((fails + 1))
 	fi

@@ -67,6 +67,7 @@ while IFS= read -r -d '' f; do
 	# cmp's stderr carries the truncation verdict (`EOF on -`) while stdout carries the
 	# difference verdict. Discarding stderr makes a filter that stopped mid-stream
 	# indistinguishable from a clean blob.
+	# shellcheck disable=SC2094 # both ends only read $tmpblob
 	pos=$(bash scripts/redact.sh <"$tmpblob" 2>/dev/null | cmp - "$tmpblob" 2>"$cmperr")
 	if [ -s "$cmperr" ]; then
 		printf 'scripts/redact.sh did not filter all of staged %s (%s) — a truncated stream reads as clean\n' \

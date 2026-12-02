@@ -83,15 +83,7 @@ Every unit below runs on the owner's go-ahead.
    follows the light instead of staying near 0. If it does not, reopen the diagnosis (DE-065).
    Settles it: the reporter's reply, read with `gh issue view 165 --comments`.
 
-4. **[2026-12-02] Shellcheck the repo-local scripts and act only on what is necessary.** Nothing
-   here runs shellcheck — not the ladder, `scripts/verify.sh` or CI — though the owner's
-   edit-time hook claims the ladder fails on its findings. Fix a real bug, mark a deliberate case
-   with `# shellcheck disable=SCxxxx # <reason>`, leave the rest; guard edits are rule changes,
-   and shipped scripts are upstream's (rule 27). Settles it: `for f in scripts/guards/*.sh
-   scripts/tests/local-guards.sh scripts/session-facts.sh; do shellcheck -x "$f"; done` shows only
-   findings a Changelog line says are kept.
-
-5. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
+4. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
    `softprops/action-gh-release` to v3.0.4, which only `release.yml` uses, and that workflow runs
    only on a release tag, so no PR check exercised it (RUNBOOK §8 step 5). It worked if that
    release's GitHub Release is published with the APK attached. Settles it: `gh run list
@@ -108,6 +100,11 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-02 — **`shellcheck -x` (0.9) is clean on every repo-local `scripts/` shell script —
+  `guards/*.sh`, `tests/local-guards.sh`, `session-facts.sh`, `verify.sh`, `bootstrap.sh`,
+  `setup-android-sdk.sh`, `warm-gradle.sh`. Its 43 findings held no bug: each carries a disable
+  with its reason (file-wide for literal backticks in `comment-budget.sh` and `local-guards.sh`),
+  and two empty env prefixes are spelled `''`. No in-repo caller runs shellcheck.**
 - 2026-12-02 — **`scripts/guards/redaction-wiring.sh` checks both adapters still wire the
   output-redaction hook (owner, DE-068). #143's body now lists all 106 untranslated strings.**
 - 2026-12-02 — **RUNBOOK §8's verdict on a Dependabot PR now says when to merge (owner, DE-067).**

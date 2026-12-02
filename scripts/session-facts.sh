@@ -45,6 +45,7 @@ else
 fi
 
 if [ "$probe_failed" = 2 ]; then
+	# shellcheck disable=SC2016 # the backticks are literal Markdown
 	say '· ⚠ no `timeout` available, so the tag probe was SKIPPED — release status UNKNOWN.'
 	say '    Settle it with: git ls-remote --tags --refs origin "refs/tags/v*"'
 elif [ "$probe_failed" = 1 ]; then
