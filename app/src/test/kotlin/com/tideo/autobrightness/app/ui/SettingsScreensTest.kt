@@ -66,6 +66,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** S12.5b: parameter screens with validator errors, preview/apply, and bounded sliders. */
@@ -1108,6 +1110,54 @@ class SettingsScreensTest {
             val button = compose.onNodeWithTag("global_flash_enable").performScrollTo()
             if (state == FlashVisibility.EVERYWHERE) button.assertIsEnabled() else button.assertIsNotEnabled()
         }
+    }
+
+    @Test
+    fun liveDebug_brightnessScaleCard_offersTheDeviceScale_withAWhoIsItForNote_DE065() {
+        var useDevice by mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme {
+                LiveDebugContent(
+                    state = LiveDebugUiState(scaleOfferedMaximum = 4095, useDeviceScale = useDevice),
+                    onSelectDebug = {}, onBack = {},
+                    onSetUseDeviceScale = { useDevice = it },
+                )
+            }
+        }
+        compose.onNodeWithTag("brightness_scale_info").performScrollTo()
+            .assertTextContains("Most phones should leave this on 0–255", substring = true)
+        compose.onNodeWithTag("brightness_scale_standard").assertIsSelected()
+        compose.onNodeWithTag("brightness_scale_device").performScrollTo()
+            .assertTextContains("0–4095", substring = true).performClick()
+        assertTrue(useDevice)
+        compose.onNodeWithTag("brightness_scale_device").assertIsSelected()
+        compose.onNodeWithTag("brightness_scale_standard").performScrollTo().performClick()
+        assertFalse(useDevice)
+    }
+
+    @Test
+    fun liveDebug_brightnessScaleCard_cannotSwitchWhileDisplayCalibrationRuns_DE066() {
+        var picked: Boolean? = null
+        compose.setContent {
+            MaterialTheme {
+                LiveDebugContent(
+                    state = LiveDebugUiState(scaleOfferedMaximum = 4095, calibrating = true),
+                    onSelectDebug = {}, onBack = {},
+                    onSetUseDeviceScale = { picked = it },
+                )
+            }
+        }
+        compose.onNodeWithTag("brightness_scale_device").performScrollTo().assertIsNotEnabled().performClick()
+        compose.onNodeWithTag("brightness_scale_standard").assertIsNotEnabled()
+        assertNull(picked)
+    }
+
+    @Test
+    fun liveDebug_brightnessScaleCard_isAbsentWhereNoWiderScaleIsReported_DE065() {
+        compose.setContent {
+            MaterialTheme { LiveDebugContent(state = LiveDebugUiState(), onSelectDebug = {}, onBack = {}) }
+        }
+        compose.onNodeWithTag("brightness_scale_card").assertDoesNotExist()
     }
 
     @Test

@@ -1,5 +1,58 @@
 {
   "features": {
+    "brightness-scale": {
+      "declared": [
+        {
+          "anchor": "BrightnessScalePrefs",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/BrightnessScalePrefs.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs"
+        },
+        {
+          "anchor": "AndroidScreenBrightnessController",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessController.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.brightness.AndroidScreenBrightnessController"
+        }
+      ],
+      "derived": {
+        "consumers": [
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AndroidScreenBrightnessController",
+              "BrightnessScalePrefs"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/AppModule.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "BrightnessScalePrefs"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/LiveDebugViewModel.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "BrightnessScalePrefs"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessController.kt"
+          }
+        ],
+        "owners": [
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/BrightnessScalePrefs.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessController.kt"
+        ],
+        "tests": [
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/brightness/BrightnessScalePrefsTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessControllerTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/observe/BrightnessObserverTest.kt"
+        ]
+      }
+    },
     "circadian": {
       "declared": [
         {

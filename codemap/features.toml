@@ -37,3 +37,7 @@ keywords = ["shizuku", "privilege", "privileged"]
 anchors = ["AabFlash", "AabFlashHost", "AabToastAccessibilityService", "ToastDebugSink",
            "FlashPrefsStore", "FlashVisibility", "Toaster"]
 keywords = ["flash", "toast"]
+
+[brightness-scale]
+anchors = ["BrightnessScalePrefs", "AndroidScreenBrightnessController"]
+keywords = ["scale"]

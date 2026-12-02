@@ -264,6 +264,7 @@
   deletes one point per tap, so a HyperOS user's points about a sixteenth too low feed the curve
   wizard and the chart's overlay until new overrides or taps remove them, and the unit carries no
   migration or marker.
+  Amended by DE-065.
 - DE-019: **If a device is shown to read the app-facing `SCREEN_BRIGHTNESS` on 0–4095, as its
   `config_screenBrightnessSettingMaximum` says, the fix is the HyperOS scale plan's D1 (b), a
   scale choice shaped as below; the owner asked for this row (2026-11-01) so that report needs no
@@ -317,6 +318,7 @@
   writes and reads clamp to 0–255 and Live Debug's `Settings API max` reads 255 everywhere. A
   device whose config said 255 gets the same writes; DE-019 holds the fix for a device shown to read
   a wider scale.
+  Amended by DE-065.
 - DE-024: **The owner trimmed the HyperOS scale plan's Unit 2 to the reporter's days-of-use report
   and one slider check (2026-11-02), since the reporter's evidence already covers the rest.** On
   the F4, Unit 1's build (DE-023) writes and reads as the reporter's fork build did: with a
@@ -675,3 +677,16 @@
   "Listed but not running", now skips there (rerun: 1 skip), and the owner saw Enabled about 2 s
   after the harness let go. The owner walked steps 62–65 by hand on this build, overlay included;
   step 66 is deferred to them.
+- DE-065 [cited]: **DE-019's scale choice shipped in 1.16.0, amending DE-018's D1 to (a) plus (b),
+  on #165's Fairphone 6, whose 1.15.2 Live Debug read `Settings API max` 4095 (owner, 2026-12-02).**
+  The owner applied it without DE-019's `dumpsys` proof, judging the reporter's 1.15.3 symptom
+  enough. Live Debug → Brightness scale shows only where `config_screenBrightnessSettingMaximum`
+  is not 255, defaults to 0–255, and switching back restores 1.15.2's rounding; the choice lives in
+  the `brightness_scale` SharedPreferences, read on every write, so no profile, export or backup
+  carries it. A switch reapplies; calibration and override points are left as they are.
+- DE-066 [cited]: **DE-065 follow-up: `BrightnessScalePrefs` carries the pointer `// DE-065:` as its first
+  line, and `comment-budget.sh` raises `RAISED_platform` from 8 to 9 for it, so platform's budget is
+  339 (owner, 2026-12-02).** The pointer is load-bearing: it keeps the choice out of DataStore
+  and backups, since restoring it onto another phone would reopen #157. Neon's rule review passed
+  the raise. Its glue review found a switch mid-calibration could store a mixed-scale curve, so the
+  card is disabled while one runs; the races with a second tap or an animation frame are left.

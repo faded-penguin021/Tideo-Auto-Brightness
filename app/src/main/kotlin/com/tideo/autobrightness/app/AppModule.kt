@@ -42,6 +42,7 @@ import com.tideo.autobrightness.domain.circadian.NightLightTemperatureRamp
 import com.tideo.autobrightness.domain.wizard.OverridePoint
 import com.tideo.autobrightness.platform.brightness.AndroidScreenBrightnessController
 import com.tideo.autobrightness.platform.brightness.AndroidSecureDimmingController
+import com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs
 import com.tideo.autobrightness.platform.brightness.DumpsysDisplayBrightnessReader
 import com.tideo.autobrightness.platform.context.AndroidLocationReader
 import com.tideo.autobrightness.platform.context.GeoIpLocationClient
@@ -83,7 +84,7 @@ class AppModule(context: Context) {
     )
 
     fun createRuntime(scope: CoroutineScope): RuntimeGraph {
-        val brightness = AndroidScreenBrightnessController(appContext)
+        val brightness = AndroidScreenBrightnessController(appContext, BrightnessScalePrefs(appContext)::settingsApiMax)
         val debugSink: DebugSink = ToastDebugSink(appContext)
         val handoffFlash = ToastHandoffSink(appContext)
         val displayReader = DumpsysDisplayBrightnessReader(appContext)

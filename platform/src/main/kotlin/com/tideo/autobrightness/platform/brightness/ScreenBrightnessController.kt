@@ -18,7 +18,7 @@ data class BrightnessWriteResult(
 )
 
 // Tasker: task696/698 write Settings.System.SCREEN_BRIGHTNESS; task554 reads it back.
-// Domain 0–255 (Tasker parity), and the setting is 0–255 on every device, whatever its config (DE-023).
+// Domain 0–255 (Tasker parity); the setting is 0–255 unless the user picks the device's config scale (DE-023, DE-065).
 interface ScreenBrightnessController {
     fun read(): Int
     fun write(level: Int): BrightnessWriteResult
@@ -35,6 +35,7 @@ interface ScreenBrightnessController {
 
 class AndroidScreenBrightnessController(
     private val context: Context,
+    private val settingsApiMax: () -> Int = { BrightnessScalePrefs.STANDARD_MAX },
     // Test seam (DC-002): Robolectric stores what it is given; normalization/refusal/read-back failure need one.
     private val rawWrite: ((Int) -> Boolean)? = null,
     private val rawRead: (() -> Int?)? = null,
@@ -69,9 +70,15 @@ class AndroidScreenBrightnessController(
     @Volatile
     private var selfWriteInProgress: Boolean = false
 
-    private fun toDevice(domainLevel: Int): Int = domainLevel.coerceIn(0, SETTINGS_API_MAX)
+    private fun toDevice(domainLevel: Int, max: Int): Int {
+        val clamped = domainLevel.coerceIn(0, 255)
+        return if (max == 255) clamped else Math.round(clamped / 255.0 * max).toInt()
+    }
 
-    private fun toDomain(deviceLevel: Int): Int = deviceLevel.coerceIn(0, SETTINGS_API_MAX)
+    private fun toDomain(deviceLevel: Int, max: Int): Int {
+        val clamped = deviceLevel.coerceIn(0, max)
+        return if (max == 255) clamped else Math.round(clamped.toDouble() / max * 255.0).toInt()
+    }
 
     private fun writeRaw(raw: Int): Boolean =
         rawWrite?.invoke(raw) ?: Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS, raw)
@@ -85,14 +92,15 @@ class AndroidScreenBrightnessController(
 
     override fun read(): Int {
         val raw = Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS, 128)
-        return toDomain(raw)
+        return toDomain(raw, settingsApiMax())
     }
 
     // DC-002: @Synchronized so the marker pair and the flag cannot interleave. Uncontended today.
     @Synchronized
     override fun write(level: Int): BrightnessWriteResult {
+        val max = settingsApiMax()
         val requestedDomain = level.coerceIn(0, 255)
-        val requestedSettingValue = toDevice(level)
+        val requestedSettingValue = toDevice(level, max)
         val previous = lastSelfWriteDevice
         val previousRequested = lastRequestedDevice
         // DC-002: arm BEFORE putInt — the echo can be dispatched before the marker would exist.
@@ -101,11 +109,11 @@ class AndroidScreenBrightnessController(
         lastRequestedDevice = requestedSettingValue
         var keepMarker = false
         try {
-            if (!writeRaw(requestedSettingValue)) return unlanded(requestedDomain, requestedSettingValue, WriteStatus.REFUSED)
+            if (!writeRaw(requestedSettingValue)) return unlanded(requestedDomain, requestedSettingValue, max, WriteStatus.REFUSED)
             val readBackSettingValue = readRawOrNull() ?: run {
                 // DC-002: keep the requested raw — it is the likeliest thing on screen.
                 keepMarker = true
-                return unlanded(requestedDomain, requestedSettingValue, WriteStatus.WRITTEN_UNACKNOWLEDGED)
+                return unlanded(requestedDomain, requestedSettingValue, max, WriteStatus.WRITTEN_UNACKNOWLEDGED)
             }
             lastSelfWriteDevice = readBackSettingValue
             keepMarker = true
@@ -113,12 +121,12 @@ class AndroidScreenBrightnessController(
                 requestedDomain = requestedDomain,
                 requestedSettingValue = requestedSettingValue,
                 readBackSettingValue = readBackSettingValue,
-                acknowledgedDomain = toDomain(readBackSettingValue),
-                settingsApiMax = SETTINGS_API_MAX,
+                acknowledgedDomain = toDomain(readBackSettingValue, max),
+                settingsApiMax = max,
                 status = WriteStatus.ACKNOWLEDGED,
             )
         } catch (_: SecurityException) {
-            return unlanded(requestedDomain, requestedSettingValue, WriteStatus.DENIED)
+            return unlanded(requestedDomain, requestedSettingValue, max, WriteStatus.DENIED)
         } finally {
             if (!keepMarker) {
                 lastSelfWriteDevice = previous
@@ -128,8 +136,8 @@ class AndroidScreenBrightnessController(
         }
     }
 
-    private fun unlanded(requestedDomain: Int, requestedSettingValue: Int, status: WriteStatus) =
-        BrightnessWriteResult(requestedDomain, requestedSettingValue, null, null, SETTINGS_API_MAX, status)
+    private fun unlanded(requestedDomain: Int, requestedSettingValue: Int, max: Int, status: WriteStatus) =
+        BrightnessWriteResult(requestedDomain, requestedSettingValue, null, null, max, status)
 
     override fun forceManualMode(): Boolean =
         runCatching {
@@ -207,7 +215,6 @@ class AndroidScreenBrightnessController(
     }
 
     companion object {
-        internal const val SETTINGS_API_MAX = 255
         internal const val PREFS_NAME = "screen_brightness_controller"
         internal const val KEY_SAVED_MODE = "saved_brightness_mode"
         internal const val KEY_HANDED_OFF = "handed_off"

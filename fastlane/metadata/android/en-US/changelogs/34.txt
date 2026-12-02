@@ -1,7 +1,8 @@
 New:
-- Live Debug → Flashes: show flashes over other apps, only inside Tideo, or never (#161)
+- Live Debug → Flashes: over other apps, only inside Tideo, or never (#161)
+- Live Debug → Brightness scale, for phones reporting 0–4095 (#165)
 Fixes:
 - flashes no longer vanish while Tideo is in the background
-- Live Debug's overlay status no longer reads Off while the service is on, and says when it is listed but not running
-- brightness readouts agree everywhere, labelled "Perceived" or "Hardware (written)", and the dimming readout clears when dimming stops
+- Live Debug's overlay status reads correctly, incl. listed but not running
+- brightness readouts agree, labelled "Perceived" or "Hardware (written)"; the dimming readout clears when dimming stops
 - the Super Dimming chart no longer crashes with a threshold below the minimum

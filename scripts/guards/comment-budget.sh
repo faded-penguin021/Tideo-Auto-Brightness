@@ -107,9 +107,10 @@ MEASURED_platform=314
 # for hand-off unit 5, 2026-10-16; restating comments in that change were deleted instead).
 # DD-077 (hand-off unit 7): app +23, domain +5, platform +8, its Tasker markers, %AAB_ provenance
 # and the rationale its reviews asked for; its restating comments were deleted instead.
+# platform +1: BrightnessScalePrefs' `// DE-065:` pointer (owner, 2026-12-02; DE-066).
 RAISED_app=26
 RAISED_domain=5
-RAISED_platform=8
+RAISED_platform=9
 for _m in app domain platform; do
 	eval "_meas=\$MEASURED_$_m"
 	# Integer ceiling: (x*pct + 99) / 100.

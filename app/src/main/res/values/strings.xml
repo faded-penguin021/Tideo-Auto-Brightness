@@ -574,6 +574,13 @@
     <string name="debug_write_status">Write status</string>
     <string name="debug_write_requested_value">Settings value requested</string>
     <string name="debug_write_settings_api_max">Settings API max</string>
+
+    <!-- Live Debug: brightness scale choice (DE-065), shown only where the phone reports a maximum other than 255. -->
+    <string name="brightness_scale_title">Brightness scale</string>
+    <string name="brightness_scale_info">Only for phones where Tideo\'s brightest setting still looks very dim or stuck near 0. Most phones should leave this on 0–255.</string>
+    <string name="brightness_scale_standard">0–255 (default)</string>
+    <string name="brightness_scale_device">0–%1$d (this phone\'s reported maximum)</string>
+    <string name="brightness_scale_help">This phone says it uses 0–%1$d, but many such phones really use 0–255, so Tideo cannot tell on its own. Switch, then check that brightness follows the light. Applies to this phone only, never saved in profiles. If you calibrated the display range, run it again.</string>
     <string name="debug_override_disposition">Last override</string>
     <string name="debug_override_values">Observed / settled / expected</string>
     <string name="debug_override_write">Write at override</string>

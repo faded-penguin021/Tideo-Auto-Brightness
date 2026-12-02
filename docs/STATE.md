@@ -19,8 +19,8 @@ Harness AMH 17.0.0, scripts and hand-applied seed prose together (DE-042); the l
 
 The tree declares 1.16.0 / vc34; whether that is already tagged, so that the next code unit owes
 a bump, is the session banner's call. Never bump twice in one train. Tideo reads and
-writes the brightness setting as 0–255 on every device, with no config lookup (DE-023, overruling
-DC-026); DE-019 holds the fix if a device is ever shown to read 0–4095. The light-stall findings
+writes the brightness setting as 0–255 by default (DE-023); where the device config's maximum is
+not 255, Live Debug → Brightness scale lets the user pick it, device-local (DE-065). The light-stall findings
 H1/H2 are DD-003/DD-002, no round script is alive (RUNBOOK §6, DB-010), the force-stop
 investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once local input.
 
@@ -72,16 +72,16 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 > fork, options, recommendation (D-167), dated (DA-006); credential leaks and external-content
 > escalations land here too.
 
-1. **[2026-10-04] Get 101 Chinese strings translated; they show in English until then.** Ask on
+1. **[2026-10-04] Get 106 Chinese strings translated; they show in English until then.** Ask on
    #143 for every key the command below lists: #143's 65 (some since replaced by eight
    `calibration_failed_*` messages, and `handoff_calibration_note_failed` reworded, DE-032), ten
    `debug_night_light_*` labels (DE-038), six relabelled brightness readouts (DE-045), two PWM
-   chart strings (DE-046), Live Debug's "Listed but not running" (DE-059), and the Flashes card's
-   eight new strings plus three reworded ones (DE-062). Missing keys fall back to English, so it does not block a release
+   chart strings (DE-046), Live Debug's "Listed but not running" (DE-059), the Flashes card's
+   eight new strings plus three reworded ones (DE-062), and the Brightness scale card's five (DE-065). Missing keys fall back to English, so it does not block a release
    (owner, 2026-10-08). Paste the replies into the file. Settles it: `comm -23 <(grep -v
    'translatable="false"' app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort)
    <(grep -o 'name="[^"]*"' app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints
-   0 (101 on 2026-11-30).
+   0 (106 on 2026-12-02).
 
 2. **[2026-10-13] Decide whether to add a check that the output-redaction hook is still wired.**
    Both adapters run `scripts/redact-tool-output.sh` after every tool call (AMH 15.0.0), but
@@ -103,16 +103,23 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
    waits for the flash plan anyway. Settles it: the owner reports 71–74 passed, or names the step
    that failed; record either as a Changelog line.
 
-4. **[2026-11-30] Waiting on #165's reporter: is this DE-019's device?** On a Fairphone 6
-   (Android 16), 1.15.3 sends brightness to 0 whatever the curve says, even after a reinstall on
-   defaults. 1.15.3 is the release that fixed the setting at 0–255 (DE-023), so a device whose app
-   reads 0–4095 would do exactly this. The owner asked the reporter for Live Debug → Brightness
-   Writes → `Settings API max` on 1.15.2, which still read the device config. If it is 4095,
-   apply DE-019's fix, a scale choice that defaults to 255 and offers the config's number where it
-   is not 255, as its own unit, in a row that amends DE-018's D1 to (a) plus (b). If it is 255,
-   the cause is elsewhere: reopen the diagnosis. Settles it: `gh issue view 165 --json comments
-   --jq '.comments[-1].author.login'` prints the reporter's login, not the owner's, and the reply
-   gives the number.
+4. **[2026-12-02] Have #165's reporter try the Brightness scale switch on a debug build.** Send
+   the Fairphone 6 reporter a `:app:assembleDebug` APK from this branch. On it they open Live
+   Debug → Brightness scale, pick "0–4095", and check that brightness now follows the light
+   instead of staying near 0. The card shows only where the config's maximum is not 255; wherever
+   it shows, 0–255 must stay the default and stay right on phones that need it. It worked if the reporter says brightness tracks the
+   light on 0–4095; if it does not, reopen the diagnosis (DE-065). Settles it: the reporter's
+   reply on #165, read with `gh issue view 165 --comments`.
+
+5. **[2026-12-02] Shellcheck the repo-local scripts and act only on what is necessary.** Nothing
+   here runs shellcheck: not the ladder, `scripts/verify.sh` or CI. Only the owner's edit-time
+   hook does, and it says the ladder fails on its findings, which is untrue here. On 2026-12-02
+   `shellcheck -x` found 20 findings in `scripts/guards/` (15 in `comment-budget.sh`), 21 in
+   `scripts/tests/local-guards.sh` and 1 in `scripts/session-facts.sh`. Fix a real bug, mark a
+   deliberate case with `# shellcheck disable=SCxxxx # <reason>`, leave the rest; guard edits are
+   rule changes. Shipped scripts are upstream's (rule 27). Settles it: `for f in scripts/guards/*.sh
+   scripts/tests/local-guards.sh scripts/session-facts.sh; do shellcheck -x "$f"; done` shows only
+   findings a Changelog line says are kept.
 
 ## Decided non-items
 
@@ -123,6 +130,10 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 ## Changelog
 
 Newest first; ledger rows are the durable detail.
+
+- 2026-12-02 — **Live Debug → Brightness scale (#165, DE-065, DE-066): where the device config's maximum
+  is not 255, the user can switch Tideo from 0–255 to it; device-local, never in a profile, export
+  or backup. DE-018's D1 is now (a) plus (b); the reporter's check is Owner-queue item 4.**
 
 - 2026-12-01 — **`DEVICE_TEST_SCRIPT.md` §19 step 66 passed by hand (owner, #161): Flashes on
   Off (outside Tideo), the phone idle overnight, then opening the camera fired a context rule to

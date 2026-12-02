@@ -16,8 +16,10 @@ import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.runtime.SensorCallbacks
 import com.tideo.autobrightness.app.storage.flashPrefsDataStore
 import com.tideo.autobrightness.app.storage.settingsDataStore
+import com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.Tier
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class LiveDebugUiState(
     val pipeline: PipelineState = PipelineState(),
@@ -43,6 +46,9 @@ data class LiveDebugUiState(
     val globalFlash: GlobalFlashStatus = GlobalFlashStatus.OFF,
     val flashVisibility: FlashVisibility = FlashVisibility.EVERYWHERE,
     val nightLight: NightLightDebug = NightLightDebug(),
+    val scaleOfferedMaximum: Int? = null,
+    val useDeviceScale: Boolean = false,
+    val calibrating: Boolean = false,
 )
 
 data class NightLightDebug(
@@ -85,14 +91,23 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
         globalFlashStatus(setting, service, bound)
     }
     private val flashStore = FlashPrefsStore(app.flashPrefsDataStore)
+    private val scalePrefs = BrightnessScalePrefs(app)
+    private val useDeviceScale = MutableStateFlow(scalePrefs.useDeviceMaximum)
 
     val state: StateFlow<LiveDebugUiState> = combine(
         combine(LiveRuntimeState.pipeline, LiveRuntimeState.sensorCallbacks.state, ::Pair),
         combine(LiveRuntimeState.activeContext, LiveRuntimeState.serviceRunning, ::Pair),
         combine(LiveRuntimeState.nightLightRampKelvin, privilegeManager.tierFlow(), ::Pair),
         settingsFlow,
-        combine(globalToasts, flashStore.visibility, ::Pair),
-    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings, (global, visibility) ->
+        combine(
+            globalToasts,
+            flashStore.visibility,
+            combine(useDeviceScale, LiveRuntimeState.calibrating, ::Pair),
+            ::Triple,
+        ),
+    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings,
+        (global, visibility, scale) ->
+        val (deviceScale, calibrating) = scale
         LiveDebugUiState(
             pipeline = pipeline,
             sensorCallbacks = callbacks,
@@ -112,6 +127,9 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
                 rampKelvin = rampKelvin,
                 elevated = tier >= Tier.ELEVATED,
             ),
+            scaleOfferedMaximum = scalePrefs.offeredMaximum,
+            useDeviceScale = deviceScale,
+            calibrating = calibrating,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveDebugUiState())
 
@@ -140,6 +158,14 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun setFlashVisibility(value: FlashVisibility) {
         viewModelScope.launch { flashStore.setVisibility(value) }
+    }
+
+    fun setUseDeviceScale(value: Boolean) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { scalePrefs.useDeviceMaximum = value }
+            useDeviceScale.value = value
+            if (app.settingsDataStore.data.first().serviceEnabled) AutoBrightnessRuntime.reapply(app)
+        }
     }
 
     fun refreshGlobalToastStatus() {

@@ -13,9 +13,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -104,6 +108,7 @@ fun LiveDebugScreen(navController: NavHostController, vm: LiveDebugViewModel = v
             }
         },
         onSetFlashVisibility = vm::setFlashVisibility,
+        onSetUseDeviceScale = vm::setUseDeviceScale,
         onBack = { navController.popBackStack() },
     )
 }
@@ -118,6 +123,7 @@ fun LiveDebugContent(
     onSetPanicRequiresPlugged: (Boolean) -> Unit = {},
     onEnableGlobalToasts: () -> Unit = {},
     onSetFlashVisibility: (FlashVisibility) -> Unit = {},
+    onSetUseDeviceScale: (Boolean) -> Unit = {},
 ) {
     val p = state.pipeline
     Scaffold(topBar = { AabTopBar(title = stringResource(R.string.title_live_debug), onBack = onBack) }) { padding ->
@@ -166,6 +172,10 @@ fun LiveDebugContent(
 
             // DC-007: requested vs acknowledged vs settingsApiMax, readable without an override firing.
             BrightnessWriteCard(p)
+
+            state.scaleOfferedMaximum?.let {
+                BrightnessScaleCard(it, state.useDeviceScale, !state.calibrating, onSetUseDeviceScale)
+            }
 
             // Performance & Timings — full Tasker parity (G2R-F29).
             DiagnosticCard(stringResource(R.string.debug_performance_title), "debug_performance") {
@@ -318,6 +328,48 @@ private val FLASH_OPTIONS = listOf(
     Triple(FlashVisibility.INSIDE_TIDEO, R.string.flash_visibility_inside, "flash_visibility_inside"),
     Triple(FlashVisibility.OFF, R.string.flash_visibility_off, "flash_visibility_off"),
 )
+
+@Composable
+private fun BrightnessScaleCard(
+    deviceMaximum: Int,
+    useDevice: Boolean,
+    enabled: Boolean,
+    onSelect: (Boolean) -> Unit,
+) {
+    DiagnosticCard(stringResource(R.string.brightness_scale_title), "brightness_scale_card") {
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics(mergeDescendants = true) {}
+                .testTag("brightness_scale_info"),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Icon(Icons.Filled.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.brightness_scale_info), modifier = Modifier.padding(start = 8.dp))
+        }
+        Column(Modifier.selectableGroup()) {
+            listOf(
+                Triple(false, stringResource(R.string.brightness_scale_standard), "brightness_scale_standard"),
+                Triple(true, stringResource(R.string.brightness_scale_device, deviceMaximum), "brightness_scale_device"),
+            ).forEach { (device, label, tag) ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .selectable(selected = useDevice == device, enabled = enabled, role = Role.RadioButton) {
+                            onSelect(device)
+                        }
+                        .testTag(tag),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = useDevice == device, onClick = null, enabled = enabled)
+                    Text(label, modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+        }
+        Text(
+            stringResource(R.string.brightness_scale_help, deviceMaximum),
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+        )
+    }
+}
 
 /** DC-007: identifies a mechanism CLASS — clamp, refusal, mode conflict — never the writer. */
 @Composable
