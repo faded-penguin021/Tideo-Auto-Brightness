@@ -439,8 +439,15 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
 - **Avoid:** SHA→tag reversion; splitting the grouped PR; trusting the marker on any line with
   trailing prose; merging before `build` **and** `fdroid-compat` are green; bumping gradle on a
   cadence; calling a line step 5 names validated because the PR's CI is green.
-- **Acceptance:** full CI green on the PR, and every bumped line step 5 names either matched to a
-  step that ran its SHA in the PR's checks or routed to the Owner queue with its settling check.
+- **Merge timing (DE-067).** The owner merges, so the verdict says *when*: "merge now" or "wait
+  until <event>", with the reason. Weigh whether the session's train edits the PR's files
+  (`git diff origin/main...HEAD -- <its files>`), whether its head merges cleanly into the train
+  (`git merge-tree --write-tree --name-only HEAD <head SHA>`), and which release or event first
+  runs a line step 5 routed to the Owner queue. **Prose only:** nothing checks that the verdict
+  names a time.
+- **Acceptance:** full CI green on the PR, every bumped line step 5 names either matched to a
+  step that ran its SHA in the PR's checks or routed to the Owner queue with its settling check,
+  and a merge-timing verdict given to the owner.
   **Record:** STATE changelog line, with step 5's outcome; a `D-NN` only if the process itself
   changed.
 

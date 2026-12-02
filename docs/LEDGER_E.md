@@ -690,3 +690,7 @@
   and backups, since restoring it onto another phone would reopen #157. Neon's rule review passed
   the raise. Its glue review found a switch mid-calibration could store a mixed-scale curve, so the
   card is disabled while one runs; the races with a second tap or an animation frame are left.
+- DE-067: **RUNBOOK §8's verdict on a Dependabot PR now says when to merge, "merge now" or "wait
+  until <event>", with the reason (owner, 2026-12-02, on PR #166).** A pass/fail verdict left the
+  timing to the owner, who merges. The inputs are train overlap, a test merge into the train and
+  which release or event first runs a pin no PR check covered. Prose only.

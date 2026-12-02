@@ -116,6 +116,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-02 — **RUNBOOK §8's verdict on a Dependabot PR now says when to merge (owner, DE-067).**
 - 2026-12-02 — **Dependabot #166 (four action bumps) checked under RUNBOOK §8: each pin is its
   tag's commit, no comment went stale, and its CI was green at `0a221d2` when seen. `setup-java`
   in the release workflows ran at the same SHA in `build`; `action-gh-release` v3.0.4 is
