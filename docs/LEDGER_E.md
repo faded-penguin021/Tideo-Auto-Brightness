@@ -694,3 +694,8 @@
   until <event>", with the reason (owner, 2026-12-02, on PR #166).** A pass/fail verdict left the
   timing to the owner, who merges. The inputs are train overlap, a test merge into the train and
   which release or event first runs a pin no PR check covered. Prose only.
+- DE-068 [cited]: **`scripts/guards/redaction-wiring.sh` fails unless both adapters declare
+  `redact-tool-output.sh` in one `PostToolUse` entry, under the all-tools matcher, equal key for
+  key to the shipped one (owner, 2026-12-02, Owner-queue triage).** The hook fails open, so a deleted one looked
+  like clean output (DD-066). It is its own guard, not a `doc-facts.sh` anchor, since DA-015's
+  incident-only bar names no drift commit here; it never shows that the host fires the hook.

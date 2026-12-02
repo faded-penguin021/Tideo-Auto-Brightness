@@ -52,7 +52,7 @@ We **gained** three rungs with no local predecessor: `guard_author_identity`,
 the AMH repository now, and a stale local snapshot would read as authoritative to a future
 session while drifting against every upstream release.
 
-## The nine repo-local guards, and why each is not upstream's job
+## The ten repo-local guards, and why each is not upstream's job
 
 - **`fdroid-changelog.sh`** — F-Droid flags a `whatsNew` over 500 **characters**, and it measures
   codepoints, not bytes. `wc -c` rejects a legal note full of em dashes. Only the current
@@ -196,7 +196,19 @@ session while drifting against every upstream release.
   members it drops from the map diff show it), a feature nobody registers is invisible to every
   query and no check asks, and a Kotlin file not yet `git add`ed is outside the scan.
 
-`scripts/tests/local-guards.sh` is their fixture suite — 154 cases, run by `scripts/verify.sh`.
+- **`redaction-wiring.sh`** — both adapters still declare `scripts/redact-tool-output.sh` in
+  exactly one hook entry, under `PostToolUse`, in a group holding only the all-tools matcher (`*`
+  for Claude, `.*` for Codex) and its hooks, and that entry equals the shipped one key for key,
+  so an added `async`, `once` or `if`, a changed timeout or a lost shell pin fails; the Claude file
+  must not set `disableAllHooks` (owner, DE-068). The hook fails open, so a deleted, narrowed or
+  rewired one looks exactly like output that held no credential. Upstream's own `adapter-set.sh`
+  checks this in the AMH repository and ships to no adopter. It reads both files with Python's
+  `json` and `tomllib`, so it needs `python3` 3.11 or later. It cannot see whether the host loads
+  the file or fires the hook, settings outside the tree (`~/.claude`, `settings.local.json`,
+  managed policy, `~/.codex`), or other in-tree keys that could switch hooks off or starve them,
+  such as a Codex `[features]` flag or a Claude `env`.
+
+`scripts/tests/local-guards.sh` is their fixture suite — 170 cases, run by `scripts/verify.sh`.
 Nothing upstream knows these guards exist, so without it their failure paths never execute. Its
 negative cases are the point: each was checked by mutating the guard it covers and confirming
 exactly one case turns red.
@@ -209,7 +221,7 @@ broken guard rather than a mild opinion. The contract is the **ladder's**: a wor
 calling a guard directly still reads any non-zero as failure, which is why nothing here invokes
 `scripts/guards/*.sh` outside `scripts/ladder.sh`.
 
-**Eight of the nine fail closed, deliberately, and `doc-facts.sh` carries the one warn branch.** A codepoint count over F-Droid's hard cap, a
+**Nine of the ten fail closed, deliberately, and `doc-facts.sh` carries the one warn branch.** A codepoint count over F-Droid's hard cap, a
 secret in the index and a misfiled ledger prefix are wrong every time they fire, so the warn tier
 — for a rule with legitimate exceptions nobody has enumerated — does not apply to them.
 `action-pins.sh` joins them on the same test: a tag ref where a SHA belongs, an unlabelled pin and
@@ -217,6 +229,9 @@ two markers on one commit are each wrong every time, and the one judgement call 
 wanted — is this marker the right *tag* — is the question it deliberately does not ask.
 `codemap.sh` joins them too: a stale generated map or an anchor that resolves to nothing is wrong
 every time, and `python3 scripts/codemap.py write` fixes the map in one command.
+`redaction-wiring.sh` joins them as an exact pin of the shipped wiring: a few states it rejects
+would still filter output, but telling them apart needs the host's rules for every key, and a
+deliberate change costs only an edit to the guard.
 `comment-budget.sh` was the one real candidate for the warn tier and was refused it: a budget that
 only warns is a budget the next session spends, and warn fatigue is the documented failure mode
 for exactly this shape of rule. The escape hatch is not a warning, it is the constants in the
@@ -382,8 +397,8 @@ that exist today:
 
 | Adapter | Bootstrap | Command rail | Deny rails | Output redaction | Comment rail | Inline-Python rail |
 |---|---|---|---|---|---|---|
-| `.claude/settings.json` | yes (SessionStart hook, with the remote-flag translation; a second hook runs the repo-local `scripts/session-facts.sh`) | yes (PreToolUse on `Bash\|PowerShell`, stdin payload) | yes | configured, **not observed here** (PostToolUse on every tool → `redact-tool-output.sh`, AMH 15.0.0; fail-open, successful calls only, `redact.sh`'s shapes only, needs `python3`; no local guard checks the wiring is still present) | yes (PostToolUse on `Edit\|Write\|MultiEdit` → `comment-budget.sh --hook`, block cap only) | yes (second PreToolUse hook → `python-edit.sh --hook`, first match only) |
-| `.codex/config.toml` + `.codex/rules/amh.rules` | declared; **not observed to fire** on codex 0.152.1 or 0.153.2 — see below | declared; **not observed to fire** on either version, which would leave `command-guard.sh` an uncalled script for Codex | yes — the `.rules` prefix policy is loaded (`--ignore-rules` exists to skip it); its path vocabulary is narrower than a hook's | declared (`[[hooks.PostToolUse]]` → `redact-tool-output.sh`, which blocks and substitutes rather than rewriting); **not observed to fire**, like its other hooks | **no** — neither a shell hook nor a prefix rule can judge a file an edit tool wrote; `AGENTS.md` rule 12 is the immediate layer | **no** — `AGENTS.md` rule 17 is the only layer standing |
+| `.claude/settings.json` | yes (SessionStart hook, with the remote-flag translation; a second hook runs the repo-local `scripts/session-facts.sh`) | yes (PreToolUse on `Bash\|PowerShell`, stdin payload) | yes | configured, **not observed here** (PostToolUse on every tool → `redact-tool-output.sh`, AMH 15.0.0; fail-open, successful calls only, `redact.sh`'s shapes only, needs `python3`; `scripts/guards/redaction-wiring.sh` checks the declaration is still present, never that it fires) | yes (PostToolUse on `Edit\|Write\|MultiEdit` → `comment-budget.sh --hook`, block cap only) | yes (second PreToolUse hook → `python-edit.sh --hook`, first match only) |
+| `.codex/config.toml` + `.codex/rules/amh.rules` | declared; **not observed to fire** on codex 0.152.1 or 0.153.2 — see below | declared; **not observed to fire** on either version, which would leave `command-guard.sh` an uncalled script for Codex | yes — the `.rules` prefix policy is loaded (`--ignore-rules` exists to skip it); its path vocabulary is narrower than a hook's | declared (`[[hooks.PostToolUse]]` → `redact-tool-output.sh`, which blocks and substitutes rather than rewriting); **not observed to fire**, like its other hooks; `redaction-wiring.sh` checks the declaration is still present | **no** — neither a shell hook nor a prefix rule can judge a file an edit tool wrote; `AGENTS.md` rule 12 is the immediate layer | **no** — `AGENTS.md` rule 17 is the only layer standing |
 
 **On the comment rail specifically.** The ladder guard is the coverage; the hook is only
 *salience*. A rule that lands solely in a ladder run arrives after the narrative is written and

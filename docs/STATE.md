@@ -64,34 +64,26 @@ Every unit below runs on the owner's go-ahead.
 > escalations land here too.
 
 1. **[2026-10-04] Get the untranslated Chinese strings translated; they show in English until
-   then.** Ask on #143 for every key the command below lists, and paste the replies into
+   then.** #143 lists every key the command below lists (body updated 2026-12-02); paste the replies into
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (106 on 2026-12-02).
 
-2. **[2026-10-13] Decide whether to add a check that the output-redaction hook is still wired.**
-   Both adapters run `scripts/redact-tool-output.sh` after every tool call, but nothing notices if
-   that hook is deleted, rewired or loses its bash pin, and a missing hook looks exactly like
-   output with no credential (DD-066). Options: (a) a fact check in `scripts/guards/doc-facts.sh`
-   with a fixture in `scripts/tests/local-guards.sh`, under rule review; (b) leave it prose-only.
-   Recommendation (a), as upstream checks this in its own repository. Settles it: `grep -c
-   redact-tool-output scripts/guards/*.sh` prints a nonzero count, or a Changelog line records (b).
-
-3. **[2026-11-22] Run the light-refactor follow-up checks on the phone.** Install this train's
+2. **[2026-11-22] Run the light-refactor follow-up checks on the phone.** Install this train's
    debug APK (`./gradlew :app:assembleDebug`, then `e2e/run.sh --install`) and walk
    `docs/rebuild/DEVICE_TEST_SCRIPT.md` §21, steps 71–74, on the OnePlus 13. It worked if each
    step's **Expected** holds. Two cases a phone cannot stage have only unit tests as evidence
    (DE-052, DE-054, DE-055). Settles it: the owner reports 71–74 passed, or names the step that
    failed; record either as a Changelog line.
 
-4. **[2026-12-02] Wait for #165's reporter to try the Brightness scale switch.** The owner sent
+3. **[2026-12-02] Wait for #165's reporter to try the Brightness scale switch.** The owner sent
    the Fairphone 6 reporter a release-signed test build on 2026-12-02, so Play Protect need not be
    disabled. They open Live Debug → Brightness scale, pick "0–4095", and check that brightness
    follows the light instead of staying near 0. If it does not, reopen the diagnosis (DE-065).
    Settles it: the reporter's reply, read with `gh issue view 165 --comments`.
 
-5. **[2026-12-02] Shellcheck the repo-local scripts and act only on what is necessary.** Nothing
+4. **[2026-12-02] Shellcheck the repo-local scripts and act only on what is necessary.** Nothing
    here runs shellcheck — not the ladder, `scripts/verify.sh` or CI — though the owner's
    edit-time hook claims the ladder fails on its findings. Fix a real bug, mark a deliberate case
    with `# shellcheck disable=SCxxxx # <reason>`, leave the rest; guard edits are rule changes,
@@ -99,7 +91,7 @@ Every unit below runs on the owner's go-ahead.
    scripts/tests/local-guards.sh scripts/session-facts.sh; do shellcheck -x "$f"; done` shows only
    findings a Changelog line says are kept.
 
-6. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
+5. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
    `softprops/action-gh-release` to v3.0.4, which only `release.yml` uses, and that workflow runs
    only on a release tag, so no PR check exercised it (RUNBOOK §8 step 5). It worked if that
    release's GitHub Release is published with the APK attached. Settles it: `gh run list
@@ -116,11 +108,13 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-02 — **`scripts/guards/redaction-wiring.sh` checks both adapters still wire the
+  output-redaction hook (owner, DE-068). #143's body now lists all 106 untranslated strings.**
 - 2026-12-02 — **RUNBOOK §8's verdict on a Dependabot PR now says when to merge (owner, DE-067).**
 - 2026-12-02 — **Dependabot #166 (four action bumps) checked under RUNBOOK §8: each pin is its
   tag's commit, no comment went stale, and its CI was green at `0a221d2` when seen. `setup-java`
-  in the release workflows ran at the same SHA in `build`; `action-gh-release` v3.0.4 is
-  Owner-queue item 6.**
+  in the release workflows ran at the same SHA in `build`; `action-gh-release` v3.0.4 is the
+  Owner-queue item on the first release after #166.**
 - 2026-12-02 — **Live Debug → Brightness scale (#165, DE-065, DE-066), device-local, never in a
   profile, export or backup; DE-018's D1 is now (a) plus (b).**
 - 2026-11-30..12-01 — **Flash visibility Units 1–4 (#161, DE-059, DE-062…DE-064); §19 steps

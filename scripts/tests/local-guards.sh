@@ -2,7 +2,7 @@
 # Fixture suite for the repo-local ladder guards under scripts/guards/.
 #
 # Yours, not shipped. The AMH's own scripts/test-ladder-guards.sh covers the SHIPPED ladder;
-# nothing upstream knows these guards exist, so without this file they are nine scripts whose
+# nothing upstream knows these guards exist, so without this file they are ten scripts whose
 # failure paths have never run (docs/HARNESS_LOCAL.md). scripts/verify.sh invokes it.
 #
 # Every case builds a throwaway tree and runs the real guard against it. The point is the
@@ -1466,6 +1466,108 @@ ap_tree ap-prose \
 	"clean-dist.yml|actions/checkout@$SHA_A  # v7.0.1 - node24 runtime (see build.yml node24 policy)"
 run_guard ap-prose action-pins
 expect_pass "a marker followed by prose is read as just the version"
+
+# =============================================================================
+printf '\n· redaction-wiring\n'
+
+# <dir> [python statement on `d`, the parsed Claude settings]: copies both real adapter files, then
+# rewrites the Claude one through that statement. Codex mutations are sed on the copy.
+rw_tree() {
+	local d=$SANDBOX/$1
+	rm -rf "$d"
+	mkdir -p "$d/.claude" "$d/.codex"
+	cp "$ROOT/.claude/settings.json" "$d/.claude/settings.json"
+	cp "$ROOT/.codex/config.toml" "$d/.codex/config.toml"
+	[ -n "${2:-}" ] || return 0
+	python3 -B - "$d/.claude/settings.json" "$2" <<'PY'
+import json, sys
+p, stmt = sys.argv[1], sys.argv[2]
+with open(p, encoding="utf-8") as f:
+    d = json.load(f)
+post = d["hooks"]["PostToolUse"]
+redact = next(g for g in post if "redact-tool-output" in json.dumps(g))
+exec(stmt)
+with open(p, "w", encoding="utf-8") as f:
+    json.dump(d, f, indent=2)
+PY
+}
+
+rw_tree rw-ok
+run_guard rw-ok redaction-wiring
+expect_pass "the real adapter files pass"
+
+# THE case: the hook is gone, and output with a credential looks like output without one.
+rw_tree rw-claude-deleted 'post.remove(redact)'
+run_guard rw-claude-deleted redaction-wiring
+expect_fail "a deleted Claude redaction hook fails" "no hook runs"
+
+rw_tree rw-claude-narrowed 'redact["matcher"] = "Bash"'
+run_guard rw-claude-narrowed redaction-wiring
+expect_fail "a Claude redaction matcher narrowed from \"*\" fails" "not the all-tools"
+
+rw_tree rw-claude-moved 'post.remove(redact); d["hooks"]["PreToolUse"].append(redact)'
+run_guard rw-claude-moved redaction-wiring
+expect_fail "the redaction hook moved under PreToolUse fails" "not PostToolUse"
+
+rw_tree rw-claude-rewired 'redact["hooks"][0]["command"] += " || true"'
+run_guard rw-claude-rewired redaction-wiring
+expect_fail "a rewritten Claude redaction command fails" "not the expected"
+
+rw_tree rw-claude-twice 'post.append(json.loads(json.dumps(redact)))'
+run_guard rw-claude-twice redaction-wiring
+expect_fail "two Claude redaction hooks fail" "exactly one is expected"
+
+rw_tree rw-claude-disabled 'd["disableAllHooks"] = True'
+run_guard rw-claude-disabled redaction-wiring
+expect_fail "disableAllHooks in the Claude settings fails" "disableAllHooks"
+
+rw_tree rw-claude-broken
+printf '{ "hooks": ' >"$SANDBOX/rw-claude-broken/.claude/settings.json"
+run_guard rw-claude-broken redaction-wiring
+expect_fail "an unparseable Claude settings file fails" "cannot be read or parsed"
+
+rw_tree rw-codex-narrowed
+sed -i '/^\[\[hooks\.PostToolUse\]\]$/,/^]$/s/^matcher = "\.\*"$/matcher = "^Bash$"/' \
+	"$SANDBOX/rw-codex-narrowed/.codex/config.toml"
+run_guard rw-codex-narrowed redaction-wiring
+expect_fail "a Codex redaction matcher narrowed from \".*\" fails" "not the all-tools"
+
+rw_tree rw-codex-deleted
+sed -i '/redact-tool-output\.sh/d' "$SANDBOX/rw-codex-deleted/.codex/config.toml"
+run_guard rw-codex-deleted redaction-wiring
+expect_fail "a deleted Codex redaction hook fails" ".codex/config.toml: no hook runs"
+
+# An extra key leaves the command intact while changing when or how the host runs it.
+rw_tree rw-claude-async 'redact["hooks"][0]["async"] = True'
+run_guard rw-claude-async redaction-wiring
+expect_fail "an extra key on the Claude redaction entry fails" "not the expected"
+
+rw_tree rw-claude-group-if 'redact["if"] = "Bash(ls)"'
+run_guard rw-claude-group-if redaction-wiring
+expect_fail "an extra key on the Claude redaction group fails" "not just matcher and hooks"
+
+rw_tree rw-codex-timeout
+sed -i '/redact-tool-output\.sh/s/timeout = 40/timeout = 1/' "$SANDBOX/rw-codex-timeout/.codex/config.toml"
+run_guard rw-codex-timeout redaction-wiring
+expect_fail "a changed Codex redaction timeout fails" "not the expected"
+
+rw_tree rw-codex-broken
+printf '[[hooks.PostToolUse]\n' >"$SANDBOX/rw-codex-broken/.codex/config.toml"
+run_guard rw-codex-broken redaction-wiring
+expect_fail "an unparseable Codex config fails" ".codex/config.toml: cannot be read or parsed"
+
+rw_tree rw-claude-list
+printf '[]\n' >"$SANDBOX/rw-claude-list/.claude/settings.json"
+run_guard rw-claude-list redaction-wiring
+expect_fail "a Claude settings file that is not an object fails" "top level is not an object"
+
+rw_tree rw-nopython
+mkdir -p "$SANDBOX/rw-nopython/scripts/guards" "$SANDBOX/rw-nopath"
+cp "$ROOT/scripts/guards/redaction-wiring.sh" "$SANDBOX/rw-nopython/scripts/guards/redaction-wiring.sh"
+for t in bash dirname; do ln -sf "$(command -v "$t")" "$SANDBOX/rw-nopath/$t"; done
+OUT=$( (cd "$SANDBOX/rw-nopython" && PATH=$SANDBOX/rw-nopath bash scripts/guards/redaction-wiring.sh 2>&1) )
+RC=$?
+expect_fail "no python3 on PATH fails and names it" "python3 is not on PATH"
 
 # =============================================================================
 printf '· codemap\n'

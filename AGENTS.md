@@ -97,7 +97,7 @@ rail, advisory or hook updates its tag here in the same commit (prose).
     contract. `command-guard.sh` and `redact.sh` state their boundaries in their headers, never
     copied here; a green check does not replace this rule. [rail partial: Claude `settings.json`
     environment-dump and credential-file denies; guard partial: secret-shape rung,
-    `staged-secrets.sh`; hook: the output-redaction filter, configured but not observed]
+    `staged-secrets.sh`, `redaction-wiring.sh` on the hook's wiring; hook: the output-redaction filter, configured but not observed]
 20. The owner's personal identifiers are secrets, in Git author metadata, bylines and changelog
     credits too: use the owner's handle or a forge no-reply alias, never a personal address, even
     one the harness supplied; check `git config user.email` before the first commit. [guard
