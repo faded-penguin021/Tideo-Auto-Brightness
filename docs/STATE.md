@@ -88,6 +88,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-02 — **`MATH_EXPLAINED.md` re-checked from its 1.16.0 pin for the units after the bump:
+  §1 names Live Debug → Brightness scale (DE-065), §10's High Brightness Mode toast follows Live
+  Debug → Flashes (DE-062); every §15 path exists at HEAD.**
 - 2026-12-02 — **Flash visibility (#161) closed out: its plan is deleted, its facts are in
   DE-040, DE-041, DE-059 and DE-062…DE-064 and `parity_gaps.md`; the e2e comments that waited on
   its Unit 4 sample now cite DE-064. The owner closes #161.**

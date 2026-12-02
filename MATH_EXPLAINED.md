@@ -95,8 +95,10 @@ Three values appear throughout this document, good to know what’s what:
   behind raw lux while Tideo follows a change (§6).
 - **Brightness** is Tideo's internal control value from **0 to 255**. It isn't a percentage of
   your screen's light output or a value in nits. Your display decides how much light each value
-  produces. Tideo reads and writes Android's stored brightness setting on the same 0–255 scale on
-  every phone, but Android's own slider may show a different scale. Values can only go "above" 255
+  produces. Tideo reads and writes Android's stored brightness setting on the same 0–255 scale by
+  default, but Android's own slider may show a different scale. On a phone that reports another
+  maximum, such as 4095, Live Debug → Brightness scale can make Tideo write on that scale instead;
+  the control value stays 0–255 and is converted when written. Values can only go "above" 255
   while Android is in control and the display has been calibrated (§10). Even then, they're a
   heuristic for High Brightness Mode and shouldn't be read at face value.
 
@@ -995,7 +997,7 @@ then rounded to a whole number
 
 This means a measured value above 255, post-calibration, signals that the phone's High Brightness
 Mode is extending the screen brightness past its normal Maximum; Tideo flashes a toast when that
-happens. For example, if the calibration runs in a straight line from hardware 16 at level 1 to
+happens, where Live Debug → Flashes allows it. For example, if the calibration runs in a straight line from hardware 16 at level 1 to
 4,095 at level 255, a reading of 4,171 shows as **260**.
 
 Some panels stop rising before level 255: the hardware value holds at a ceiling, and High
