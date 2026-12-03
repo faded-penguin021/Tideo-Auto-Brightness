@@ -82,6 +82,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-03 — **`PRIVILEGED_FAST_PATHS.md` review-brief item 12 points at Android 17 QPR2's App
+  Memory Budgets (37.2) for Unit 6's memory check; whether they cover the Shizuku helper is
+  unchecked.**
 - 2026-12-03 — **#165's reporter confirmed Live Debug → Brightness scale on their Fairphone 6:
   with "0–4095" picked on the release-signed test build, brightness no longer sits at 0 (DE-065).
   The Owner-queue item that waited on them is closed.**
