@@ -65,13 +65,7 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (106 on 2026-12-02).
 
-2. **[2026-12-02] Wait for #165's reporter to try the Brightness scale switch.** The owner sent
-   the Fairphone 6 reporter a release-signed test build on 2026-12-02, so Play Protect need not be
-   disabled. They open Live Debug → Brightness scale, pick "0–4095", and check that brightness
-   follows the light instead of staying near 0. If it does not, reopen the diagnosis (DE-065).
-   Settles it: the reporter's reply, read with `gh issue view 165 --comments`.
-
-3. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
+2. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
    `softprops/action-gh-release` to v3.0.4, which only `release.yml` uses, and that workflow runs
    only on a release tag, so no PR check exercised it (RUNBOOK §8 step 5). It worked if that
    release's GitHub Release is published with the APK attached. Settles it: `gh run list
@@ -88,6 +82,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-03 — **#165's reporter confirmed Live Debug → Brightness scale on their Fairphone 6:
+  with "0–4095" picked on the release-signed test build, brightness no longer sits at 0 (DE-065).
+  The Owner-queue item that waited on them is closed.**
 - 2026-12-02 — **`MATH_EXPLAINED.md` re-checked from its 1.16.0 pin for the units after the bump:
   §1 names Live Debug → Brightness scale (DE-065), §10's High Brightness Mode toast follows Live
   Debug → Flashes (DE-062); every §15 path exists at HEAD.**
