@@ -4,7 +4,6 @@
     <string name="app_wordmark_primary">Tideo</string>
     <string name="app_wordmark_secondary">自动亮度</string>
     <string name="app_tagline">随环境光按确定规则调节亮度</string>
-    <string name="global_toasts_a11y_description">在系统范围内显示自动亮度的调试提示（悬浮于其他应用上方）。这项可选服务仅显示提示浮层，绝不读取屏幕内容。仅当你希望在使用其他应用时也能看到诊断提示，才需要启用它。</string>
 
     <!-- Foreground-service notification (AmbientMonitoringService) -->
     <string name="notif_channel_ambient">环境光监测</string>
@@ -87,7 +86,6 @@
     <string name="profile_more_actions">更多操作</string>
     <string name="legacy_import_header">从 Tasker AAB 导入</string>
     <string name="manage_profiles_header">管理配置方案与导出</string>
-    <string name="title_global_flash">全局提示（系统范围）</string>
     <string name="title_panic_sensitivity">紧急重置灵敏度</string>
     <string name="panic_sensitivity_value">级别：%1$d / 10</string>
     <string name="panic_sensitivity_passthrough">级别：0（无需摇动）</string>
@@ -125,7 +123,6 @@
     <string name="dashboard_ambient_light">环境光</string>
     <string name="dashboard_last_sample">上次传感器采样：%1$s</string>
     <string name="dashboard_brightness">亮度</string>
-    <string name="dashboard_applied_brightness">已应用亮度</string>
     <string name="dashboard_circadian">昼夜节律</string>
     <string name="dashboard_super_dimming">超级调暗</string>
     <string name="dashboard_lux_raw">原始值 %1$s lux · %2$s</string>
@@ -269,7 +266,6 @@
 
     <string name="settings_fix_error">请先修正高亮显示的曲线错误，再应用设置。</string>
     <string name="graph_affects">影响%1$s图</string>
-    <string name="livedebug_flash_desc">通过可选的无障碍浮层，在其他应用上方显示调试和情境提示。它仅显示提示消息，绝不读取屏幕内容。</string>
 
     <!-- Discard-changes confirmation -->
     <string name="discard_changes_title">丢弃更改？</string>
@@ -451,23 +447,18 @@
     <string name="diag_reactivity_deadzone">传感器死区：%1$s – %2$s lx</string>
     <string name="diag_circadian_title">实时昼夜节律缩放</string>
     <string name="diag_circadian_uncompressed">缩放系数（压缩前）：%1$s，时间 %2$s</string>
-    <string name="diag_circadian_true">实际缩放系数：%1$s（亮度 %2$s，范围 %3$s–%4$s）</string>
     <string name="diag_curve_title">实时亮度</string>
     <string name="diag_curve_smoothed_lux">当前平滑照度：%1$s</string>
-    <string name="diag_curve_current_bright">当前亮度：%3$s（范围 %1$s–%2$s）</string>
     <string name="diag_misc_title">实时运行参数</string>
     <string name="diag_misc_throttle">当前节流间隔：%1$s ms</string>
     <string name="diag_misc_alpha">当前平滑系数 α：%1$s</string>
     <string name="diag_dimming_title">实时超级调暗</string>
     <string name="diag_dimming_rel">调暗强度（相对值）：%1$s</string>
-    <string name="diag_dimming_abs">调暗程度（绝对值）：%1$s（亮度 %2$s）</string>
     <string name="debug_core_metrics_title">核心指标</string>
     <string name="debug_smoothed_lux">平滑照度</string>
     <string name="debug_raw_lux">原始照度</string>
     <string name="debug_dynamic_threshold">动态阈值</string>
     <string name="debug_dead_zone">死区（lx）</string>
-    <string name="debug_current_bright">当前亮度</string>
-    <string name="debug_target_bright">目标亮度</string>
     <string name="debug_scale_title">昼夜节律与缩放</string>
     <string name="debug_scale_dynamic">缩放系数（压缩前）</string>
     <string name="debug_scale_compress">实际缩放系数（压缩后）</string>
@@ -488,7 +479,7 @@
     <string name="debug_last_sample">上次采样</string>
     <string name="livedebug_flash_status">状态</string>
     <string name="livedebug_flash_enabled">已启用</string>
-    <string name="livedebug_flash_off">关闭（仅在应用前台显示）</string>
+    <string name="livedebug_flash_off">关闭</string>
     <string name="livedebug_flash_open_settings">打开无障碍设置</string>
     <string name="livedebug_flash_enable_settings">在无障碍设置中启用</string>
     <string name="livedebug_current">调试：%1$s</string>

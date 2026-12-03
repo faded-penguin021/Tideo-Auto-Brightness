@@ -24,7 +24,7 @@ from .journal import PREF, SETTING, Journal
 from .recovery import observe_effects
 from .scenarios import E2E_ROOT, Scenario
 from .tideo import (
-    DETECT, PD_PREFS, PREF_RESTORERS, STRENGTH, TARGET_PREFS, TARGETS, DevicePort, UI_POLL_S,
+    DETECT, FLASH, PD_PREFS, PREF_RESTORERS, STRENGTH, TARGET_PREFS, TARGETS, DevicePort, UI_POLL_S,
     UI_POLLS, _retry,
 )
 from .ui import Ui
@@ -286,7 +286,17 @@ class Run:
         if observe:
             self._observe()
 
-    def broadcast(self, verb: str) -> None:
+    def home(self) -> None:
+        """The Home key, then wait until something other than Tideo holds focus: #161's
+        "outside Tideo", with the activity stopped."""
+        self._need({"ui_nav"}, "the Home key")
+        device.run(self.s, "input", "keyevent", "KEYCODE_HOME")
+        self.wait_for(lambda: self.ui.focus() not in (DEBUG_PKG, None), 5,
+                      "another app in front after Home")
+        self._observe()
+
+    def broadcast(self, verb: str, observe: bool = True) -> None:
+        """`observe=False` when a read must follow at once (§19's 2.5 s flash), as for tap."""
         self._need({"broadcast"}, f"broadcast {verb}")
         if verb == "PANIC":
             self._need({"panic"}, "broadcast PANIC")
@@ -295,7 +305,8 @@ class Run:
                        "-n", f"{DEBUG_PKG}/{CONTROL_RECEIVER}")
         if r.returncode != 0:
             raise AssertionError(f"broadcast {verb} exited {r.returncode}")
-        self._observe()
+        if observe:
+            self._observe()
 
     def grant(self) -> None:
         self._need({"grant"}, "pm grant")
@@ -321,7 +332,8 @@ class Run:
 
     def expect_pref(self, key: str, value: str) -> None:
         """Journal a preference the next UI action changes. Only keys with a restorer."""
-        self._need({"prefs_ui", "privileged_apply"}, f"changing {key}")
+        kinds = {"flash_prefs"} if key == FLASH else {"prefs_ui", "privileged_apply"}
+        self._need(kinds, f"changing {key}")
         if key not in PREF_RESTORERS:
             raise UndeclaredEffect(f"{key} has no UI restorer, so the run may not change it")
         self.journal.expect(PREF, key, self.pref(key), value)
@@ -345,3 +357,16 @@ class Run:
 
     def locked(self) -> bool:
         return state.locked(self.s)
+
+    def overlay_shown(self) -> bool:
+        """A flash in the Accessibility overlay, read from the window list."""
+        return state.overlay_shown(self.s)
+
+    def toast_shown(self) -> bool:
+        """A plain toast attributed to Tideo (state.toast_in_dump: partial)."""
+        return state.toast_shown(self.s)
+
+    def a11y_form(self) -> str:
+        """How Android lists the flash overlay's service: "long", "short" or "absent"."""
+        return state.a11y_entry_form(self.setting("secure", "enabled_accessibility_services"),
+                               DEBUG_PKG)

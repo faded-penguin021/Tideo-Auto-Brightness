@@ -31,8 +31,11 @@ class ToastContextLoadSink(context: Context) : ContextLoadSink {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onContextLoaded(contextName: String, profileName: String) {
-        val text = "Context \"$contextName\" → profile \"$profileName\""
-        mainHandler.post { AabFlash.show(appContext, text) }
+        mainHandler.post {
+            val text = AmbientMonitoringService.notificationLanguageContext(appContext)
+                .getString(R.string.flash_context_loaded, contextName, profileName)
+            AabFlash.show(appContext, text)
+        }
     }
 }
 

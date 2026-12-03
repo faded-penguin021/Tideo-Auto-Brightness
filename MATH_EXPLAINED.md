@@ -8,7 +8,7 @@ You don't *have* to read the formulas. Every section starts with a simple Englis
 followed by a table showing: what changes, when you turn the setting up or down. The formulas are
 in grey boxes.
 
-Unless an example says otherwise, its numbers are calculated from Tideo's code (version 1.15.3)
+Unless an example says otherwise, its numbers are calculated from Tideo's code (version 1.16.0)
 with the app's initial settings. The app rounds some intermediate results, so a simplified
 formula here can differ from what's shown in the Live Debug screen in the last digit.
 
@@ -95,8 +95,10 @@ Three values appear throughout this document, good to know what’s what:
   behind raw lux while Tideo follows a change (§6).
 - **Brightness** is Tideo's internal control value from **0 to 255**. It isn't a percentage of
   your screen's light output or a value in nits. Your display decides how much light each value
-  produces. Tideo reads and writes Android's stored brightness setting on the same 0–255 scale on
-  every phone, but Android's own slider may show a different scale. Values can only go "above" 255
+  produces. Tideo reads and writes Android's stored brightness setting on the same 0–255 scale by
+  default, but Android's own slider may show a different scale. On a phone that reports another
+  maximum, such as 4095, Live Debug → Brightness scale can make Tideo write on that scale instead;
+  the control value stays 0–255 and is converted when written. Values can only go "above" 255
   while Android is in control and the display has been calibrated (§10). Even then, they're a
   heuristic for High Brightness Mode and shouldn't be read at face value.
 
@@ -976,7 +978,7 @@ lux, Tideo never hands off.
 - A brightness change, including your own, isn't treated as an override and is not recorded as a
   training point (§11).
 - Tideo keeps measuring light. The Dashboard, notification, widget and Quick Settings tile say
-  "Android", and Live Debug keeps showing the target Tideo's own curve would set.
+  "Android", and Live Debug's **Perceived** and **Hardware (written)** lines show Android's value.
 - A message appears at each hand-off and take-back. Pausing Tideo takes control back without one,
   and turning Tideo off restores the brightness mode you had before it started.
 
@@ -995,7 +997,7 @@ then rounded to a whole number
 
 This means a measured value above 255, post-calibration, signals that the phone's High Brightness
 Mode is extending the screen brightness past its normal Maximum; Tideo flashes a toast when that
-happens. For example, if the calibration runs in a straight line from hardware 16 at level 1 to
+happens, where Live Debug → Flashes allows it. For example, if the calibration runs in a straight line from hardware 16 at level 1 to
 4,095 at level 255, a reading of 4,171 shows as **260**.
 
 Some panels stop rising before level 255: the hardware value holds at a ceiling, and High
@@ -1227,20 +1229,20 @@ raised by Apply on the Misc screen (§3.6).
 
 ## 15. Where to find it in the code
 
-These point at **v1.15.3**, the version this guide was checked against. Use them when you need the
+These point at **v1.16.0**, the version this guide was checked against. Use them when you need the
 exact rounding rather than the simplified formula.
 
 | Topic | Source |
 |---|---|
-| Curve, thresholds, smoothing, taper and animation timing | [BrightnessEngine.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/BrightnessEngine.kt) |
-| Continuity coefficients (form2A, form3A) | [BrightnessFormulae.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/BrightnessFormulae.kt) |
-| The stored band, pending reading and settling | [LightAdmission.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/LightAdmission.kt) |
-| Applying targets, the PWM floor and recording overrides | [PipelineCycleRunner.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/PipelineCycleRunner.kt) |
-| Animation writes and the throttle | [AnimationRunner.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AnimationRunner.kt), [ThrottleController.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/ThrottleController.kt) |
-| Defaults, saved ranges and warnings | [AabSettings.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/settings/AabSettings.kt), [AabSettingsMapper.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/settings/AabSettingsMapper.kt), [SettingsValidator.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/settings/SettingsValidator.kt) |
-| Built-in profiles | [DefaultProfiles.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/settings/DefaultProfiles.kt) |
-| Solar windows and the day/night modifier | [SolarTimes.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/circadian/SolarTimes.kt), [DynamicScaleEngine.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/circadian/DynamicScaleEngine.kt), [CircadianScaleRefresh.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/CircadianScaleRefresh.kt) |
-| Super dimming and PWM formulas, and which mode runs | [SoftwareDimming.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/SoftwareDimming.kt), [SuperDimmingCoordinator.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/SuperDimmingCoordinator.kt) |
-| Bright-light hand-off and the display calibration | [HandoffRules.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/HandoffRules.kt), [HandoffCoordinator.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/HandoffCoordinator.kt), [DisplayCalibration.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/DisplayCalibration.kt), [DisplayCalibrationRun.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/DisplayCalibrationRun.kt) |
-| Override detection and point normalisation | [OverrideRules.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/OverrideRules.kt) |
-| Curve wizard and its quality report | [CurveSuggestionEngine.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.15.3/domain/src/main/kotlin/com/tideo/autobrightness/domain/wizard/CurveSuggestionEngine.kt) |
+| Curve, thresholds, smoothing, taper and animation timing | [BrightnessEngine.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/BrightnessEngine.kt) |
+| Continuity coefficients (form2A, form3A) | [BrightnessFormulae.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/BrightnessFormulae.kt) |
+| The stored band, pending reading and settling | [LightAdmission.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/LightAdmission.kt) |
+| Applying targets, the PWM floor and recording overrides | [PipelineCycleRunner.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/PipelineCycleRunner.kt) |
+| Animation writes and the throttle | [AnimationRunner.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AnimationRunner.kt), [ThrottleController.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/ThrottleController.kt) |
+| Defaults, saved ranges and warnings | [AabSettings.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/settings/AabSettings.kt), [AabSettingsMapper.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/settings/AabSettingsMapper.kt), [SettingsValidator.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/settings/SettingsValidator.kt) |
+| Built-in profiles | [DefaultProfiles.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/settings/DefaultProfiles.kt) |
+| Solar windows and the day/night modifier | [SolarTimes.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/circadian/SolarTimes.kt), [DynamicScaleEngine.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/circadian/DynamicScaleEngine.kt), [CircadianScaleRefresh.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/CircadianScaleRefresh.kt) |
+| Super dimming and PWM formulas, and which mode runs | [SoftwareDimming.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/SoftwareDimming.kt), [DimmingPlan.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/DimmingPlan.kt), [SuperDimmingCoordinator.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/SuperDimmingCoordinator.kt) |
+| Bright-light hand-off and the display calibration | [HandoffRules.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/HandoffRules.kt), [HandoffCoordinator.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/HandoffCoordinator.kt), [DisplayCalibration.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/DisplayCalibration.kt), [DisplayCalibrationRun.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/app/src/main/kotlin/com/tideo/autobrightness/app/runtime/DisplayCalibrationRun.kt) |
+| Override detection and point normalisation | [OverrideRules.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/OverrideRules.kt) |
+| Curve wizard and its quality report | [CurveSuggestionEngine.kt](https://github.com/faded-penguin021/Tideo-Auto-Brightness/blob/v1.16.0/domain/src/main/kotlin/com/tideo/autobrightness/domain/wizard/CurveSuggestionEngine.kt) |

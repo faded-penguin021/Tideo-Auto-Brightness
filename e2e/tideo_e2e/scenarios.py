@@ -19,6 +19,7 @@ EFFECTS = frozenset({
     "read_only",            # reads only
     "ui_nav",               # navigates Tideo's UI, changes nothing
     "prefs_ui",             # changes a Tideo preference through the UI, restored after
+    "flash_prefs",          # changes Live Debug's flash visibility (flash_prefs store), restored
     "service_toggle",       # service start/stop and their indirect writes
     "screen_wake",          # input keyevent SLEEP/WAKEUP; clears contextOverride, re-evaluates
     "settings_write",       # a journaled settings put

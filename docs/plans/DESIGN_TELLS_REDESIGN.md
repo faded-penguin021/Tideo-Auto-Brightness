@@ -12,6 +12,8 @@
   - The plan uses Claude Design (Units 2 and 9).
   - The README stays as is: its text, `docs/banner.png` and the screenshots it embeds from
     `docs/screenshots/`.
+- **Unit 1's reviewer is Neon** (Gemini 4 Neon, `.orch/neon.sh`), replacing Astra (owner,
+  2026-11-30).
 - No unit opens a PR, replies on an issue, tags or releases.
 
 ## Context
@@ -198,8 +200,8 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 - In STATE `## Active work`, add the item with a one-line unit checklist; add a Changelog line.
 - Run `--guards-only`, commit, run `--guards-only` again, push. **Stop.**
 
-**1. Astra review of the plan, at `-e high` (the owner runs it).**
-- The owner gives Astra this file, pointing it at "Review brief for Astra" below. The review
+**1. Neon review of the plan, at `-e high` (the owner runs it).**
+- The owner gives Neon this file, pointing it at "Review brief for Neon" below. The review
   covers every decision, D1–D10, the verdicts in the test table and the implicit decisions the
   brief lists.
 - Agent, next session: triage every finding by user-visible impact. An accepted finding amends
@@ -271,7 +273,7 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 - Once it passes: one ledger row for the redesign, a STATE Changelog line, the Active work item
   removed, and this file deleted. Code comments cite the ledger row, never this file.
 
-## Review brief for Astra (Unit 1)
+## Review brief for Neon (Unit 1)
 
 **Scope.**
 - In scope: the test and each verdict in its table, the Keep list, D1–D10, the label rules, the
@@ -291,7 +293,7 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 4. **Claude Design outside the repo.** The design system and canvas live on claude.ai, readable
    only with access. Is that a problem for agent-agnosticism (D-176), given m3_audit stays
    binding? Is an HTML canvas a fair preview of Compose here?
-5. **Unit order.** Astra, then the canvas, then the rules, then code. Should the canvas come
+5. **Unit order.** Neon, then the canvas, then the rules, then code. Should the canvas come
    before the review instead?
 6. **Overriding owner-forwarded design.** B2's teal edge and §6's tracked captions came from the
    owner's 2026-06-20 spec; this plan reverses them while keeping B4 and the hairline. Coherent?

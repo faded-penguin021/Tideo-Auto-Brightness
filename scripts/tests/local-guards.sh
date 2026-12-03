@@ -2,11 +2,12 @@
 # Fixture suite for the repo-local ladder guards under scripts/guards/.
 #
 # Yours, not shipped. The AMH's own scripts/test-ladder-guards.sh covers the SHIPPED ladder;
-# nothing upstream knows these guards exist, so without this file they are nine scripts whose
+# nothing upstream knows these guards exist, so without this file they are ten scripts whose
 # failure paths have never run (docs/HARNESS_LOCAL.md). scripts/verify.sh invokes it.
 #
 # Every case builds a throwaway tree and runs the real guard against it. The point is the
 # NEGATIVE cases: a guard that only passes on a clean tree is indistinguishable from `exit 0`.
+# shellcheck disable=SC2016 # fixture text is literal: Markdown backticks, Android %1$d placeholders
 set -uo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -35,6 +36,7 @@ run_guard() { # <sandbox-subdir> <guard-name>
 }
 
 expect_pass() { # <label>
+	# shellcheck disable=SC2015 # ok only increments a counter, so it never returns non-zero
 	[ "$RC" = 0 ] && ok || bad "$1 — expected pass, got rc=$RC: $OUT"
 }
 expect_rc() { # <label> <exact rc> [substring the output must contain]
@@ -234,6 +236,23 @@ esac
 shizuku_tree df-prose-absent 4
 run_guard df-prose-absent doc-facts
 expect_pass "AMH_PROSE_VERSION absent entirely passes — the key is ours and optional"
+
+# AGENTS.md byte cap (DE-060). Pad the baseline to the exact boundary: the cap is inclusive
+# ("within 24,000 bytes"), so 24,000 passes and one byte more is the ade8486 drift in miniature.
+agents_pad() { # <dir> <total bytes>
+	local f=$SANDBOX/$1/AGENTS.md have
+	have=$(wc -c <"$f" | tr -d ' ')
+	head -c "$(($2 - have))" /dev/zero | tr '\0' 'x' >>"$f"
+}
+shizuku_tree df-size-cap 4
+agents_pad df-size-cap 24000
+run_guard df-size-cap doc-facts
+expect_pass "AGENTS.md at exactly 24,000 bytes passes — the cap is inclusive"
+
+shizuku_tree df-size-over 4
+agents_pad df-size-over 24001
+run_guard df-size-over doc-facts
+expect_fail "AGENTS.md one byte over 24,000 fails" "AGENTS.md is 24001 bytes"
 
 # =============================================================================
 printf '· ledger-prefix\n'
@@ -1260,7 +1279,7 @@ cp "$ROOT/scripts/guards/python-edit.sh" "$pe_fallback_root/scripts/guards/pytho
 pe_fallback_marker="/tmp/amh-python-edit-advisory-${UID:-unknown}-$(printf '%s' "${pe_fallback_root//\//_}" | tr ' ' '_')"
 rm -f "$pe_fallback_marker"
 pe_edit_cmd="python3 -c \"open('a.kt','w').write('x')\""
-OUT=$(PYTHON_EDIT_ADVISORY_STATE= bash "$pe_fallback_root/scripts/guards/python-edit.sh" --command "$pe_edit_cmd" 2>&1)
+OUT=$(PYTHON_EDIT_ADVISORY_STATE='' bash "$pe_fallback_root/scripts/guards/python-edit.sh" --command "$pe_edit_cmd" 2>&1)
 RC=$?
 expect_fail "an EMPTY state override falls back to the real marker instead of disarming" "stopping this ONCE"
 if [ -e "$pe_fallback_marker" ]; then
@@ -1268,7 +1287,7 @@ if [ -e "$pe_fallback_marker" ]; then
 else
 	bad "the empty-override fallback did not create its marker — the advisory is not armed, it is off"
 fi
-OUT=$(PYTHON_EDIT_ADVISORY_STATE= bash "$pe_fallback_root/scripts/guards/python-edit.sh" --command "$pe_edit_cmd" 2>&1)
+OUT=$(PYTHON_EDIT_ADVISORY_STATE='' bash "$pe_fallback_root/scripts/guards/python-edit.sh" --command "$pe_edit_cmd" 2>&1)
 RC=$?
 expect_pass "the fallback marker is then honoured on the next invocation"
 rm -f "$pe_fallback_marker"
@@ -1449,6 +1468,108 @@ ap_tree ap-prose \
 	"clean-dist.yml|actions/checkout@$SHA_A  # v7.0.1 - node24 runtime (see build.yml node24 policy)"
 run_guard ap-prose action-pins
 expect_pass "a marker followed by prose is read as just the version"
+
+# =============================================================================
+printf '\n· redaction-wiring\n'
+
+# <dir> [python statement on `d`, the parsed Claude settings]: copies both real adapter files, then
+# rewrites the Claude one through that statement. Codex mutations are sed on the copy.
+rw_tree() {
+	local d=$SANDBOX/$1
+	rm -rf "$d"
+	mkdir -p "$d/.claude" "$d/.codex"
+	cp "$ROOT/.claude/settings.json" "$d/.claude/settings.json"
+	cp "$ROOT/.codex/config.toml" "$d/.codex/config.toml"
+	[ -n "${2:-}" ] || return 0
+	python3 -B - "$d/.claude/settings.json" "$2" <<'PY'
+import json, sys
+p, stmt = sys.argv[1], sys.argv[2]
+with open(p, encoding="utf-8") as f:
+    d = json.load(f)
+post = d["hooks"]["PostToolUse"]
+redact = next(g for g in post if "redact-tool-output" in json.dumps(g))
+exec(stmt)
+with open(p, "w", encoding="utf-8") as f:
+    json.dump(d, f, indent=2)
+PY
+}
+
+rw_tree rw-ok
+run_guard rw-ok redaction-wiring
+expect_pass "the real adapter files pass"
+
+# THE case: the hook is gone, and output with a credential looks like output without one.
+rw_tree rw-claude-deleted 'post.remove(redact)'
+run_guard rw-claude-deleted redaction-wiring
+expect_fail "a deleted Claude redaction hook fails" "no hook runs"
+
+rw_tree rw-claude-narrowed 'redact["matcher"] = "Bash"'
+run_guard rw-claude-narrowed redaction-wiring
+expect_fail "a Claude redaction matcher narrowed from \"*\" fails" "not the all-tools"
+
+rw_tree rw-claude-moved 'post.remove(redact); d["hooks"]["PreToolUse"].append(redact)'
+run_guard rw-claude-moved redaction-wiring
+expect_fail "the redaction hook moved under PreToolUse fails" "not PostToolUse"
+
+rw_tree rw-claude-rewired 'redact["hooks"][0]["command"] += " || true"'
+run_guard rw-claude-rewired redaction-wiring
+expect_fail "a rewritten Claude redaction command fails" "not the expected"
+
+rw_tree rw-claude-twice 'post.append(json.loads(json.dumps(redact)))'
+run_guard rw-claude-twice redaction-wiring
+expect_fail "two Claude redaction hooks fail" "exactly one is expected"
+
+rw_tree rw-claude-disabled 'd["disableAllHooks"] = True'
+run_guard rw-claude-disabled redaction-wiring
+expect_fail "disableAllHooks in the Claude settings fails" "disableAllHooks"
+
+rw_tree rw-claude-broken
+printf '{ "hooks": ' >"$SANDBOX/rw-claude-broken/.claude/settings.json"
+run_guard rw-claude-broken redaction-wiring
+expect_fail "an unparseable Claude settings file fails" "cannot be read or parsed"
+
+rw_tree rw-codex-narrowed
+sed -i '/^\[\[hooks\.PostToolUse\]\]$/,/^]$/s/^matcher = "\.\*"$/matcher = "^Bash$"/' \
+	"$SANDBOX/rw-codex-narrowed/.codex/config.toml"
+run_guard rw-codex-narrowed redaction-wiring
+expect_fail "a Codex redaction matcher narrowed from \".*\" fails" "not the all-tools"
+
+rw_tree rw-codex-deleted
+sed -i '/redact-tool-output\.sh/d' "$SANDBOX/rw-codex-deleted/.codex/config.toml"
+run_guard rw-codex-deleted redaction-wiring
+expect_fail "a deleted Codex redaction hook fails" ".codex/config.toml: no hook runs"
+
+# An extra key leaves the command intact while changing when or how the host runs it.
+rw_tree rw-claude-async 'redact["hooks"][0]["async"] = True'
+run_guard rw-claude-async redaction-wiring
+expect_fail "an extra key on the Claude redaction entry fails" "not the expected"
+
+rw_tree rw-claude-group-if 'redact["if"] = "Bash(ls)"'
+run_guard rw-claude-group-if redaction-wiring
+expect_fail "an extra key on the Claude redaction group fails" "not just matcher and hooks"
+
+rw_tree rw-codex-timeout
+sed -i '/redact-tool-output\.sh/s/timeout = 40/timeout = 1/' "$SANDBOX/rw-codex-timeout/.codex/config.toml"
+run_guard rw-codex-timeout redaction-wiring
+expect_fail "a changed Codex redaction timeout fails" "not the expected"
+
+rw_tree rw-codex-broken
+printf '[[hooks.PostToolUse]\n' >"$SANDBOX/rw-codex-broken/.codex/config.toml"
+run_guard rw-codex-broken redaction-wiring
+expect_fail "an unparseable Codex config fails" ".codex/config.toml: cannot be read or parsed"
+
+rw_tree rw-claude-list
+printf '[]\n' >"$SANDBOX/rw-claude-list/.claude/settings.json"
+run_guard rw-claude-list redaction-wiring
+expect_fail "a Claude settings file that is not an object fails" "top level is not an object"
+
+rw_tree rw-nopython
+mkdir -p "$SANDBOX/rw-nopython/scripts/guards" "$SANDBOX/rw-nopath"
+cp "$ROOT/scripts/guards/redaction-wiring.sh" "$SANDBOX/rw-nopython/scripts/guards/redaction-wiring.sh"
+for t in bash dirname; do ln -sf "$(command -v "$t")" "$SANDBOX/rw-nopath/$t"; done
+OUT=$( (cd "$SANDBOX/rw-nopython" && PATH=$SANDBOX/rw-nopath bash scripts/guards/redaction-wiring.sh 2>&1) )
+RC=$?
+expect_fail "no python3 on PATH fails and names it" "python3 is not on PATH"
 
 # =============================================================================
 printf '· codemap\n'

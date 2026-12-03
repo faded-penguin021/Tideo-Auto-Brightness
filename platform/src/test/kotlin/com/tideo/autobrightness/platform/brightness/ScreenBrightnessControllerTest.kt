@@ -193,6 +193,31 @@ class ScreenBrightnessControllerTest {
         assertEquals(255, controller.read())
     }
 
+    @Test
+    fun deviceScale_convertsWritesAndReads_DE065() {
+        val wide = AndroidScreenBrightnessController(context, settingsApiMax = { 4095 })
+        val result = wide.write(25)
+        assertEquals(25, result.requestedDomain)
+        assertEquals(401, result.requestedSettingValue, "round(25 / 255 × 4095)")
+        assertEquals(401, result.readBackSettingValue)
+        assertEquals(25, result.acknowledgedDomain)
+        assertEquals(4095, result.settingsApiMax)
+        assertTrue(wide.isSelfWrite(401))
+        assertEquals(4095, wide.write(255).requestedSettingValue)
+        Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 2048)
+        assertEquals(128, wide.read(), "round(2048 / 4095 × 255)")
+    }
+
+    @Test
+    fun scaleSwitch_takesEffectOnTheNextWrite_DE065() {
+        var max = 255
+        val switching = AndroidScreenBrightnessController(context, settingsApiMax = { max })
+        assertEquals(200, switching.write(200).requestedSettingValue)
+        max = 4095
+        assertEquals(12, switching.read(), "the 0–255 value re-read on the device's scale")
+        assertEquals(3212, switching.write(200).requestedSettingValue)
+    }
+
     /** DC-002: an OEM that stores [store] of what we asked for; reads stay real. */
     private fun normalizing(store: (Int) -> Int) =
         AndroidScreenBrightnessController(

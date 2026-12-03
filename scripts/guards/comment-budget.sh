@@ -45,6 +45,7 @@
 #
 # Tier: FAILS CLOSED (exit 1), like every other repo-local guard here. A budget that only warned
 # is a budget the next session spends — see docs/HARNESS_LOCAL.md for the tier rationale.
+# shellcheck disable=SC2016 # diagnostics quote code in literal Markdown backticks
 set -uo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -98,6 +99,8 @@ COMMENT_BLOCK_MAX_LINES=12
 # (its OWN copy, not this one — the guard resolves its root from BASH_SOURCE, so running this file
 # against that tree silently re-measures THIS one). A re-baseline that lands on a spent margin mints
 # a fresh 5% on top of it, so it is a ratchet, not a reset: DB-081.
+# shellcheck disable=SC2034 # read through eval in the loop after this group
+{
 COMMENT_BUDGET_MARGIN_PCT=5
 MEASURED_app=2417
 MEASURED_domain=436
@@ -107,9 +110,11 @@ MEASURED_platform=314
 # for hand-off unit 5, 2026-10-16; restating comments in that change were deleted instead).
 # DD-077 (hand-off unit 7): app +23, domain +5, platform +8, its Tasker markers, %AAB_ provenance
 # and the rationale its reviews asked for; its restating comments were deleted instead.
+# platform +1: BrightnessScalePrefs' `// DE-065:` pointer (owner, 2026-12-02; DE-066).
 RAISED_app=26
 RAISED_domain=5
-RAISED_platform=8
+RAISED_platform=9
+}
 for _m in app domain platform; do
 	eval "_meas=\$MEASURED_$_m"
 	# Integer ceiling: (x*pct + 99) / 100.
@@ -562,6 +567,7 @@ if [ -n "$over" ]; then
 fi
 
 summary=''
+# shellcheck disable=SC2154 # budget is assigned through eval
 for m in $MODULES; do
 	eval "budget=\$BUDGET_$m"
 	# The path is everything after the three leading fields, so a path containing a space is

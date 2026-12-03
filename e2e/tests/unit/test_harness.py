@@ -11,7 +11,7 @@ import pytest
 from tideo_e2e import harness, state
 from tideo_e2e.harness import Run, UndeclaredEffect, far_domain, to_domain, to_raw
 from tideo_e2e.scenarios import E2E_ROOT, Scenario, load
-from tideo_e2e.tideo import TARGETS, scenario_ui
+from tideo_e2e.tideo import FLASH, TARGETS, scenario_ui
 from tideo_e2e.ui import UiDenied
 
 
@@ -83,10 +83,15 @@ def test_launch_that_would_start_the_service_needs_a_service_effect(monkeypatch)
 VERB_EFFECTS = {
     "put": {"settings_write"}, "put_brightness": {"settings_write"},
     "keyevent": {"screen_wake"}, "broadcast": {"broadcast"}, "grant": {"grant"},
-    "revoke": {"revoke"}, "service": {"service_toggle"}, "open": {"ui_nav"},
+    "revoke": {"revoke"}, "service": {"service_toggle"}, "open": {"ui_nav"}, "home": {"ui_nav"},
     "expect_pref": {"prefs_ui", "privileged_apply"},
 }
 TARGET_VERBS = ("tap", "set_text", "shade")
+
+
+def _names_flash(arg: ast.expr) -> bool:
+    return (isinstance(arg, ast.Name) and arg.id == "FLASH") or (
+        isinstance(arg, ast.Constant) and arg.value == FLASH)
 
 
 def _needs(fn: ast.FunctionDef, helpers: dict) -> list[set[str]]:
@@ -97,7 +102,9 @@ def _needs(fn: ast.FunctionDef, helpers: dict) -> list[set[str]]:
             continue
         f = node.func
         if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id == "run":
-            if f.attr in VERB_EFFECTS:
+            if f.attr == "expect_pref" and _names_flash(node.args[0]):
+                out.append({"flash_prefs"})  # Run.expect_pref's per-key gate
+            elif f.attr in VERB_EFFECTS:
                 out.append(VERB_EFFECTS[f.attr])
             elif f.attr in TARGET_VERBS:
                 if f.attr == "shade":

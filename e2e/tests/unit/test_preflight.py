@@ -79,7 +79,8 @@ def server(tmp_path, monkeypatch):
     for path in (state.SETTINGS_STORE, state.CONTEXT_RULES_STORE, state.BASELINE_STORE,
                  state.OVERRIDE_POINTS_STORE):
         r[_cat(path)] = (b"{}", 0)
-    r[_cat(state.CONTROL_STORE)] = (b"", 0)
+    for path in (state.CONTROL_STORE, state.FLASH_STORE):
+        r[_cat(path)] = (b"", 0)
     r[_cat(state.SAVED_MODE_STORE)] = (b"<map />", 0)
     r[f"run-as {DEBUG_PKG} tar cf - files shared_prefs no_backup databases"] = (b"TAR", 1)
     yield s
@@ -109,6 +110,16 @@ def test_a_clean_phone_passes_with_reads_only(server, tmp_path, capsys):
     assert rec["skips"]  # every scenario with a test is evaluated
     archive = tmp_path / "tideo-e2e" / rec["snapshot"]["archive"]["file"]
     assert archive.read_bytes() == b"TAR" and archive.stat().st_mode & 0o777 == 0o600
+
+
+def test_the_a11y_line_names_a_form_and_never_the_setting(server, tmp_path, capsys):
+    server.responses["settings get secure enabled_accessibility_services"] = (
+        f"com.other.reader/.Spy:{RELEASE_PKG}/.app.runtime.AabToastAccessibilityService\n".encode(), 0)
+    assert cli.main(["preflight"]) == 0
+    out = capsys.readouterr().out
+    assert "a11y       Tideo's entry: debug absent, release short" in out
+    assert "com.other.reader" not in out
+    assert "com.other.reader" not in json.dumps(_record(tmp_path))
 
 
 def test_chinese_refuses_and_leaves_paused_unread(server, tmp_path, capsys):
@@ -150,3 +161,19 @@ def test_the_preflight_templates_are_reads():
     for t in TEMPLATES:
         if t.name in ("app_locales", "settings_get_system_locales"):
             assert t.grade is Grade.READ
+
+
+_SERVICE = "com.tideo.autobrightness.app.runtime.AabToastAccessibilityService"
+
+
+@pytest.mark.parametrize("setting,pkg,form", [
+    (f"com.other/.Svc:{RELEASE_PKG}/{_SERVICE}", RELEASE_PKG, "long"),
+    (f"{RELEASE_PKG}/.app.runtime.AabToastAccessibilityService", RELEASE_PKG, "short"),
+    (f"{DEBUG_PKG}/{_SERVICE}", DEBUG_PKG, "long"),
+    (f"{DEBUG_PKG}/{_SERVICE}", RELEASE_PKG, "absent"),   # the .debug package is another app
+    ("com.other/.Svc", RELEASE_PKG, "absent"),
+    ("", RELEASE_PKG, "absent"),
+    (None, RELEASE_PKG, "absent"),
+])
+def test_a11y_entry_form(setting, pkg, form):
+    assert preflight.a11y_entry_form(setting, pkg) == form

@@ -137,7 +137,7 @@ To find out more about the use of Shizuku in this project, please read [`SHIZUKU
 - **A Settings key is not proof that a display feature is supported.** Tideo reproduces Android's
   framework capability gates before exposing or writing Night Light and always-on display. Some
   supported OEM implementations can still ignore Night Light temperature changes.
-- **Brightness range looks off.** Tideo writes Android's brightness setting on its documented 0–255 scale on every device, whatever the device's `config_screenBrightnessSettingMaximum` says. If your screen is much brighter or dimmer than the dashboard's value, please open an issue with your device model.
+- **Brightness range looks off.** Tideo writes Android's brightness setting on its documented 0–255 scale by default, whatever the device's `config_screenBrightnessSettingMaximum` says. Where that maximum is not 255, *Live Debug* → *Brightness scale* can switch this phone to its reported range: use it only if Tideo's brightest setting stays very dim or near 0. If your screen is still much brighter or dimmer than the dashboard's value, please open an issue with your device model.
 - **Context rules not firing.** For per-app rules, grant Usage Access when prompted; for location/Wi-Fi
   rules, grant and enable Location (unless you run Shizuku). Live Debug (set to Context Automation) shows the active context and any priority conflicts. Please note that this requires the Global Flashes to be enabled. 
 

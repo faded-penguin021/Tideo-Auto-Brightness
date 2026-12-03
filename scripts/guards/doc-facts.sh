@@ -94,9 +94,23 @@ if [ -n "$prose_version" ] && [ -n "$conf_version" ] && [ "$prose_version" != "$
 	fi
 fi
 
+# Fact (drift incident ade8486, DE-060): the constitution's "Keep this file within 24,000 bytes,
+# Antigravity's per-file load limit". ade8486 left AGENTS.md at 24,088 bytes while it said "There
+# is no byte limit"; Antigravity truncated 186 bytes silently. Raw bytes on disk:
+# `.gitattributes` pins AGENTS.md to LF, so Windows checkouts count the same. `@[label](path)`
+# includes, which Antigravity expands before counting, are not followed: the file has none, and
+# adding one makes this an undercount (AGENTS.md tags the cap "guard partial" for that reason).
+agents_cap=24000
+agents_bytes=$(wc -c <AGENTS.md 2>/dev/null | tr -d ' ')
+if [ "${agents_bytes:-0}" -gt "$agents_cap" ]; then
+	printf 'doc-fact drift: AGENTS.md is %s bytes, over the %s-byte cap it states for itself — Antigravity loads only the first %s, so the rest silently vanishes from its copy. Rephrase or move material out under the rule-review protocol (DE-060)\n' \
+		"$agents_bytes" "$agents_cap" "$agents_cap" >&2
+	fails=$((fails + 1))
+fi
+
 [ "$fails" = 0 ] || exit 1
 
-summary="Shizuku runtime sites = $shizuku_sites; sub-item citations parenthesised; constitution records AMH $doc_version = AMH_VERSION"
+summary="Shizuku runtime sites = $shizuku_sites; sub-item citations parenthesised; constitution records AMH $doc_version = AMH_VERSION; AGENTS.md $agents_bytes/$agents_cap bytes"
 
 # The ladder reads the MERGED stream and takes `WARN ` only at its very start, so nothing —
 # including the summary — may print ahead of it.

@@ -170,7 +170,7 @@ are in `e2e/scenarios.toml`.
     mistaken for a result once already (2026-08-30). So: service running, override detection on,
     **not paused**, force the top from the app side, let the sweep end and **fully settle** for
     several seconds, touch nothing, then read the card and `adb shell settings get system
-    screen_brightness`. Do NOT instead pair the card's "Current brightness" with that value at one
+    screen_brightness`. Do NOT instead pair Live Debug's "Hardware (written)" line (formerly "Current brightness") with that value at one
     instant: a ratio near 16 is produced both by the app converting and by the layer below it
     rescaling an identity write, so it separates nothing (DC-018). `screen_brightness_float` is
     `null` here (DC-024), so do not wait on it; where it exists, ≈1.0 and ≈0.06 corroborate.
@@ -849,6 +849,130 @@ N lx". Watch Live Debug's Light Sensor card for smoothed lux.
     and no root, the message asks for DUMP, root or Shizuku; paused under Adaptive Brightness, it
     asks to turn Adaptive Brightness off; with battery saver on, it says the calibration was not
     started, and the screen does not change at all. No other cause mentions DUMP.
+
+## 19. Flash visibility (#161; DE-059, DE-062)
+
+E2E auto: `s19_62` `s19_63` `s19_64`; the other rows, with reasons, are in `e2e/scenarios.toml`.
+
+Live Debug Info → **Flashes** chooses where Tideo's short messages show: **On**, **Off (outside
+Tideo)** or **Off (everywhere)**. Setup: set **Live Debug Info → Log level** to **8 — Context
+Automation** and switch **Tools → Automation control** off. Any verb sent as in step 42 is then
+dropped with the flash "Control command ignored — external control is off" (step 44a). Inside
+Tideo the flash is the pill at the foot of the screen, or the overlay while the Accessibility
+service (Flashes card → Enable) is on, since the overlay comes first; outside Tideo it is the
+overlay, else a plain Android toast. Run steps 62–64 once with the service off and once with it
+on, and afterwards put back the Log level, the Flashes choice and Automation control.
+
+62. **On.** Choose **On**, stay on Live Debug Info and send the verb. **Expected:** the flash.
+    Press Home and send it again. **Expected:** the flash over the launcher, as the overlay or a
+    toast; before 1.16.0 nothing showed there, because the stopped activity still held the flash
+    (DE-059). Repeat the Home half with **Developer options → Don't keep activities** on, so the
+    activity is destroyed instead, and switch it off after. **Expected:** the same.
+63. **Off (outside Tideo).** Choose **Off (outside Tideo)** and repeat both halves of step 62.
+    **Expected:** the flash inside Tideo; nothing over the launcher.
+64. **Off (everywhere).** Choose **Off (everywhere)**. **Expected:** "Flashes are off, so debug
+    messages will not show." under the Log level. Repeat both halves of step 62. **Expected:**
+    nothing in either place.
+65. **Overlay status (DE-059).** Switch the service on in Android's Accessibility settings and
+    return. **Expected:** the Flashes card's **Status** reads **Enabled**. Switch it off there and
+    return. **Expected:** **Off**. A service Android lists but has not bound reads **Listed but
+    not running**.
+66. **The reporter's scenario (#161).** Choose **Off (outside Tideo)**, leave the phone idle for
+    an hour, then use another app while context rules switch profiles. **Expected:** no toast.
+
+## 20. Readouts in PWM-sensitive mode [ELEVATED] (DE-044…DE-046)
+
+E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
+
+Setup: on **Reactivity**, switch **Use override detection** on. On **Super Dimming**, switch
+**Use software dimming (PWM-sensitive)** on, set **PWM threshold** to 40, keep **Software exponent
+(PWM)** at 0.8 and Misc's Min brightness at 10, and Apply. On **Profiles**, save this as profile P.
+Switch PWM-sensitive and Super dimming both off, **Apply** (Save stores the applied settings), save
+that as profile Q, and load P. No context rule may match during the run, since a wake ends a
+manual load's lock and a rule could replace P. Work in a dark room, below about 4.4 lx, with the
+phone lying still: the light then stays inside the dead band, so a light reading publishes
+nothing and every change below comes from the step itself. Leave no unapplied edits on Super
+Dimming, since its chart plots the draft.
+
+67. **Two values, two labels (DE-045).** **Expected:** Live Debug Info → Core Metrics reads
+    **Hardware (written)** 40 and **Perceived** 10, and
+    `adb shell settings get system screen_brightness` reads the stored value of 40: 40 itself
+    where the shell shares the app's 0–255 scale, and 40 × 4095 / 255 ≈ 642 where it stores
+    0–4095 below the Settings API, as the owner's OnePlus does (DC-025, DE-051). The Dashboard's **PERCEIVED
+    BRIGHTNESS**, the notification's brightness and Curve & Brightness's "Perceived brightness"
+    line show 10, never 40. Super Dimming's Live super dimming card reads "Dimming level (abs) 51.4
+    at 40 hardware brightness". **Fail:** a brightness readout shows 40 as the perceived value, or
+    is still labelled "Applied brightness", "Current brightness" or "Target brightness".
+68. **The PWM chart's marker sits on its curve (DE-046).** Super Dimming → Dimming curve.
+    **Expected:** the legend shows one series, **PWM dim level**, not Tasker's reference, dim
+    shell and dim % lines. The red **Now** line stands at brightness 10 and crosses the curve at
+    about 51, the card's level; `adb shell settings get secure reduce_bright_colors_level` reads 51,
+    and the Dashboard shows "Super dimming 51%". Change the software exponent without applying: the
+    curve moves and the line stays at 10, since the chart previews the draft. Discard.
+69. **Disengage zeroes the readout, and reapply restores it (DE-044).** Move the system
+    brightness slider far enough that Tideo pauses for a manual override. **Expected:**
+    `adb shell settings get secure reduce_bright_colors_activated` reads 0, the Dashboard's
+    "Super dimming" line is gone, the Live super dimming card reads 0.0 on both dimming lines, and
+    the chart has no Now line. 1.15.3 kept the last value here, so this half is the one that
+    tells the builds apart. Tap **Discard** on the override notification without moving the phone.
+    **Expected:** within a few seconds `reduce_bright_colors_activated` reads 1 again at level 51,
+    and the Dashboard line, the card and the Now line come back as in step 68. Turn the screen off
+    for 10 s and on again: once the sensor's first reading after the wake arrives, the same
+    readout is back.
+70. **A profile switch publishes at once (DE-044).** With the light unchanged, load Q by hand on
+    Profiles. **Expected:** within a few seconds `reduce_bright_colors_activated` reads 0, the
+    Dashboard line and the Now line disappear, the card reads 0.0, and Live Debug's Hardware
+    (written) and Perceived both read 10. **Fail:** P's dimming value stays on screen until the
+    light changes. Load P again: step 68's readout returns within a few seconds. Tap **Resume
+    context automation** afterwards, since a manual load pauses it (step 25).
+
+## 21. Light-refactor follow-ups (DE-052…DE-055)
+
+E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
+
+What a phone cannot show: the fixed path of DE-052 and DE-054 is a secure-settings write that
+returns false, which cannot be staged on a stock phone without the settings surgery step 19c
+also rules out, so steps 72 and 73 only check that working writes still read as working. The
+refused path is covered by `SecureDimmingControllerTest` and `SecureDisplayControllerTest`.
+DE-055 needs a profile file from before 1.14.0, which added DD-030's factory revision, upgraded
+in place; it has no step here, and `UserProfileStoreTest` is its evidence.
+
+Setup for 71–73 **[ELEVATED]**: service running, no context rule matching, a dark room, the
+phone lying still. On **Misc**, set **Min brightness** to 25 and Apply. On **Super Dimming**,
+switch Super dimming on and **Use software dimming (PWM-sensitive)** off, set **Dimming
+threshold** to 40, and Apply. Wait until the Dashboard shows "Super dimming N%".
+
+71. **The dimming chart survives a threshold below the minimum (light-refactor follow-up 1).**
+    Super Dimming → Dimming curve shows the red **Now** line. Type 4 into **Dimming threshold**
+    and do not Apply. **Expected:** the banner "Dimming threshold is below minimum brightness."
+    appears and the screen stays open. Only the absence of a crash is checked here; the curve
+    for this draft may look empty. Switch **Use software dimming (PWM-sensitive)** on, still
+    without applying, so the chart redraws in its PWM mode. **Expected:** still no crash.
+    **Fail:** the app closes, as 1.15.3 does at the first edit. Tap **Discard**.
+72. **Extra Dim writes still read as landed (DE-052).** Leave the setup applied and the room
+    dark. **Expected:** `adb shell settings get secure reduce_bright_colors_activated` reads 1,
+    `adb shell settings get secure reduce_bright_colors_level` matches the Live super dimming
+    card's level, rounded, and the Dashboard shows the same "Super dimming N%". Light the
+    sensor above the threshold (a lamp or a torch). **Expected:** within a few seconds
+    `reduce_bright_colors_activated` reads 0 and the Dashboard line is gone. **Fail:** a
+    dimming level is on screen while `reduce_bright_colors_activated` reads 0, or dimming never
+    engages although the card shows a level (a working write read as refused).
+73. **Privileged Display writes still read as landed (DE-054).** Re-run step 32 with the service
+    off, and step 38. If Shizuku is running for Tideo, also re-run step 38a, which takes the
+    Night Light service route (DC-057). **Expected:** as written there, and no Apply reports a
+    failure for a change that system Settings shows as made. **Fail:** a toggle the device shows
+    as changed is reported as failed, which is the one new risk this fix brings to a phone.
+74. **An untouched built-in keeps the Trust choice after a kept global changes (DE-053)
+    [BASIC].** Service running, no context rule matching. On **Reactivity**, switch **Trust
+    low-accuracy sensor** off and Apply. On **Profiles**, load **Outdoors**. On **Live Debug
+    Info**, set **Log Level** to 5. On **Profiles**, **Save current settings as…** "Outdoors" and
+    confirm **Overwrite**. The saved copy now differs from the built-in only in globals: the log
+    level and the context lock that the load set. On **Reactivity**, switch **Trust low-accuracy
+    sensor** on and Apply, then load **Outdoors** again. **Expected:** Reactivity still shows
+    **Trust low-accuracy sensor** on. **Fail:** it is off again, which is 1.15.3's behaviour.
+    The Quick Settings choice that DD-031 also keeps is set only by a Tasker import and is on
+    no screen, so it is not checked here. Afterwards, set Log Level and Trust back as they were
+    and tap **Resume context automation** (step 25).
 
 ---
 

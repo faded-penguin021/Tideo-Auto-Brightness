@@ -42,6 +42,7 @@ import com.tideo.autobrightness.domain.circadian.NightLightTemperatureRamp
 import com.tideo.autobrightness.domain.wizard.OverridePoint
 import com.tideo.autobrightness.platform.brightness.AndroidScreenBrightnessController
 import com.tideo.autobrightness.platform.brightness.AndroidSecureDimmingController
+import com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs
 import com.tideo.autobrightness.platform.brightness.DumpsysDisplayBrightnessReader
 import com.tideo.autobrightness.platform.context.AndroidLocationReader
 import com.tideo.autobrightness.platform.context.GeoIpLocationClient
@@ -83,7 +84,7 @@ class AppModule(context: Context) {
     )
 
     fun createRuntime(scope: CoroutineScope): RuntimeGraph {
-        val brightness = AndroidScreenBrightnessController(appContext)
+        val brightness = AndroidScreenBrightnessController(appContext, BrightnessScalePrefs(appContext)::settingsApiMax)
         val debugSink: DebugSink = ToastDebugSink(appContext)
         val handoffFlash = ToastHandoffSink(appContext)
         val displayReader = DumpsysDisplayBrightnessReader(appContext)
@@ -117,7 +118,9 @@ class AppModule(context: Context) {
             persistGeoIpAttemptDay = { day -> experimentPrefs.writeGeoIpAttemptDay(day) },
         )
 
-        val controller = BrightnessPipelineController(
+        // DE-044: the coordinator publishes into the controller that owns the state, built after it.
+        lateinit var controller: BrightnessPipelineController
+        controller = BrightnessPipelineController(
             lightSensor = AndroidLightSensorSource(appContext),
             brightness = brightness,
             brightnessObserver = AndroidBrightnessObserver(appContext, brightness),
@@ -130,6 +133,7 @@ class AppModule(context: Context) {
                 tierProvider = { privilegeManager.currentTier() },
                 refreshTier = { privilegeManager.refresh() },
                 debugSink = debugSink,
+                readout = { controller.publishDimming(it) },
             ),
             debugSink = debugSink,
             // G2R-F13: persist captured override points.

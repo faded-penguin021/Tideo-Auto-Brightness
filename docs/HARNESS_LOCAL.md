@@ -52,7 +52,7 @@ We **gained** three rungs with no local predecessor: `guard_author_identity`,
 the AMH repository now, and a stale local snapshot would read as authoritative to a future
 session while drifting against every upstream release.
 
-## The nine repo-local guards, and why each is not upstream's job
+## The ten repo-local guards, and why each is not upstream's job
 
 - **`fdroid-changelog.sh`** — F-Droid flags a `whatsNew` over 500 **characters**, and it measures
   codepoints, not bytes. `wc -c` rejects a legal note full of em dashes. Only the current
@@ -61,11 +61,13 @@ session while drifting against every upstream release.
 - **`doc-facts.sh`** — one machine anchor per load-bearing prose claim that has *already* drifted
   in a shipped commit. The incident-only bar is binding (DA-015): this is not a doc-testing
   framework, and a fact proposed without a named drift commit was reviewed out once already.
-  Three anchors today: the Shizuku runtime-site count (`d66de4c`), the parenthesised sub-item
+  Five anchors today: the Shizuku runtime-site count (`d66de4c`), the parenthesised sub-item
   citation form (`3949383` — the whole-word matcher makes the bare-suffixed form resolve to
-  nothing, so the shipped citation rung stays green while a row loses its pointer, DB-022), and
+  nothing, so the shipped citation rung stays green while a row loses its pointer, DB-022),
   the constitution's AMH version against `AMH_VERSION` (DB-019, where the two drifted apart
-  because the constitution carried no number to compare).
+  because the constitution carried no number to compare), the `AMH_PROSE_VERSION` disclosure
+  (`4e22273`, DC-031, the one warn branch below), and `AGENTS.md`'s 24,000-byte cap
+  (`ade8486`, which left it at 24,088 and Antigravity's copy truncated, DE-060, DE-061).
 - **`staged-secrets.sh`** — the shipped scan reads the working tree, which misses a secret that
   was staged and then edited out of the file on disk. The index is what `git commit` records.
 - **`ledger-prefix.sh`** — the shipped citation guard pools every volume and asks only whether an
@@ -194,7 +196,19 @@ session while drifting against every upstream release.
   members it drops from the map diff show it), a feature nobody registers is invisible to every
   query and no check asks, and a Kotlin file not yet `git add`ed is outside the scan.
 
-`scripts/tests/local-guards.sh` is their fixture suite — 152 cases, run by `scripts/verify.sh`.
+- **`redaction-wiring.sh`** — both adapters still declare `scripts/redact-tool-output.sh` in
+  exactly one hook entry, under `PostToolUse`, in a group holding only the all-tools matcher (`*`
+  for Claude, `.*` for Codex) and its hooks, and that entry equals the shipped one key for key,
+  so an added `async`, `once` or `if`, a changed timeout or a lost shell pin fails; the Claude file
+  must not set `disableAllHooks` (owner, DE-068). The hook fails open, so a deleted, narrowed or
+  rewired one looks exactly like output that held no credential. Upstream's own `adapter-set.sh`
+  checks this in the AMH repository and ships to no adopter. It reads both files with Python's
+  `json` and `tomllib`, so it needs `python3` 3.11 or later. It cannot see whether the host loads
+  the file or fires the hook, settings outside the tree (`~/.claude`, `settings.local.json`,
+  managed policy, `~/.codex`), or other in-tree keys that could switch hooks off or starve them,
+  such as a Codex `[features]` flag or a Claude `env`.
+
+`scripts/tests/local-guards.sh` is their fixture suite — 170 cases, run by `scripts/verify.sh`.
 Nothing upstream knows these guards exist, so without it their failure paths never execute. Its
 negative cases are the point: each was checked by mutating the guard it covers and confirming
 exactly one case turns red.
@@ -207,7 +221,7 @@ broken guard rather than a mild opinion. The contract is the **ladder's**: a wor
 calling a guard directly still reads any non-zero as failure, which is why nothing here invokes
 `scripts/guards/*.sh` outside `scripts/ladder.sh`.
 
-**Eight of the nine fail closed, deliberately, and `doc-facts.sh` carries the one warn branch.** A codepoint count over F-Droid's hard cap, a
+**Nine of the ten fail closed, deliberately, and `doc-facts.sh` carries the one warn branch.** A codepoint count over F-Droid's hard cap, a
 secret in the index and a misfiled ledger prefix are wrong every time they fire, so the warn tier
 — for a rule with legitimate exceptions nobody has enumerated — does not apply to them.
 `action-pins.sh` joins them on the same test: a tag ref where a SHA belongs, an unlabelled pin and
@@ -215,6 +229,9 @@ two markers on one commit are each wrong every time, and the one judgement call 
 wanted — is this marker the right *tag* — is the question it deliberately does not ask.
 `codemap.sh` joins them too: a stale generated map or an anchor that resolves to nothing is wrong
 every time, and `python3 scripts/codemap.py write` fixes the map in one command.
+`redaction-wiring.sh` joins them as an exact pin of the shipped wiring: a few states it rejects
+would still filter output, but telling them apart needs the host's rules for every key, and a
+deliberate change costs only an edit to the guard.
 `comment-budget.sh` was the one real candidate for the warn tier and was refused it: a budget that
 only warns is a budget the next session spends, and warn fatigue is the documented failure mode
 for exactly this shape of rule. The escape hatch is not a warning, it is the constants in the
@@ -238,7 +255,7 @@ which you chose and why.
 | Key | Ours | Why |
 |---|---|---|
 | `AMH_PROSE_VERSION` | `17.0.0` (no stock key) | **Ours entirely.** The version whose binding prose the tree follows, against `AMH_VERSION` for the shipped scripts. The two are **equal today** — the 17.0.0 upgrade landed scripts and seed prose in one commit (DE-042), as 15.1.0 did (DD-066) and DC-036 had closed the earlier 9.2.0…14.0.0 split — so `doc-facts.sh` is silent on the pair. The key stays because the **Upgrading** section below reads the changelog forward from it, which is the reason it exists; while the two differ the guard warns every run and fails if `AGENTS.md` drops its disclosure sentence first. Set them equal only in the commit that lands the prose (DC-031, DC-036). |
-| `BRANCH_PREFIX` | `claude` | Session branches are `claude/<codename>`, named in each session's directive. |
+| `BRANCH_PREFIX` | `claude` | Session branches are `claude/<topic>`, a short kebab-case name for the work; `AGENTS.md` **Git** overrules a harness-assigned name without the prefix (owner, DE-056). No rail reads the namespace. |
 | `MERGE_MODE` | `branch-train` | DA-002: branches are cut from the newest session branch, superseded ones deleted unmerged, only the final superset squash-merged. |
 | `REMOTE_FLAG` | `AAB_REMOTE` | Pre-existing neutral flag (D-176). See the adapter note below. |
 | `LEDGER_LINE_CAP` | `1000` (stock 800) | The base volume closed at D-176 and `_A.md` at exactly 1000 lines (D-153, DA-001). Since AMH 5.1.0 the volume headers and the RUNBOOK name the key instead of restating the number, so **this cell is the last prose copy** — it is the one that must move with `amh.conf`. |
@@ -267,6 +284,15 @@ Docker container, so a second sandbox inside it adds a layer without a new bound
 `.claude/settings.json` has no `sandbox` key and `bwrap socat` are not in `REQUIRED_TOOLS`. The two repo-local hooks
 (`python-edit.sh`, `comment-budget.sh`) keep their own spelling and no `onFailure`, because the
 16.0.0 note reaches only the four AMH hooks.
+
+**The two AMH `PreToolUse` guards refuse the call when they fail (AMH 16.0.0).** The Claude
+adapter anchors its AMH hooks at the project root and gives both pre-execution hooks — the command
+guard on `Bash|PowerShell` and its `--pre-task` mode — `"onFailure": "block"`, so a crashed,
+timed-out or missing guard is a stop instead of a silent pass. That holds on Claude Code 2.1.295 or
+later; an older build ignores the key and lets the call run. Under this adapter on Windows, Git for
+Windows is a hard requirement: without Git Bash every shell call is refused, and AMH is not usable.
+`AGENTS.md` **Harness** holds the rule this wiring serves (report such a refusal, never work around
+it); this paragraph moved here from there (DE-056).
 
 > **Adoption hazard, learned the hard way.** Our pre-AMH `command-guard.sh` took a
 > `--claude-hook` flag; the shipped one reads the hook payload on stdin with no flag. The moment
@@ -371,8 +397,8 @@ that exist today:
 
 | Adapter | Bootstrap | Command rail | Deny rails | Output redaction | Comment rail | Inline-Python rail |
 |---|---|---|---|---|---|---|
-| `.claude/settings.json` | yes (SessionStart hook, with the remote-flag translation; a second hook runs the repo-local `scripts/session-facts.sh`) | yes (PreToolUse on `Bash\|PowerShell`, stdin payload) | yes | configured, **not observed here** (PostToolUse on every tool → `redact-tool-output.sh`, AMH 15.0.0; fail-open, successful calls only, `redact.sh`'s shapes only, needs `python3`; no local guard checks the wiring is still present) | yes (PostToolUse on `Edit\|Write\|MultiEdit` → `comment-budget.sh --hook`, block cap only) | yes (second PreToolUse hook → `python-edit.sh --hook`, first match only) |
-| `.codex/config.toml` + `.codex/rules/amh.rules` | declared; **not observed to fire** on codex 0.152.1 or 0.153.2 — see below | declared; **not observed to fire** on either version, which would leave `command-guard.sh` an uncalled script for Codex | yes — the `.rules` prefix policy is loaded (`--ignore-rules` exists to skip it); its path vocabulary is narrower than a hook's | declared (`[[hooks.PostToolUse]]` → `redact-tool-output.sh`, which blocks and substitutes rather than rewriting); **not observed to fire**, like its other hooks | **no** — neither a shell hook nor a prefix rule can judge a file an edit tool wrote; `AGENTS.md` Conventions is the immediate layer | **no** — `AGENTS.md` Conventions is the only layer standing |
+| `.claude/settings.json` | yes (SessionStart hook, with the remote-flag translation; a second hook runs the repo-local `scripts/session-facts.sh`) | yes (PreToolUse on `Bash\|PowerShell`, stdin payload) | yes | configured, **not observed here** (PostToolUse on every tool → `redact-tool-output.sh`, AMH 15.0.0; fail-open, successful calls only, `redact.sh`'s shapes only, needs `python3`; `scripts/guards/redaction-wiring.sh` checks the declaration is still present, never that it fires) | yes (PostToolUse on `Edit\|Write\|MultiEdit` → `comment-budget.sh --hook`, block cap only) | yes (second PreToolUse hook → `python-edit.sh --hook`, first match only) |
+| `.codex/config.toml` + `.codex/rules/amh.rules` | declared; **not observed to fire** on codex 0.152.1 or 0.153.2 — see below | declared; **not observed to fire** on either version, which would leave `command-guard.sh` an uncalled script for Codex | yes — the `.rules` prefix policy is loaded (`--ignore-rules` exists to skip it); its path vocabulary is narrower than a hook's | declared (`[[hooks.PostToolUse]]` → `redact-tool-output.sh`, which blocks and substitutes rather than rewriting); **not observed to fire**, like its other hooks; `redaction-wiring.sh` checks the declaration is still present | **no** — neither a shell hook nor a prefix rule can judge a file an edit tool wrote; `AGENTS.md` rule 12 is the immediate layer | **no** — `AGENTS.md` rule 17 is the only layer standing |
 
 **On the comment rail specifically.** The ladder guard is the coverage; the hook is only
 *salience*. A rule that lands solely in a ladder run arrives after the narrative is written and

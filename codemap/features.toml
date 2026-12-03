@@ -19,7 +19,7 @@ anchors = ["HandoffCoordinator", "HandoffRules", "HighBrightnessUpdates", "Displ
 keywords = ["handoff", "hbm", "calibration"]
 
 [super-dimming]
-anchors = ["SuperDimmingCoordinator", "DimmingCoordinator", "SoftwareDimming",
+anchors = ["SuperDimmingCoordinator", "DimmingCoordinator", "DimmingPlan", "SoftwareDimming",
            "SecureDimmingController", "DynamicScaleEngine"]
 keywords = ["dimming"]
 
@@ -32,3 +32,12 @@ keywords = ["ssid", "trigger"]
 [privilege]
 anchors = ["PrivilegeManager", "ShizukuShell", "ShizukuGrantGateway", "ShizukuUserService"]
 keywords = ["shizuku", "privilege", "privileged"]
+
+[flash]
+anchors = ["AabFlash", "AabFlashHost", "AabToastAccessibilityService", "ToastDebugSink",
+           "FlashPrefsStore", "FlashVisibility", "Toaster"]
+keywords = ["flash", "toast"]
+
+[brightness-scale]
+anchors = ["BrightnessScalePrefs", "AndroidScreenBrightnessController"]
+keywords = ["scale"]

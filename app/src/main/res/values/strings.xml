@@ -12,7 +12,7 @@
     <string name="app_wordmark_primary">Tideo</string>
     <string name="app_wordmark_secondary">Auto Brightness</string>
     <string name="app_tagline">Deterministic ambient brightness</string>
-    <string name="global_toasts_a11y_description">Shows Auto Brightness debug flash messages system-wide (over other apps). This optional service only draws the message overlays — it never reads screen content. Enable it only if you want the diagnostic flashes visible while using other apps.</string>
+    <string name="global_toasts_a11y_description">Draws Tideo Auto Brightness flashes over other apps in its own tap-to-dismiss style, instead of a plain toast. This optional service only draws the messages — it never reads screen content. Choose where flashes show in Tideo, under Live Debug → Flashes.</string>
 
     <!-- Foreground-service notification (AmbientMonitoringService) -->
     <string name="notif_channel_ambient">Ambient monitoring</string>
@@ -30,6 +30,8 @@
     <string name="notif_override_title">Manual override detected</string>
     <string name="notif_override_text">Auto Brightness paused — Resume keeps this adjustment as a curve point, Discard forgets it</string>
     <string name="flash_manual_override">Manual override — auto brightness paused</string>
+    <!-- #161 D5: context name, then profile name. -->
+    <string name="flash_context_loaded">Context \"%1$s\" → profile \"%2$s\"</string>
     <string name="flash_handoff_to_android">Adaptive Brightness on — Tideo handed control to Android</string>
     <string name="flash_handoff_back">Adaptive Brightness off — Tideo is back in control</string>
     <!-- DD-077: _ReadBrightness and _CalibrateDisplayRange flashes. -->
@@ -112,7 +114,7 @@
     <string name="profile_more_actions">More actions</string>
     <string name="legacy_import_header">Import from Tasker AAB</string>
     <string name="manage_profiles_header">Manage profiles &amp; Export</string>
-    <string name="title_global_flash">Global flash (system-wide)</string>
+    <string name="title_global_flash">Flashes</string>
     <string name="title_panic_sensitivity">Panic Sensitivity</string>
     <string name="panic_sensitivity_value">Level: %1$d / 10</string>
     <string name="panic_sensitivity_passthrough">Level: 0 (pass-through)</string>
@@ -152,7 +154,7 @@
     <string name="dashboard_ambient_light">Ambient light</string>
     <string name="dashboard_last_sample">Last sensor sample: %1$s</string>
     <string name="dashboard_brightness">Brightness</string>
-    <string name="dashboard_applied_brightness">Applied brightness</string>
+    <string name="dashboard_perceived_brightness">Perceived brightness</string>
     <string name="dashboard_circadian">Circadian</string>
     <string name="dashboard_super_dimming">Super dimming</string>
     <string name="dashboard_lux_raw">Raw %1$s lux · %2$s</string>
@@ -262,6 +264,7 @@
     <string name="chart_dim_x">Dim ×</string>
     <string name="chart_dim_pct">Dim %</string>
     <string name="chart_dim_shell">Dim shell</string>
+    <string name="chart_pwm_dim_level">PWM dim level</string>
     <string name="chart_night">Night</string>
     <string name="chart_day">Day</string>
     <string name="chart_power_w">Power (W)</string>
@@ -272,6 +275,7 @@
          fields are not repeated. -->
     <string name="a11y_graph_brightness_curve">Brightness curve graph: maps ambient light to screen brightness from %1$d to %2$d.</string>
     <string name="a11y_graph_dimming">Super dimming graph: dimming ramps up as brightness falls below %1$d, reaching %2$d percent strength.</string>
+    <string name="a11y_graph_dimming_pwm">Super dimming graph, PWM mode: the Extra Dim level rises as brightness falls below %1$d.</string>
     <string name="a11y_graph_reactivity">Reactivity graph: the light-change percentage needed to trigger a brightness update, across the light range.</string>
     <string name="a11y_graph_alpha">Smoothing response graph: how strongly brightness reacts to a relative change in light.</string>
     <string name="a11y_graph_circadian_dimming">Circadian dimming graph: the night-time dimming multiplier across the day, peaking overnight.</string>
@@ -320,7 +324,7 @@
 
     <string name="settings_fix_error">Fix the highlighted curve error before applying.</string>
     <string name="graph_affects">Affects the %1$s graph</string>
-    <string name="livedebug_flash_desc">Show debug/context flashes over other apps via an optional Accessibility overlay. It only draws the messages — it never reads screen content.</string>
+    <string name="livedebug_flash_desc">Optional: an Accessibility overlay shows flashes over other apps in Tideo\'s tap-to-dismiss style, instead of a plain toast. It only draws the messages — it never reads screen content.</string>
 
     <!-- Discard-changes confirmation (SettingsControls draft bar) -->
     <string name="discard_changes_title">Discard changes?</string>
@@ -511,23 +515,23 @@
     <string name="diag_reactivity_deadzone">Sensor dead zone %1$s – %2$s lx</string>
     <string name="diag_circadian_title">Live circadian scale</string>
     <string name="diag_circadian_uncompressed">Uncompressed scale %1$s at %2$s</string>
-    <string name="diag_circadian_true">True scale %1$s at %2$s brightness (%3$s–%4$s)</string>
+    <string name="diag_circadian_true">True scale %1$s at %2$s hardware brightness (%3$s–%4$s)</string>
     <string name="diag_curve_title">Live brightness</string>
     <string name="diag_curve_smoothed_lux">Current smoothed lux %1$s</string>
-    <string name="diag_curve_current_bright">Current brightness (%1$s–%2$s) %3$s</string>
+    <string name="diag_curve_current_bright">Perceived brightness (%1$s–%2$s) %3$s</string>
     <string name="diag_misc_title">Live timing</string>
     <string name="diag_misc_throttle">Current throttle %1$s ms</string>
     <string name="diag_misc_alpha">Current smoothing α %1$s</string>
     <string name="diag_dimming_title">Live super dimming</string>
     <string name="diag_dimming_rel">Dimming strength (rel) %1$s</string>
-    <string name="diag_dimming_abs">Dimming level (abs) %1$s at %2$s brightness</string>
+    <string name="diag_dimming_abs">Dimming level (abs) %1$s at %2$s hardware brightness</string>
     <string name="debug_core_metrics_title">Core Metrics</string>
     <string name="debug_smoothed_lux">Smoothed lux</string>
     <string name="debug_raw_lux">Raw lux</string>
     <string name="debug_dynamic_threshold">Dynamic threshold</string>
     <string name="debug_dead_zone">Dead zone (lx)</string>
-    <string name="debug_current_bright">Current brightness</string>
-    <string name="debug_target_bright">Target brightness</string>
+    <string name="debug_current_bright">Hardware (written)</string>
+    <string name="debug_target_bright">Perceived</string>
     <string name="debug_scale_title">Circadian &amp; Scale</string>
     <string name="debug_scale_dynamic">Uncompressed scale</string>
     <string name="debug_scale_compress">True (compressed) scale</string>
@@ -550,9 +554,18 @@
     <string name="debug_last_sample">Last sample</string>
     <string name="livedebug_flash_status">Status</string>
     <string name="livedebug_flash_enabled">Enabled</string>
-    <string name="livedebug_flash_off">Off (foreground only)</string>
+    <string name="livedebug_flash_off">Off</string>
+    <string name="livedebug_flash_listed_not_running">Listed but not running</string>
     <string name="livedebug_flash_open_settings">Open Accessibility settings</string>
     <string name="livedebug_flash_enable_settings">Enable in Accessibility settings</string>
+    <!-- #161 D1: the three flash-visibility states and the help line for each. -->
+    <string name="flash_visibility_everywhere">On</string>
+    <string name="flash_visibility_inside">Off (outside Tideo)</string>
+    <string name="flash_visibility_off">Off (everywhere)</string>
+    <string name="flash_visibility_everywhere_help">Flashes show over the app you are using.</string>
+    <string name="flash_visibility_inside_help">Flashes show only while Tideo is open.</string>
+    <string name="flash_visibility_off_help">No flashes, including confirmations inside Tideo.</string>
+    <string name="flash_visibility_debug_muted">Flashes are off, so debug messages will not show.</string>
     <string name="livedebug_current">Debug: %1$s</string>
 
     <!-- Live Debug: Brightness Writes card (DC-007). "Requested → acknowledged" is domain 0–255. -->
@@ -561,6 +574,13 @@
     <string name="debug_write_status">Write status</string>
     <string name="debug_write_requested_value">Settings value requested</string>
     <string name="debug_write_settings_api_max">Settings API max</string>
+
+    <!-- Live Debug: brightness scale choice (DE-065), shown only where the phone reports a maximum other than 255. -->
+    <string name="brightness_scale_title">Brightness scale</string>
+    <string name="brightness_scale_info">Only for phones where Tideo\'s brightest setting still looks very dim or stuck near 0. Most phones should leave this on 0–255.</string>
+    <string name="brightness_scale_standard">0–255 (default)</string>
+    <string name="brightness_scale_device">0–%1$d (this phone\'s reported maximum)</string>
+    <string name="brightness_scale_help">This phone says it uses 0–%1$d, but many such phones really use 0–255, so Tideo cannot tell on its own. Switch, then check that brightness follows the light. Applies to this phone only, never saved in profiles. If you calibrated the display range, run it again.</string>
     <string name="debug_override_disposition">Last override</string>
     <string name="debug_override_values">Observed / settled / expected</string>
     <string name="debug_override_write">Write at override</string>

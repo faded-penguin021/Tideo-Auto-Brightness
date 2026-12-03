@@ -13,6 +13,8 @@ import com.tideo.autobrightness.app.settings.ProfileApplier
 import com.tideo.autobrightness.app.settings.SavedProfile
 import com.tideo.autobrightness.app.settings.SettingsValidator
 import com.tideo.autobrightness.app.settings.UserProfileStore
+import com.tideo.autobrightness.app.settings.keepGlobalsFrom
+import com.tideo.autobrightness.app.settings.minRequiredMaxBrightness
 import com.tideo.autobrightness.app.settings.validate
 import com.tideo.autobrightness.app.storage.contextBaselineDataStore
 import com.tideo.autobrightness.app.storage.settingsDataStore
@@ -20,7 +22,6 @@ import com.tideo.autobrightness.domain.brightness.BrightnessFormulae
 import com.tideo.autobrightness.domain.wizard.OverridePoint
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.Tier
-import kotlin.math.ceil
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -71,16 +72,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     /** Reset parameters to task570 defaults, preserving runtime/identity + global prefs (G2R-F9, G2-F8). */
     fun resetDefaults() {
         viewModelScope.launch {
-            val updated = app.settingsDataStore.updateData { current ->
-                AabSettings(
-                    serviceEnabled = current.serviceEnabled,
-                    contextOverride = current.contextOverride,
-                    detectOverrides = current.detectOverrides,
-                    debugLevel = current.debugLevel,
-                    panicSensitivity = current.panicSensitivity,
-                    panicRequiresPlugged = current.panicRequiresPlugged,
-                )
-            }
+            val updated = app.settingsDataStore.updateData { current -> AabSettings().keepGlobalsFrom(current) }
             if (updated.serviceEnabled) AutoBrightnessRuntime.reapply(app)
         }
     }
@@ -96,13 +88,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             DataStoreContextBaselineStore(app.contextBaselineDataStore).clear()
             val updated = app.settingsDataStore.updateData { current ->
                 val incoming = newSettings.validate()
-                // Preserve service flag, DetectOverrides (G2-F8), debugLevel (G2R-F9). Neither belongs to imported profile.
-                (profileName?.let { DefaultProfiles.keepUserChoices(it, incoming, current) } ?: incoming).copy(
-                    serviceEnabled = current.serviceEnabled,
-                    detectOverrides = current.detectOverrides,
-                    debugLevel = current.debugLevel,
-                    panicSensitivity = current.panicSensitivity,
-                    panicRequiresPlugged = current.panicRequiresPlugged,
+                val profile = profileName?.let { DefaultProfiles.keepUserChoices(it, incoming, current) } ?: incoming
+                profile.keepGlobalsFrom(current).copy(
                     contextOverride = true,
                     // No per-capability preview on import: keep secure fields unchanged (visible preview on profile apply).
                     dimmingEnabled = current.dimmingEnabled,
@@ -160,18 +147,6 @@ fun AabSettings.derivedCoefficients(): BrightnessFormulae.ContinuityCoefficients
         zone2End = zone2End.toDouble(),
         maxBrightness = maxBrightness.toDouble(),
     )
-
-/** Min MaxBright needed by current curve (ceil of brightness at Zone 2 End); below it form3A < 0 (D-169). */
-fun AabSettings.minRequiredMaxBrightness(): Int =
-    ceil(
-        BrightnessFormulae.zone2EndBrightness(
-            form1A = form1A.toDouble(),
-            form2B = form2B.toDouble(),
-            form2C = form2C.toDouble(),
-            zone1End = zone1End.toDouble(),
-            zone2End = zone2End.toDouble(),
-        ),
-    ).toInt()
 
 /** Result of [raiseMaxBrightnessForCurve]: the (possibly) adjusted settings + the new value if raised. */
 data class MaxBrightnessFix(val settings: AabSettings, val raisedTo: Int?)

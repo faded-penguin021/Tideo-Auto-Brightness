@@ -18,7 +18,8 @@
 # preferable to returning the unredacted result. Hook failure and an absent python3 fail
 # open, failed tool calls do not reach PostToolUse, and this filter sees only the shapes
 # redact.sh enumerates. The original still exists in execution logs and the transcript.
-# Like the hooks above, it is declared, never observed firing here.
+# Like the hooks above, it is declared, never observed firing here;
+# scripts/guards/redaction-wiring.sh checks only that the declaration stays (DE-068).
 
 [[hooks.SessionStart]]
 matcher = "startup|resume|clear|compact"

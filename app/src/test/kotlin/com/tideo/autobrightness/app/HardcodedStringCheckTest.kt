@@ -70,6 +70,19 @@ class HardcodedStringCheckTest {
         )
     }
 
+    // #161 D5: a literal passed straight to AabFlash.show; text built into a local first escapes it.
+    @Test
+    fun flashTextIsNotALiteral() {
+        val root = File("src/main/kotlin")
+        assertTrue("expected sources at ${root.absolutePath}", root.isDirectory)
+        val shape = Regex("""AabFlash\.show\([^,()]*,\s*"""")
+        val offenders = root.walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { file ->
+            val text = file.readLines().joinToString("\n") { it.substringBefore("//") }
+            shape.findAll(text).map { "${file.path}: ${it.value}" }
+        }.toList()
+        assertEquals("Flash text must come from strings.xml (#161 D5):\n${offenders.joinToString("\n")}", emptyList<String>(), offenders)
+    }
+
     @Test
     fun notificationStringsAreExtracted() {
         assertTrue("expected service at ${serviceFile.absolutePath}", serviceFile.isFile)

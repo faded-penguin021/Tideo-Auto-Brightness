@@ -79,6 +79,10 @@ INVENTORY: dict[str, Footprint] = {
     # so recovery must quiesce it before restoring (runtime) and restart it after.
     "prefs_ui": Footprint(settings=EVERY_TIDEO_KEY, prefs=True, private=True, runtime=True,
                           stage=SETTINGS_ONLY),
+    # Its own store, read by AabFlash alone. Restoring it relaunches Tideo, which may start the
+    # service, and recovery stops and restarts a running one: runtime, and every key that writes.
+    "flash_prefs": Footprint(settings=EVERY_TIDEO_KEY, prefs=True, private=True, runtime=True,
+                             stage=SETTINGS_ONLY),
     # The harness's own brightness injection (DC-012 override path).
     "settings_write": Footprint(settings=BRIGHTNESS, stage=SETTINGS_ONLY),
     # Apply also stores the toggles in Tideo's settings, which a UI restorer puts back.

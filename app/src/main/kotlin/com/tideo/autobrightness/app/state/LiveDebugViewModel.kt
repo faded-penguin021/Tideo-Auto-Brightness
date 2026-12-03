@@ -9,12 +9,17 @@ import com.tideo.autobrightness.app.AppModule
 import com.tideo.autobrightness.app.runtime.AabFlash
 import com.tideo.autobrightness.app.runtime.AabToastAccessibilityService
 import com.tideo.autobrightness.app.runtime.AutoBrightnessRuntime
+import com.tideo.autobrightness.app.runtime.FlashPrefsStore
+import com.tideo.autobrightness.app.runtime.FlashVisibility
 import com.tideo.autobrightness.app.runtime.LiveRuntimeState
 import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.runtime.SensorCallbacks
+import com.tideo.autobrightness.app.storage.flashPrefsDataStore
 import com.tideo.autobrightness.app.storage.settingsDataStore
+import com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.Tier
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class LiveDebugUiState(
     val pipeline: PipelineState = PipelineState(),
@@ -36,9 +42,13 @@ data class LiveDebugUiState(
     // D-116: global %AAB_PanicSensitivity (0..10)
     val panicSensitivity: Int = 8,
     val panicRequiresPlugged: Boolean = false,
-    // G2R-F50: global-flash AccessibilityService enabled
-    val globalToastsEnabled: Boolean = false,
+    // G2R-F50: the global-flash AccessibilityService's status
+    val globalFlash: GlobalFlashStatus = GlobalFlashStatus.OFF,
+    val flashVisibility: FlashVisibility = FlashVisibility.EVERYWHERE,
     val nightLight: NightLightDebug = NightLightDebug(),
+    val scaleOfferedMaximum: Int? = null,
+    val useDeviceScale: Boolean = false,
+    val calibrating: Boolean = false,
 )
 
 data class NightLightDebug(
@@ -74,16 +84,30 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val privilegeManager: PrivilegeManager = AppModule(application).privilegeManager
 
-    // G2R-F50: re-read on demand (system settings outside DataStore)
-    private val globalToasts = MutableStateFlow(isGlobalToastServiceEnabled())
+    // G2R-F50: the setting is re-read on demand (outside DataStore); the binding is pushed (#161).
+    private val a11ySetting = MutableStateFlow(readA11ySetting())
+    private val service = ComponentName(app, AabToastAccessibilityService::class.java)
+    private val globalToasts = combine(a11ySetting, AabFlash.bound) { setting, bound ->
+        globalFlashStatus(setting, service, bound)
+    }
+    private val flashStore = FlashPrefsStore(app.flashPrefsDataStore)
+    private val scalePrefs = BrightnessScalePrefs(app)
+    private val useDeviceScale = MutableStateFlow(scalePrefs.useDeviceMaximum)
 
     val state: StateFlow<LiveDebugUiState> = combine(
         combine(LiveRuntimeState.pipeline, LiveRuntimeState.sensorCallbacks.state, ::Pair),
         combine(LiveRuntimeState.activeContext, LiveRuntimeState.serviceRunning, ::Pair),
         combine(LiveRuntimeState.nightLightRampKelvin, privilegeManager.tierFlow(), ::Pair),
         settingsFlow,
-        globalToasts,
-    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings, global ->
+        combine(
+            globalToasts,
+            flashStore.visibility,
+            combine(useDeviceScale, LiveRuntimeState.calibrating, ::Pair),
+            ::Triple,
+        ),
+    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings,
+        (global, visibility, scale) ->
+        val (deviceScale, calibrating) = scale
         LiveDebugUiState(
             pipeline = pipeline,
             sensorCallbacks = callbacks,
@@ -94,7 +118,8 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             debugLevel = settings.debugLevel,
             panicSensitivity = settings.panicSensitivity,
             panicRequiresPlugged = settings.panicRequiresPlugged,
-            globalToastsEnabled = global,
+            globalFlash = global,
+            flashVisibility = visibility,
             nightLight = NightLightDebug(
                 enabled = settings.nightLightEnabled,
                 circadian = settings.nightLightCircadian,
@@ -102,6 +127,9 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
                 rampKelvin = rampKelvin,
                 elevated = tier >= Tier.ELEVATED,
             ),
+            scaleOfferedMaximum = scalePrefs.offeredMaximum,
+            useDeviceScale = deviceScale,
+            calibrating = calibrating,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveDebugUiState())
 
@@ -128,17 +156,36 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun setFlashVisibility(value: FlashVisibility) {
+        viewModelScope.launch { flashStore.setVisibility(value) }
+    }
+
+    fun setUseDeviceScale(value: Boolean) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { scalePrefs.useDeviceMaximum = value }
+            useDeviceScale.value = value
+            if (app.settingsDataStore.data.first().serviceEnabled) AutoBrightnessRuntime.reapply(app)
+        }
+    }
+
     fun refreshGlobalToastStatus() {
-        globalToasts.value = isGlobalToastServiceEnabled()
+        a11ySetting.value = readA11ySetting()
     }
 
     fun refreshTier() = privilegeManager.refresh()
 
-    private fun isGlobalToastServiceEnabled(): Boolean {
-        val flattened = Settings.Secure.getString(
-            app.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-        ) ?: return false
-        val component = ComponentName(app, AabToastAccessibilityService::class.java).flattenToString()
-        return flattened.split(':').any { it.equals(component, ignoreCase = true) }
+    private fun readA11ySetting(): String? =
+        Settings.Secure.getString(app.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+}
+
+enum class GlobalFlashStatus { ON, LISTED_NOT_RUNNING, OFF }
+
+// #161: Settings may list the service in short or long form, so compare components, not strings.
+internal fun globalFlashStatus(setting: String?, service: ComponentName, bound: Boolean): GlobalFlashStatus {
+    val listed = setting.orEmpty().split(':').any { ComponentName.unflattenFromString(it.trim()) == service }
+    return when {
+        !listed -> GlobalFlashStatus.OFF
+        bound -> GlobalFlashStatus.ON
+        else -> GlobalFlashStatus.LISTED_NOT_RUNNING
     }
 }

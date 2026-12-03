@@ -264,6 +264,7 @@
   deletes one point per tap, so a HyperOS user's points about a sixteenth too low feed the curve
   wizard and the chart's overlay until new overrides or taps remove them, and the unit carries no
   migration or marker.
+  Amended by DE-065.
 - DE-019: **If a device is shown to read the app-facing `SCREEN_BRIGHTNESS` on 0–4095, as its
   `config_screenBrightnessSettingMaximum` says, the fix is the HyperOS scale plan's D1 (b), a
   scale choice shaped as below; the owner asked for this row (2026-11-01) so that report needs no
@@ -317,6 +318,7 @@
   writes and reads clamp to 0–255 and Live Debug's `Settings API max` reads 255 everywhere. A
   device whose config said 255 gets the same writes; DE-019 holds the fix for a device shown to read
   a wider scale.
+  Amended by DE-065.
 - DE-024: **The owner trimmed the HyperOS scale plan's Unit 2 to the reporter's days-of-use report
   and one slider check (2026-11-02), since the reporter's evidence already covers the rest.** On
   the F4, Unit 1's build (DE-023) writes and reads as the reporter's fork build did: with a
@@ -511,3 +513,189 @@
   it was deleted again, as `docs/HARNESS_LOCAL.md` records. The machine-mode guard installed on
   2026-11-09 matched no release tag (measured: `sha256sum` against amh-v16.1.0, 16.1.1 and 17.0.0;
   `diff` 13 lines from 16.1.1), so a copy's version cannot be read from its install date.
+- DE-043: **The light refactor is pre-approved to run hands-off from the plan-runner (owner,
+  2026-11-20): Units 1–8 need no go-ahead and no phone, and Unit 9, the owner's phone check, is
+  last.** Units may raise a module's comment budget by what they add, under `codex.sh rules`,
+  because every module sat exactly at its budget. The train runs this plan before the flash plan,
+  and the flash plan's Unit 1 makes the train's one bump. A Sol re-read against `0244923` found
+  all seven findings still true, and added the notification to finding 2 and a 5% bound to finding 6.
+- DE-044 [cited]: **One `DimmingPlan` feeds the Extra Dim write and its readout, and the coordinator
+  publishes the readout itself: the plan's when engaged, zeros when not, and zeros first in every
+  `disengage` (light refactor Unit 1, D1).** Pause, override pause, screen off, panic, calibration,
+  hand-off and stop no longer leave a stale Dashboard value or "Now" marker, a reapply publishes,
+  and below ELEVATED or after a failed level or activation write the readout is 0. The callback is
+  bound at construction through a `lateinit` controller in `AppModule`; `stop()` and panic publish
+  off the consumer as one atomic state update, as `stop()` already did.
+- DE-045 [cited]: **`PipelineState` alone defines the two brightness readouts — perceived
+  `shownBrightness`, hardware `currentBrightness` — and a chart's "Now" marker,
+  `liveMarkerBrightness` (light refactor Unit 2, D2).** The Dashboard, notification, Live Debug and
+  the Curve, Taper and dimming charts read them, so Live Debug's "Perceived" line shows Android's
+  value while handed off, and a missing target falls back to the applied baseline. Labels say
+  "Perceived" or "Hardware (written)"; the circadian and dimming card lines keep Tideo's applied baseline,
+  "—" once a hand-off lands, because Android's value means nothing beside Tideo's scale and dim level.
+- DE-046 [cited]: **In PWM-sensitive mode the Super Dimming chart plots the runtime's task700 Extra Dim
+  level (`finalDimLevel`, `isElevated = true`, unrounded) over Tasker's x-range, departing from
+  `dimming_graph.md` (light refactor Unit 3, D3).** The "Now" line at the live target crosses that
+  curve; draft settings and the runtime's rounding to an integer level keep it a preview. Ordinary
+  mode stays Tasker's graph, without the circadian multiplier.
+- DE-047 [cited]: **Context swap, manual load, import and reset keep one global set,
+  `AabSettings.keepGlobalsFrom` (light refactor Unit 4).** Load, import and reset now also keep
+  `setupTitle` and `schemaVersion`; load and import took them from the incoming profile and reset took
+  the defaults. Each path states its extras at the call site: the context lock, import's secure-display
+  fields. The draft's rebase and `apply` stay separate, because the draft edits `detectOverrides`.
+  A non-factory title, which only a legacy Tasker import wrote, now persists and stops DD-031's
+  built-in match; it has no readout, so this is noted, not fixed.
+  → The built-in match is fixed: DE-053.
+- DE-048 [cited]: **Extra Dim takes task90's `%AAB_DimDynamic` from `BrightnessEngine.evaluate`, which
+  is null with `%AAB_ScalingUse` off (light refactor Unit 6, D5; revisits D-072(2)).** The pipeline
+  rebuilt it from the 3-decimal scale divided by `ScaleSpread`, scaling the rounding error by up to
+  DimSpread/ScaleSpread: at ScaleSpread 1, DimSpread 100 a multiplier of 1.838 arrived as 1.8, up to
+  5% of the dim level. At the defaults the change is at most 0.004; `circadianDimMultiplier` is gone.
+- DE-049: **AGENTS.md gains the one-source rule, and Decided non-items keeps eight deliberate
+  differences as owner declines (owner, 2026-10-21; light refactor Unit 7).** Rows already hold
+  the reasons for the dimming chart (DE-046), the brightness APIs (DE-036), the override tolerances
+  (D-054's task696 ±2 sweep band, DC-005's one-unit commit deadband), the animation defaults
+  (DD-030), `round3`/`bigScale3` (D-031) and Night Light (DD-059, DD-092). The rest are distinct
+  contracts: the alpha chart is task557's preview; the curve chart plots the base mapping with the
+  perceived output as its "Now" marker (D4); the wizard's `evalCurve` keeps inclusive bounds and
+  `safePowDelta`, and the wizard floors its `form3a` candidates; `calculatedBrightness`, the golden
+  `calculated.csv` unit, skips `evaluate`'s final integer round; and the Dashboard shows whole lux
+  where Live Debug shows the stored value to up to three decimals. D4's "labelled as the base curve" is
+  not landed: the legend still says "Curve". The entry is their record, so the code gains no
+  citation; no guard backs the rule, since a duplication detector would be noisy or gamed (DA-004).
+  → The owner dropped D4's base-curve label as a nit (2026-11-21); the legend keeps "Curve".
+- DE-050: **Two light-refactor findings are deferred scope, not declines: the settings schema
+  rewrite, as not light, and the settings contract's default strings, audited and all equal to the
+  code (light refactor, 2026-10-21).** A later plan may take either up without reopening anything.
+- DE-051: **DE-044…DE-046 are device-verified: on the owner's OnePlus 13 (Android 16), the light
+  refactor's debug build at `2f3cb75` passed `DEVICE_TEST_SCRIPT.md` §20, steps 67–70, at 0 lx
+  with ELEVATED and PWM-sensitive mode (owner, 2026-11-21), so the refactor's Unit 9 is done.**
+  Live Debug read Hardware (written) 40 and Perceived 10; the Dashboard, notification and Curve
+  card showed 10; the card read 51.4 at 40; the chart's one series, PWM dim level, crossed the Now
+  line at 10 near 51.4, and `reduce_bright_colors_level` read 51. An override pause set
+  `reduce_bright_colors_activated` to 0 and cleared the Dashboard line, the card and the Now line;
+  Discard restored 1 at 51 in under 3 s, as did the first reading after a 10 s screen-off; loading
+  Q cleared the readout at once and loading P restored it. Step 67's shell read 642, not the 40 the
+  script expected: the script's error, since this OnePlus stores 0–4095 below the Settings API
+  (DC-025) and 40 × 4095 / 255 ≈ 642, so the step now names both scales. No other anomaly.
+- DE-052: **`AndroidSecureDimmingController` fails a `reduce_bright_colors` write whose
+  `Settings.Secure.putInt` returns false (light-refactor follow-up, owner, 2026-11-21).** The
+  Boolean was discarded, so a refused level or activation write read as success: the coordinator
+  latched `engaged`, published the plan's readout and skipped DB-001's fail-safe clear. Now it
+  takes the path a thrown write already took: readout 0, a clear only while `engaged` reads true
+  (an UNKNOWN latch waits for the next `disengage`), and a retry on the next pipeline event.
+  `SecureDisplayController`'s writes discard the same Boolean and are not changed here.
+  → `SecureDisplayController` is fixed: DE-054.
+- DE-053 [cited]: **DD-031's built-in match ignores the global set a load keeps anyway
+  (`keepGlobalsFrom`), so an untouched built-in saved back with a legacy `setupTitle` or another
+  global still keeps the user's Trust and Quick Settings choices (light-refactor follow-up, owner,
+  2026-11-21).** The match compared every field but `schemaVersion`, so after DE-047 let a legacy
+  title persist, saving an unedited built-in from the live settings made every later load of it
+  read as edited. A difference in any profile field still counts as an edit.
+- DE-054 [cited]: **`AndroidSecureDisplayController` fails a Night Light, Kelvin, colour
+  correction, inversion, Always-on display, stay-awake or HDR write whose `Settings.Secure` or
+  `Settings.Global` put returns false (owner, 2026-11-21), as DE-052 did for Extra Dim.** Every
+  Boolean was discarded, so a refused write read as landed: the screen's Apply reported no failure,
+  the coordinator advanced `deviceTempK` and dropped DD-059's restore record over a Kelvin or
+  activation whose key never landed. A refused write now fails like a thrown one, and a refused
+  first write of a pair (colour correction's mode before its enable, HDR's two rows) stops the
+  second. So `NightLightTemperatureRoute` also reports a refused key write as failed after a
+  DC-057 service write showed the Kelvin, which repeats the service write on the next tick and
+  keeps the record, and a refused key write while the service holds an out-of-range Kelvin
+  (DD-048) skips the service write, as a thrown key write already did. Unchanged: `applyLocked`
+  records the desired state before its diff writes and ignores their results, so a refused toggle
+  write is not retried until the desired value changes, as a thrown one already was not.
+- DE-055 [cited]: **DD-030's one-time factory upgrade ignores the global set a load keeps anyway
+  (`keepGlobalsFrom`), as DE-053 made DD-031's built-in match do (owner, 2026-11-21).** It compared
+  every field but `schemaVersion` with the revision-0 built-in, so a built-in saved back unedited
+  with a legacy `setupTitle`, the context lock or another kept global stayed at the 3.0 midpoint
+  for good, since the revision is recorded whatever the outcome. The upgraded profile takes the
+  factory's profile fields and `schemaVersion` and keeps the globals it held, which no load reads
+  (DE-047). A difference in any profile field still keeps the profile as the user left it.
+- DE-056: **`AGENTS.md` is rebuilt around 30 numbered binding rules, each tagged with the artifact
+  that holds it, and section prose restating a rule or its enforcement is deleted (owner,
+  2026-11-22, approving the move).** Measured with `wc -c AGENTS.md`: 33,362 bytes before, 29,137
+  after; a first attempt that added the index beside the old prose measured 39,303 and the owner
+  rejected the growth. Removed history and adapter notes stay held elsewhere: the 15.1.0 -> 17.0.0
+  narrative in DE-042 and `docs/HARNESS_LOCAL.md`'s `AMH_PROSE_VERSION` row, the Destructive work
+  arrival note in DD-066, the push rail's namespace history in DC-036 and, with the PowerShell reader's
+  gaps and each rail's refusal list, the `scripts/command-guard.sh` header, the Codex measurements and python-edit marker mechanics in `docs/HARNESS_LOCAL.md`, whose
+  "Adapter and CI notes" also gains the `onFailure` version floor and Windows Git Bash requirement. The
+  owner also ruled that session branches are `claude/<topic>`, a short kebab-case name as the Claude
+  Code CLI uses, binding over a harness-assigned name without the prefix (the cloud harness began
+  assigning `ccr-<id>` names).
+- DE-057: **No guard for the test-first rule (PROTOCOLS Session discipline 12): proposed, measured,
+  and dropped by the owner (2026-11-22).** The ledger, the STATE changelog and `docs/history/` record
+  no test written after its fix and no test loosened to make way for one; the rule came in with AMH
+  17.0.0 (DE-042), not from an incident here. Measured over all 299 commits of the full history: 9 of
+  79 commits whose message matches `\b(fix(es|ed)?|bug|crash(es|ed)?|regression|defect)\b` and touch
+  `(app|domain|platform)/src/main/*.kt` changed no `*/src/test/*` file, all dated 2026-06-11..06-28
+  and mostly UI work no JVM test reaches, and 56 commits delete lines from an existing test file
+  (`git diff --numstat --diff-filter=MD <c>^ <c> -- '*/src/test/**'`), nearly every train's squash
+  among them. D-162 would have limited either check to a warning, and one firing on a fifth of all
+  commits is warn fatigue, so both halves stay prose until a real incident shows what to check.
+- DE-058: **`AGENTS.md` sheds its Invariants section to RUNBOOK "Invariants", moved verbatim and
+  still binding through rule 18, and folds Secrets into rules 19–21, Destructive work into one
+  paragraph and Architecture into one, whose Shizuku detail `privilege_tiers.md` already held
+  (owner, 2026-11-23).** Measured with `wc -c AGENTS.md`: 29,137 bytes before, 24,088 after. No
+  rule was repealed or weakened; each removed sentence is restated in a rule, in the kept
+  paragraph, or in the document the pointer names.
+- DE-059 [cited]: **#161's two bugs are fixed (flash-visibility Unit 1, 1.16.0 / vc34): `AabFlashHost`
+  registers between `ON_START` and `ON_STOP`, and Live Debug's overlay status compares
+  `ComponentName`s.** A stopped activity had kept the in-app pill registered, so background
+  flashes vanished until Android destroyed it. On 2026-11-30 `e2e/run.sh --preflight` on the owner's
+  OnePlus 13 (SDK 37) read the release build's entry in the **short** form, which the old string
+  compare missed; the card also reads "Listed but not running" when the service is not bound.
+- DE-060 [cited]: **`AGENTS.md` stays within 24,000 bytes, Antigravity's per-file load limit (owner,
+  2026-11-30, from https://antigravity.google/docs/rules/), replacing "There is no byte limit".**
+  At 24,088 bytes Neon's copy was cut 186 bytes short, losing the hook paragraph's last sentence;
+  rephrasing brought it to 23,816 with no rule changed. The cap counts bytes after expanding
+  `@[label](path)` includes, which this file has none of. Prose only until a guard lands.
+  Corrected by DE-061.
+- DE-061: **`doc-facts.sh` fails when `AGENTS.md` exceeds 24,000 bytes, so DE-060's cap is
+  guard-held (owner, 2026-11-30).** Raw bytes on disk, LF-pinned by `.gitattributes`; includes are
+  not expanded, so adding one makes it an undercount. `local-guards.sh` fixtures the boundary, and
+  removing the check turns the over-cap case red.
+- DE-062 [cited]: **#161's three-state flash setting shipped (flash-visibility Unit 2): one gate in
+  `AabFlash.show`, fed by a `flash_prefs` store that `AabApplication` follows once per process.**
+  Until the store's first value it acts as On, not the plan's Off (outside Tideo), so tests and
+  sinks keep their behaviour (owner, 2026-11-30). `AppModule` is built per caller and
+  `ControlPrefsStore` is not registered there, so neither owns the store; the context-load flash
+  is `flash_context_loaded` (D5), and three reworded strings lost their stale Chinese.
+- DE-063: **Flash-visibility Unit 3 scripted §19 (steps 62–66) and rows `s19_62`…`s19_66`, with
+  the Log level left to the owner: a Compose dropdown is a focusable pop-up whose window title
+  `ui.focus_in_dump` cannot attribute to Tideo, so the harness cannot tap it.** Inside Tideo the
+  oracle is the pill or the overlay, since `AabFlash.show` prefers the overlay; the overlay and
+  toast parsers are AOSP-shaped until Unit 4's phone sample. Home is its own `home` template, so
+  `keyevent` stays SLEEP/WAKEUP under `screen_wake`.
+- DE-064: **Flash-visibility Unit 4 on 1.16.0-debug vc34 (a cloud-runner build holding
+  c730e44, the train's last `app/` change; owner's CPH2653, 2026-11-30): every `s19_` row passes or
+  skips by rule, the journal is empty and step 5 found only DD-086's `saved_brightness_mode`
+  churn.** Service off: 4 pass, 0 skip, 0 fail, so the toast oracle matches this phone and no
+  sample was needed. Service on (entry listed long): 3 pass, 1 fail, all on the toast branch, as
+  uiautomator2's UiAutomation unbinds accessibility services while connected; `s19_65` read
+  "Listed but not running", now skips there (rerun: 1 skip), and the owner saw Enabled about 2 s
+  after the harness let go. The owner walked steps 62–65 by hand on this build, overlay included;
+  step 66 is deferred to them.
+- DE-065 [cited]: **DE-019's scale choice shipped in 1.16.0, amending DE-018's D1 to (a) plus (b),
+  on #165's Fairphone 6, whose 1.15.2 Live Debug read `Settings API max` 4095 (owner, 2026-12-02).**
+  The owner applied it without DE-019's `dumpsys` proof, judging the reporter's 1.15.3 symptom
+  enough. Live Debug → Brightness scale shows only where `config_screenBrightnessSettingMaximum`
+  is not 255, defaults to 0–255, and switching back restores 1.15.2's rounding; the choice lives in
+  the `brightness_scale` SharedPreferences, read on every write, so no profile, export or backup
+  carries it. A switch reapplies; calibration and override points are left as they are.
+- DE-066 [cited]: **DE-065 follow-up: `BrightnessScalePrefs` carries the pointer `// DE-065:` as its first
+  line, and `comment-budget.sh` raises `RAISED_platform` from 8 to 9 for it, so platform's budget is
+  339 (owner, 2026-12-02).** The pointer is load-bearing: it keeps the choice out of DataStore
+  and backups, since restoring it onto another phone would reopen #157. Neon's rule review passed
+  the raise. Its glue review found a switch mid-calibration could store a mixed-scale curve, so the
+  card is disabled while one runs; the races with a second tap or an animation frame are left.
+- DE-067: **RUNBOOK §8's verdict on a Dependabot PR now says when to merge, "merge now" or "wait
+  until <event>", with the reason (owner, 2026-12-02, on PR #166).** A pass/fail verdict left the
+  timing to the owner, who merges. The inputs are train overlap, a test merge into the train and
+  which release or event first runs a pin no PR check covered. Prose only.
+- DE-068 [cited]: **`scripts/guards/redaction-wiring.sh` fails unless both adapters declare
+  `redact-tool-output.sh` in one `PostToolUse` entry, under the all-tools matcher, equal key for
+  key to the shipped one (owner, 2026-12-02, Owner-queue triage).** The hook fails open, so a deleted one looked
+  like clean output (DD-066). It is its own guard, not a `doc-facts.sh` anchor, since DA-015's
+  incident-only bar names no drift commit here; it never shows that the host fires the hook.

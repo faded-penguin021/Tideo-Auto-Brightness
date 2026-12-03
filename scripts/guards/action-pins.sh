@@ -90,6 +90,7 @@ done < <(grep -HnE '^[[:space:]]*-?[[:space:]]*\?[[:space:]]' "${files[@]}" 2>/d
 
 # A double-quoted key can spell `uses` through YAML escapes. Workflow mapping keys do not need
 # escapes, so reject that noncanonical shape rather than trying to decode it in shell.
+# shellcheck disable=SC1003 # the trailing \\ is a regex backslash, not a quote escape
 while IFS= read -r record; do
 	[ -n "$record" ] || continue
 	file="${record%%:*}"
