@@ -542,14 +542,61 @@ out=$(cd "$d" && printf '%s' '{"hook_event_name":"PreToolUse","tool_name":"Power
 rc=$?
 if [ "$rc" -eq 0 ]; then report ok "an allowed PowerShell payload passes"; else report no "an allowed PowerShell payload passes" "rc=$rc" "$out"; fi
 
+# shim_bin <dir> <tool>...: one wrapper per tool found, each exec'ing the real tool by its
+# absolute path, for a PATH that holds those tools and nothing else. Not a symlink: Git Bash
+# without native symlinks makes `ln -s` a COPY, and a copy away from /usr/bin cannot load the
+# MSYS runtime, so every case built on one exited 127 before its subject ran (AMH ledger row
+# DD133). A tool not found is left out, as the shim that lists it decides.
+shim_bin() {
+	local dir=$1 tool tool_path bash_path
+	shift
+	bash_path=$(type -P bash)
+	mkdir -p "$dir"
+	for tool in "$@"; do
+		tool_path=$(type -P "$tool") || continue
+		[ -n "$tool_path" ] || continue
+		printf '#!%s\nexec %q "$@"\n' "$bash_path" "$tool_path" >"$dir/$tool"
+		chmod +x "$dir/$tool"
+	done
+}
+no_python_bin() { shim_bin "$1" bash cat dirname git grep head sed; }
+# real_symlink <target> <link>: a real symlink, or a failure. Git Bash without native symlinks
+# fails `ln -s` on a missing target and COPIES an existing one, a directory whole: asked for
+# /tmp, it copied gigabytes of the temporary directory (AMH ledger row DD134). Native links
+# asked for strictly fail instead of copying where the host cannot make them; elsewhere `MSYS`
+# means nothing.
+real_symlink() { MSYS=winsymlinks:nativestrict ln -s -- "$1" "$2" 2>/dev/null && [ -L "$2" ]; }
+# Whether this host makes symlinks at all is probed once, so that a case whose own link fails
+# on a host that makes them FAILS, and only a host that makes none skips by name.
+CAN_SYMLINK=0
+real_symlink "$WORK/symlink-probe-target" "$WORK/symlink-probe" && CAN_SYMLINK=1
+rm -f -- "$WORK/symlink-probe"
+need_symlink() { # need_symlink <case> <target> <link>: 0 with the link made; otherwise reported
+	if [ "$CAN_SYMLINK" -eq 0 ]; then
+		report skip "$1 (this host cannot make a symlink)"
+	elif real_symlink "$2" "$3"; then
+		return 0
+	else
+		report no "$1" "could not make the symlink $3 -> $2, on a host that makes them"
+	fi
+	return 1
+}
+
 # The distributed baseline does not require Python. Hide it from command lookup and prove
 # the conservative coreutils fallback still enforces a straightforward Codex Bash payload.
 fallback_path="$d/no-python-bin"
-mkdir -p "$fallback_path"
-for tool in bash cat dirname git grep head sed; do
-	tool_path=$(command -v "$tool")
-	ln -s "$tool_path" "$fallback_path/$tool"
-done
+no_python_bin "$fallback_path"
+# Every case "without Python" stands on the shim, so the shim is asserted first: each tool it
+# carries runs under it and no Python is found. A shim whose tools cannot run fails here by
+# name, not as a bare 127 from each case below. It carries only these seven, so the guard's
+# fallback meets no `sort`, `tr` or `uname` here, on any host.
+shim_out=$(env PATH="$fallback_path" bash -c 'command -v python3 python; printf "a\n" | grep a | sed -n p | head -n 1 | cat; dirname /x/y; git --version >/dev/null && echo git' 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ] && [ "$shim_out" = $'a\n/x\ngit' ]; then
+	report ok "the no-Python shim runs each tool it carries and hides Python"
+else
+	report no "the no-Python shim runs each tool it carries and hides Python" "rc=$rc" "$shim_out"
+fi
 out=$(cd "$d" && printf '%s' '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"cat .env"}}' |
 	env PATH="$fallback_path" scripts/command-guard.sh 2>&1)
 rc=$?
@@ -581,6 +628,366 @@ if [ "$rc" -eq 2 ] && grep -qF 'nested quotes' <<<"$out"; then
 else
 	report no "the incident command is denied through the Python reader" "rc=$rc" "$out"
 fi
+
+# --- command-guard.sh: the Gemini CLI's and Antigravity's payloads ------------
+# Each host is recognised from its own documented payload and answered in its own documented
+# shape. The Gemini CLI's `BeforeTool` takes Claude's answer — exit 2, the reason on stderr —
+# while Antigravity documents a required JSON `decision` on stdout and no exit code, so a denial
+# there is `deny` with a zero exit and an allowed call still says `allow`. A payload no shape
+# matches is answered with nothing at all, never in another host's shape.
+d=$(mk third_host_payloads)
+gemini_deny='{"session_id":"s","transcript_path":"/t","cwd":"/w","hook_event_name":"BeforeTool","timestamp":"2026-11-23T00:00:00Z","tool_name":"run_shell_command","tool_input":{"command":"cat .env"}}'
+antigravity_deny='{"conversationId":"c","workspacePaths":["/w"],"hookEventName":"PreToolUse","toolCall":{"id":"t1","name":"run_command","args":{"CommandLine":"cat .env","Cwd":"/w"}},"stepIdx":3}'
+# The `.env` rule answers a directory's first attempt with its one-time advisory and later ones
+# with a permanent denial, so the fixtures below match the heading both carry, not either text.
+ag_answer() { # ag_answer <stdout> [<substring>] -> "deny True" for one JSON deny line whose reason
+	# carries <substring>, `.env` by default. Parsed as JSON where a python3 runs, so an escaping
+	# defect cannot pass as a match; the glob below is the floor where none does.
+	local want=${2-.env}
+	if [ "$1" = "${1%%$'\n'*}" ] && python3 -I -c '' >/dev/null 2>&1; then
+		printf '%s' "$1" | python3 -I -c 'import json,sys
+d = json.load(sys.stdin)
+r = d.get("reason", "")
+print(d.get("decision"), sorted(d) == ["decision", "reason"] and r.startswith("BLOCKED by the AMH command guard.") and sys.argv[1] in r)' "$want" 2>/dev/null
+		return
+	fi
+	case $1 in
+	*$'\n'*) printf 'more than one line' ;;
+	'{"decision":"deny","reason":"BLOCKED by the AMH command guard.'*"$want"*'"}') printf 'deny True' ;;
+	*) printf 'not a deny' ;;
+	esac
+}
+out=$(cd "$d" && printf '%s' "$gemini_deny" | scripts/command-guard.sh 2>&1)
+rc=$?
+if [ "$rc" -eq 2 ] && grep -qF 'prefer presence-only checks' <<<"$out"; then
+	report ok "a forbidden Gemini CLI BeforeTool payload is blocked by exit 2 with the reason"
+else
+	report no "a forbidden Gemini CLI BeforeTool payload is blocked by exit 2 with the reason" "rc=$rc" "$out"
+fi
+out=$(cd "$d" && printf '%s' '{"hook_event_name":"BeforeTool","tool_name":"run_shell_command","tool_input":{"command":"printf hello"}}' |
+	scripts/command-guard.sh 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ] && [ -z "$out" ]; then
+	report ok "an allowed Gemini CLI payload passes silently"
+else
+	report no "an allowed Gemini CLI payload passes silently" "rc=$rc" "$out"
+fi
+out=$(cd "$d" && printf '%s' "$antigravity_deny" | scripts/command-guard.sh 2>/dev/null)
+rc=$?
+if [ "$rc" -eq 0 ] && [ "$(ag_answer "$out")" = "deny True" ]; then
+	report ok "a forbidden Antigravity PreToolUse payload is denied in JSON on stdout"
+else
+	report no "a forbidden Antigravity PreToolUse payload is denied in JSON on stdout" "rc=$rc" "$out"
+fi
+out=$(cd "$d" && printf '%s' '{"conversationId":"c","toolCall":{"name":"run_command","args":{"CommandLine":"printf hello","Cwd":"/w"}},"stepIdx":1}' |
+	scripts/command-guard.sh 2>/dev/null)
+rc=$?
+if [ "$rc" -eq 0 ] && [ "$out" = '{"decision":"allow"}' ]; then
+	report ok "an allowed Antigravity payload is answered allow, with or without hookEventName"
+else
+	report no "an allowed Antigravity payload is answered allow, with or without hookEventName" "rc=$rc" "$out"
+fi
+# Antigravity requires a `decision` in every answer, so a recognised payload with no command to
+# judge is still answered `allow`, never with nothing.
+out=$(cd "$d" && printf '%s' '{"hookEventName":"PreToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"","Cwd":"/w"}}}' |
+	scripts/command-guard.sh 2>/dev/null)
+rc=$?
+out_fb=$(cd "$d" && printf '%s' '{"hookEventName":"PreToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"","Cwd":"/w"}}}' |
+	env PATH="$fallback_path" scripts/command-guard.sh 2>/dev/null)
+rc_fb=$?
+out_null=$(cd "$d" && printf '%s' '{"hookEventName":"PreToolUse","toolCall":{"name":"run_command","args":null}}' |
+	scripts/command-guard.sh 2>/dev/null)
+if [ "$rc" -eq 0 ] && [ "$rc_fb" -eq 0 ] && [ "$out" = '{"decision":"allow"}' ] &&
+	[ "$out_fb" = '{"decision":"allow"}' ] && [ "$out_null" = '{"decision":"allow"}' ]; then
+	report ok "an Antigravity payload with an empty command is still answered allow, by both readers"
+else
+	report no "an Antigravity payload with an empty command is still answered allow, by both readers" "rc=$rc" "$out" "fallback rc=$rc_fb: $out_fb" "null args: $out_null"
+fi
+# A Claude or Codex denial is still stderr and exit 2 with NOTHING on stdout: a JSON answer
+# there would be a change to two hosts this unit must leave alone.
+out=$(cd "$d" && printf '%s' '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"cat .env"}}' |
+	scripts/command-guard.sh 2>/dev/null)
+rc=$?
+if [ "$rc" -eq 2 ] && [ -z "$out" ]; then
+	report ok "a Claude or Codex denial prints nothing on stdout"
+else
+	report no "a Claude or Codex denial prints nothing on stdout" "rc=$rc" "$out"
+fi
+# Unrecognised: another event of each new host, and a tool of theirs that is not the shell.
+for unrecognised in \
+	'{"hook_event_name":"AfterTool","tool_name":"run_shell_command","tool_input":{"command":"cat .env"}}' \
+	'{"hookEventName":"PostToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"cat .env"}}}' \
+	'{"hook_event_name":"BeforeTool","tool_name":"read_file","tool_input":{"command":"cat .env"}}' \
+	'{"hookEventName":"PreToolUse","toolCall":{"name":"view_file","args":{"CommandLine":"cat .env"}}}'; do
+	out=$(cd "$d" && printf '%s' "$unrecognised" | scripts/command-guard.sh 2>&1)
+	rc=$?
+	if [ "$rc" -eq 0 ] && [ -z "$out" ]; then
+		report ok "an unrecognised payload is answered with nothing: ${unrecognised:0:60}"
+	else
+		report no "an unrecognised payload is answered with nothing: ${unrecognised:0:60}" "rc=$rc" "$out"
+	fi
+done
+# Both new shapes through the no-Python reader, decoded at their own keys.
+out=$(cd "$d" && printf '%s' "$gemini_deny" | env PATH="$fallback_path" scripts/command-guard.sh 2>&1)
+rc=$?
+if [ "$rc" -eq 2 ] && grep -qF 'BLOCKED by the AMH command guard.' <<<"$out"; then
+	report ok "a Gemini CLI payload is guarded without Python"
+else
+	report no "a Gemini CLI payload is guarded without Python" "rc=$rc" "$out"
+fi
+out=$(cd "$d" && printf '%s' "$antigravity_deny" | env PATH="$fallback_path" scripts/command-guard.sh 2>/dev/null)
+rc=$?
+if [ "$rc" -eq 0 ] && [ "$(ag_answer "$out")" = "deny True" ]; then
+	report ok "an Antigravity payload is guarded without Python"
+else
+	report no "an Antigravity payload is guarded without Python" "rc=$rc" "$out"
+fi
+out=$(cd "$d" && printf '%s' '{"hookEventName":"PostToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"cat .env"}}}' |
+	env PATH="$fallback_path" scripts/command-guard.sh 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ] && [ -z "$out" ]; then
+	report ok "another Antigravity event is answered with nothing without Python"
+else
+	report no "another Antigravity event is answered with nothing without Python" "rc=$rc" "$out"
+fi
+# On Windows the Gemini CLI documents `run_shell_command` as PowerShell, so the PowerShell reader
+# judges it there and the bash reader everywhere else. `uname` is stubbed to say which.
+win_path="$d/windows-bin"
+mkdir -p "$win_path"
+printf '#!/bin/sh\necho MINGW64_NT-10.0\n' >"$win_path/uname"
+chmod +x "$win_path/uname"
+gemini_ps='{"hook_event_name":"BeforeTool","tool_name":"run_shell_command","tool_input":{"command":"Remove-Item -Recurse -Force C:\\"}}'
+out=$(cd "$d" && printf '%s' "$gemini_ps" | env PATH="$win_path:$PATH" scripts/command-guard.sh 2>&1)
+rc=$?
+if [ "$rc" -eq 2 ] && grep -qF 'the root of a Windows drive' <<<"$out"; then
+	report ok "a Gemini CLI payload on Windows is read by the PowerShell reader"
+else
+	report no "a Gemini CLI payload on Windows is read by the PowerShell reader" "rc=$rc" "$out"
+fi
+# And everywhere else the bash reader, whose rails the PowerShell one does not run on a bare `rm`:
+# the filesystem root is denied under a Linux `uname`, which a PowerShell reading would pass.
+linux_path="$d/linux-bin"
+mkdir -p "$linux_path"
+printf '#!/bin/sh\necho Linux\n' >"$linux_path/uname"
+chmod +x "$linux_path/uname"
+out=$(cd "$d" && printf '%s' '{"hook_event_name":"BeforeTool","tool_name":"run_shell_command","tool_input":{"command":"rm -rf /"}}' |
+	env PATH="$linux_path:$PATH" scripts/command-guard.sh 2>&1)
+rc=$?
+if [ "$rc" -eq 2 ] && grep -qF 'the filesystem root' <<<"$out"; then
+	report ok "a Gemini CLI payload off Windows is read by the bash reader"
+else
+	report no "a Gemini CLI payload off Windows is read by the bash reader" "rc=$rc" "$out"
+fi
+out=$(cd "$d" && printf '%s' '{"hook_event_name":"BeforeTool","tool_name":"run_shell_command","tool_input":{"command":"Write-Output '"'"'it'"''"'s fine'"'"'; Get-ChildItem"}}' |
+	env PATH="$win_path:$PATH" scripts/command-guard.sh 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ]; then
+	report ok "an ordinary PowerShell command from the Gemini CLI on Windows passes"
+else
+	report no "an ordinary PowerShell command from the Gemini CLI on Windows passes" "rc=$rc" "$out"
+fi
+# Antigravity's `run_command` takes the same platform route: on the App on Windows it ran
+# PowerShell (AMH ledger row DD122), so the PowerShell reader judges it there, by both readers,
+# and the answer is still Antigravity's JSON. Under the bash reader this `Remove-Item` passes.
+ag_ps='{"hookEventName":"PreToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"Remove-Item -Recurse -Force C:\\","Cwd":"/w"}}}'
+out=$(cd "$d" && printf '%s' "$ag_ps" | env PATH="$win_path:$PATH" scripts/command-guard.sh 2>/dev/null)
+rc=$?
+out_fb=$(cd "$d" && printf '%s' "$ag_ps" | env PATH="$win_path:$fallback_path" scripts/command-guard.sh 2>/dev/null)
+rc_fb=$?
+if [ "$rc" -eq 0 ] && [ "$(ag_answer "$out" 'the root of a Windows drive')" = "deny True" ] &&
+	[ "$rc_fb" -eq 0 ] && [ "$(ag_answer "$out_fb" 'the root of a Windows drive')" = "deny True" ]; then
+	report ok "an Antigravity payload on Windows is read by the PowerShell reader, by both readers"
+else
+	report no "an Antigravity payload on Windows is read by the PowerShell reader, by both readers" "rc=$rc" "$out" "fallback rc=$rc_fb: $out_fb"
+fi
+out=$(cd "$d" && printf '%s' '{"hookEventName":"PreToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"rm -rf /","Cwd":"/w"}}}' |
+	env PATH="$linux_path:$PATH" scripts/command-guard.sh 2>/dev/null)
+rc=$?
+if [ "$rc" -eq 0 ] && [ "$(ag_answer "$out" 'the filesystem root')" = "deny True" ]; then
+	report ok "an Antigravity payload off Windows is read by the bash reader"
+else
+	report no "an Antigravity payload off Windows is read by the bash reader" "rc=$rc" "$out"
+fi
+# CPython on Windows writes its text stdout with `\r\n` line ends, so the parser's host and tool
+# lines reached `run_hook` as `antigravity\r` and `PowerShell\r`: no host matched, an
+# Antigravity denial came out in Claude's shape, and a Claude PowerShell payload went to the bash
+# reader, which let `Remove-Item -Recurse -Force C:\` through (AMH ledger row DD124). This
+# python3 is the real one with its stdout rewrapped that way, as Windows does it.
+real_py=$(command -v python3 2>/dev/null)
+if [ -z "$real_py" ] || ! python3 -I -c '' >/dev/null 2>&1; then
+	report skip "the payload parser under a CRLF stdout (needs a python3 that runs)"
+else
+	crlf_path="$d/crlf-python-bin"
+	crlf_log="$d/crlf-python.log"
+	mkdir -p "$crlf_path"
+	# Not `exec`: a parser that crashed would fall back to the bash reader and pass this
+	# vacuously, so the stub logs the real python's exit status, one line per run.
+	{
+		printf '#!/bin/sh\n'
+		# shellcheck disable=SC2016
+		printf '[ "$1" = -I ] && [ "$2" = -c ] || exit 97\n'
+		# shellcheck disable=SC2016
+		printf '%s -I -c '"'"'import io,sys\nsys.stdout = io.TextIOWrapper(sys.stdout.buffer, newline="\\r\\n")\nexec(compile(sys.argv.pop(1), "<parser>", "exec"))'"'"' "$3"\n' "'$real_py'"
+		# shellcheck disable=SC2016
+		printf 'rc=$?\necho "$rc" >>%s\nexit "$rc"\n' "'$crlf_log'"
+	} >"$crlf_path/python3"
+	chmod +x "$crlf_path/python3"
+	probe=$(printf 'a\n' | "$crlf_path/python3" -I -c 'import sys; print(sys.stdin.read().strip())' | od -c | tr -s ' ')
+	: >"$crlf_log"
+	out_ag=$(cd "$d" && printf '%s' "$ag_ps" | env PATH="$crlf_path:$win_path:$PATH" scripts/command-guard.sh 2>/dev/null)
+	rc_ag=$?
+	out_ok=$(cd "$d" && printf '%s' '{"hookEventName":"PreToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"printf hello","Cwd":"/w"}}}' |
+		env PATH="$crlf_path:$PATH" scripts/command-guard.sh 2>/dev/null)
+	out_cl=$(cd "$d" && printf '%s' '{"tool_name":"PowerShell","tool_input":{"command":"Remove-Item -Recurse -Force C:\\"}}' |
+		env PATH="$crlf_path:$PATH" scripts/command-guard.sh 2>&1)
+	rc_cl=$?
+	crlf_runs=$(cat "$crlf_log" 2>/dev/null)
+	if ! grep -qF 'a \r \n' <<<"$probe"; then
+		report no "the payload parser under a CRLF stdout" "the stub did not write CRLF: $probe"
+	elif [ "$crlf_runs" != $'0\n0\n0' ]; then
+		report no "the payload parser under a CRLF stdout" "the python3 reader did not run and exit 0 three times; its exit log:" "$crlf_runs"
+	elif [ "$rc_ag" -eq 0 ] && [ "$(ag_answer "$out_ag" 'the root of a Windows drive')" = "deny True" ] && [ "$out_ok" = '{"decision":"allow"}' ] &&
+		[ "$rc_cl" -eq 2 ] && grep -qF 'the root of a Windows drive' <<<"$out_cl"; then
+		report ok "the payload parser under a CRLF stdout still names the host and the tool"
+	else
+		report no "the payload parser under a CRLF stdout still names the host and the tool" "antigravity rc=$rc_ag: $out_ag" "allow: $out_ok" "claude PowerShell rc=$rc_cl: $out_cl"
+	fi
+fi
+
+# --- session-start.sh: the JSON envelopes for a host whose session hook answers JSON
+# Each is the bare banner, whole, as one JSON string in its documented field: decoded, it must
+# equal a bare run's stdout byte for byte, and a bare run must stay plain text.
+d=$(mk ss_json_envelopes)
+(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh >/dev/null 2>&1) # first run installs the pre-push rail
+plain=$(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh 2>/dev/null)
+if ! python3 -I -c '' >/dev/null 2>&1; then
+	report skip "session-start --json shapes (decoding them needs a python3 that runs; the script itself does not)"
+else for shape in additional-context inject-steps; do
+	# stdin closed here, because the JSON shapes drain it to EOF: a suite run from a tool that
+	# keeps an open pipe on stdin, as Antigravity's run_command does, hung here until it timed
+	# out. The piped-payload case below poses the drain on purpose.
+	out=$(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh --json="$shape" </dev/null 2>/dev/null)
+	# Bytes in and bytes out, UTF-8 both ways: Windows text-mode streams turn "\n" into "\r\n"
+	# and use the locale's code page, so a text-mode decode never equals the bash banner there
+	# (AMH ledger rows DD133, DD134). The comparison below stays byte for byte.
+	decoded=$(printf '%s' "$out" | python3 -I -c 'import json,sys
+d = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+if sys.argv[1] == "additional-context":
+    t = d["hookSpecificOutput"]["additionalContext"]
+else:
+    t = d["injectSteps"][0]["systemMessage"]["systemMessage"]
+sys.stdout.buffer.write(t.encode("utf-8"))' "$shape" 2>&1)
+	if [ -n "$plain" ] && [ "$decoded" = "$plain" ] && [ "$(printf '%s\n' "$out" | wc -l)" -eq 1 ]; then
+		report ok "session-start --json=$shape carries the whole banner as one JSON string"
+	else
+		report no "session-start --json=$shape carries the whole banner as one JSON string" "$out" "decoded: $decoded"
+	fi
+done; fi
+case $plain in
+'{'*) report no "a bare session-start run stays plain text" "$plain" ;;
+*) report ok "a bare session-start run stays plain text" ;;
+esac
+# A host may pipe its session payload in. Past the pipe buffer, a writer whose reader never
+# reads is killed by SIGPIPE when the reader exits; the JSON shapes drain stdin so it is not.
+big_stdin=$(mk ss_json_stdin)
+(cd "$big_stdin" && env -u AMH_REMOTE bash scripts/session-start.sh >/dev/null 2>&1)
+(cd "$big_stdin" && head -c 300000 /dev/zero | tr '\0' x | env -u AMH_REMOTE bash scripts/session-start.sh --json=inject-steps >/dev/null 2>&1
+	printf '%s' "${PIPESTATUS[*]}" >"$WORK/ss_json_stdin.status")
+if [ "$(cat "$WORK/ss_json_stdin.status")" = "0 0 0" ]; then
+	report ok "session-start --json drains a piped payload"
+else
+	report no "session-start --json drains a piped payload" "pipeline status: $(cat "$WORK/ss_json_stdin.status")"
+fi
+# An argument the script does not know is announced and the bare run still happens: a session
+# must not lose its bootstrap to a typo in an adapter.
+out=$(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh --json=additional-contxt 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ] && grep -qF 'unknown argument --json=additional-contxt' <<<"$out" &&
+	grep -qF '· protocol:' <<<"$out"; then
+	report ok "an unknown session-start argument is announced and the banner still runs"
+else
+	report no "an unknown session-start argument is announced and the banner still runs" "rc=$rc" "$out"
+fi
+# A branch with no commits yet, as in a repository freshly installed into: `git rev-parse
+# --abbrev-ref HEAD` prints `HEAD` and THEN fails there, so a `|| echo unknown` fallback put
+# both on the banner's branch line and the branch went unnamed (AMH ledger row DD129).
+d=$(mk ss_unborn_branch)
+git -C "$d" symbolic-ref HEAD refs/heads/session/unborn
+out=$(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh </dev/null 2>/dev/null)
+if grep -qxF '· branch: session/unborn' <<<"$out" && ! grep -qxF 'unknown' <<<"$out"; then
+	report ok "session-start names a branch with no commits yet"
+else
+	report no "session-start names a branch with no commits yet" "$out"
+fi
+# The same on the default branch, which is where a fresh install sits: the warning must fire.
+d=$(mk ss_unborn_default)
+sed_in_place 's/^DEFAULT_BRANCH=.*/DEFAULT_BRANCH=trunk/' "$d/amh.conf"
+git -C "$d" symbolic-ref HEAD refs/heads/trunk
+out=$(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh </dev/null 2>/dev/null)
+if grep -qF "You are on 'trunk'" <<<"$out" && ! grep -qxF 'unknown' <<<"$out"; then
+	report ok "session-start warns on a default branch with no commits yet"
+else
+	report no "session-start warns on a default branch with no commits yet" "$out"
+fi
+d=$(mk ss_detached_head)
+git -C "$d" checkout -q --detach
+out=$(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh </dev/null 2>/dev/null)
+if grep -qF 'DETACHED HEAD' <<<"$out"; then
+	report ok "session-start still warns on a detached HEAD"
+else
+	report no "session-start still warns on a detached HEAD" "$out"
+fi
+
+# The banner sizes the state file as the ladder's size rung does, without carriage returns
+# (AMH ledger row DD154). As LF this file is exactly at the compression trigger, which the rung
+# calls within the band; as CRLF, sized raw, it sat a byte a line above it and the banner warned.
+# The control is the same file one byte longer, which must warn, so the silence is evidence.
+ss_state_at_trigger() { # <dir> <bytes over the trigger> — STATE.md of many short lines, then CRLF
+	local f=$1/docs/STATE.md want have
+	want=$(($(sed -n 's/^STATE_WARN_KB=//p' "$1/amh.conf") * 1024 + $2))
+	have=$(wc -c <"$f")
+	while [ $((have + 34)) -lt "$want" ]; do
+		printf 'a short line of working memory.\n' >>"$f"
+		have=$((have + 32))
+	done
+	have=$(wc -c <"$f")
+	printf '%s\n' "$(filler $((want - have - 1)))" >>"$f"
+	have=$(wc -c <"$f")
+	[ "$have" -eq "$want" ] || { printf 'FIXTURE ERROR: STATE.md is %s bytes, not %s\n' "$have" "$want" >&2; exit 1; }
+	crlf_endings "$f"
+}
+for ss_over in 0 1; do
+	d=$(mk "ss_state_crlf_$ss_over")
+	ss_state_at_trigger "$d" "$ss_over"
+	out=$(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh </dev/null 2>/dev/null)
+	ss_ok=no
+	if [ "$ss_over" = 0 ]; then
+		ss_name="session-start sizes a CRLF state file at the trigger as its LF twin, without a warning"
+		ss_kb=$(sed -n 's/^STATE_WARN_KB=//p' "$d/amh.conf")
+		grep -qF "$ss_kb KB measured; compression trigger is $ss_kb KB" <<<"$out" &&
+			! grep -qF 'compression trigger crossed' <<<"$out" && ss_ok=ok
+	else
+		ss_name="session-start warns on a CRLF state file a byte over the trigger"
+		grep -qF 'compression trigger crossed' <<<"$out" && ss_ok=ok
+	fi
+	if [ "$ss_ok" = ok ]; then report ok "$ss_name"; else report no "$ss_name" "$out"; fi
+done
+# A state file the banner cannot read is said to be unmeasured. Sized raw it printed `0 KB
+# measured`; through the pipeline that drops carriage returns it would have done the same.
+d=$(mk ss_state_unreadable)
+chmod 000 "$d/docs/STATE.md"
+if [ -r "$d/docs/STATE.md" ]; then
+	report skip "session-start says an unreadable state file was not measured (mode 000 is readable on this host)"
+else
+	out=$(cd "$d" && env -u AMH_REMOTE bash scripts/session-start.sh </dev/null 2>/dev/null)
+	if grep -qF 'docs/STATE.md could not be read — its size against the compression trigger was NOT measured.' <<<"$out" &&
+		! grep -qF 'KB measured; compression trigger' <<<"$out"; then
+		report ok "session-start says an unreadable state file was not measured"
+	else
+		report no "session-start says an unreadable state file was not measured" "$out"
+	fi
+fi
+chmod 600 "$d/docs/STATE.md"
 
 # --- command-guard.sh: machine mode (`--machine`) -----------------------------
 # The user-level install: the guard copied OUTSIDE any repository, to the path the Claude machine
@@ -698,11 +1105,7 @@ fi
 # most bytes are left over.
 d=$(mk codex_hook_payload_large)
 fallback_path="$d/no-python-bin"
-mkdir -p "$fallback_path"
-for tool in bash cat dirname git grep head sed; do
-	tool_path=$(command -v "$tool")
-	ln -s "$tool_path" "$fallback_path/$tool"
-done
+no_python_bin "$fallback_path"
 big_pad=$(awk 'BEGIN { for (i = 0; i < 4000; i++) printf "  \"pad%d\": \"%s\",\n", i, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }')
 big_payload='{
   "tool_name": "Bash",
@@ -907,6 +1310,8 @@ state_bytes "$d" $((16 * 1024))
 (cd "$d" && git commit -qam "grow well crossing the compression trigger")
 head -c $((14848)) "$d/docs/STATE.md" >"$d/docs/STATE.tmp" && mv "$d/docs/STATE.tmp" "$d/docs/STATE.md"
 expect_fail "a trim that stops short while still over the cap fails" "$d" "unfinished compression pass"
+expect_fail "an unfinished pass reports what the protected sections hold" "$d" \
+	"stopped at 14848 bytes — still above the compression trigger (14336 bytes); post-action ceilings require ≤ 9216 bytes AND ≤ 50 sentences; the protected section(s) (## Owner queue) hold"
 
 # Branch 2 — the defect this split exists to fix. A 100-byte deletion above the cap is a
 # typo fix or a closed queue item, not a compression pass that stopped short; failing it
@@ -984,6 +1389,16 @@ awk '/^## Current state/{print; skip=1; next} skip && /^## /{skip=0} !skip' \
 	"$d/docs/STATE.md" >"$d/t" && mv "$d/t" "$d/docs/STATE.md"
 expect_fail "a required section emptied of content fails" "$d" "is empty"
 
+# The same emptied section on a CRLF checkout, its blank lines left behind (AMH ledger row
+# DD154). awk does not split fields on a carriage return, so a line holding one, or blanks
+# and one, read as body, and the empty section passed here what it fails as LF.
+d=$(mk state_empty_section_crlf)
+awk '/^## Current state/{print; print ""; print " \t "; skip=1; next} skip && /^## /{skip=0} !skip' \
+	"$d/docs/STATE.md" >"$d/t" && mv "$d/t" "$d/docs/STATE.md"
+crlf_endings "$d/docs/STATE.md"
+expect_fail "a required section emptied to CRLF blank lines fails as its LF twin does" "$d" \
+	"section '## Current state' is empty"
+
 # A section present TWICE. The file is a session's working memory, so two copies are two
 # answers to one question — and this is not hypothetical: a scripted edit anchored on a
 # string the preamble also contains spliced the whole document in after itself, shipped,
@@ -1016,6 +1431,253 @@ expect_fail "a duplicated Owner queue fails even though it is not a required sec
 d=$(mk state_ownerq)
 grep -v '^## Owner queue' "$d/docs/STATE.md" >"$d/t" && mv "$d/t" "$d/docs/STATE.md"
 expect_warn "a deleted Owner queue warns" "$d" "Owner queue"
+
+# --- Owner-queue items: a bound on the form of a new or changed item
+# stdin goes in as its own paragraph at the end of the Owner-queue section.
+queue_insert() { # <dir>
+	cat >"$1/insert.tmp"
+	awk -v ins="$1/insert.tmp" '
+		/^## / && inq { while ((getline l <ins) > 0) print l; print ""; inq = 0 }
+		{ print }
+		/^## Owner queue/ { inq = 1 }
+	' "$1/docs/STATE.md" >"$1/state.tmp" && mv "$1/state.tmp" "$1/docs/STATE.md"
+	rm -f "$1/insert.tmp"
+}
+# An item of a header sentence and <n> fixture sentences, one paragraph.
+queue_item() { # <n>
+	printf '**OPEN — a fixture item.**\n'
+	state_sentences "$1"
+}
+
+d=$(mk queue_item_sentences)
+queue_item 5 | queue_insert "$d"
+expect_fail "a new queue item past the sentence cap fails" "$d" "STATE_QUEUE_ITEM_SENTENCE_CAP=5"
+
+d=$(mk queue_item_bytes)
+{
+	printf '**OPEN — a fixture item.** '
+	filler 900
+	echo
+} | queue_insert "$d"
+expect_fail "a new queue item past the byte cap fails" "$d" "STATE_QUEUE_ITEM_BYTE_CAP=800"
+
+# The green line names the count it measured, never either cap — the number the next item
+# would be drafted toward (the ledger-row line's rule).
+d=$(mk queue_item_short)
+queue_item 4 | queue_insert "$d"
+expect_pass_not_saying "a new queue item under both caps passes and names no cap" "$d" \
+	'CAP|800|bytes' "checked 1 new or changed Owner-queue item(s) against HEAD — 5 sentence(s)"
+
+# Committed items are history until they change: an old long item does not fail the day the
+# rung ships, nor the next session that edits another part of the file.
+d=$(mk queue_item_committed_exempt)
+queue_item 7 | queue_insert "$d"
+(cd "$d" && git commit -qam "an over-cap item, committed")
+printf -- '- 2026-01-02 — another line.\n' >>"$d/docs/STATE.md"
+expect_pass "a committed over-cap queue item is exempt while it is unchanged" "$d"
+
+# ...but the run after the commit that ADDED it still sees it: with the file committed as it
+# stands, the baseline is HEAD~1. Otherwise every CI run and post-commit run judged nothing.
+d=$(mk queue_item_committed_measured)
+queue_item 7 | queue_insert "$d"
+(cd "$d" && git commit -qam "an over-cap item, committed")
+expect_fail "the commit that adds an over-cap queue item is measured after it lands" "$d" \
+	"STATE_QUEUE_ITEM_SENTENCE_CAP=5 (against HEAD~1)"
+
+# No parent to compare with — a first commit or a shallow clone — skips and says so, rather
+# than measuring every item and failing an adopter's old ones on a CI checkout.
+d=$(mk queue_item_no_parent)
+expect_pass_saying "a committed state file with no parent commit skips the queue rung" "$d" \
+	"   skip  docs/STATE.md is committed as it stands and HEAD has no parent here"
+
+# Renumbering a list changes the marker of every later item, not the item. With the marker
+# cut from the identity, dropping item 1 leaves items 2 and 3 — both over the cap and both
+# committed — unchanged.
+d=$(mk queue_item_renumbered)
+{
+	printf '1. A short item.\n\n2. '
+	state_sentences 7
+	printf '\n3. '
+	state_sentences 7
+} | queue_insert "$d"
+(cd "$d" && git commit -qam "a numbered queue")
+awk '/^1\. A short item\./ { skip = 2; next } skip && /^$/ { skip = 0; next }
+	/^2\. / { sub(/^2/, "1") } /^3\. / { sub(/^3/, "2") } { print }' \
+	"$d/docs/STATE.md" >"$d/t" && mv "$d/t" "$d/docs/STATE.md"
+printf -- '- 2026-01-02 — item 1 closed.\n' >>"$d/docs/STATE.md"
+expect_pass "renumbering a numbered queue does not make its later items new" "$d"
+
+# Every body line belongs to some item, or an unmarked paragraph is the one text no bound
+# reaches: one added under an existing item joins that item and is measured with it...
+d=$(mk queue_unmarked_paragraph)
+state_sentences 7 | queue_insert "$d"
+expect_fail "an unmarked paragraph joins the item above it and is bounded with it" "$d" \
+	"Owner-queue item '**Pending owner actions:** (none)' runs to"
+
+# ...and one before the first item is the section's own text, bounded the same way.
+d=$(mk queue_section_text)
+{
+	sed '/^## Owner queue/q' "$d/docs/STATE.md"
+	state_sentences 7
+	echo
+	sed '1,/^## Owner queue/d' "$d/docs/STATE.md"
+} >"$d/t" && mv "$d/t" "$d/docs/STATE.md"
+expect_fail "text before the first queue item is bounded too" "$d" "Owner-queue item 'Fixture sentence 0"
+
+# A marker opens an item only at the start of a paragraph. A wrapped line that begins with a
+# bold citation is still the same paragraph, and splitting there would cut one 8-sentence
+# item into two that each pass.
+d=$(mk queue_wrapped_bold)
+{
+	queue_item 3
+	printf '**D-001** says more. '
+	state_sentences 3
+} | queue_insert "$d"
+expect_fail "a bold token at the start of a wrapped line does not split an item" "$d" \
+	"STATE_QUEUE_ITEM_SENTENCE_CAP=5"
+
+# ...while a list marker opens an item on any line, as Markdown renders a tight list: the seed
+# queue's own form. Requiring a blank line there read three short items as one long one.
+d=$(mk queue_tight_list)
+{
+	printf '1. '
+	state_sentences 3
+	printf '2. '
+	state_sentences 3
+	printf -- '- '
+	state_sentences 3
+} | queue_insert "$d"
+expect_pass_saying "a tight list is measured one item per marker" "$d" \
+	"checked 3 new or changed Owner-queue item(s) against HEAD — 3 3 3 sentence(s)"
+
+# A `### ` line inside the queue does not end it: ending the section at any heading left every
+# item after a subheading outside the bound.
+d=$(mk queue_subheading)
+{
+	printf '### Open questions\n\n'
+	queue_item 6
+} | queue_insert "$d"
+expect_fail "an item after a subheading in the queue is still bounded" "$d" "STATE_QUEUE_ITEM_SENTENCE_CAP=5"
+
+# A subheading is a chunk of its own, so an item added between an old item and the heading
+# below it leaves the old item as it was: appending the heading to the item above made the
+# committed over-cap item read as changed the moment anything moved around it.
+d=$(mk queue_subheading_edit)
+{
+	queue_item 7
+	printf '\n### Open questions\n\n'
+	queue_item 1
+} | queue_insert "$d"
+(cd "$d" && git commit -qam "an over-cap item above a subheading")
+awk '/^### Open questions/ { print "**OPEN — a new short item.**"; print "" } { print }' \
+	"$d/docs/STATE.md" >"$d/t" && mv "$d/t" "$d/docs/STATE.md"
+expect_pass_saying "an item added above a subheading leaves the item before it unchanged" "$d" \
+	"checked 1 new or changed Owner-queue item(s) against HEAD — 1 sentence(s)"
+
+# A `## ` line inside a fenced example does not end the queue, or every item after the fence
+# would be outside the bound.
+d=$(mk queue_fenced_heading)
+{
+	fence='```'
+	printf '%s\n## not a heading\n%s\n\n' "$fence" "$fence"
+	queue_item 6
+} | queue_insert "$d"
+expect_fail "a fenced level-2 line does not end the queue" "$d" "STATE_QUEUE_ITEM_SENTENCE_CAP=5"
+
+# A CRLF checkout still has a queue, its blank lines still separate items, and an item
+# committed with LF endings is the same item with CRLF ones.
+d=$(mk queue_crlf_new)
+queue_item 2 | queue_insert "$d"
+queue_item 6 | queue_insert "$d"
+crlf_endings "$d/docs/STATE.md"
+expect_fail "a new over-cap item in a CRLF state file is measured" "$d" \
+	"Owner-queue item '**OPEN — a fixture item.**' runs to 7 sentences"
+
+d=$(mk queue_crlf_committed)
+queue_item 7 | queue_insert "$d"
+(cd "$d" && git commit -qam "an over-cap item, committed")
+printf -- '- 2026-01-02 — another line.\n' >>"$d/docs/STATE.md"
+crlf_endings "$d/docs/STATE.md"
+expect_pass_saying "a committed item is unchanged in a CRLF checkout" "$d" \
+	"ok    no new or changed Owner-queue item against HEAD"
+
+# A clean CRLF checkout of the commit that added an over-cap item is that commit, so the
+# baseline is still HEAD~1 and the item is still measured after it lands.
+d=$(mk queue_crlf_just_committed)
+queue_item 7 | queue_insert "$d"
+(cd "$d" && git commit -qam "an over-cap item, committed")
+crlf_endings "$d/docs/STATE.md"
+expect_fail "a CRLF checkout of the commit that adds an over-cap item still measures it" "$d" \
+	"STATE_QUEUE_ITEM_SENTENCE_CAP=5 (against HEAD~1)"
+
+d=$(mk queue_cap_empty)
+printf 'STATE_QUEUE_ITEM_SENTENCE_CAP=\n' >>"$d/amh.conf"
+expect_fail "an empty queue-item cap fails rather than switching the cap off" "$d" \
+	"STATE_QUEUE_ITEM_SENTENCE_CAP must be a non-negative integer, got ''"
+
+d=$(mk queue_caps_off)
+printf 'STATE_QUEUE_ITEM_SENTENCE_CAP=0\nSTATE_QUEUE_ITEM_BYTE_CAP=0\n' >>"$d/amh.conf"
+queue_item 9 | queue_insert "$d"
+expect_pass_saying "both queue-item caps at 0 switch the rung off and say so" "$d" "   skip  both Owner-queue item caps are 0"
+
+d=$(mk queue_cap_malformed)
+printf 'STATE_QUEUE_ITEM_SENTENCE_CAP=5s\n' >>"$d/amh.conf"
+expect_fail "a malformed queue-item cap fails loudly" "$d" "STATE_QUEUE_ITEM_SENTENCE_CAP must be a non-negative integer"
+
+d=$(mk queue_pattern_empty)
+printf "STATE_QUEUE_ITEM_PATTERN=''\n" >>"$d/amh.conf"
+expect_fail "an item pattern that matches an empty line fails" "$d" "matches an empty line"
+
+d=$(mk queue_pattern_invalid)
+printf "STATE_QUEUE_ITEM_PATTERN='^(['\n" >>"$d/amh.conf"
+expect_fail "an item pattern awk cannot read fails" "$d" "is not an extended regular expression"
+
+# The form comes from configuration, not from either queue layout the harness ships.
+d=$(mk queue_pattern_configured)
+printf "STATE_QUEUE_ITEM_PATTERN='^Q: '\n" >>"$d/amh.conf"
+{
+	printf 'Q: first.\n\nQ: second, and '
+	state_sentences 6
+} | queue_insert "$d"
+expect_fail "the configured item pattern decides where an item starts" "$d" "Owner-queue item 'Q: second, and"
+
+# --- what the protected sections leave of the ceilings
+# Every FAIL that names the post-action ceilings says how much of them the protected sections
+# hold. A queue that alone exceeds them gets the owner's stop, inside the FAIL — never a WARN,
+# which would exempt the queue from the ceilings by another route.
+d=$(mk state_protected_overflow)
+{
+	printf '**OPEN — a long item.** '
+	filler $((17 * 1024))
+	echo
+} | queue_insert "$d"
+expect_fail "a queue past the ceilings by itself is named as the owner's relief" "$d" \
+	"so no fold can reach them: relief is the owner's"
+
+d=$(mk state_protected_room)
+state_grown "$d" 60
+cp "$d/sentences.md" "$d/docs/STATE.md"
+expect_fail "a failed landing reports what the protected sections leave of the ceilings" "$d" \
+	"the protected section(s) (## Owner queue) hold 50 bytes and 0 sentences of it, leaving 9166 bytes and 50 sentences"
+
+d=$(mk state_protected_configured)
+printf "STATE_PROTECTED_SECTIONS='## Owner queue|## Project'\n" >>"$d/amh.conf"
+state_grown "$d" 60
+cp "$d/sentences.md" "$d/docs/STATE.md"
+expect_fail "the protected sections come from configuration" "$d" \
+	"the protected section(s) (## Owner queue|## Project) hold 73 bytes and 0 sentences of it, leaving 9143 bytes and 50 sentences"
+
+# A CRLF checkout holds what its LF twin holds (AMH ledger row DD152). Measured raw, this one
+# held 141 bytes and 1 sentence: each carriage return was charged as a byte, and one standing
+# between a terminator and the next line hid the sentence. 135 and 3 are the LF figures.
+d=$(mk state_protected_room_crlf)
+printf '**OPEN — an item whose sentences end its lines.** It holds one.\nIt holds another.\n' | queue_insert "$d"
+(cd "$d" && git commit -qam "a queue item")
+state_grown "$d" 60
+cp "$d/sentences.md" "$d/docs/STATE.md"
+crlf_endings "$d/docs/STATE.md"
+expect_fail "a CRLF checkout's protected sections are counted as their LF twin" "$d" \
+	"the protected section(s) (## Owner queue) hold 135 bytes and 3 sentences of it"
 
 # --- ledger rollover
 d=$(mk ledger_cap)
@@ -1053,6 +1715,35 @@ done
 ledger_tenths=$(($(wc -c <"$d/docs/LEDGER.md") * 10 / 1024))
 expect_pass_saying "the reported size is measured, not a hardcoded zero" "$d" \
 	"lines, $((ledger_tenths / 10)).$((ledger_tenths % 10)) KB"
+
+# A CRLF checkout of the same kind of volume reports its LF twin's size (AMH ledger row DD154).
+# The padding sits in the preamble, in no row, and is 300 lines, so the raw count's carriage
+# returns are worth more than a tenth of a kilobyte whatever the fixture ledger's own length.
+d=$(mk ledger_bytes_crlf)
+{
+	head -n 1 "$d/docs/LEDGER.md"
+	i=0
+	while [ "$i" -lt 300 ]; do
+		printf 'preamble padding.\n'
+		i=$((i + 1))
+	done
+	tail -n +2 "$d/docs/LEDGER.md"
+} >"$d/ledger.tmp" && mv "$d/ledger.tmp" "$d/docs/LEDGER.md"
+ledger_tenths=$(($(wc -c <"$d/docs/LEDGER.md") * 10 / 1024))
+crlf_endings "$d/docs/LEDGER.md"
+expect_pass_saying "a CRLF ledger volume's size is reported as its LF twin's" "$d" \
+	"lines, $((ledger_tenths / 10)).$((ledger_tenths % 10)) KB"
+
+# A live volume nobody can read: its size printed `0.0 KB` beside a verdict on its lines.
+d=$(mk ledger_unreadable_size)
+chmod 000 "$d/docs/LEDGER.md"
+if [ -r "$d/docs/LEDGER.md" ]; then
+	report skip "an unreadable live volume fails the ledger cap rung (mode 000 is readable on this host)"
+else
+	expect_fail "an unreadable live volume fails the ledger cap rung" "$d" \
+		"could not read docs/LEDGER.md — its line cap and size were judged NOTHING"
+fi
+chmod 600 "$d/docs/LEDGER.md"
 
 d=$(mk ledger_bytes_near_rollover)
 # Nearness has no separate warning band: until a later row crosses the rollover boundary,
@@ -1236,6 +1927,371 @@ d=$(mk ledger_row_untracked_volume_under_cap)
 printf -- '# LEDGER — volume A\n\n- DA-001: **A short finding.** It stops.\n' >"$d/docs/LEDGER_A.md"
 expect_pass_saying "a short row in a new, untracked ledger volume is measured and passes" "$d" \
 	"   ok    checked 1 new ledger row(s) — DA-001=2 sentence(s)"
+
+# A new row in a CRLF checkout is measured as its LF twin (AMH ledger row DD152). A sentence
+# ending its line was followed by a carriage return, never a blank, so this row counted 1
+# sentence and passed the cap its LF twin fails.
+d=$(mk ledger_row_sentences_crlf)
+sed_in_place 's/^LEDGER_ROW_SENTENCE_CAP=.*/LEDGER_ROW_SENTENCE_CAP=2/' "$d/amh.conf"
+printf -- '- D-003: **A finding that took three sentences to state.** The second ends its line.\n  The third repeats it at greater length still.\n' >>"$d/docs/LEDGER.md"
+crlf_endings "$d/docs/LEDGER.md"
+expect_fail "a new CRLF ledger row over the sentence cap fails as its LF twin does" "$d" \
+	"D-003: new ledger row runs to 3 sentences, crossing rejection boundary LEDGER_ROW_SENTENCE_CAP=2"
+
+# The bytes the other way: as LF this row is exactly LEDGER_ROW_CHAR_CAP, its trailing blank
+# line trimmed. As CRLF it was charged 83, a carriage return a line and the blank line of one
+# kept; counting without carriage returns and trimming that line are each worth a byte here.
+d=$(mk ledger_row_bytes_crlf_at_cap)
+sed_in_place 's/^LEDGER_ROW_CHAR_CAP=.*/LEDGER_ROW_CHAR_CAP=80/' "$d/amh.conf"
+printf -- '- D-003: long row. %s\n\n' "$(filler 60)" >>"$d/docs/LEDGER.md"
+crlf_endings "$d/docs/LEDGER.md"
+expect_pass_saying "a new CRLF ledger row at the byte cap passes as its LF twin does" "$d" \
+	"   ok    checked 1 new ledger row(s) — D-003=0 sentence(s)"
+
+# A carriage return inside a line hid a sentence end as one ending it did, and the byte count
+# charges neither, so the counter drops every one, as the callers' `tr -d` does.
+d=$(mk ledger_row_sentences_inner_cr)
+sed_in_place 's/^LEDGER_ROW_SENTENCE_CAP=.*/LEDGER_ROW_SENTENCE_CAP=2/' "$d/amh.conf"
+printf -- '- D-003: **A finding that took three sentences to state.**\r The second one.\r The third.\n' >>"$d/docs/LEDGER.md"
+expect_fail "a carriage return after each terminator does not hide a row's sentences" "$d" \
+	"D-003: new ledger row runs to 3 sentences, crossing rejection boundary LEDGER_ROW_SENTENCE_CAP=2"
+
+# --- every end of the new-row rung prints a verdict (AMH ledger row DD148)
+#
+# The rung shares its section with the ledger cap, whose own `ok` line printed on every run, so
+# each end below that returned without a word read as a pass: a clean tree, a ledger never
+# committed, a git that would not answer, and every failed read. Each fixture asserts the
+# verdict WORD with its line, since the defect was the absence of a line, not its wording.
+d=$(mk ledger_row_caps_off)
+sed_in_place 's/^LEDGER_ROW_SENTENCE_CAP=.*/LEDGER_ROW_SENTENCE_CAP=0/' "$d/amh.conf"
+sed_in_place 's/^LEDGER_ROW_CHAR_CAP=.*/LEDGER_ROW_CHAR_CAP=0/' "$d/amh.conf"
+printf -- '- D-003: **A finding that took three sentences to state.** The second sentence carries narrative nobody will need again. The third repeats it at greater length still.\n' >>"$d/docs/LEDGER.md"
+expect_pass_saying "both ledger-row caps at 0 switch the new-row rung off and say so" "$d" \
+	"   skip  both ledger-row caps are 0 in amh.conf"
+
+# The clean tree is every CI run and every run after a commit. Named against HEAD, because
+# "no new row" means nothing without what it is new against.
+d=$(mk ledger_row_clean_tree)
+expect_pass_saying "a ledger no different from HEAD says so, naming HEAD" "$d" \
+	"   ok    no ledger volume differs from HEAD — no new ledger row to measure"
+
+d=$(mk ledger_row_changed_no_new_row)
+printf -- '  Superseded by D-999.\n' >>"$d/docs/LEDGER.md"
+expect_pass_saying "a changed ledger with no new row says so, naming HEAD" "$d" \
+	"   ok    no new ledger row against HEAD"
+
+# No commit yet: nothing is history, so every row is new and measured. Returning here let a
+# repository's first ledger through unread, and the commit that added it made it exempt.
+d=$(mk ledger_row_unborn_head_over_cap)
+rm -rf "$d/.git"
+git -C "$d" init -q
+sed_in_place 's/^LEDGER_ROW_SENTENCE_CAP=.*/LEDGER_ROW_SENTENCE_CAP=2/' "$d/amh.conf"
+printf -- '- D-003: **A finding that took three sentences to state.** The second sentence carries narrative nobody will need again. The third repeats it at greater length still.\n' >>"$d/docs/LEDGER.md"
+expect_fail "with no commit yet, a long row is measured and fails" "$d" \
+	"D-003: new ledger row runs to 3 sentences, crossing rejection boundary LEDGER_ROW_SENTENCE_CAP=2"
+
+# One line, matched whole: the verdict word, the rows a committed ledger would have exempted,
+# and why they were measured.
+expect_pass_matching() { # <name> <dir> <ERE one output line must match>
+	local out rc started=$SECONDS
+	out=$(run "$2")
+	rc=$?
+	FIXTURE_ELAPSED_SECONDS=$((SECONDS - started))
+	if [ "$rc" -ne 0 ]; then
+		report no "$1" "expected exit 0, got $rc" "$out"
+	elif ! grep -qE "$3" <<<"$out"; then
+		report no "$1" "passed but no line matched '$3'" "$out"
+	else
+		report ok "$1"
+	fi
+}
+d=$(mk ledger_row_unborn_head_under_cap)
+rm -rf "$d/.git"
+git -C "$d" init -q
+expect_pass_matching "with no commit yet, every row is measured and the green line says why" "$d" \
+	'^   ok    checked [0-9]+ new ledger row\(s\) — D-001=1 D-002=1 .*sentence\(s\); no commit yet, so every row is new$'
+
+# The same with no row at all, which is every fresh repository given the seed ledger. The
+# citation scan is pointed at a file citing nothing, since the shipped scripts' rows are gone.
+d=$(mk ledger_row_unborn_head_no_rows)
+rm -rf "$d/.git"
+git -C "$d" init -q
+printf '# LEDGER\n' >"$d/docs/LEDGER.md"
+sed_in_place "s|^CITATION_SCAN_PATHS=.*|CITATION_SCAN_PATHS='docs/STATE.md'|" "$d/amh.conf"
+expect_pass_saying "with no commit and no row, the rung says there is nothing to measure" "$d" \
+	"   ok    no ledger row yet, and no commit — no new ledger row to measure"
+
+# HEAD names no commit in a repository that has history: here a broken branch ref. Reading it
+# as a first commit measured every committed row, and failed this one, which HEAD exempts.
+d=$(mk ledger_row_broken_head_ref)
+sed_in_place 's/^LEDGER_ROW_SENTENCE_CAP=.*/LEDGER_ROW_SENTENCE_CAP=2/' "$d/amh.conf"
+printf -- '- D-003: **A finding that took three sentences to state.** The second sentence carries narrative nobody will need again. The third repeats it at greater length still.\n' >>"$d/docs/LEDGER.md"
+(cd "$d" && git add -A && git commit -qm "a long committed row")
+printf 'not-a-sha\n' >"$d/.git/$(git -C "$d" symbolic-ref HEAD)"
+name="a HEAD that names no commit in a repository with history warns and measures nothing"
+started=$SECONDS
+out=$(run "$d")
+FIXTURE_ELAPSED_SECONDS=$((SECONDS - started))
+if grep -qF "   WARN  HEAD names no commit git can read, and this repository is not new — no ledger row was measured" <<<"$out" &&
+	! grep -qF "crossing rejection boundary" <<<"$out"; then
+	report ok "$name"
+else
+	report no "$name" "expected the WARN line and no row verdict" "$out"
+fi
+
+# No repository: no committed ledger to tell a new row from. Measuring every row would fail an
+# export on its history, so the rung says it measured nothing; it never fails (`subject_no_git`).
+d=$(mk ledger_row_no_git)
+rm -rf "$d/.git"
+expect_pass_saying "with no repository the new-row rung says it measured nothing" "$d" \
+	"   skip  git names no repository here, so no committed ledger to tell a new row from"
+
+# Git present and refusing to answer. A corrupt index makes `git diff HEAD` fail, and piped
+# into the filter its failure read as "no ledger change". A WARN, never a FAIL, as
+# `subject_git_unreadable` requires.
+d=$(mk ledger_row_listing_fails)
+printf 'JUNKJUNKJUNK' >"$d/.git/index"
+expect_warn "a failed listing of ledger changes warns that no row was measured" "$d" \
+	"   WARN  git could not list the changes against HEAD under docs — no ledger row was measured"
+
+# The failed reads. Each stub fails ONE call, matched on its exact arguments, and passes
+# every other through, so the arm under test is the one reached.
+stub_tool() { # <fixture dir> <tool> <case pattern, matched against "$*"> <exit status>
+	local real
+	real=$(command -v "$2")
+	mkdir -p "$1/stub-bin"
+	printf '#!/bin/sh\ncase "$*" in %s) exit %s ;; esac\nexec "%s" "$@"\n' "$3" "$4" "$real" >"$1/stub-bin/$2"
+	chmod +x "$1/stub-bin/$2"
+}
+expect_stubbed() { # <name> <dir> <FAIL|WARN> <fixed substring>
+	local out rc want=0 started=$SECONDS
+	out=$(cd "$2" && CI=1 env PATH="$2/stub-bin:$PATH" scripts/ladder.sh --guards-only 2>&1)
+	rc=$?
+	FIXTURE_ELAPSED_SECONDS=$((SECONDS - started))
+	[ "$3" = FAIL ] && want=1
+	if [ "$rc" -ne "$want" ] || ! grep -qF "$4" < <(grep "^   $3 " <<<"$out"); then
+		report no "$1" "expected exit $want and a $3 line carrying '$4'; got exit $rc" "$out"
+	else
+		report ok "$1"
+	fi
+}
+
+d=$(mk ledger_row_untracked_listing_fails)
+stub_tool "$d" git "*'ls-files --others --exclude-standard -- docs'" 128
+expect_stubbed "a failed listing of untracked ledger volumes warns that no row was measured" "$d" WARN \
+	"git could not list the untracked files under docs — no ledger row was measured"
+
+d=$(mk ledger_row_head_read_fails)
+printf -- '- D-003: **Short.** It stops.\n' >>"$d/docs/LEDGER.md"
+stub_tool "$d" git "'show HEAD:docs/LEDGER.md'" 128
+expect_stubbed "a committed volume git cannot show fails" "$d" FAIL \
+	"could not read HEAD:docs/LEDGER.md — no ledger row was measured"
+
+d=$(mk ledger_row_volume_read_fails)
+printf -- '- D-003: **Short.** It stops.\n' >>"$d/docs/LEDGER.md"
+stub_tool "$d" cp "'docs/LEDGER.md '*" 1
+expect_stubbed "a working volume that cannot be read fails" "$d" FAIL \
+	"could not read docs/LEDGER.md — no ledger row was measured"
+
+# The FIRST of two volumes fails, so a loop that kept only its last awk status reads it as split.
+d=$(mk ledger_row_split_fails)
+printf -- '- D-003: **Short.** It stops.\n' >>"$d/docs/LEDGER.md"
+printf -- '# LEDGER — volume A\n\n- DA-001: **A short finding.** It stops.\n' >"$d/docs/LEDGER_A.md"
+stub_tool "$d" awk "*'function flush('*'work-ledger/docs/LEDGER.md'" 2
+expect_stubbed "a volume that cannot be split into rows fails" "$d" FAIL \
+	"could not split the ledger volumes into rows — no ledger row was measured"
+
+# `wc` succeeding with no number: the empty string reached `[ "" -gt 2000 ]`, which errs to
+# stderr and takes the else branch. Only the new row's count is emptied, matched on the row's
+# whole first line, so the ledger-size line, which reads the volume itself, is untouched.
+d=$(mk ledger_row_bytes_empty)
+printf -- '- D-003: **Count me.** It stops.\n' >>"$d/docs/LEDGER.md"
+mkdir -p "$d/stub-bin"
+real_wc=$(command -v wc)
+cat >"$d/stub-bin/wc" <<STUB
+#!/bin/sh
+[ "\$*" = -c ] || exec "$real_wc" "\$@"
+t="$d/stub-bin/wc-in.\$\$"
+cat >"\$t" || exit 1
+if [ "\$(head -n 1 "\$t")" = '- D-003: **Count me.** It stops.' ]; then rm -f "\$t"; exit 0; fi
+"$real_wc" -c <"\$t"
+rc=\$?
+rm -f "\$t"
+exit \$rc
+STUB
+chmod +x "$d/stub-bin/wc"
+expect_stubbed "a new row whose bytes cannot be counted fails" "$d" FAIL \
+	"D-003: could not count the bytes in this new row — the rung judged NOTHING"
+
+d=$(mk ledger_row_head_split_fails)
+printf -- '- D-003: **Short.** It stops.\n' >>"$d/docs/LEDGER.md"
+stub_tool "$d" awk "*'function flush('*'head-ledger/docs/LEDGER.md'" 2
+expect_stubbed "a committed volume that cannot be split into rows fails" "$d" FAIL \
+	"could not split the ledger volumes into rows — no ledger row was measured"
+
+d=$(mk ledger_row_listing_filter_fails)
+printf -- '- D-003: **Short.** It stops.\n' >>"$d/docs/LEDGER.md"
+stub_tool "$d" awk "*'index(\$0, p \"_\") == 1'*" 2
+expect_stubbed "a listing the filter cannot read fails rather than reading as no change" "$d" FAIL \
+	"could not read the list of changed paths under docs — no ledger row was measured"
+
+d=$(mk ledger_row_scratch_fails)
+printf -- '- D-003: **Short.** It stops.\n' >>"$d/docs/LEDGER.md"
+stub_tool "$d" mkdir "*'/head-ledger/'*" 1
+expect_stubbed "scratch directories that cannot be made fail" "$d" FAIL \
+	"could not make the scratch directories for the ledger rows — no ledger row was measured"
+
+# The volume filter compares the configured prefix literally. As a regex, `led+ger` matched
+# no path named `led+ger/…`, and an over-cap row in a new continuation volume read as no change.
+d=$(mk ledger_row_dir_regex_chars)
+mkdir -p "$d/led+ger"
+git -C "$d" mv docs/LEDGER.md led+ger/LEDGER.md
+sed_in_place "s|^LEDGER_DIR=.*|LEDGER_DIR='led+ger'|" "$d/amh.conf"
+sed_in_place 's/^LEDGER_ROW_SENTENCE_CAP=.*/LEDGER_ROW_SENTENCE_CAP=2/' "$d/amh.conf"
+(cd "$d" && git add -A && git commit -qm "ledger in led+ger")
+printf -- '# LEDGER — volume A\n\n- DA-001: **A finding that took three sentences to state.** The second sentence carries narrative nobody will need again. The third repeats it at greater length still.\n' >"$d/led+ger/LEDGER_A.md"
+expect_fail "a ledger directory with a regex character still finds a new volume" "$d" \
+	"DA-001: new ledger row runs to 3 sentences, crossing rejection boundary LEDGER_ROW_SENTENCE_CAP=2"
+
+# A non-ASCII byte in the path: with `core.quotePath` on, git lists it C-quoted, and the
+# quoted path matched nothing.
+d=$(mk ledger_row_dir_non_ascii)
+mkdir -p "$d/régistre"
+git -C "$d" mv docs/LEDGER.md régistre/LEDGER.md
+sed_in_place "s|^LEDGER_DIR=.*|LEDGER_DIR='régistre'|" "$d/amh.conf"
+sed_in_place 's/^LEDGER_ROW_SENTENCE_CAP=.*/LEDGER_ROW_SENTENCE_CAP=2/' "$d/amh.conf"
+(cd "$d" && git add -A && git commit -qm "ledger in régistre")
+printf -- '- D-003: **A finding that took three sentences to state.** The second sentence carries narrative nobody will need again. The third repeats it at greater length still.\n' >>"$d/régistre/LEDGER.md"
+expect_fail "a ledger directory with a non-ASCII name still sees its changed volume" "$d" \
+	"D-003: new ledger row runs to 3 sentences, crossing rejection boundary LEDGER_ROW_SENTENCE_CAP=2"
+
+
+# --- every end of the landing check prints a line (AMH ledger row DD148)
+#
+# The landing check shares its section with the band line, which prints on every run, so an end
+# that returned without a word read as a pass. Its window is HEAD, or HEAD~1 when the file is
+# committed as it stands; each line names which, or says there was no baseline. None may name a
+# threshold, since they print on green runs (`state_size_green_anchor`).
+#
+# A compression committed at HEAD on a CRLF checkout, as Git for Windows makes one. Compared
+# byte for byte, the working file differed from HEAD by a carriage return a line, so the check
+# judged it against HEAD, saw it LARGER, and said nothing about the compression it carried.
+d=$(mk state_landing_crlf_at_head)
+state_grown "$d" 60
+cp "$d/sentences.md" "$d/docs/STATE.md"
+(cd "$d" && git commit -qam "a compression that misses the post-action ceilings" && git config core.autocrlf true)
+crlf_endings "$d/docs/STATE.md"
+expect_fail "a compression at HEAD on a CRLF checkout is judged against HEAD~1" "$d" "compression result is"
+
+# The window, named. The compression sits one commit back, past the window by design: HEAD~1
+# already holds the compressed file, and the line says what it compared with instead of nothing.
+d=$(mk state_landing_window_named)
+state_grown "$d" 60
+cp "$d/sentences.md" "$d/docs/STATE.md"
+(cd "$d" && git commit -qam "a compression that misses the post-action ceilings" &&
+	printf 'x\n' >other.txt && git add other.txt && git commit -qm "an unrelated commit")
+expect_pass_saying "a state file committed as it stands names HEAD~1 as the landing window" "$d" \
+	"   ok    landing check: nothing to land — docs/STATE.md was within the band at HEAD~1"
+
+d=$(mk state_landing_within_band)
+printf -- '- 2026-01-02 — an uncommitted line.\n' >>"$d/docs/STATE.md"
+expect_pass_saying "an edit to a state file within the band names HEAD as the landing window" "$d" \
+	"   ok    landing check: nothing to land — docs/STATE.md was within the band at HEAD"
+
+d=$(mk state_landing_grew)
+state_bytes "$d" $((15 * 1024))
+(cd "$d" && git commit -qam "grow crossing the compression trigger")
+printf 'More words.\n' >>"$d/docs/STATE.md"
+expect_warn "a state file that grew names HEAD as the landing window" "$d" \
+	"   ok    landing check: nothing to land — docs/STATE.md has not shrunk since HEAD"
+
+d=$(mk state_landing_no_parent)
+expect_pass_saying "a first commit gives the landing check no baseline, and it says so" "$d" \
+	"   skip  landing check: docs/STATE.md is committed as it stands and HEAD has no parent here"
+
+d=$(mk state_landing_new_at_head)
+(cd "$d" && git rm -q --cached docs/STATE.md && git commit -qm "untrack the state file" &&
+	git add docs/STATE.md && git commit -qm "track it again")
+expect_pass_saying "a state file new at HEAD gives the landing check no baseline, and it says so" "$d" \
+	"   skip  landing check: docs/STATE.md is committed as it stands and HEAD~1 has none"
+
+d=$(mk state_landing_untracked)
+(cd "$d" && git rm -q --cached docs/STATE.md && git commit -qm "untrack the state file")
+expect_pass_saying "a state file HEAD lacks gives the landing check no baseline, and it says so" "$d" \
+	"   skip  landing check: HEAD has no docs/STATE.md, so no baseline"
+
+d=$(mk state_landing_unborn)
+rm -rf "$d/.git"
+git -C "$d" init -q
+expect_pass_saying "with no commit yet the landing check says it had no baseline" "$d" \
+	"   skip  landing check: HEAD names no commit here"
+
+d=$(mk state_landing_no_git)
+rm -rf "$d/.git"
+expect_pass_saying "with no repository the landing check says it had no baseline" "$d" \
+	"   skip  landing check: git names no repository here"
+
+# The failed reads. A failed `git show` read as an empty committed file, which is "no
+# baseline", and the check returned in silence over a file it never saw. Each stub fails this
+# check's own call only, so the FAIL asserted is its line.
+d=$(mk state_landing_show_head_fails)
+printf -- '- 2026-01-02 — an uncommitted line.\n' >>"$d/docs/STATE.md"
+stub_tool "$d" git "'show HEAD:./docs/STATE.md'" 128
+expect_stubbed "a committed state file git cannot show fails the landing check" "$d" FAIL \
+	"landing check: could not read docs/STATE.md at HEAD — it judged NOTHING"
+
+d=$(mk state_landing_show_parent_fails)
+(cd "$d" && printf 'x\n' >other.txt && git add other.txt && git commit -qm "an unrelated commit")
+stub_tool "$d" git "'show HEAD~1:./docs/STATE.md'" 128
+expect_stubbed "a parent state file git cannot show fails the landing check" "$d" FAIL \
+	"landing check: could not read docs/STATE.md at HEAD~1 — it judged NOTHING"
+
+# Only the tree may answer "absent": a tree git cannot list is a failed read, not a missing file.
+d=$(mk state_landing_tree_fails)
+printf -- '- 2026-01-02 — an uncommitted line.\n' >>"$d/docs/STATE.md"
+stub_tool "$d" git "'ls-tree --name-only HEAD -- docs/STATE.md'" 128
+expect_stubbed "a tree git cannot list fails the landing check" "$d" FAIL \
+	"landing check: could not read docs/STATE.md at HEAD — it judged NOTHING"
+
+# The band line reads the same copy without carriage returns. Measured raw, a CRLF checkout of
+# a file under the band sat a byte a line above it and warned, beside a landing line that called
+# the same file within the band. Built to sit under the band as LF and over it as CRLF; the
+# construction is checked, so the case cannot pass over a file that was never between the two.
+d=$(mk state_band_crlf)
+i=0
+while [ "$i" -lt 282 ]; do
+	printf 'Line %03d of plain fixture text, forty-some bytes.\n' "$i"
+	i=$((i + 1))
+done >>"$d/docs/STATE.md"
+(cd "$d" && git commit -qam "a state file just under the band, as LF" && git config core.autocrlf true)
+crlf_endings "$d/docs/STATE.md"
+lf=$(LC_ALL=C tr -d '\r' <"$d/docs/STATE.md" | wc -c | tr -d ' ')
+raw=$(wc -c <"$d/docs/STATE.md" | tr -d ' ')
+if [ "$lf" -gt 14336 ] || [ "$raw" -le 14336 ]; then
+	report no "a CRLF checkout under the band as LF is within the band" \
+		"setup: wanted LF <= 14336 < CRLF bytes, got $lf and $raw"
+else
+	expect_pass_not_saying "a CRLF checkout under the band as LF is within the band" "$d" \
+		'^   WARN ' "   ok    13 KB, within the band"
+fi
+
+# `cmp` answers 2 when it could not read; read as "differs", the baseline stayed at HEAD over a
+# file nobody compared.
+d=$(mk state_landing_cmp_fails)
+stub_tool "$d" cmp "'-s '*'/state-work '*'/state-base'" 2
+expect_stubbed "a comparison cmp cannot make fails the landing check" "$d" FAIL \
+	"landing check: could not compare docs/STATE.md with HEAD — it judged NOTHING"
+
+# A state file nobody can read: measured raw it printed `0 KB, within the band`.
+d=$(mk state_unreadable)
+chmod 000 "$d/docs/STATE.md"
+if [ -r "$d/docs/STATE.md" ]; then
+	report skip "an unreadable state file fails its size band (mode 000 is readable on this host)"
+else
+	expect_fail "an unreadable state file fails its size band" "$d" \
+		"could not read docs/STATE.md — its size band and landing were judged NOTHING"
+fi
+chmod 600 "$d/docs/STATE.md"
 
 # --- ledger volumes past Z, and what counts as a volume at all
 #
@@ -1680,6 +2736,57 @@ tok=$(akia_token)
 printf 'key = %s\n' "$tok" >"$d/scripts/deploy notes.sh"
 expect_fail "a secret in a file name with a space is still caught" "$d" "credential-shaped"
 
+# A file the scan cannot read. grep's "could not read" and "binary or empty" were one
+# `continue`, so a credential in a file nobody could read sat behind the section's `ok` (AMH
+# ledger row DD148). A tracked one fails; an untracked one is named, as the path guard does. A
+# host where mode 000 still reads (root) cannot run either case, and says so.
+d=$(mk secret_unreadable_tracked)
+printf 'key = %s\n' "$(akia_token)" >"$d/notes.txt"
+(cd "$d" && git add notes.txt && git commit -qm "a planted string")
+chmod 000 "$d/notes.txt"
+if [ -r "$d/notes.txt" ]; then
+	report skip "a tracked file the secret scan cannot read fails (mode 000 is readable on this host)"
+else
+	expect_fail "a tracked file the secret scan cannot read fails" "$d" \
+		"could not read notes.txt — the secret scan checked it for NOTHING"
+fi
+chmod 600 "$d/notes.txt"
+
+# Off git no index tells tracked from untracked, so every listed file is the tree.
+d=$(mk secret_unreadable_no_git)
+rm -rf "$d/.git"
+printf 'key = %s\n' "$(akia_token)" >"$d/notes.txt"
+chmod 000 "$d/notes.txt"
+if [ -r "$d/notes.txt" ]; then
+	report skip "off git, a file the secret scan cannot read fails (mode 000 is readable on this host)"
+else
+	expect_fail "off git, a file the secret scan cannot read fails" "$d" \
+		"could not read ./notes.txt — the secret scan checked it for NOTHING"
+fi
+chmod 600 "$d/notes.txt"
+
+# Named in a `skip`, and the `ok` beside it claims only the files it read.
+d=$(mk secret_unreadable_untracked)
+printf 'key = %s\n' "$(akia_token)" >"$d/notes.txt"
+chmod 000 "$d/notes.txt"
+name="an untracked file the secret scan cannot read is named, and the ok claims only what it read"
+if [ -r "$d/notes.txt" ]; then
+	report skip "$name (mode 000 is readable on this host)"
+else
+	started=$SECONDS
+	out=$(run "$d")
+	rc=$?
+	FIXTURE_ELAPSED_SECONDS=$((SECONDS - started))
+	if [ "$rc" -eq 0 ] &&
+		grep -qF "   skip  1 untracked file(s) could not be read and were not scanned: notes.txt" <<<"$out" &&
+		grep -qF "   ok    no credential-shaped strings in the tracked or untracked text files it could read" <<<"$out"; then
+		report ok "$name"
+	else
+		report no "$name" "expected exit 0, the skip line and the qualified ok; got exit $rc" "$out"
+	fi
+fi
+chmod 600 "$d/notes.txt"
+
 # --- Claude adapter: AMH hooks pin their shell
 # The fixture adapter is written here, in the shipped layout, rather than copied: an adopter
 # running this suite has no harness checkout to copy from. It carries one hook of the adopter's
@@ -1892,10 +2999,14 @@ expect_pass_saying "an empty scripts/guards says so too" "$d" \
 # `[ -f ]` alone dropped these silently and the count line then claimed the directory
 # held no *.sh at all, which is not silence but an affirmative false.
 d=$(mk guard_unrunnable)
-ln -s ../../nowhere "$d/scripts/guards/dangling.sh"
 mkdir -p "$d/scripts/guards/adirectory.sh"
-expect_pass_saying "an entry that is not a runnable file is named, not dropped" "$d" \
-	"   skip  dangling.sh is not a regular file — NOT run"
+if need_symlink "an entry that is not a runnable file is named, not dropped" ../../nowhere "$d/scripts/guards/dangling.sh"; then
+	expect_pass_saying "an entry that is not a runnable file is named, not dropped" "$d" \
+		"   skip  dangling.sh is not a regular file — NOT run"
+fi
+# The directory needs no symlink, so it is named on every host.
+expect_pass_saying "a directory matched as *.sh is named, not dropped" "$d" \
+	"   skip  adirectory.sh is not a regular file — NOT run"
 expect_pass_saying "...and the count says nothing ran rather than nothing matched" "$d" \
 	"   skip  nothing in scripts/guards was runnable — 0 repo-local guard(s) ran"
 
@@ -2200,7 +3311,20 @@ fi
 # directories must exist first: a marker that cannot be written prints the same sentence.
 d=$(mk cg_advisory_marker_not_a_file)
 mkdir -p "$d/state.dotenv" "$d/state.keymaterial"
-ln -s "$d/no-such-target" "$d/state.dangling"
+if ! need_symlink "a directory or dangling symlink at the .env or key-material marker's path fires the advisory as unusable state" "$d/no-such-target" "$d/state.dangling"; then
+	# The two directories need no symlink, so a host that makes none still judges them.
+	out=$(cd "$d" && DOTENV_ADVISORY_STATE="$d/state.dotenv" scripts/command-guard.sh --command 'cat .env.example' 2>&1)
+	rc=$?
+	out2=$(cd "$d" && KEYMATERIAL_ADVISORY_STATE="$d/state.keymaterial" scripts/command-guard.sh --command 'cat cert.pem' 2>&1)
+	rc2=$?
+	if [ -d "$d/state.dotenv" ] && [ -d "$d/state.keymaterial" ] && [ "$rc" -eq 2 ] && [ "$rc2" -eq 2 ] &&
+		grep -qF 'something other than a regular file at its path' <<<"$out" &&
+		grep -qF 'something other than a regular file at its path' <<<"$out2"; then
+		report ok "a directory at the .env or key-material marker's path fires the advisory as unusable state"
+	else
+		report no "a directory at the .env or key-material marker's path fires the advisory as unusable state" "rc=$rc rc2=$rc2" "$out" "$out2"
+	fi
+else
 out=$(cd "$d" && DOTENV_ADVISORY_STATE="$d/state.dotenv" scripts/command-guard.sh --command 'cat .env.example' 2>&1)
 rc=$?
 out2=$(cd "$d" && KEYMATERIAL_ADVISORY_STATE="$d/state.keymaterial" scripts/command-guard.sh --command 'cat cert.pem' 2>&1)
@@ -2215,6 +3339,7 @@ if [ -d "$d/state.dotenv" ] && [ -d "$d/state.keymaterial" ] && [ -L "$d/state.d
 	report ok "a directory or dangling symlink at the .env or key-material marker's path fires the advisory as unusable state"
 else
 	report no "a directory or dangling symlink at the .env or key-material marker's path fires the advisory as unusable state" "rc=$rc rc2=$rc2 rc3=$rc3" "$out" "$out2" "$out3"
+fi
 fi
 
 # The three below read /tmp, the second state directory, and are skipped by name without it.
@@ -2273,7 +3398,7 @@ $ovr/second" scripts/command-guard.sh --advisory-report 2>&1)
 	# (d) A TMPDIR that is /tmp by another spelling is one directory, read once: the spawn report
 	# counted every spawn twice through a symlink to /tmp.
 	d=$(mk cg_spawn_count_one_dir_two_spellings)
-	ln -s /tmp "$WORK/cg_tmp_link"
+	if need_symlink "one spawn through a TMPDIR symlinked to /tmp is counted once" /tmp "$WORK/cg_tmp_link"; then
 	(cd "$d" && printf '{}' | TMPDIR="$WORK/cg_tmp_link" scripts/command-guard.sh --pre-task >/dev/null 2>&1)
 	(cd "$d" && printf '{}' | TMPDIR="$WORK/cg_tmp_link" scripts/command-guard.sh --pre-task >/dev/null 2>&1) # proceeds
 	out=$(cd "$d" && TMPDIR="$WORK/cg_tmp_link" scripts/command-guard.sh --spawn-report 2>&1)
@@ -2290,6 +3415,7 @@ $ovr/second" scripts/command-guard.sh --advisory-report 2>&1)
 		report ok "one spawn through a TMPDIR symlinked to /tmp is counted once"
 	else
 		report no "one spawn through a TMPDIR symlinked to /tmp is counted once" "via=$via" "spawn report was: [$out]"
+	fi
 	fi
 else
 	for f in "an override under TMPDIR is the only file the report reads" \
@@ -2481,10 +3607,13 @@ ss_unanswered default_uncountable 'rev-list*' \
 # printed `x newer commit(s)` as an answer instead of NOT checked — on every run, past two pipe
 # buffers (AMH ledger row DD110). A thousand branches, each on its own commit built on this
 # checkout, made in one fast-import; the shim fails every count, so every line is a failed one.
+# Each loose ref's path passes Windows' 260-character limit under a temporary directory, and
+# Git for Windows refused them as "Filename too long" until `core.longpaths` was set; Git
+# elsewhere ignores it (AMH ledger row DD135).
 d=$(mk ss_newer_state_uncountable_many)
 shim="$WORK/ss_newer_state_uncountable_many_shim"
 pad=$(printf '%0180d' 0)
-if ss_git "$d" checkout -q -b session/x 2>/dev/null && ss_state_commit "$d" "- unit 1" &&
+if ss_git "$d" config core.longpaths true && ss_git "$d" checkout -q -b session/x 2>/dev/null && ss_state_commit "$d" "- unit 1" &&
 	head=$(ss_git "$d" rev-parse HEAD) &&
 	for ((i = 1; i <= 1000; i++)); do
 		printf 'commit refs/heads/many/%s-%04d\ncommitter f <f@example.invalid> 0 +0000\ndata 5\nc%04d\nfrom %s\n\n' \
@@ -2899,6 +4028,157 @@ rm -f "$d/scripts/command-guard.sh"
 expect_runner_saying "a missing rail script loudly says that nothing self-tested it" run_rails "$d" 0 \
 	"   skip  scripts/command-guard.sh is not a readable file — nothing self-tested it"
 
+# --- command-guard.sh: the self-test split across AMH_JOBS workers (AMH ledger row DD126)
+# Concurrency may change when a case runs, never which cases run or what they say. Three of these
+# run a copy whose `self_test` is a six-case stub put before the dispatcher, so each costs about
+# a second; the verdict comparison runs the real matrix twice, serially and in three workers.
+# The stub's first line says how many workers ran it: once with `ST_JOBS=1` is a serial run.
+st_stub() { # st_stub <name> -> prints the path of a guard copy whose matrix is six cases
+	local f="$WORK/$1.command-guard.sh"
+	cp "$ROOT/scripts/command-guard.sh" "$f"
+	# shellcheck disable=SC2016 # sed program text for the copy: nothing here is for this shell.
+	sed_in_place '/^case "\${1:-}" in$/i\
+self_test() {\
+printf "stub matrix run with ST_JOBS=%s\\n" "$ST_JOBS"\
+st_allowed "ls"\
+st_allowed "pwd"\
+st_blocked "printenv"\
+st_allowed "git status"\
+st_blocked "env"\
+st_allowed "date"\
+st_verdict\
+}' "$f"
+	printf '%s' "$f"
+}
+
+# A worker that leaves a case unjudged: worker 1 of 3 skips case 5, as a broken share would.
+f=$(st_stub st_split_dropped)
+# shellcheck disable=SC2016 # sed program text for the copy: nothing here is for this shell.
+sed_in_place '/^[[:space:]]*ST_JUDGED=\$((ST_JUDGED + 1))$/i\
+[ "$ST_IDX" -ne 5 ] || return 1' "$f"
+out=$(AMH_JOBS=3 bash "$f" --self-test 2>&1)
+rc=$?
+if [ "$rc" -ne 0 ] &&
+	grep -qF 'coverage check FAILED across 3 workers: the workers judged 5 of 6 cases' <<<"$out" &&
+	! grep -qF 'self-test: ok' <<<"$out"; then
+	report ok "a split self-test fails, naming the shortfall, when a worker judges fewer cases than its share"
+else
+	report no "a split self-test fails, naming the shortfall, when a worker judges fewer cases than its share" "rc=$rc" "$out"
+fi
+
+# A failing case in the LAST worker (case 6 of 6 falls to worker 2 of 3) fails the run, and the
+# failure is named in the replayed output and counted once.
+f=$(st_stub st_split_failing)
+sed_in_place 's/^st_allowed "date"$/st_allowed "printenv"/' "$f"
+out=$(AMH_JOBS=3 bash "$f" --self-test 2>&1)
+rc=$?
+if [ "$rc" -eq 1 ] &&
+	grep -qxF 'SELF-TEST FAIL: should have been ALLOWED: printenv' <<<"$out" &&
+	grep -qxF 'command-guard.sh self-test: 1 failure(s)' <<<"$out" &&
+	! grep -qF 'self-test: ok' <<<"$out"; then
+	report ok "a failing case in any worker fails a split self-test and is named"
+else
+	report no "a failing case in any worker fails a split self-test and is named" "rc=$rc" "$out"
+fi
+
+# The real matrix, serially and in three workers, verdict for verdict. The ~1,500 cases log about
+# 2,000 verdicts, so a log far shorter than that is a wrapper that stopped logging, not a match.
+vlog_serial="$WORK/st_split_verdicts.serial"
+vlog_split="$WORK/st_split_verdicts.split"
+out=$(AMH_JOBS=1 AMH_SELF_TEST_VERDICT_LOG="$vlog_serial" bash "$ROOT/scripts/command-guard.sh" --self-test 2>&1)
+rc=$?
+out3=$(AMH_JOBS=3 AMH_SELF_TEST_VERDICT_LOG="$vlog_split" bash "$ROOT/scripts/command-guard.sh" --self-test 2>&1)
+rc3=$?
+vlines=$(wc -l <"$vlog_serial" 2>/dev/null | tr -d ' ')
+if [ "$rc" -eq 0 ] && [ "$rc3" -eq 0 ] && [ "${vlines:-0}" -ge 1000 ] && cmp -s "$vlog_serial" "$vlog_split"; then
+	report ok "a serial self-test and one split three ways return the same verdicts, case by case"
+else
+	report no "a serial self-test and one split three ways return the same verdicts, case by case" \
+		"serial rc=$rc, split rc=$rc3, serial log ${vlines:-no} line(s)" "$out" "$out3" \
+		"$(diff "$vlog_serial" "$vlog_split" 2>&1 | head -6 | cut -c1-200)"
+fi
+
+# An AMH_JOBS that is not a positive integer runs the cases serially and says so, never fewer.
+f=$(st_stub st_split_unusable)
+bad_jobs=''
+for jobs in abc 0; do
+	out=$(AMH_JOBS=$jobs bash "$f" --self-test 2>&1)
+	rc=$?
+	if [ "$rc" -ne 0 ] ||
+		! grep -qxF "command-guard.sh self-test: AMH_JOBS='$jobs' is not a positive integer; running the cases serially" <<<"$out" ||
+		[ "$(grep -c '^stub matrix run with ' <<<"$out")" != 1 ] ||
+		! grep -qxF 'stub matrix run with ST_JOBS=1' <<<"$out" ||
+		! grep -qxF 'command-guard.sh self-test: ok' <<<"$out"; then
+		bad_jobs="$bad_jobs AMH_JOBS=$jobs: rc=$rc"$'\n'"$out"
+	fi
+done
+if [ -z "$bad_jobs" ]; then
+	report ok "an unusable AMH_JOBS runs the self-test serially and says so"
+else
+	report no "an unusable AMH_JOBS runs the self-test serially and says so" "$bad_jobs"
+fi
+
+# AMH_JOBS=1 is the serial path itself: one pass through the matrix with ST_JOBS=1, and no note.
+f=$(st_stub st_split_serial)
+out=$(AMH_JOBS=1 bash "$f" --self-test 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ] && [ "$out" = "stub matrix run with ST_JOBS=1"$'\n'"command-guard.sh self-test: ok" ]; then
+	report ok "AMH_JOBS=1 runs the self-test once, serially, with no note"
+else
+	report no "AMH_JOBS=1 runs the self-test once, serially, with no note" "rc=$rc" "$out"
+fi
+
+# Each coverage check on its own: a stub split three ways that only the named check can catch.
+st_split_fails_naming() { # <fixture name> <guard copy> <what the coverage failure must name>
+	local out rc
+	out=$(AMH_JOBS=3 bash "$2" --self-test 2>&1)
+	rc=$?
+	if [ "$rc" -ne 0 ] &&
+		grep -qF "coverage check FAILED across 3 workers: $3" <<<"$out" &&
+		! grep -qF 'self-test: ok' <<<"$out"; then
+		report ok "$1"
+	else
+		report no "$1" "rc=$rc" "$out"
+	fi
+}
+# No case counted: every gate lets every case through uncounted, so the totals, the judged counts
+# and the case-number sums are all 0 and agree with each other.
+f=$(st_stub st_split_uncounted)
+sed_in_place 's/= self_test ] || return 0$/= no_such_caller ] || return 0/' "$f"
+st_split_fails_naming "a split self-test in which no case was counted fails, named" "$f" \
+	"worker 0 counted no cases"
+# Worker 1 alone sees a seventh case, which falls to worker 0: the judged counts and case numbers
+# still add up to the six the others saw.
+f=$(st_stub st_split_totals)
+# shellcheck disable=SC2016 # sed program text for the copy: nothing here is for this shell.
+sed_in_place '/^st_verdict$/i\
+[ "$ST_WORKER" -ne 1 ] || st_allowed "true"' "$f"
+st_split_fails_naming "a split self-test fails, named, when the workers saw different totals" "$f" \
+	"worker 1 saw 7 cases where an earlier worker saw 6"
+# Worker 1 judges case 4, which is worker 0's, instead of its own case 5: six cases judged of six.
+f=$(st_stub st_split_twice)
+# shellcheck disable=SC2016 # sed program text for the copy: nothing here is for this shell.
+sed_in_place '/% ST_JOBS )) -eq "\$ST_WORKER"/i\
+[ "$ST_WORKER:$ST_IDX" != 1:5 ] || return 1\
+if [ "$ST_WORKER:$ST_IDX" = 1:4 ]; then ST_JUDGED=$((ST_JUDGED + 1)); ST_IDXSUM=$((ST_IDXSUM + ST_IDX)); return 0; fi' "$f"
+st_split_fails_naming "a split self-test fails, named, when one case is judged twice and another never" "$f" \
+	"the workers judged 6 cases, but not each case exactly once"
+
+# A worker that exits 0 without reporting fails the run in the guard's own words, not the shell's.
+f=$(st_stub st_split_unreported)
+# shellcheck disable=SC2016 # sed program text for the copy: nothing here is for this shell.
+sed_in_place 's/^st_verdict$/[ "$ST_WORKER" -eq 1 ] || st_verdict/' "$f"
+out=$(AMH_JOBS=3 bash "$f" --self-test 2>&1)
+rc=$?
+if [ "$rc" -ne 0 ] &&
+	grep -qxF 'command-guard.sh self-test: coverage check FAILED across 3 workers: worker 1 reported no counts' <<<"$out" &&
+	! grep -qF 'report.1' <<<"$out" &&
+	! grep -qF 'self-test: ok' <<<"$out"; then
+	report ok "a split self-test fails, named, when a worker reports no counts, and leaks no shell error"
+else
+	report no "a split self-test fails, named, when a worker reports no counts, and leaks no shell error" "rc=$rc" "$out"
+fi
+
 # --- shipped-script integrity
 # The manifest is the only thing in an adopter's tree that can tell an upgraded script from
 # an edited one. Every branch below is a different way for that answer to be wrong, and the
@@ -3031,11 +4311,7 @@ else
 	# /usr/bin on most machines and every rung then dies at exit 127.
 	d=$(mk_integrity integrity_no_hasher)
 	SHIM="$WORK/nohash_path"
-	mkdir -p "$SHIM"
-	for t in bash sh env git grep sed awk sort uniq comm xargs cmp diff mktemp wc tr head cut find basename dirname cat rm mv cp chmod ls; do
-		p=$(command -v "$t" 2>/dev/null) || continue
-		[ -n "$p" ] && ln -sf "$p" "$SHIM/$t"
-	done
+	shim_bin "$SHIM" bash sh env git grep sed awk sort uniq comm xargs cmp diff mktemp wc tr head cut find basename dirname cat rm mv cp chmod ls
 	if [ -e "$SHIM/sha256sum" ] || [ -e "$SHIM/shasum" ]; then
 		report no "the no-hasher fixture really has no hasher" "the shim PATH contains one"
 	else
@@ -3211,6 +4487,14 @@ expect_fail "git's (none) placeholder fails" "$d" "carries git's '(none)' placeh
 d=$(mk identity_empty_field)
 identity_commit "$d" '' amh@test.invalid
 expect_fail "an empty identity field fails" "$d" "is EMPTY"
+
+# ...and an allowlist does not admit it, even one whose stray `|` matches the empty string. The
+# rung hands the address to the match as it was recorded, so an empty one is no line at all; a
+# here-string there would add a newline, make it one empty line, and admit it.
+d=$(mk identity_empty_field_allow_matches_empty)
+printf "AUTHOR_EMAIL_ALLOW='amh@test\\\\.invalid|'\n" >>"$d/amh.conf"
+identity_commit "$d" '' amh@test.invalid
+expect_fail "an allowlist that matches the empty string does not admit an empty address" "$d" "is EMPTY"
 
 # `case` globs are case-sensitive and git stores what it was handed, so without the
 # lower-casing step the entire section above is bypassed by holding down shift. Deleting
@@ -3614,6 +4898,9 @@ fi
 d=$(mk advisory_state_file_long_list)
 (
 	cd "$d" || exit 1
+	# Git for Windows cannot index a path past 260 characters without this (AMH ledger row
+	# DD135); Git elsewhere ignores it.
+	git config core.longpaths true || exit 1
 	mkdir zz || exit 1
 	pad=$(printf '%0200d' 0)
 	for ((i = 1; i <= 1000; i++)); do : >"zz/$pad-$i" || exit 1; done
@@ -3640,6 +4927,58 @@ elif grep -qF "changelog line is probably missing" <<<"$out"; then
 		"the advisory read the listed state file as missing — an early-exiting reader under pipefail" "$out"
 else
 	report ok "a state file listed first among 200 KiB of changed paths is seen"
+fi
+
+# The section's `ok` waited on the GLOBAL warning count, so another rung's WARN — here the size
+# band's — left it with no line at all (AMH ledger row DD150).
+d=$(mk advisory_ok_beside_another_warn)
+state_bytes "$d" $((15 * 1024))
+(cd "$d" && git commit -qam "grow crossing the compression trigger" &&
+	git update-ref "refs/remotes/origin/$DEFAULT_BRANCH_FIXTURE" HEAD)
+started=$SECONDS
+out=$(run_local "$d")
+FIXTURE_ELAPSED_SECONDS=$((SECONDS - started))
+rc=$?
+section_out=$(printf '%s\n' "$out" | sed -n '/^▸ Local advisories/,/^▸ /p')
+if [ "$rc" -ne 0 ]; then
+	report no "the advisories print their ok beside another rung's warning" "expected exit 0, got $rc" "$out"
+elif ! grep -q '^   WARN ' <<<"$out"; then
+	report no "the advisories print their ok beside another rung's warning" "setup: no other rung warned" "$out"
+elif ! grep -qF "   ok    nothing to flag" <<<"$section_out"; then
+	report no "the advisories print their ok beside another rung's warning" "no ok line in the advisory section" "$out"
+else
+	report ok "the advisories print their ok beside another rung's warning"
+fi
+
+# With no remote-tracking ref for the default branch, the first two advisories skipped in silence.
+d=$(mk advisory_no_origin)
+git -C "$d" update-ref -d "refs/remotes/origin/$DEFAULT_BRANCH_FIXTURE"
+started=$SECONDS
+out=$(run_local "$d")
+rc=$?
+FIXTURE_ELAPSED_SECONDS=$((SECONDS - started))
+if [ "$rc" -eq 0 ] &&
+	grep -qF "   skip  no origin/main here — the missing-changelog-line and behind-the-default-branch advisories did not run" <<<"$out" &&
+	grep -qF "   ok    nothing to flag in the advisories that ran" <<<"$out"; then
+	report ok "with no origin ref the advisories say which two did not run"
+else
+	report no "with no origin ref the advisories say which two did not run" "expected exit 0, the skip line and the qualified ok; got exit $rc" "$out"
+fi
+
+# The other direction: an advisory of its own that warns leaves no `ok` in the section.
+d=$(mk advisory_own_warn_no_ok)
+sed_in_place "s|^RULE_FILES=''|RULE_FILES='amh.conf'|" "$d/amh.conf"
+printf '\n# an uncommitted legislation edit\n' >>"$d/amh.conf"
+started=$SECONDS
+out=$(run_local "$d")
+rc=$?
+FIXTURE_ELAPSED_SECONDS=$((SECONDS - started))
+section_out=$(printf '%s\n' "$out" | sed -n '/^▸ Local advisories/,/^▸ /p')
+if [ "$rc" -eq 0 ] && grep -qF "touches legislation" <<<"$section_out" &&
+	! grep -qF "nothing to flag" <<<"$section_out"; then
+	report ok "an advisory that warns leaves the section without its ok"
+else
+	report no "an advisory that warns leaves the section without its ok" "expected exit 0, the warning and no ok; got exit $rc" "$out"
 fi
 
 # --- the verdict's subject: which commit, and whether the tree IS that commit

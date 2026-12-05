@@ -59,6 +59,15 @@ STATE_HARD_KB=16
 STATE_EDIT_DELTA_BYTES=1024
 STATE_REQUIRED_SECTIONS='## Project|## Current state|## Changelog'
 STATE_OWNER_QUEUE_SECTION='## Owner queue'
+# Sections no compression pass may fold, '|' separated. Empty means the Owner queue alone. Read
+# by guard_state_size only to say how much of the ceilings they leave for everything else.
+STATE_PROTECTED_SECTIONS=''
+# A match of this ERE opens an Owner-queue item at a paragraph's start, or on any line when
+# it ends in a blank (a list marker); see queue_chunks. Both caps are rejection boundaries for a NEW or CHANGED item; both at
+# zero switch the rung off.
+STATE_QUEUE_ITEM_PATTERN='^([0-9]+[.)] |[-+*] |\*\*)'
+STATE_QUEUE_ITEM_SENTENCE_CAP=5
+STATE_QUEUE_ITEM_BYTE_CAP=800
 LEDGER_DIR=docs
 LEDGER_BASENAME=LEDGER
 LEDGER_LINE_CAP=800
@@ -76,6 +85,7 @@ PLAN_DIR=docs/plans
 RULE_FILES=''
 # shellcheck source=/dev/null
 [ -f "$ROOT/amh.conf" ] && . "$ROOT/amh.conf"
+[ -n "${STATE_PROTECTED_SECTIONS:-}" ] || STATE_PROTECTED_SECTIONS=$STATE_OWNER_QUEUE_SECTION
 
 FAILS=0
 WARNS=0
@@ -154,8 +164,12 @@ upstream_ref() {
 # missed sentence makes the guard lenient; a phantom one would red-line honest prose, and a
 # rule that rejects correct work gets deleted rather than obeyed. Markdown headings, table
 # rows and bare list fragments carry no terminator and so count as nothing, which is the
-# same leniency and not an oversight. CRLF line endings and sentences opening with non-ASCII
-# both fall the same way, toward a lower count.
+# same leniency and not an oversight. Sentences opening with non-ASCII fall the same way,
+# toward a lower count. CRLF line endings do not: every carriage return is dropped before the
+# lines are joined, as the callers that strip them with `tr -d` drop them, so a CRLF file counts
+# as its LF twin. Left in, one stood between a terminator and the next sentence, and a cap passed
+# on a Windows checkout, or over a row with one typed after each terminator, what it failed on
+# an LF one (AMH ledger rows DD150 and DD152).
 #
 # It returns non-zero rather than an empty string when awk produces no number, and every
 # caller turns that into a loud verdict. An empty count would flow into `[ "$n" -gt … ]`,
@@ -164,7 +178,7 @@ upstream_ref() {
 count_sentences() { # <file> — the sentences awk can see, one number on stdout
 	local n
 	n=$(LC_ALL=C awk '
-		{ buf = buf $0 " " }
+		{ gsub(/\r/, ""); buf = buf $0 " " }
 		END {
 			gsub(/[Ee]\.[Gg]\./, "eg", buf)
 			gsub(/[Ii]\.[Ee]\./, "ie", buf)
@@ -182,14 +196,84 @@ count_sentences() { # <file> — the sentences awk can see, one number on stdout
 	printf '%s' "$n"
 }
 
+# The level-2 sections a '|'-separated list names, heading lines included, on stdout. A heading
+# matches only as the whole line, trailing blanks aside: a prefix match let `## Owner queue
+# (old)` stand in for the queue, and a regex built from the name read `(` as syntax. A section
+# ends at the next level-2 heading outside a code fence and nowhere else, so a `### `
+# subheading, or a `## ` line inside a fenced example, cannot cut it short and leave the text
+# after it outside every bound. A trailing carriage return is a blank here, or a CRLF checkout
+# would find no section at all and skip green.
+section_lines() { # <file> <'|'-separated headings>
+	SECS=$2 LC_ALL=C awk '
+		BEGIN { n = split(ENVIRON["SECS"], want, "|"); for (i = 1; i <= n; i++) if (want[i] != "") set[want[i]] = 1 }
+		/^[ \t]*(```|~~~)/ { fence = !fence }
+		!fence && /^##[ \t]/ { h = $0; sub(/[ \t\r]+$/, "", h); inside = (h in set) }
+		inside
+	' "$1"
+}
+
+# The diagnostic every guard_state_size FAIL that names the post-action ceilings carries: how
+# much of them the sections no pass may fold already hold. It is appended to a FAIL and never
+# stands alone as a WARN, because "the queue is too big to fold" as a warning would be the
+# queue exempted from the ceilings by another route. It names no remedy beyond the owner: a
+# pass may compress an open item's prose but never drop one, and the cheap move left is
+# shaving what IS foldable, which the compression rules forbid. The figures are the configured
+# sections only — the file's preamble and any other unfolded section are not in them, so the
+# room this reports is an upper bound, and its wording says "the rest of the file", not
+# "what a pass may fold". Its bytes are counted without carriage returns, as the size rung counts
+# the file they are part of, or a CRLF checkout could report more bytes here than there.
+protected_room() { # <ceiling bytes> <ceiling sentences> — a suffix on stdout, or nothing
+	local f=$TMP/state-protected pb ps
+	section_lines "$STATE_FILE" "$STATE_PROTECTED_SECTIONS" 2>/dev/null | LC_ALL=C tr -d '\r' >"$f" || return 0
+	[ -s "$f" ] || return 0
+	pb=$(LC_ALL=C wc -c <"$f") || pb=''
+	pb=${pb//[[:space:]]/}
+	case $pb in '' | *[!0-9]*) pb='' ;; esac
+	ps=''
+	[ -z "$pb" ] || ps=$(count_sentences "$f") || ps=''
+	[ -n "$ps" ] || {
+		printf '; the protected section(s) (%s) could not be counted' "$STATE_PROTECTED_SECTIONS"
+		return 0
+	}
+	printf '; the protected section(s) (%s) hold %s bytes and %s sentences of it, leaving %s bytes and %s sentences of the post-action ceilings for the rest of the file' \
+		"$STATE_PROTECTED_SECTIONS" "$pb" "$ps" "$(($1 - pb))" "$(($2 - ps))"
+	if [ "$pb" -ge "$1" ] || [ "$ps" -ge "$2" ]; then
+		printf ' — so no fold can reach them: relief is the owner'"'"'s (Working-memory compression), so stop substantive work and ask rather than shaving'
+	fi
+}
+
+state_at_rev() { # <rev> <out> — 0 read, 1 <rev> has no $STATE_FILE, 2 could not read it
+	local listed
+	# The tree is asked first, and only it answers "absent": a `git show` that fails for any
+	# other reason — a missing or damaged object — is a failed read, never an empty file.
+	listed=$(GIT_LITERAL_PATHSPECS=1 git ls-tree --name-only "$1" -- "$STATE_FILE" 2>/dev/null) || return 2
+	[ -n "$listed" ] || return 1
+	# `./`, because `ls-tree` reads its path from the working directory and a bare `<rev>:path`
+	# from the repository's top: where this ladder lives below it, the two named different files.
+	git show "$1:./$STATE_FILE" >"$2" 2>/dev/null || return 2
+}
+
 guard_state_size() {
 	section "Working memory: $STATE_FILE size band (hysteresis)"
 	if [ ! -f "$STATE_FILE" ]; then
 		fail "$STATE_FILE is missing — it is protocol step 1 for every session"
 		return
 	fi
-	local cur warn_b hard_b comp_b ceiling prev prev_file prev_s cur_s shrank delta
-	cur=$(wc -c <"$STATE_FILE")
+	local cur warn_b hard_b comp_b ceiling prev prev_file prev_s cur_s shrank delta work_file base_file
+	# Measured without carriage returns, here and in the landing check below, as the Owner-queue
+	# rung reads the file: a CRLF checkout of the committed LF file is the same file. Measured
+	# raw, a Windows checkout sat a byte a line above its LF twin, and the band line could warn
+	# while the landing check, judging the same file without them, called it within the band
+	# (AMH ledger row DD150). One copy, read once, and a failed read judges nothing.
+	work_file=$TMP/state-work
+	cur=''
+	LC_ALL=C tr -d '\r' <"$STATE_FILE" >"$work_file" && cur=$(LC_ALL=C wc -c <"$work_file")
+	cur=${cur//[[:space:]]/}
+	case $cur in '' | *[!0-9]*)
+		fail "could not read $STATE_FILE — its size band and landing were judged NOTHING, and a green line here would say they had"
+		return
+		;;
+	esac
 	warn_b=$((STATE_WARN_KB * 1024))
 	hard_b=$((STATE_HARD_KB * 1024))
 	comp_b=$((STATE_COMPRESS_TO_KB * 1024))
@@ -205,7 +289,7 @@ guard_state_size() {
 	esac
 
 	if [ "$cur" -gt "$hard_b" ]; then
-		fail "$((cur / 1024)) KB crosses the ${STATE_HARD_KB} KB rejection boundary; post-action ceilings require ≤ ${STATE_COMPRESS_TO_KB} KB AND ≤ ${ceiling} sentences"
+		fail "$((cur / 1024)) KB crosses the ${STATE_HARD_KB} KB rejection boundary; post-action ceilings require ≤ ${STATE_COMPRESS_TO_KB} KB AND ≤ ${ceiling} sentences$(protected_room "$comp_b" "$ceiling")"
 	elif [ "$cur" -gt "$warn_b" ]; then
 		warn "$((cur / 1024)) KB crosses the ${STATE_WARN_KB} KB compression trigger; post-action ceilings require ≤ ${STATE_COMPRESS_TO_KB} KB AND ≤ ${ceiling} sentences"
 	else
@@ -244,18 +328,96 @@ guard_state_size() {
 	# that is being measured, never the band — widening the band is what reopens the
 	# original hole, and nothing here touches it. Growth, and edits that start below the
 	# cap, never reach this check at all.
-	has_git || return
+	#
+	# Every end below prints a line. This check shares its section with the band line above,
+	# which prints on every run, so an end that returned without a word read as a pass: a
+	# failed `git show` read as an empty committed file, and a compression nobody judged
+	# looked judged (AMH ledger row DD148). Its window is HEAD, or HEAD~1 when the file is
+	# committed as it stands, and every line names which; one with no baseline says so. None
+	# names a threshold: they print on green runs.
+	local base=HEAD
+	if ! has_git; then
+		skip "landing check: git names no repository here, so no committed $STATE_FILE to compare with — no shrink was judged"
+		return
+	fi
+	if ! git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+		skip "landing check: HEAD names no commit here, so no committed $STATE_FILE to compare with — no shrink was judged"
+		return
+	fi
 	# Materialised rather than piped, because the landing verdict needs the committed
 	# file's SENTENCE count as well as its size and one `git show` should answer both.
 	prev_file=$TMP/state-head
-	git show "HEAD:$STATE_FILE" >"$prev_file" 2>/dev/null || : >"$prev_file"
-	prev=$(wc -c <"$prev_file")
-	if [ "$prev" = "$cur" ]; then
-		git show "HEAD~1:$STATE_FILE" >"$prev_file" 2>/dev/null || : >"$prev_file"
-		prev=$(wc -c <"$prev_file")
+	state_at_rev HEAD "$prev_file"
+	case $? in
+	0) ;;
+	1)
+		skip "landing check: HEAD has no $STATE_FILE, so no baseline — no shrink was judged"
+		return
+		;;
+	*)
+		fail "landing check: could not read $STATE_FILE at HEAD — it judged NOTHING, and a green line here would say it had"
+		return
+		;;
+	esac
+	# Judged without carriage returns, on the copy made above. Compared byte for byte, a CRLF
+	# checkout of the committed LF file read as changed, and as LARGER by a byte a line, so a
+	# compression committed at HEAD was never judged against HEAD~1; and the sentence counter,
+	# which sees no sentence end before a carriage return, read a CRLF file as nearly
+	# sentence-free. The committed side is copied the same way, and every size and count below
+	# is taken from the copies.
+	base_file=$TMP/state-base
+	LC_ALL=C tr -d '\r' <"$prev_file" >"$base_file" || {
+		fail "landing check: could not copy $STATE_FILE at HEAD without carriage returns — it judged NOTHING, and a green line here would say it had"
+		return
+	}
+	# `cmp` answers 2 when it could not read, and read as "differs" that kept the baseline at
+	# HEAD over a file nobody compared.
+	local same
+	cmp -s "$work_file" "$base_file"
+	same=$?
+	if [ "$same" -gt 1 ]; then
+		fail "landing check: could not compare $STATE_FILE with HEAD — it judged NOTHING, and a green line here would say it had"
+		return
 	fi
-	[ "${prev:-0}" -gt 0 ] || return
-	[ "$prev" -gt "$warn_b" ] && [ "$cur" -lt "$prev" ] || return
+	if [ "$same" = 0 ]; then
+		if ! git rev-parse --verify -q 'HEAD~1' >/dev/null 2>&1; then
+			skip "landing check: $STATE_FILE is committed as it stands and HEAD has no parent here (a first commit or a shallow clone), so no baseline — no shrink was judged"
+			return
+		fi
+		base='HEAD~1'
+		state_at_rev HEAD~1 "$prev_file"
+		case $? in
+		0) ;;
+		1)
+			skip "landing check: $STATE_FILE is committed as it stands and HEAD~1 has none, so no baseline — no shrink was judged"
+			return
+			;;
+		*)
+			fail "landing check: could not read $STATE_FILE at HEAD~1 — it judged NOTHING, and a green line here would say it had"
+			return
+			;;
+		esac
+		LC_ALL=C tr -d '\r' <"$prev_file" >"$base_file" || {
+			fail "landing check: could not copy $STATE_FILE at HEAD~1 without carriage returns — it judged NOTHING, and a green line here would say it had"
+			return
+		}
+	fi
+	# `cur` was counted from the same copy at the top of this function.
+	prev=$(LC_ALL=C wc -c <"$base_file") || prev=''
+	prev=${prev//[[:space:]]/}
+	case $prev in '' | *[!0-9]*) prev='' ;; esac
+	if [ -z "$prev" ]; then
+		fail "landing check: could not count the bytes of $STATE_FILE against $base — it judged NOTHING, and a green line here would say it had"
+		return
+	fi
+	if [ "$prev" -le "$warn_b" ]; then
+		ok "landing check: nothing to land — $STATE_FILE was within the band at $base"
+		return
+	fi
+	if [ "$cur" -ge "$prev" ]; then
+		ok "landing check: nothing to land — $STATE_FILE has not shrunk since $base"
+		return
+	fi
 	shrank=$((prev - cur))
 
 	# A threshold arriving from config is exactly the kind of property that is not this
@@ -288,12 +450,12 @@ guard_state_size() {
 		# sentence ceiling; a pass that rewrote `. T` to `; t` to halve the sentence count
 		# frees no space and fails on the byte ceiling. Either number alone is satisfiable by
 		# a move that removes nothing, and that is why neither stands here alone.
-		cur_s=$(count_sentences "$STATE_FILE") || {
+		cur_s=$(count_sentences "$work_file") || {
 			fail "could not count the sentences in $STATE_FILE — this landing check judged NOTHING, and a green line here would say it had"
 			return
 		}
 		if [ "$cur" -gt "$comp_b" ] || [ "$cur_s" -gt "$ceiling" ]; then
-			fail "compression result is $cur bytes and $cur_s sentences — post-action ceilings require ≤ $comp_b bytes (${STATE_COMPRESS_TO_KB} KB) AND ≤ $ceiling sentences"
+			fail "compression result is $cur bytes and $cur_s sentences — post-action ceilings require ≤ $comp_b bytes (${STATE_COMPRESS_TO_KB} KB) AND ≤ $ceiling sentences$(protected_room "$comp_b" "$ceiling")"
 		else
 			# Reports the MARGIN, not the post-action ceilings it was measured against. The landing
 			# line is the one an agent reads immediately after compressing, so the
@@ -306,13 +468,13 @@ guard_state_size() {
 			# completed stages; do not shave), and this line is a measurement, not a
 			# grade. The configured ceilings remain one addition away for anyone who wants it, and
 			# the fail branch beside this one names it outright.
-			prev_s=$(count_sentences "$prev_file") || prev_s='?'
+			prev_s=$(count_sentences "$base_file") || prev_s='?'
 			ok "crossed below the compression trigger and landed at $cur bytes and $cur_s sentences, $((comp_b - cur)) bytes and $((ceiling - cur_s)) sentences below the post-action ceilings (from $prev bytes and $prev_s sentences)"
 		fi
 	elif [ "$shrank" -lt "$delta" ]; then
 		ok "edit above the compression trigger (shrank $shrank bytes, below the $delta-byte edit-delta trigger); compression still owed"
 	else
-		fail "unfinished compression pass: shrank $shrank bytes, crossing the $delta-byte edit-delta trigger, and stopped at $cur bytes — still above the compression trigger ($warn_b bytes); post-action ceilings require ≤ $comp_b bytes AND ≤ $ceiling sentences"
+		fail "unfinished compression pass: shrank $shrank bytes, crossing the $delta-byte edit-delta trigger, and stopped at $cur bytes — still above the compression trigger ($warn_b bytes); post-action ceilings require ≤ $comp_b bytes AND ≤ $ceiling sentences$(protected_room "$comp_b" "$ceiling")"
 	fi
 }
 
@@ -320,12 +482,15 @@ guard_state_size() {
 # non-blank follows before the next header. Header-presence alone is trivially gamed:
 # the cheapest way to "survive compression" is to keep four headings and delete every
 # body under them. This does not judge whether the content is any GOOD — no guard can —
-# it only refuses to call an empty shell a section.
+# it only refuses to call an empty shell a section. A line of carriage returns and blanks
+# alone is empty too: awk does not split fields on a carriage return, so `NF` read a CRLF
+# checkout's blank line as body, and a required section with nothing in it passed on Windows
+# what it failed on an LF checkout (AMH ledger row DD154).
 section_has_body() { # <file> <header>
 	awk -v h="$2" '
 		index($0, h) == 1 && !inside { inside = 1; next }
 		inside && /^#{1,6} / { exit }
-		inside && NF { found = 1; exit }
+		inside { t = $0; gsub(/[ \t\r]/, "", t); if (t != "") { found = 1; exit } }
 		END { exit(found ? 0 : 1) }
 	' "$1"
 }
@@ -371,6 +536,203 @@ guard_state_structure() {
 	# stated wherever this section is described as protected.
 	if ! grep -q "^${STATE_OWNER_QUEUE_SECTION}[[:space:]]*$" "$STATE_FILE"; then
 		warn "'$STATE_OWNER_QUEUE_SECTION' has vanished — that section is the owner's channel; its items are theirs to close"
+	fi
+}
+
+# The Owner-queue section of a state file, split into chunks: <outdir>/N.txt is chunk N as
+# written and <outdir>/N.key is the same text with the item marker cut from its first line, so
+# renumbering a list does not make every later item read as changed. EVERY body line belongs
+# to exactly one chunk — the text before the first item is a chunk of its own, and an unmarked
+# paragraph joins the item above it — because a line that belonged to none would be the one
+# place in the section no bound reaches. A marker opens an item at the start of a paragraph,
+# and mid-paragraph only when the match ends in a blank, as a list marker (`2. `, `- `) does:
+# a tight list is one item per marker, as Markdown renders it, while a wrapped line that
+# happens to begin with `**` stays in its paragraph instead of cutting one long item into two
+# short ones that each pass. A match counts only at the start of a line. A subheading inside
+# the section is a chunk of its own with the text under it up to the next item, so editing
+# around it never changes the item above. Nothing inside a code fence opens or ends anything,
+# and a trailing carriage return is dropped, so a CRLF checkout of an unchanged file reads as
+# unchanged. Blank lines at either end of a chunk are
+# dropped, as extract_ledger_rows drops them from a row.
+queue_chunks() { # <state file> <outdir>
+	mkdir -p "$2" || return 1
+	section_lines "$1" "$STATE_OWNER_QUEUE_SECTION" | PAT=$STATE_QUEUE_ITEM_PATTERN OUT=$2 LC_ALL=C awk '
+		function flush(    s, e, i, f, first) {
+			s = 1
+			while (s <= n && lines[s] ~ /^[ \t]*$/) s++
+			e = n
+			while (e >= s && lines[e] ~ /^[ \t]*$/) e--
+			if (e >= s) {
+				k++
+				f = ENVIRON["OUT"] "/" k
+				first = lines[s]
+				if (marked && match(first, ENVIRON["PAT"])) first = substr(first, RSTART + RLENGTH)
+				print first >(f ".key")
+				for (i = s; i <= e; i++) {
+					print lines[i] >(f ".txt")
+					if (i > s) print lines[i] >(f ".key")
+				}
+				close(f ".txt")
+				close(f ".key")
+			}
+			delete lines
+			n = 0
+			marked = 0
+		}
+		{ sub(/\r$/, "") }
+		/^[ \t]*(```|~~~)/ { fence = !fence }
+		!fence && /^##[ \t]/ { flush(); blank = 1; next }
+		!fence && /^#+[ \t]/ { flush(); lines[++n] = $0; blank = 1; next }
+		{
+			if (!fence && $0 !~ /^[ \t]*$/ && match($0, ENVIRON["PAT"]) && RSTART == 1 && (blank || substr($0, RLENGTH, 1) ~ /[ \t]/)) {
+				flush()
+				marked = 1
+			}
+			lines[++n] = $0
+			blank = ($0 ~ /^[ \t]*$/)
+		}
+		END { flush() }
+	'
+}
+
+# A bound on the FORM of an Owner-queue item, not on how many there are: a new or changed item
+# is rejected past either cap, the way a new ledger row is, and an item already committed is
+# exempt until it changes, so no open item fails the day this ships. It cannot delay a fork —
+# a fork stated in a few sentences, with its detail where the item points, always fits — and
+# that is what keeps it on the right side of "never suppress a warranted decision". What it
+# does not judge: whether an item asks one thing, is dated or carries one check. Those are
+# meaning, and the compression rules say them in prose.
+#
+# The baseline is HEAD, or HEAD~1 when the state file is committed as it stands, so the run
+# after a commit — the one CI and a post-commit guards-only run make — still sees what that
+# commit added. With no parent to read (a first commit, a shallow clone) it skips and says
+# so: measuring every item there would fail an adopter's long-standing items on a CI
+# checkout, which is the opposite of "only new or changed".
+guard_queue_items() {
+	section "Working memory: new Owner-queue items"
+	local cap=${STATE_QUEUE_ITEM_BYTE_CAP-} sent_cap=${STATE_QUEUE_ITEM_SENTENCE_CAP-} queue
+	local base=HEAD base_file=$TMP/queue-base-state chunk key old seen checked=0 bad=0 lengths='' n s head
+	case $cap in
+	'' | *[!0-9]*)
+		fail "STATE_QUEUE_ITEM_BYTE_CAP must be a non-negative integer, got '$cap'"
+		return
+		;;
+	esac
+	case $sent_cap in
+	'' | *[!0-9]*)
+		fail "STATE_QUEUE_ITEM_SENTENCE_CAP must be a non-negative integer, got '$sent_cap'"
+		return
+		;;
+	esac
+	if [ "$cap" -eq 0 ] && [ "$sent_cap" -eq 0 ]; then
+		skip "both Owner-queue item caps are 0 in amh.conf — this rung is switched off"
+		return
+	fi
+	# A pattern that matches the empty string opens an item at every paragraph, and one awk
+	# cannot compile ends the split with nothing written: either way the bound would judge
+	# fragments, or nothing, while printing a verdict.
+	PAT=$STATE_QUEUE_ITEM_PATTERN LC_ALL=C awk 'BEGIN { if (ENVIRON["PAT"] == "" || "" ~ ENVIRON["PAT"]) exit 3; exit 0 }' </dev/null 2>/dev/null
+	case $? in
+	0) ;;
+	3)
+		fail "STATE_QUEUE_ITEM_PATTERN='$STATE_QUEUE_ITEM_PATTERN' matches an empty line — it must name what starts an item, or every paragraph becomes one"
+		return
+		;;
+	*)
+		fail "STATE_QUEUE_ITEM_PATTERN='$STATE_QUEUE_ITEM_PATTERN' is not an extended regular expression awk can read — no Owner-queue item was measured"
+		return
+		;;
+	esac
+	if [ ! -f "$STATE_FILE" ]; then
+		skip "no $STATE_FILE — no Owner-queue item to measure"
+		return
+	fi
+	queue=$(section_lines "$STATE_FILE" "$STATE_OWNER_QUEUE_SECTION") || {
+		fail "could not read $STATE_FILE — no Owner-queue item was measured"
+		return
+	}
+	if [ -z "$queue" ]; then
+		skip "no '$STATE_OWNER_QUEUE_SECTION' section in $STATE_FILE — no Owner-queue item to measure"
+		return
+	fi
+	if ! has_git || ! git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+		skip "no commit to compare with — no Owner-queue item was measured"
+		return
+	fi
+	: >"$base_file"
+	if git cat-file -e "HEAD:$STATE_FILE" 2>/dev/null; then
+		git show "HEAD:$STATE_FILE" >"$base_file" 2>/dev/null || {
+			fail "could not read HEAD:$STATE_FILE — no Owner-queue item was measured"
+			return
+		}
+		# Compared without carriage returns: a CRLF checkout of the committed LF file is the
+		# same file, and reading it as changed would skip the HEAD~1 baseline.
+		if cmp -s <(tr -d '\r' <"$STATE_FILE") <(tr -d '\r' <"$base_file"); then
+			if ! git rev-parse --verify -q 'HEAD~1' >/dev/null 2>&1; then
+				skip "$STATE_FILE is committed as it stands and HEAD has no parent here (a first commit or a shallow clone) — no Owner-queue item was measured"
+				return
+			fi
+			base='HEAD~1'
+			: >"$base_file"
+			if git cat-file -e "HEAD~1:$STATE_FILE" 2>/dev/null; then
+				git show "HEAD~1:$STATE_FILE" >"$base_file" 2>/dev/null || {
+					fail "could not read HEAD~1:$STATE_FILE — no Owner-queue item was measured"
+					return
+				}
+			fi
+		fi
+	fi
+	if ! queue_chunks "$base_file" "$TMP/queue-base" || ! queue_chunks "$STATE_FILE" "$TMP/queue-work"; then
+		fail "could not split the '$STATE_OWNER_QUEUE_SECTION' section into items — no Owner-queue item was measured"
+		return
+	fi
+	for chunk in "$TMP"/queue-work/*.txt; do
+		[ -e "$chunk" ] || continue
+		key=${chunk%.txt}.key
+		seen=0
+		for old in "$TMP"/queue-base/*.key; do
+			[ -e "$old" ] || continue
+			if cmp -s "$key" "$old"; then
+				seen=1
+				break
+			fi
+		done
+		[ "$seen" = 1 ] && continue
+		checked=$((checked + 1))
+		IFS= read -r head <"$chunk" || head=''
+		[ "${#head}" -le 60 ] || head="${head:0:60}…"
+		# Sentences are counted without the marker, which is not prose: the counter reads the
+		# `1.` of a numbered item as a sentence of its own.
+		s=$(count_sentences "$key") || {
+			fail "Owner-queue item '$head': could not count its sentences — the rung judged NOTHING for it, and a green line here would say it had"
+			bad=$((bad + 1))
+			continue
+		}
+		n=$(LC_ALL=C wc -c <"$chunk") || n=''
+		n=${n//[[:space:]]/}
+		case $n in '' | *[!0-9]*)
+			fail "Owner-queue item '$head': could not count its bytes — the rung judged NOTHING for it, and a green line here would say it had"
+			bad=$((bad + 1))
+			continue
+			;;
+		esac
+		if [ "$sent_cap" -gt 0 ] && [ "$s" -gt "$sent_cap" ]; then
+			fail "Owner-queue item '$head' runs to $s sentences, crossing rejection boundary STATE_QUEUE_ITEM_SENTENCE_CAP=$sent_cap (against $base). An item is one decision or one owner action: a procedure it needs belongs in the runbook or a plan section, its evidence in a plan section or a ledger row, and the item names where"
+			bad=$((bad + 1))
+		elif [ "$cap" -gt 0 ] && [ "$n" -gt "$cap" ]; then
+			fail "Owner-queue item '$head' is $n bytes, crossing rejection boundary STATE_QUEUE_ITEM_BYTE_CAP=$cap (against $base). An item is one decision or one owner action: a procedure it needs belongs in the runbook or a plan section, its evidence in a plan section or a ledger row, and the item names where"
+			bad=$((bad + 1))
+		else
+			lengths="$lengths $s"
+		fi
+	done
+	[ "$bad" = 0 ] || return
+	# Counts only, as the ledger-row line prints them: no cap and no byte size, which would
+	# be the number the next item is drafted toward.
+	if [ "$checked" = 0 ]; then
+		ok "no new or changed Owner-queue item against $base"
+	else
+		ok "checked $checked new or changed Owner-queue item(s) against $base —$lengths sentence(s)"
 	fi
 }
 
@@ -435,15 +797,17 @@ chain_volumes() {
 
 live_ledger() { chain_volumes | tail -1; }
 
-extract_ledger_rows() { # <tree-dir> <rows-dir>
+extract_ledger_rows() { # <tree-dir> <rows-dir> — non-zero when any volume could not be split
 	local tree=$1 rows=$2 path
-	mkdir -p "$rows"
+	mkdir -p "$rows" || return 1
 	while IFS= read -r path; do
 		awk -v out="$rows" '
 			function flush(    file, n) {
 				if (id == "") return
 				n = count
-				while (n > 1 && lines[n] == "") n--
+				# A line of carriage returns alone is blank too, or a CRLF row kept its
+				# trailing blank line and was charged bytes its LF twin is not.
+				while (n > 1 && lines[n] ~ /^\r*$/) n--
 				file = out "/" id
 				for (i = 1; i <= n; i++) print lines[i] >file
 				close(file)
@@ -460,13 +824,13 @@ extract_ledger_rows() { # <tree-dir> <rows-dir>
 			}
 			id != "" { lines[++count] = $0 }
 			END { flush() }
-		' "$tree/$path"
+		' "$tree/$path" || return 1
 	done
 }
 
 guard_new_ledger_row_lengths() {
 	local cap=${LEDGER_ROW_CHAR_CAP:-0} sent_cap=${LEDGER_ROW_SENTENCE_CAP:-0}
-	local changed path suffix='' next checked=0 row id count sentences lengths=''
+	local tracked untracked commits path suffix='' next checked=0 row id count sentences lengths='' unborn=0
 	case $cap in
 		'' | *[!0-9]*)
 			fail "LEDGER_ROW_CHAR_CAP must be a non-negative integer, got '${LEDGER_ROW_CHAR_CAP:-}'"
@@ -479,42 +843,98 @@ guard_new_ledger_row_lengths() {
 			return
 			;;
 	esac
-	# Either limit alone is a working configuration; both at zero switches the rung off.
-	[ "$cap" -gt 0 ] || [ "$sent_cap" -gt 0 ] || return
-	git rev-parse --verify -q HEAD >/dev/null 2>&1 || return
-	# Untracked volumes are listed beside the diff, because `git diff HEAD` sees tracked paths
-	# only. Without them a NEW volume — the file every rollover creates — sat outside this rung
-	# until someone staged it, and once committed its rows are HEAD's and exempt for good: the
-	# one row most likely to be long was the one row never measured.
-	changed=$({
-		git diff --name-only HEAD -- "$LEDGER_DIR"
-		git ls-files --others --exclude-standard -- "$LEDGER_DIR"
-	} | awk -v dir="$LEDGER_DIR" -v base="$LEDGER_BASENAME" '
-		$0 == dir "/" base ".md" { found = 1 }
-		$0 ~ "^" dir "/" base "_[A-Z]+[.]md$" { found = 1 }
-		END { exit found ? 0 : 1 }
-	') || return
-	: "$changed"
-	mkdir -p "$TMP/head-ledger/$LEDGER_DIR" "$TMP/work-ledger/$LEDGER_DIR" "$TMP/head-rows" "$TMP/work-rows"
+	# Either limit alone is a working configuration; both at zero switches the rung off. Every
+	# end below prints a verdict: this rung shares its section with the ledger cap, so a silent
+	# return here was indistinguishable from a pass (AMH ledger row DD148).
+	if [ "$cap" -eq 0 ] && [ "$sent_cap" -eq 0 ]; then
+		skip "both ledger-row caps are 0 in amh.conf — the new-row rung is switched off"
+		return
+	fi
+	# What is new is judged against HEAD, and committed rows are exempt. No repository means no
+	# committed ledger to tell a new row from: an export of a long-lived ledger would fail on its
+	# history, so this rung says it measured nothing instead. A repository with no commit yet is
+	# the opposite case: nothing is committed, so every row is new and every row is measured.
+	if ! has_git; then
+		skip "git names no repository here, so no committed ledger to tell a new row from — no ledger row was measured"
+		return
+	fi
+	if git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+		# Untracked volumes are listed beside the diff, because `git diff HEAD` sees tracked
+		# paths only. Without them a NEW volume — the file every rollover creates — sat outside
+		# this rung until someone staged it, and once committed its rows are HEAD's and exempt
+		# for good: the one row most likely to be long was the one row never measured. Each
+		# listing's status is read on its own: piped together, a failed `git diff` read as
+		# "no ledger change". A WARN, not a FAIL: git that will not answer is the subject
+		# line's UNKNOWN, and no rung fails a tree for it.
+		# `core.quotePath` off, so a volume path with a non-ASCII byte is listed as it is
+		# named, and the filter compares the configured prefix literally: a C-quoted path, or
+		# a `+` or `(` in LEDGER_DIR read as regex syntax, matched nothing, and the line below
+		# would have said no volume differed.
+		tracked=$(git -c core.quotePath=false diff --name-only HEAD -- "$LEDGER_DIR" 2>/dev/null) || {
+			warn "git could not list the changes against HEAD under $LEDGER_DIR — no ledger row was measured"
+			return
+		}
+		untracked=$(git -c core.quotePath=false ls-files --others --exclude-standard -- "$LEDGER_DIR" 2>/dev/null) || {
+			warn "git could not list the untracked files under $LEDGER_DIR — no ledger row was measured"
+			return
+		}
+		printf '%s\n%s\n' "$tracked" "$untracked" | DIR=$LEDGER_DIR BASE=$LEDGER_BASENAME LC_ALL=C awk '
+			BEGIN { p = ENVIRON["DIR"] "/" ENVIRON["BASE"] }
+			$0 == p ".md" { found = 1 }
+			index($0, p "_") == 1 && substr($0, length(p) + 2) ~ /^[A-Z]+[.]md$/ { found = 1 }
+			END { exit found ? 0 : 3 }
+		'
+		case $? in
+		0) ;;
+		3)
+			ok "no ledger volume differs from HEAD — no new ledger row to measure"
+			return
+			;;
+		*)
+			fail "could not read the list of changed paths under $LEDGER_DIR — no ledger row was measured"
+			return
+			;;
+		esac
+	elif commits=$(git rev-list -n 1 --all --reflog 2>/dev/null) && [ -z "$commits" ]; then
+		# No commit reachable from any ref or reflog: a repository nothing was committed to.
+		unborn=1
+	else
+		# HEAD names no commit, yet the repository has history, or git will not list it: a
+		# broken branch ref, or an orphan branch. Measuring every row would fail the history.
+		warn "HEAD names no commit git can read, and this repository is not new — no ledger row was measured"
+		return
+	fi
+	mkdir -p "$TMP/head-ledger/$LEDGER_DIR" "$TMP/work-ledger/$LEDGER_DIR" "$TMP/head-rows" "$TMP/work-rows" || {
+		fail "could not make the scratch directories for the ledger rows — no ledger row was measured"
+		return
+	}
 	: >"$TMP/head-chain"
-	while :; do
+	while [ "$unborn" = 0 ]; do
 		path=$(volume_path "$suffix")
 		# A volume HEAD does not have ends the committed chain. That includes the BASE volume:
 		# a ledger never committed has no historical rows, so every row in it is new and is
 		# measured — returning here instead let a repository's first ledger through unread,
 		# and its rows became exempt history on the commit that added them.
 		git cat-file -e "HEAD:$path" 2>/dev/null || break
-		git show "HEAD:$path" >"$TMP/head-ledger/$path" || return
+		git show "HEAD:$path" >"$TMP/head-ledger/$path" 2>/dev/null || {
+			fail "could not read HEAD:$path — no ledger row was measured"
+			return
+		}
 		printf '%s\n' "$path" >>"$TMP/head-chain"
 		next=$(next_volume_suffix "$suffix") || break
 		suffix=$next
 	done
 	while IFS= read -r path; do
-		mkdir -p "$TMP/work-ledger/$(dirname "$path")"
-		cp "$path" "$TMP/work-ledger/$path" || return
+		if ! mkdir -p "$TMP/work-ledger/$(dirname "$path")" || ! cp "$path" "$TMP/work-ledger/$path"; then
+			fail "could not read $path — no ledger row was measured"
+			return
+		fi
 	done <"$TMP/chain"
-	extract_ledger_rows "$TMP/head-ledger" "$TMP/head-rows" <"$TMP/head-chain"
-	extract_ledger_rows "$TMP/work-ledger" "$TMP/work-rows" <"$TMP/chain"
+	if ! extract_ledger_rows "$TMP/head-ledger" "$TMP/head-rows" <"$TMP/head-chain" ||
+		! extract_ledger_rows "$TMP/work-ledger" "$TMP/work-rows" <"$TMP/chain"; then
+		fail "could not split the ledger volumes into rows — no ledger row was measured"
+		return
+	fi
 	for row in "$TMP"/work-rows/D*-*; do
 		[ -e "$row" ] || continue
 		id=${row##*/}
@@ -534,9 +954,15 @@ guard_new_ledger_row_lengths() {
 		# that the sentence count cannot see. Locale-stable character
 		# policy — count bytes with LC_ALL=C. For ordinary ASCII ledger prose that is one
 		# byte per character; UTF-8 non-ASCII text is charged by encoded bytes so the
-		# verdict is identical across host locales.
-		count=$(LC_ALL=C wc -c <"$row") || return
+		# verdict is identical across host locales. Carriage returns are not counted, so a
+		# CRLF checkout is charged what its LF twin is, as the state file's size is measured.
+		count=$(LC_ALL=C tr -d '\r' <"$row" | LC_ALL=C wc -c) || count=''
 		count=${count//[[:space:]]/}
+		case $count in '' | *[!0-9]*)
+			fail "$id: could not count the bytes in this new row — the rung judged NOTHING, and a green line here would say it had"
+			return
+			;;
+		esac
 		if [ "$cap" -gt 0 ] && [ "$count" -gt "$cap" ]; then
 			fail "$id: new ledger row is $count byte-counted character(s), crossing rejection boundary LEDGER_ROW_CHAR_CAP=$cap; historical committed rows and sanctioned metadata-only additions are exempt"
 			return
@@ -551,7 +977,17 @@ guard_new_ledger_row_lengths() {
 	# artifact and never occurred to the author. A sentence count is the measurement an
 	# author cannot act on by shaving; the fail branches above still name the cap they
 	# turn on, because a rejection must say what it rejected against.
-	[ "$checked" -gt 0 ] && ok "checked $checked new ledger row(s) —${lengths} sentence(s)"
+	if [ "$unborn" = 1 ]; then
+		if [ "$checked" -gt 0 ]; then
+			ok "checked $checked new ledger row(s) —${lengths} sentence(s); no commit yet, so every row is new"
+		else
+			ok "no ledger row yet, and no commit — no new ledger row to measure"
+		fi
+	elif [ "$checked" -gt 0 ]; then
+		ok "checked $checked new ledger row(s) —${lengths} sentence(s)"
+	else
+		ok "no new ledger row against HEAD"
+	fi
 }
 
 
@@ -631,8 +1067,17 @@ guard_ledger_rollover() {
 	# the proxy diverging before deciding whether it needs a gate at all.
 	# One decimal, not integer KB: a volume under 1024 bytes would otherwise report
 	# `0 KB`, which is both false and exactly the kind of quiet rounding this figure
-	# exists to expose. Tenths in integer arithmetic — no bc, no float.
-	size=$(wc -c <"$live")
+	# exists to expose. Tenths in integer arithmetic — no bc, no float. Counted without
+	# carriage returns, as the state file's size is, so a CRLF checkout reports what its LF
+	# twin does (AMH ledger row DD154). A failed read judges nothing: raw or not, it printed
+	# `0.0 KB` behind a verdict on a file nobody had read.
+	size=$(LC_ALL=C tr -d '\r' <"$live" | LC_ALL=C wc -c) || size=''
+	size=${size//[[:space:]]/}
+	case $size in '' | *[!0-9]*)
+		fail "could not read $live — its line cap and size were judged NOTHING, and a green line here would say they had"
+		return
+		;;
+	esac
 	size=$((size * 10 / 1024))
 	size="$((size / 10)).$((size % 10))"
 	# The row pattern admits ANY number of volume letters (a `DAA-` row, a `DAAA-` row),
@@ -841,10 +1286,33 @@ guard_secret_shapes() {
 	fi
 	# NUL-separated: a word-split list silently skips names with spaces or non-ASCII
 	# characters, and a scan with a silent hole is worse than no scan.
-	local f pos cmperr=$TMP/cmp.err base=$TMP/redact.base
+	local f pos cmperr=$TMP/cmp.err base=$TMP/redact.base unread=0 unread_detail=''
 	while IFS= read -r -d '' f; do
 		[ -f "$f" ] || continue
-		LC_ALL=C grep -qI . "$f" 2>/dev/null || continue # text files only
+		# Text files only. grep answers 1 for a binary or empty file and 2 for one it could not
+		# read, and the two were one `continue`: a credential in a file nobody could read sat
+		# behind this section's `ok` (AMH ledger row DD148). An unreadable TRACKED file is part
+		# of the tree being verified and nothing here scanned it, so it fails, as the path
+		# guard's own reading does — and a sandbox that denies reading it is one way to get
+		# there, so the line says to run the ladder where the tree can be read. An UNTRACKED one
+		# is named in a `skip` line and not failed: a sandbox leaves unreadable placeholders in a
+		# worktree, and a session that cannot read a file cannot commit it either. Off git no
+		# index tells the two apart, and every listed file is the tree.
+		LC_ALL=C grep -qI . -- "$f" 2>/dev/null
+		case $? in
+		0) ;;
+		1) continue ;;
+		*)
+			if ! has_git || GIT_LITERAL_PATHSPECS=1 git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then
+				fail "could not read $f — the secret scan checked it for NOTHING. If a sandbox denies reading it, run the ladder where the whole tree can be read"
+				hits=$((hits + 1))
+			else
+				unread=$((unread + 1))
+				unread_detail="$unread_detail $f"
+			fi
+			continue
+			;;
+		esac
 		# `cmp`'s stderr carries the truncation verdict (`EOF on -`) while its stdout
 		# carries the difference verdict. Discarding stderr made a filter that stopped
 		# mid-stream indistinguishable from a clean file.
@@ -895,7 +1363,14 @@ guard_secret_shapes() {
 			hits=$((hits + 1))
 		fi
 	done <"$list"
-	[ "$hits" = 0 ] && ok "no credential-shaped strings in tracked or untracked text files"
+	[ "$unread" = 0 ] || skip "$unread untracked file(s) could not be read and were not scanned:$unread_detail"
+	if [ "$hits" = 0 ]; then
+		if [ "$unread" = 0 ]; then
+			ok "no credential-shaped strings in tracked or untracked text files"
+		else
+			ok "no credential-shaped strings in the tracked or untracked text files it could read"
+		fi
+	fi
 }
 
 guard_poison_tokens() {
@@ -1109,7 +1584,10 @@ guard_author_identity() {
 		[ "${count:-1}" -gt 1 ] 2>/dev/null && where="$where (and $((count - 1)) other commit(s))"
 
 		# The stated identities win over everything below — see the ordering note above.
-		if [ -n "$allow" ] && printf '%s' "$addr" | grep -qE "^($allow)$"; then
+		# Process substitution, neither a pipe nor a here-string: a pipe into `grep -q` races
+		# under `pipefail` (AMH ledger row DD110), and a here-string appends a newline, which
+		# would hand an empty address to the allowlist as one empty line instead of none.
+		if [ -n "$allow" ] && grep -qE "^($allow)$" < <(printf '%s' "$addr"); then
 			continue
 		fi
 
@@ -1555,11 +2033,16 @@ guard_repo_local() {
 advisories() {
 	in_ci && return
 	has_git || return
-	local base
+	local base warns_before=$WARNS
 	base=$(upstream_ref)
 	section "Local advisories (not run in CI)"
 
-	if [ -n "$base" ]; then
+	# The first two advisories read the branch against the default branch's remote-tracking
+	# ref. Without one they did not run, and the section said nothing about it (AMH ledger row
+	# DD150).
+	if [ -z "$base" ]; then
+		skip "no origin/$DEFAULT_BRANCH here — the missing-changelog-line and behind-the-default-branch advisories did not run"
+	else
 		local changed
 		changed=$(git diff --name-only "$base...HEAD" 2>/dev/null)
 		# A `case` match, not `printf | grep -qF`: on a branch whose changed-file list passed a
@@ -1664,7 +2147,15 @@ advisories() {
 			note "subagent spawns that proceeded past the advisory this session: $spawns (the rule permits ONE reviewer at a time, blocking; this line says a spawn went ahead, never that any two overlapped)"
 		fi
 	fi
-	[ "$WARNS" = 0 ] && ok "nothing to flag"
+	# Its OWN warnings: counted globally, any other rung's WARN left this section with no line
+	# (AMH ledger row DD150).
+	if [ "$WARNS" = "$warns_before" ]; then
+		if [ -n "$base" ]; then
+			ok "nothing to flag"
+		else
+			ok "nothing to flag in the advisories that ran"
+		fi
+	fi
 }
 
 # --- the verdict's subject --------------------------------------------------
@@ -1775,6 +2266,7 @@ subject() {
 run_guards() {
 	guard_state_size
 	guard_state_structure
+	guard_queue_items
 	guard_ledger_rollover
 	guard_citations
 	guard_secret_shapes

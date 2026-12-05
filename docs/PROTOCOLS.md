@@ -41,8 +41,9 @@ any moment (rate limit, window end, compaction).
    pass behind you. Delegate the pass itself to a fresh-context subagent where the harness
    supports one (DA-003) — accountability for triaging its findings stays with the session.
 5. **Multi-unit work** uses the `docs/RUNBOOK.md` playbook-5 persisted-plan pattern (plan file +
-   STATE checklist) so any session can resume the backlog mid-stream. At the end, move a completed plan worth
-   retaining whole to `docs/history/` — this repository has that archive tier, and it is frozen,
+   STATE checklist) so any session can resume the backlog mid-stream. When a plan retires (below),
+   move it whole to `docs/history/` if it is worth retaining — this repository has that archive
+   tier, and it is frozen,
    so an archived plan is a historical record and never permanent memory — otherwise delete it.
    Its durable outcomes live in changelog lines and ledger rows either way. **No ledger row may
    cite a plan's PATH** (AMH 10.4.0) — not in backticks, not as a link, not as a bare filename. A
@@ -59,6 +60,71 @@ any moment (rate limit, window end, compaction).
    referenced from `docs/STATE.md`, which is a different question — so the rule-review pass is the
    whole enforcement. Upstream's reference repository checks this in its own append-only guard; we
    do not have one, and this sentence exists so nobody reads the rule as gated.
+
+   **A plan retires on its own trigger, never on the forge's (AMH 18.0.0).** It is finished once
+   every unit it holds is done, parked or declined. A unit on the default branch or in a release
+   tag counts as done. Parked means set aside with a condition a session could observe that
+   reopens it, and a unit the owner deferred on a stated condition counts; declined is the owner's.
+   A unit stopped at a blocker or a fork (items 6 and 7), or parked unreviewed under the
+   **Rule-review protocol**, waits on the owner and is not parked: it keeps the plan live, and so
+   does a unit nobody has decided, an open draft's above all. Only the owner moves an approved
+   unit to parked or declined, so no session retires a plan early. A finding's proposed unit the
+   owner has not approved is a finding, which the closing triage below parks. The commit that
+   settles the last unit retires the plan, after that triage: each parked unit becomes one ledger
+   row naming its reopening condition, a declined unit keeps the record of its decline — a ledger
+   row and, where one is due, a `docs/rebuild/DECIDED_NON_ITEMS.md` line, which owes its own pass —
+   and the plan, with any file beside it that serves only that plan, is archived or deleted and its
+   line dropped from `docs/STATE.md`. No merge, tag or release gates that, and the retirement
+   travels with the branch like any other change. **Leftovers do not pin a plan:** a reopened unit
+   starts a new plan. **A plan an automated runner drives waits one commit,** where the runner
+   reads each unit's done marker in the file: the last unit's commit makes the triage and the rows
+   above and marks the plan finished on its `docs/STATE.md` line, and the next session that
+   commits on a branch whose state file carries that mark moves the file and drops the line first,
+   as a checkpoint of its own (item 3). A session the owner confined to other work leaves the mark
+   for the next. Prose-only: whether every unit is settled is a judgement no check makes, and a
+   tripwire that only looks for a plan's name in `docs/STATE.md` cannot see a retirement that was
+   missed.
+
+   **A plan keeps its own findings; the Owner queue does not.** What a plan's unit finds outside
+   its scope is triaged in this order, and the first test it meets decides it:
+   1. **What cannot wait, or only the owner can do, goes to the Owner queue at once:** a leaked
+      credential, a red default branch, a blocker that survives a second retry (item 6), a fork
+      that blocks the unit in flight, any of item 7's four fork kinds, and an external action
+      only the owner can take, such as a merge, a tag or a forge setting, with its `Check:`.
+   2. **A defect is fixed in the unit, unasked, only inside the plan's fix class.** The default
+      class, which the owner may narrow or widen when adopting the plan and no session may widen:
+      the file's own header, a specification or a ledger row states the behaviour, and that text
+      predates the finding — a row written to state it does not count; a test reproducing the
+      defect is seen failing first (item 12); nothing widens — a new list member, rule arm or
+      judged surface is a widening, never a defect; and the change is a patch-level fix, with
+      no binding rule or public contract changed. The fix lands before the unit's review pass
+      runs, so that pass covers it, and a file the fix touches makes the unit owe the pass that
+      file owes. A fix no pass would cover is not made unasked: a finding made after the unit's
+      one pass has reported, which re-reviewing until a pass comes back clean would launder
+      (item 10), or in a unit
+      that owes no pass and touches no file that owes one, goes to step 3.
+   3. **Everything else goes to the plan's findings list**, each entry with its disposition and
+      a sentence saying why it is none of item 7's four fork kinds. The disposition is a proposed
+      unit, which runs only on the owner's approval of it like any other unit, unless the owner's
+      adoption of the plan approved such units in advance, and which owes the review pass its
+      change earns (item 10); or parked, with a condition that reopens it which a session could
+      observe. A review pass the unit owes that has not yet reported checks each sentence; the
+      plan's closing triage reads the rest. A finding is never an Owner-queue item by default,
+      and the list holds findings, not state.
+
+   The plan's line in `docs/STATE.md` states how many findings its list holds, proposed and
+   parked, as the plan file stands in the tree, and the unit that changes the list changes the
+   count; the final chat message repeats each live plan's count beside the Owner queue. The
+   count is a disclosure, never a target. **A measuring unit states beforehand the result that
+   triggers its fix**, and the owner approves the trigger with the plan, both or neither; a
+   trigger that does not fire still owes the planned fix's review pass (item 10). The trigger
+   rule binds a plan when it is adopted and does not reopen units already approved. **A plan
+   closes by triage:** each finding on its list is fixed, declined into the ledger as a
+   non-item (with a `docs/rebuild/DECIDED_NON_ITEMS.md` line where one is due), or left parked in a ledger row that carries its reopening condition, since the plan
+   itself is archived or deleted; the closing chat message lists every finding not fixed.
+   Declining is the owner's; a session fixes inside the class or parks. None becomes an
+   Owner-queue item by default. Prose-only: no check can show that sessions follow this
+   default, and nothing compares a count with its list.
 6. **Recovery — bounded, with a stop condition (DA-012).** If the unit in flight has gone
    wrong, do not flail forward: reset the working tree to the last green checkpoint (`git
    status` first, then `git reset --hard HEAD` and a careful `git clean` of files you created),
@@ -90,7 +156,26 @@ any moment (rate limit, window end, compaction).
    carries your recommendation, so escalation costs the owner one read while a wrong guess can
    cost a segment. Routine engineering judgment inside a unit's stated
    scope is NOT a fork — this rule is for decisions the owner would want to make, not cover for
-   avoiding decisions the agent should make.
+   avoiding decisions the agent should make. **A finding that is none of the four is not a fork,
+   and it is not queued (AMH 18.0.0):** a plan's unit triages it under item 5, into the plan. A
+   unit that belongs to no plan triages it the same way, with the ledger in the plan's place: a
+   defect inside the default fix class is fixed under item 5's step 2, with no plan to widen the
+   class; anything else gets a ledger row stating the condition that reopens it, with a changelog
+   pointer, and reaches the Owner queue only when it asks the owner for an action or a choice.
+
+   **An item's form:** one decision — the fork, its options, a recommendation — or one owner
+   action, dated, with at most one `Check:`; a procedure it needs lives in the runbook or a plan
+   section and its evidence in a plan section or a ledger row, and the item names where. Only the
+   size is a rung: a new or changed item past `STATE_QUEUE_ITEM_SENTENCE_CAP` or
+   `STATE_QUEUE_ITEM_BYTE_CAP` fails it, and `STATE_QUEUE_ITEM_PATTERN` says what opens an item
+   (all in `amh.conf`); the rest of the form is prose-only, being meaning. With the resolution
+   spelled out so the next session is not guessing at it:
+
+   ```
+   1. [2026-01-05] Publish the 1.4.0 release once the changelog PR is merged.
+      Check: `git ls-remote --tags origin 'refs/tags/v1.4.0'` — a line back means it is cut; done.
+   2. [2026-01-05] Rotate the staging API key (owner-only; no session can see the secret store).
+   ```
 
    **Testing a queue item, and the final message (AMH 9.2.0, folded here from the STATE
    preamble).** A session's **final chat message restates the Owner queue** so the owner sees
@@ -350,8 +435,15 @@ reports headroom below both the byte and sentence floors rather than printing ei
 The two units are conjunctive: shaving words cannot clear the sentence floor, while
 repunctuating without freeing space cannot clear the byte floor. The boot banner still prints
 size against the soft cap, and a small edit above it still names `STATE_EDIT_DELTA_BYTES`, because
-those verdicts turn on those values. Read configured thresholds from `amh.conf`, and treat the
-guard functions as authority if this description drifts.
+those verdicts turn on those values. Each FAIL that names the post-action ceilings also says how
+much of them the sections in `STATE_PROTECTED_SECTIONS` hold and what that leaves, and when those
+sections alone fill either ceiling, that no fold can reach them and relief is the owner's
+(**Working-memory compression**) — always inside the FAIL, never as a warning of its own (AMH
+18.0.0). A separate rung rejects a new or changed Owner-queue item past either item cap, leaving
+an item already committed alone until it changes (Session discipline 7). Read configured
+thresholds from `amh.conf`, and treat the guard functions (`guard_state_size`,
+`guard_state_structure`, `guard_queue_items` in `scripts/ladder.sh`) as authority if this
+description drifts.
 
 The rungs individually (run the relevant subset until green; on-device behavior is
 owner-verified — no emulator, no KVM):
@@ -392,7 +484,12 @@ behaviour: `STATE_WARN_KB` and `STATE_EDIT_DELTA_BYTES` are **triggers**; `STATE
 `LEDGER_ROW_SENTENCE_CAP` and `LEDGER_ROW_CHAR_CAP` are **rejection boundaries**;
 `STATE_COMPRESS_TO_KB` and `STATE_COMPRESS_TO_SENTENCES` are **post-action ceilings**;
 `LEDGER_LINE_CAP` is a **rollover boundary**; and the live ledger volume's byte size is
-**measurement only** — reported every run, never judged. There is no ledger warning band; 13.0.0
+**measurement only** — reported every run, never judged. Since AMH 18.0.0,
+`STATE_QUEUE_ITEM_SENTENCE_CAP` and `STATE_QUEUE_ITEM_BYTE_CAP` are **rejection boundaries** for a
+new or changed Owner-queue item; `STATE_QUEUE_ITEM_PATTERN` is the **item boundary**, a match
+opening an item at a paragraph's start, or on any line when it ends in a blank, as a list marker
+does; and `STATE_PROTECTED_SECTIONS` is **measurement only**, reported inside each FAIL naming
+the post-action ceilings. There is no ledger warning band; 13.0.0
 removed it. Every one of these lives in `amh.conf` and is deliberately **not** restated here as a
 number: nothing checks this prose against the config, so a copied number drifts silently the first
 time a threshold moves. `docs/HARNESS_LOCAL.md` carries the one sanctioned prose copy of
@@ -432,6 +529,20 @@ operational gotchas. Never shave clauses until the guard goes quiet, and never c
 another file — that is not compression, it is the relocation the second paragraph makes the
 owner's call. **Project**, **Current state** and **Owner queue** must always survive a pass:
 compress an Owner-queue item's prose, never drop an open one — closing them is the owner's call.
+The decision or owner action an item asks for, its date, its `Check:` and the pointer to where its
+detail lives all survive the compression, and an item compressed until it no longer asks anything
+has been dropped.
+
+**When folding cannot land (AMH 18.0.0).** If folding every completed stage and compressing open
+items' prose still leaves `docs/STATE.md` above either post-action ceiling, the fold has run out: stop
+substantive work and ask the owner for relief. Restore the file to its last green state rather
+than commit a pass that cannot land, then put the ask in the Owner queue with what a fold could
+and could not remove; that edit only grows the file, which the landing check never fails. If it
+is past the rejection boundary even so, no green commit exists: say so in the final chat
+message and commit nothing further. Do not shave to get under. The ceilings' FAIL says how much
+of them the protected sections (`STATE_PROTECTED_SECTIONS`) hold and, when they alone fill a
+ceiling, that relief is the owner's; its figure counts only those sections, so a smaller
+remainder can still be too little, and the judgement is yours.
 
 **What may be in `Current state` at all — the content rule beside the size rule (AMH 14.0.0).**
 Compression decides how much survives; this decides what is eligible. Three categories, and only
