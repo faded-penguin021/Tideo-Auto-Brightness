@@ -9,8 +9,75 @@
 #
 # Shipped by the Agentic Maintenance Harness. Repo-agnostic: repo-specific toolchain
 # setup belongs in scripts/bootstrap.sh, which this script calls when present.
+#
+# Usage:
+#   session-start.sh                         the banner as plain text, which is what a host
+#                                            that injects a hook's stdout as context takes
+#   session-start.sh --json=additional-context
+#                                            the same banner as one JSON string, in
+#                                            {"hookSpecificOutput":{"additionalContext":…}}
+#   session-start.sh --json=inject-steps     the same banner as one JSON string, in
+#                                            {"injectSteps":[{"systemMessage":{"systemMessage":…}}]}
+#
+# The two JSON shapes are for a host whose session hook must answer JSON: named by the field
+# that carries the text, never by a host, so this script still names no vendor. Each runs the
+# whole bootstrap exactly as a bare run does — the pre-push rail and the advisory reset are why
+# a host is wired to this at all — captures all of its stdout, and escapes it with bash alone:
+# no `python3`, which the harness does not require. stdin, when it is not a terminal, is read
+# and discarded first. stderr is left alone. An argument this
+# script does not know is announced on stderr and the bare run happens anyway, because a
+# session that lost its bootstrap over a typo would lose more than its banner.
 
 set -uo pipefail
+
+# Sets JSON_QUOTED to its argument as a JSON string literal, quotes included: `\`, `"` and every
+# control character escaped, everything else — UTF-8 included — passed through as it is. The
+# same function as `command-guard.sh`'s, which says why the class is `[:cntrl:]`.
+json_quote() { # json_quote <text>
+	local rest=$1 quoted='' chunk c code
+	while :; do
+		chunk=${rest%%[\\\"[:cntrl:]]*}
+		quoted=$quoted$chunk
+		[ "$chunk" = "$rest" ] && break
+		rest=${rest#"$chunk"}
+		c=${rest:0:1}
+		rest=${rest:1}
+		case $c in
+		\\) quoted=$quoted"\\\\" ;;
+		\") quoted=$quoted'\"' ;;
+		$'\n') quoted=$quoted'\n' ;;
+		$'\t') quoted=$quoted'\t' ;;
+		$'\r') quoted=$quoted'\r' ;;
+		*)
+			printf -v code '\\u%04x' "'$c"
+			quoted=$quoted$code
+			;;
+		esac
+	done
+	JSON_QUOTED="\"$quoted\""
+}
+JSON_QUOTED=''
+
+case ${1:-} in
+'') ;;
+--json=additional-context | --json=inject-steps)
+	# A host that pipes its session payload in is not left writing into a closed pipe: drained,
+	# as the command guard's `--pre-task` drains its own. Only here, so a bare run is unchanged.
+	[ -t 0 ] || cat >/dev/null 2>&1 || :
+	# The bare run, as a child, so every `exit` below ends it and not this wrapper.
+	banner=$("${BASH:-bash}" "${BASH_SOURCE[0]}" </dev/null)
+	json_quote "$banner"
+	if [ "$1" = --json=additional-context ]; then
+		printf '{"hookSpecificOutput":{"additionalContext":%s}}\n' "$JSON_QUOTED"
+	else
+		printf '{"injectSteps":[{"systemMessage":{"systemMessage":%s}}]}\n' "$JSON_QUOTED"
+	fi
+	exit 0
+	;;
+*)
+	printf 'session-start.sh: unknown argument %s, ignored; usage: session-start.sh [--json=additional-context|--json=inject-steps]\n' "$1" >&2
+	;;
+esac
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || exit 0
@@ -247,7 +314,17 @@ esac
 install_prepush_hook
 
 # 2. Branch check. The first misplaced commit is the expensive one.
-branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)
+#
+# `symbolic-ref` names a branch with no commits yet, as in a repository freshly installed into,
+# where `rev-parse --abbrev-ref HEAD` prints `HEAD` and THEN fails, so a fallback after it put
+# two lines on the banner and named no branch. A detached HEAD is the one left to `rev-parse`.
+if branch=$(git symbolic-ref --short -q HEAD 2>/dev/null); then
+	:
+elif git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+	branch=HEAD
+else
+	branch=unknown
+fi
 if [ "$branch" = "HEAD" ]; then
 	say "· ⚠ DETACHED HEAD — commits here are easy to lose. Check out a $BRANCH_PREFIX/<codename> branch."
 elif [ "$branch" = "$DEFAULT_BRANCH" ]; then
@@ -296,9 +373,10 @@ fi
 # and its absence is escalated to `ls-remote` rather than reported as absence.
 #
 # Four outcomes, and NONE of them is "cannot tell" reported as "not there": unreachable is its
-# own branch, because a session that cannot ask must not be told the answer. The remote probe is
-# bounded by `timeout` where that exists and by GIT_TERMINAL_PROMPT=0 always — a boot sequence
-# that blocks on a credential prompt is worse than one that reports it could not look.
+# own branch, because a session that cannot ask must not be told the answer (AMH P3: a check
+# has three answers, and did-not-look never prints as clean). The remote probe is bounded by
+# `timeout` where that exists and by GIT_TERMINAL_PROMPT=0 always — a boot sequence that blocks
+# on a credential prompt is worse than one that reports it could not look.
 if [ -n "$VERSION_FILE" ] || [ -n "$RELEASE_TAG_PREFIX" ]; then
 	if [ -z "$VERSION_FILE" ] || [ -z "$RELEASE_TAG_PREFIX" ]; then
 		# Half-configured is a typo, not a choice. Silence here would be identical to the
@@ -342,13 +420,24 @@ fi
 
 # 3. Working-memory headroom, BEFORE any writing — so a session that needs to
 #    compress learns it now, not from a failed commit-time guard.
+#    Measured without carriage returns, as the ladder's size rung measures it: sized raw, a
+#    CRLF checkout sat a byte a line above its LF twin, and this line could warn of a trigger
+#    the ladder called within the band (AMH ledger row DD154).
 if [ -f "$STATE_FILE" ]; then
-	bytes=$(wc -c <"$STATE_FILE")
+	bytes=$(LC_ALL=C tr -d '\r' <"$STATE_FILE" | LC_ALL=C wc -c) || bytes=''
+	bytes=${bytes//[[:space:]]/}
 	warn_b=$((STATE_WARN_KB * 1024))
-	printf '· %s: %s KB measured; compression trigger is %s KB\n' "$STATE_FILE" "$((bytes / 1024))" "$STATE_WARN_KB"
-	if [ "$bytes" -gt "$warn_b" ]; then
-		say "    ⚠ compression trigger crossed — run ONE deep compression pass; post-action ceilings require ≤ ${STATE_COMPRESS_TO_KB} KB AND ≤ ${STATE_COMPRESS_TO_SENTENCES} sentences before adding to it."
-	fi
+	case $bytes in
+	'' | *[!0-9]*)
+		say "· ⚠ $STATE_FILE could not be read — its size against the compression trigger was NOT measured."
+		;;
+	*)
+		printf '· %s: %s KB measured; compression trigger is %s KB\n' "$STATE_FILE" "$((bytes / 1024))" "$STATE_WARN_KB"
+		if [ "$bytes" -gt "$warn_b" ]; then
+			say "    ⚠ compression trigger crossed — run ONE deep compression pass; post-action ceilings require ≤ ${STATE_COMPRESS_TO_KB} KB AND ≤ ${STATE_COMPRESS_TO_SENTENCES} sentences before adding to it."
+		fi
+		;;
+	esac
 else
 	say "· ⚠ $STATE_FILE is missing — working memory is where every session starts."
 fi
@@ -386,8 +475,9 @@ fi
 # its "nothing" is hedged. A detached worktree is named by its commit and never its path, which
 # can carry a home directory, and one whose directory is gone (prunable) is not a place to read.
 #
-# Three outcomes, as with the release line: found, none, or could not look — and the last is
-# never reported as none. An unborn HEAD prints nothing: no commit, so nothing can build on it.
+# Three outcomes, as with the release line and AMH P3's three answers: found, none, or could not
+# look — and the last is never reported as none. An unborn HEAD prints nothing: no commit, so
+# nothing can build on it.
 wm_git() {
 	if command -v timeout >/dev/null 2>&1; then
 		GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0 timeout 10 git "$@"
