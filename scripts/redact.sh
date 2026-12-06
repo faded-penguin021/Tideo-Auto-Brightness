@@ -380,7 +380,9 @@ st_crlf() {
 	# platform's business and this fixture is deliberately not the one that decides it.
 	local token
 	token="AKIA$(rand_upper 16)"
-	if printf 'lead %s trail\r\n' "$token" | filter | grep -qF "$token"; then
+	# The filter runs with errexit suspended, as in the half above, and its status is not the
+	# verdict: a token in its output fails the case whether or not the filter then failed.
+	if grep -qF "$token" < <(printf 'lead %s trail\r\n' "$token" | filter || :); then
 		printf 'SELF-TEST FAIL: a token on a CRLF line survived redaction\n' >&2
 		ST_FAILS=$((ST_FAILS + 1))
 	fi
@@ -449,7 +451,7 @@ st_block_redacted() {
 st_block_survives() { # <label> <block-text> <text that must appear verbatim in the output>
 	local label=$1 block=$2 want=$3 out
 	out=$(printf '%s\n' "$block" | filter)
-	if ! printf '%s\n' "$out" | grep -qF -- "$want"; then
+	if ! grep -qF -- "$want" < <(printf '%s\n' "$out"); then
 		printf 'SELF-TEST FAIL: %s — the filter ate output it must not touch\n' "$label" >&2
 		ST_FAILS=$((ST_FAILS + 1))
 	fi

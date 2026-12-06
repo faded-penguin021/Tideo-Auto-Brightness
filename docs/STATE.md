@@ -12,7 +12,7 @@ adds super dimming and Privileged Display.
 
 ## Current state
 
-Harness AMH 17.0.0, scripts and hand-applied seed prose together (DE-042); the live ledger is
+Harness AMH 18.0.0, scripts and hand-applied seed prose together (DE-069); the live ledger is
 `LEDGER_E.md`. **Release standing is NOT recorded here:** the session banner computes it
 (`scripts/session-facts.sh`, DC-030), settled by hand with
 `git ls-remote --tags --refs origin 'refs/tags/v*'`.
@@ -31,18 +31,19 @@ Every unit below runs on the owner's go-ahead.
 - **Faster Shizuku paths and Android 17 display APIs** — `docs/plans/PRIVILEGED_FAST_PATHS.md`,
   spec only (owner, 2026-10-19); the phone's ColorOS 17 meets its device gate. Unit 5 also lets
   an adb-elevated user authorise Shizuku (#157, DE-017).
-  [x] 0 plan · [ ] 1 Neon review · [ ] 2–13, none started, named in the plan.
+  [x] 0 plan · [ ] 1 Neon review · [ ] 2–13, none started, named in the plan. Findings: 0.
 - **Display calibration** — `docs/plans/DISPLAY_CALIBRATION_CEILING.md`, Units 1–4 shipped
   (DE-005, DE-015, DE-027…DE-032).
   [ ] 5 device checks and close-out: the Pixel calibrates (DE-037); its HBM check and the F4 trace
-  stay open and do not block release.
+  stay open and do not block release. Findings: 0.
 - **HyperOS brightness scale** — `docs/plans/HYPEROS_SETTING_SCALE.md`, issue #157 (DE-014,
   DE-016…DE-018).
   [x] 0 plan · [x] 1 one scale (DE-023) · [ ] 2 reporter's device checks · [ ] 3 close-out.
+  Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision.
-  [x] 0 plan · [ ] 1 Neon review · [ ] 2–10, none started, named in the plan.
+  [x] 0 plan · [ ] 1 Neon review · [ ] 2–10, none started, named in the plan. Findings: 0.
 
 ## Owner queue
 
@@ -65,13 +66,6 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (106 on 2026-12-02).
 
-2. **[2026-12-02] Watch the first release after Dependabot PR #166 merges.** #166 moves
-   `softprops/action-gh-release` to v3.0.4, which only `release.yml` uses, and that workflow runs
-   only on a release tag, so no PR check exercised it (RUNBOOK §8 step 5). It worked if that
-   release's GitHub Release is published with the APK attached. Settles it: `gh run list
-   --workflow release.yml --limit 1 --json conclusion,headSha` shows `success`, and `git show
-   <headSha>:.github/workflows/release.yml | grep -c 8a0cd651` prints 1.
-
 ## Decided non-items
 
 Binding owner declines live in `docs/rebuild/DECIDED_NON_ITEMS.md` (moved there by the owner's
@@ -82,6 +76,11 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-05 — **AMH 17.0.0 → 18.0.0, scripts and seed prose together (DE-069):** finding triage,
+  plan retirement and the queue-item rung in `docs/PROTOCOLS.md`, four new `amh.conf` keys, and
+  17.1.0's Antigravity adapter under `.agents/`; the Gemini CLI adapter is not taken (owner). The
+  queue item on #166 closed: the v1.16.0 `release.yml` run at 25836cd succeeded with
+  `softprops/action-gh-release` 8a0cd651 and published `app-release.apk`.
 - 2026-12-03 — **`PRIVILEGED_FAST_PATHS.md` review-brief item 12 points at Android 17 QPR2's App
   Memory Budgets (37.2) for Unit 6's memory check; whether they cover the Shizuku helper is
   unchecked.**

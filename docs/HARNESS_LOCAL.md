@@ -2,9 +2,9 @@
 
 This repository runs the **Agentic Maintenance Harness**
 ([`faded-penguin021/AMH`](https://github.com/faded-penguin021/AMH)), adopted at **amh-v9.1.0**
-and upgraded to **amh-v17.0.0** in full — shipped scripts copied, and the hand-applied seed prose
-and adapter steps of 16.0.0 to 17.0.0 applied in the same commit (DE-042), on top of 15.1.0's
-(DD-066) — under the `full` profile.
+and upgraded to **amh-v18.0.0** in full — shipped scripts copied, and the hand-applied seed prose
+and adapter steps of 17.1.0 and 18.0.0 applied in the same commit (DE-069), on top of 17.0.0's
+(DE-042) and 15.1.0's (DD-066) — under the `full` profile.
 `AGENTS.md` is the constitution, `docs/PROTOCOLS.md` the procedures every session is bound by,
 `docs/STATE.md` the working memory, `docs/LEDGER*.md` the permanent registry, `docs/RUNBOOK.md`
 the playbooks, `scripts/ladder.sh` the one verification entrypoint.
@@ -22,7 +22,7 @@ any of it.
 | **Shipped** | `scripts/{ladder,session-start,command-guard,redact,redact-tool-output,test-ladder-guards}.sh`, `scripts/MANIFEST.sha256` | **Never edit.** Parameter-free, they read `amh.conf` at runtime. The ladder's integrity rung hashes them against the manifest every run, so a local edit is reported rather than discovered a year later by whoever upgrades. |
 | **Ours** | `amh.conf`, `scripts/verify.sh`, `scripts/guards/*.sh`, `scripts/bootstrap.sh`, `scripts/session-facts.sh`, `scripts/codemap.py`, `scripts/tests/local-guards.sh`, `scripts/tests/codemap/` | The extension points. Everything repo-specific goes in one of these — if a change fits none of them, the harness is missing an extension point; raise it upstream rather than carrying a local patch. |
 | **Ours (prose)** | `AGENTS.md`, `CLAUDE.md`, `docs/{PROTOCOLS,STATE,RUNBOOK,LEDGER*}.md`, `docs/history/` | Seeded once, ours thereafter. Upgrades arrive as hand-applied notes, never a re-sync. |
-| **Ours (config)** | `.github/workflows/*`, `.claude/settings.json`, `.codex/*` | Written only when absent. Diff each against its upstream template on an upgrade and take what applies. |
+| **Ours (config)** | `.github/workflows/*`, `.claude/settings.json`, `.codex/*`, `.agents/*` | Written only when absent. Diff each against its upstream template on an upgrade and take what applies. |
 
 ## Where our old harness went
 
@@ -196,7 +196,7 @@ session while drifting against every upstream release.
   members it drops from the map diff show it), a feature nobody registers is invisible to every
   query and no check asks, and a Kotlin file not yet `git add`ed is outside the scan.
 
-- **`redaction-wiring.sh`** — both adapters still declare `scripts/redact-tool-output.sh` in
+- **`redaction-wiring.sh`** — the Claude and Codex adapters (Antigravity's has no redaction) still declare `scripts/redact-tool-output.sh` in
   exactly one hook entry, under `PostToolUse`, in a group holding only the all-tools matcher (`*`
   for Claude, `.*` for Codex) and its hooks, and that entry equals the shipped one key for key,
   so an added `async`, `once` or `if`, a changed timeout or a lost shell pin fails; the Claude file
@@ -254,7 +254,7 @@ which you chose and why.
 
 | Key | Ours | Why |
 |---|---|---|
-| `AMH_PROSE_VERSION` | `17.0.0` (no stock key) | **Ours entirely.** The version whose binding prose the tree follows, against `AMH_VERSION` for the shipped scripts. The two are **equal today** — the 17.0.0 upgrade landed scripts and seed prose in one commit (DE-042), as 15.1.0 did (DD-066) and DC-036 had closed the earlier 9.2.0…14.0.0 split — so `doc-facts.sh` is silent on the pair. The key stays because the **Upgrading** section below reads the changelog forward from it, which is the reason it exists; while the two differ the guard warns every run and fails if `AGENTS.md` drops its disclosure sentence first. Set them equal only in the commit that lands the prose (DC-031, DC-036). |
+| `AMH_PROSE_VERSION` | `18.0.0` (no stock key) | **Ours entirely.** The version whose binding prose the tree follows, against `AMH_VERSION` for the shipped scripts. The two are **equal today** — the 18.0.0 upgrade landed scripts and seed prose in one commit (DE-069), as 17.0.0 (DE-042) and 15.1.0 (DD-066) did and DC-036 had closed the earlier 9.2.0…14.0.0 split — so `doc-facts.sh` is silent on the pair. The key stays because the **Upgrading** section below reads the changelog forward from it, which is the reason it exists; while the two differ the guard warns every run and fails if `AGENTS.md` drops its disclosure sentence first. Set them equal only in the commit that lands the prose (DC-031, DC-036). |
 | `BRANCH_PREFIX` | `claude` | Session branches are `claude/<topic>`, a short kebab-case name for the work; `AGENTS.md` **Git** overrules a harness-assigned name without the prefix (owner, DE-056). No rail reads the namespace. |
 | `MERGE_MODE` | `branch-train` | DA-002: branches are cut from the newest session branch, superseded ones deleted unmerged, only the final superset squash-merged. |
 | `REMOTE_FLAG` | `AAB_REMOTE` | Pre-existing neutral flag (D-176). See the adapter note below. |
@@ -266,7 +266,7 @@ which you chose and why.
 | `AUTHOR_EMAIL_ALLOW` | three no-reply aliases | The owner's forge alias, GitHub's web-UI committer, and the agent's. States which identities are expected; no regex can tell a personal address from a work one. |
 | `VERSION_FILE` | empty | This repo's version is a Kotlin DSL assignment in `app/build.gradle.kts`, not the first line of a plain file, so the release-window banner cannot read it. `release-preflight.yml` (D-124) enforces the version invariants instead. |
 | `REQUIRED_TOOLS` | `bash git java python3` | The ladder and its fixture suites are shell/Git programs, while the Android verification set requires the JVM. `python3` is there because the output-redaction hook (AMH 15.0.0) stands down silently without it, and the banner is the only place that stand-down is reported. The session banner reports availability; nothing consumes the states. |
-| `ADAPTER_FILES` | the Claude and Codex adapter paths | Names every adapter this repository ships. `configured` reports file presence, not that an integration or hook actually ran. |
+| `ADAPTER_FILES` | the Claude, Codex and Antigravity adapter paths; none of the Gemini CLI's (owner declined it, DE-069) | Names every adapter this repository ships. `configured` reports file presence, not that an integration or hook actually ran. |
 | `RULE_FILES` | `+ CLAUDE.md`, `scripts/{guards,tests,bootstrap.sh,session-facts.sh,codemap.py,verify.sh}`, `scripts/{MANIFEST.sha256,redact-tool-output.sh}`, **`docs/HARNESS_LOCAL.md`** | A repo-local guard is legislation exactly as a shipped one is, and `CLAUDE.md` must never diverge from the constitution it points at. The list must name every extension point `AGENTS.md` **Harness** admits, unshipped repo-local scripts included, or the rule-review tripwire has a hole exactly where local authority is widest. **This file** joined by owner decision (2026-09-04; recorded in the STATE changelog), the fourth doc in the list and the first that is neither constitution nor playbook: it is the authority on which scripts may never be edited, the adapter table saying which rails actually run, and this very table — the last prose copy of `LEDGER_LINE_CAP`. It went uncovered through two units that corrected the Codex-rail claim everywhere else while the most detailed statement of it sat here (DC-032, DC-034). |
 
 ## Adapter and CI notes
@@ -350,7 +350,7 @@ undercounts them.
 
 **Only Claude Code runs it** — the hook is in `.claude/settings.json`, and Codex was not observed to
 fire any repository hook (see the adapter table above), so for Codex this paragraph is the whole
-of it.
+of it. Antigravity's adapter wires only the shipped bootstrap, so the same holds there.
 
 It **is** in `RULE_FILES`. The first draft left it out on the grounds that it only reports and
 binds no one; the rule-review pass rejected that, and correctly. What it prints is the release
@@ -376,7 +376,7 @@ repo-local script there.
 ## Adding an agent adapter
 
 `AGENTS.md` is the constitution for every agent; an adapter is wiring only, and lives in a
-dot-dir (`.claude/`, `.codex/`). A new one must:
+dot-dir (`.claude/`, `.codex/`, `.agents/`). A new one must:
 
 - run `scripts/session-start.sh` at session start;
 - translate its own vendor environment variables into the neutral flag `amh.conf` names — **in
@@ -389,16 +389,20 @@ dot-dir (`.claude/`, `.codex/`). A new one must:
   `scripts/redact-tool-output.sh` where that hook rewrites a tool RESULT rather than a stream;
 - honour one session, one branch;
 - add its config file to `RULE_FILES` in `amh.conf`, so a diff to it trips the rule-review
-  tripwire.
+  tripwire;
+- classify its dot-dir as `nonships` in `release-preflight.yml`'s `classify_path`, which fails
+  closed on any path it does not know (DE-069).
 
 **State which of those layers the adapter actually provides, honestly**, in the adapter's own
-`$comment` field. A false coverage claim is what stops the next reader checking by hand. The two
-that exist today:
+`$comment` field, or, for a host whose config admits no comment, in this file and the adapter's
+own prose. A false coverage claim is what stops the next reader checking by hand. The three that
+exist today:
 
 | Adapter | Bootstrap | Command rail | Deny rails | Output redaction | Comment rail | Inline-Python rail |
 |---|---|---|---|---|---|---|
 | `.claude/settings.json` | yes (SessionStart hook, with the remote-flag translation; a second hook runs the repo-local `scripts/session-facts.sh`) | yes (PreToolUse on `Bash\|PowerShell`, stdin payload) | yes | configured, **not observed here** (PostToolUse on every tool → `redact-tool-output.sh`, AMH 15.0.0; fail-open, successful calls only, `redact.sh`'s shapes only, needs `python3`; `scripts/guards/redaction-wiring.sh` checks the declaration is still present, never that it fires) | yes (PostToolUse on `Edit\|Write\|MultiEdit` → `comment-budget.sh --hook`, block cap only) | yes (second PreToolUse hook → `python-edit.sh --hook`, first match only) |
 | `.codex/config.toml` + `.codex/rules/amh.rules` | declared; **not observed to fire** on codex 0.152.1 or 0.153.2 — see below | declared; **not observed to fire** on either version, which would leave `command-guard.sh` an uncalled script for Codex | yes — the `.rules` prefix policy is loaded (`--ignore-rules` exists to skip it); its path vocabulary is narrower than a hook's | declared (`[[hooks.PostToolUse]]` → `redact-tool-output.sh`, which blocks and substitutes rather than rewriting); **not observed to fire**, like its other hooks; `redaction-wiring.sh` checks the declaration is still present | **no** — neither a shell hook nor a prefix rule can judge a file an edit tool wrote; `AGENTS.md` rule 12 is the immediate layer | **no** — `AGENTS.md` rule 17 is the only layer standing |
+| `.agents/hooks.json` (+ `.agents/rules/`, `.agents/agents/`) | declared (`SessionStart` → `session-start.sh --json=inject-steps`); **not observed here** | declared (`PreToolUse` on `run_command`); **not observed here** | **no** — Antigravity keeps permissions in user settings only | **no** — its `PostToolUse` sees no output | **no** | **no** |
 
 **On the comment rail specifically.** The ladder guard is the coverage; the hook is only
 *salience*. A rule that lands solely in a ladder run arrives after the narrative is written and
@@ -438,6 +442,25 @@ Owner-queue item 4 closed with that edit. The adapter comments in `.codex/config
 `.claude/settings.json` were corrected in the same unit — the second of them in the opposite
 direction, having claimed the hooks "do not fire at all", which this file's own paragraph above
 forbids anyone from claiming.
+
+**The Antigravity adapter (AMH 17.1.0, DE-069) is copied from its templates and never observed
+firing in this repository.** `.agents/hooks.json` can carry no comment, since the host documents no
+comment key, so this paragraph and `.agents/rules/amh-host-rails.md` are its honesty text.
+Upstream's runbook, **Host rails and what they miss**, records both hooks firing on CLI 1.5.15 on
+Linux and App 2.36.0 on Windows; read it before relying on either. Each hook is one
+`git -c alias.…=!bash …` string so it runs under `cmd /c` and `sh -c` alike; outside a git work
+tree, or under a `safe.directory` refusal, it exits non-zero with nothing on stdout, which blocked
+the call on the hosts measured upstream. What it lacks binds as prose: no output redaction
+(`AGENTS.md` rule 19 alone), no repo-local deny rules (a write under `.git/hooks/` or a read of a
+secret file is stopped by nothing here), and a terminal sandbox set in user or App settings this
+tree cannot see. Antigravity truncates a rule file past 24,000 bytes, which is why `AGENTS.md`
+keeps under that size. The four `.agents/rules/` files and the reviewer are pointers and
+procedure, never rails; each rule names one heading of ours, and nothing checks that it resolves.
+
+**The Gemini CLI adapter is not taken (owner, 2026-12-05, DE-069).** AMH 17.1.0 ships it as
+optional, and an `amh-init.sh` run installs its twelve-file set's `.gemini/` half wherever absent:
+after such a run, delete `.gemini/` again. Its paths stay in `RULE_FILES`, inert, so adding one
+trips the advisory.
 
 **An agent with no pre-execution hook has no command rail at all.** `scripts/command-guard.sh` is
 then a script nobody calls, and the constitution's prose is the only layer standing. No check can

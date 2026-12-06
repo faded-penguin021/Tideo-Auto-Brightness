@@ -699,3 +699,9 @@
   key to the shipped one (owner, 2026-12-02, Owner-queue triage).** The hook fails open, so a deleted one looked
   like clean output (DD-066). It is its own guard, not a `doc-facts.sh` anchor, since DA-015's
   incident-only bar names no drift commit here; it never shows that the host fires the hook.
+- DE-069: **AMH 17.0.0 -> 18.0.0 (2026-12-05): 17.1.0's Antigravity adapter is taken and its
+  Gemini CLI adapter declined (owner), whose `.gemini/` paths stay in `RULE_FILES`, inert.** The
+  seed's 18.0.0 edits to **One consequence** and **What the ladder checks** had nothing to land on,
+  since DE-042 moved our sections from the runbook; their facts went into **Acceptance ladder**.
+  A new adapter dot-dir must join `release-preflight.yml`'s `classify_path`, which fails closed
+  on an unclassified path: the rule review caught `.agents/hooks.json` before any PR did.
