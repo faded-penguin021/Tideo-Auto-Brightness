@@ -57,7 +57,8 @@ app-layer contribution, so it's welcome here via PR.
    - format placeholders — `%1$s`, `%1$d`, `%1$.4f`, … (keep them; reorder only if your language reads
      more naturally that way),
    - escapes (`\'`, `\"`, `\n`) and XML entities (`&amp;`, `&lt;`, `&gt;`),
-   - entries marked `translatable="false"` (e.g. the `ⓘ` glyph) — omit them entirely,
+   - entries marked `translatable="false"` (e.g. the `ⓘ` glyph, or an alias such as
+     `@string/app_name`, which takes its target's translation) — omit them entirely,
    - technical tokens that are identical in every language (`WRITE_SECURE_SETTINGS`, `dumpsys wifi`,
      `SSID`, `ADB`, `Shizuku`, `PWM`).
 4. Keep strings roughly the same length where you can — some sit on buttons / single lines.
@@ -73,7 +74,12 @@ app-layer contribution, so it's welcome here via PR.
 A string without a translation shows in English, so a partial translation still works; lint lists
 the missing ones as warnings, not errors. When a change rewrites an English string's meaning,
 delete that string from every `values-<lang>/` file in the same change, so the app shows the new
-English rather than an outdated translation until a translator catches up. The README badges
+English rather than an outdated translation until a translator catches up. A new string that
+names the same thing in the same role as an existing one (a status shown on both the dashboard
+and the widget, a feature's name) is an alias, `<string name="widget_reset"
+translatable="false">@string/action_reset</string>`, so it is translated once; a word that only
+looks the same, such as "Off" as a service state and as a setting's value, keeps its own key,
+since languages often translate the two differently. The README badges
 follow by themselves: the `Translation badges` workflow recomputes coverage on every push to
 `main` that changes a `strings.xml`, and its job summary lists the strings each language is
 missing.

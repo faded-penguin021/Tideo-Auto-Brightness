@@ -705,3 +705,10 @@
   since DE-042 moved our sections from the runbook; their facts went into **Acceptance ladder**.
   A new adapter dot-dir must join `release-preflight.yml`'s `classify_path`, which fails closed
   on an unclassified path: the rule review caught `.agents/hooks.json` before any PR did.
+- DE-070: **Duplicate English strings with one meaning and one role are `translatable="false"`
+  `@string/` aliases of a canonical key (owner, 2026-12-06): 23 keys onto 17 canonical keys.**
+  Kept apart: "Off"/"On"/"Status"/"Failed" outside the service-status set, `profiles_active_tag`,
+  the two "Dimming curve" keys, `notif_channel_override`, `debug_handoff_android` and
+  `chart_brightness`; the zh file already split "Off" (已关闭 vs 关闭) and "Active" (运行中 vs 使用中) by role.
+  Each removed zh entry equalled its canonical's, so no zh text changed, and three keys that were
+  untranslated now show their canonical's zh. Lint's ExtraTranslation keeps an alias untranslated.

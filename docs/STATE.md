@@ -64,7 +64,7 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (106 on 2026-12-02).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases).
 
 ## Decided non-items
 
@@ -76,6 +76,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-06 — **23 duplicate English strings are now `@string/` aliases of 17 canonical keys,
+  translated once (DE-070); `CONTRIBUTING.md` says when a new string is an alias.**
 - 2026-12-05 — **AMH 17.0.0 → 18.0.0, scripts and seed prose together (DE-069):** finding triage,
   plan retirement and the queue-item rung in `docs/PROTOCOLS.md`, four new `amh.conf` keys, and
   17.1.0's Antigravity adapter under `.agents/`; the Gemini CLI adapter is not taken (owner). The

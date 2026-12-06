@@ -51,7 +51,6 @@
     <string name="seg_rules">规则</string>
     <string name="profiles_action_load">加载</string>
     <string name="profiles_action_save">保存</string>
-    <string name="profiles_action_contexts">情境</string>
     <string name="profiles_load_title">加载与管理</string>
     <string name="profiles_contexts_title">情境规则</string>
     <string name="profiles_close">关闭</string>
@@ -109,10 +108,7 @@
     <string name="dashboard_status_paused_override">已暂停 — 手动调节</string>
     <string name="dashboard_status_paused">已暂停</string>
     <string name="dashboard_status_active">运行中 — 正在监测环境光</string>
-    <string name="dashboard_pill_off">已关闭</string>
-    <string name="dashboard_pill_starting">正在启动…</string>
     <string name="dashboard_pill_override">手动调节</string>
-    <string name="dashboard_pill_paused">已暂停</string>
     <string name="dashboard_pill_active">运行中</string>
     <string name="dashboard_active_profile">配置方案</string>
     <string name="dashboard_context_none">当前无生效情境</string>
@@ -123,7 +119,6 @@
     <string name="dashboard_ambient_light">环境光</string>
     <string name="dashboard_last_sample">上次传感器采样：%1$s</string>
     <string name="dashboard_brightness">亮度</string>
-    <string name="dashboard_circadian">昼夜节律</string>
     <string name="dashboard_super_dimming">超级调暗</string>
     <string name="dashboard_lux_raw">原始值 %1$s lux · %2$s</string>
     <string name="dashboard_active_context">生效情境</string>
@@ -139,12 +134,7 @@
     <string name="dashboard_tile_request_failed">无法在此设备上打开磁贴选择器</string>
 
     <!-- Home-screen widget -->
-    <string name="widget_title">Tideo 自动亮度</string>
     <string name="widget_description">实时显示亮度、照度、配置方案和情境，支持快捷开关服务及重置。</string>
-    <string name="widget_status_off">已关闭</string>
-    <string name="widget_status_active">运行中</string>
-    <string name="widget_status_paused">已暂停</string>
-    <string name="widget_status_starting">正在启动…</string>
     <string name="widget_caption_brightness">亮度</string>
     <string name="widget_caption_lux">照度</string>
     <string name="widget_caption_profile">配置方案</string>
@@ -152,12 +142,10 @@
     <string name="widget_dash">—</string>
     <string name="widget_turn_on">开启</string>
     <string name="widget_turn_off">关闭</string>
-    <string name="widget_reset">重置</string>
 
     <!-- About screen -->
     <string name="title_about">关于</string>
     <string name="title_user_guide">使用指南</string>
-    <string name="about_app_name">Tideo 自动亮度</string>
     <string name="about_heading">关于与许可证</string>
     <string name="about_version">版本 %1$s</string>
     <string name="about_intro">本项目是一款原生 Android 应用，可完整替代系统自带的自动亮度功能，让亮度调节更智能、响应更及时，并能按你的喜好定制。</string>
@@ -200,7 +188,6 @@
     <string name="power_prep_title">校准准备</string>
     <string name="power_prep_message">为确保结果准确：\n\n1. 开启飞行模式（重要）\n2. 关闭后台应用\n3. 测试期间不要触碰屏幕\n4. 拔掉充电器\n\n屏幕将变为白色并逐级调整亮度，持续约 1–2 分钟。</string>
     <string name="power_start">开始</string>
-    <string name="power_cancel">取消</string>
     <string name="power_result_success">校准完成（%1$d 个数据点）</string>
     <string name="power_result_no_sensor">此设备没有可用的电池电流传感器</string>
     <string name="power_result_charging">请拔掉充电器后重试</string>
@@ -422,7 +409,6 @@
     <string name="superdimming_setup_elevated">设置高级权限</string>
     <string name="sd_graph_dimming">调暗曲线</string>
     <string name="sd_graph_circadian">昼夜节律调暗</string>
-    <string name="sd_header_super">超级调暗</string>
     <string name="sd_header_pwm">PWM（频闪）处理</string>
     <string name="sd_header_circadian_spread">昼夜调暗变化幅度</string>
     <string name="sd_needs_elevated">使用超级调暗需要高级权限（WRITE_SECURE_SETTINGS）。</string>
@@ -466,7 +452,6 @@
     <string name="debug_service">服务</string>
     <string name="debug_service_running">运行中</string>
     <string name="debug_service_stopped">已停止</string>
-    <string name="debug_override">手动调节</string>
     <string name="debug_override_no">否</string>
     <string name="debug_active_rule">生效规则</string>
     <string name="debug_active_rule_none">无</string>
@@ -538,7 +523,6 @@
     <string name="circadian_set_fixed">设为固定值</string>
     <string name="circadian_use_live_data">使用实时数据</string>
     <string name="circadian_use_live_date">当前日期</string>
-    <string name="graph_circadian">昼夜节律</string>
     <string name="graph_taper">渐变</string>
     <string name="circadian_scaling_header">昼夜节律缩放</string>
     <string name="circadian_taper_header">压缩渐变</string>
@@ -691,9 +675,7 @@
     <string name="pd_grant_shizuku_failed">Shizuku 授权失败：%1$s</string>
     <string name="pd_grant_root_ok">已通过 root 授权。</string>
     <string name="pd_grant_root_failed">root 授权失败或不可用。</string>
-    <string name="pd_adb_copied">已复制 ADB 命令</string>
     <string name="pd_section_night_light">夜间模式</string>
-    <string name="pd_night_light_switch">夜间模式</string>
     <string name="pd_night_light_temp_label">色温：%1$d K</string>
     <string name="pd_night_light_temp_default">色温：设备默认值</string>
     <string name="pd_night_light_circadian">跟随昼夜节律缩放</string>
