@@ -60,7 +60,7 @@ Every unit below runs on the owner's go-ahead.
 > escalations land here too.
 
 1. **[2026-10-04] Get the untranslated Chinese strings translated; they show in English until
-   then.** #143 lists every key the command below lists (body updated 2026-12-02); paste the replies into
+   then.** #143 lists every key the command below lists (body updated 2026-12-06); paste the replies into
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
