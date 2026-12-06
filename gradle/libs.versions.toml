@@ -1,6 +1,7 @@
 [versions]
 kotlin = "2.0.21"
 agp = "8.13.2"
+# DE-071: at 2025.04.01 or later, enable ui-test-junit4-accessibility's checks in the a11y tests.
 composeBom = "2024.12.01"
 activityCompose = "1.9.3"
 appcompat = "1.7.1"

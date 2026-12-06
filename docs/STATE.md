@@ -76,6 +76,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-06 — **Compose accessibility checks wait for the next Compose BOM bump (DE-071); a
+  pointer sits on `composeBom` in `gradle/libs.versions.toml`.**
 - 2026-12-06 — **23 duplicate English strings are now `@string/` aliases of 17 canonical keys,
   translated once (DE-070); `CONTRIBUTING.md` says when a new string is an alias.**
 - 2026-12-05 — **AMH 17.0.0 → 18.0.0, scripts and seed prose together (DE-069):** finding triage,

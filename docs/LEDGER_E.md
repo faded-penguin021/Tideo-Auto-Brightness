@@ -712,3 +712,9 @@
   `chart_brightness`; the zh file already split "Off" (已关闭 vs 关闭) and "Active" (运行中 vs 使用中) by role.
   Each removed zh entry equalled its canonical's, so no zh text changed, and three keys that were
   untranslated now show their canonical's zh. Lint's ExtraTranslation keeps an alias untranslated.
+- DE-071: **Compose's `enableAccessibilityChecks()` (contrast, touch-target and label checks
+  from Google's Accessibility Test Framework) is wanted in the Robolectric a11y tests, and deferred
+  to the next Compose BOM bump made for another reason (owner, 2026-12-06).** Its artifact,
+  `ui-test-junit4-accessibility`, starts at Compose 1.8.0 (BOM 2025.04.01); the app is on BOM
+  2024.12.01, and a bump for this alone would be a speculative bump (D-135). Until then
+  `SemanticsAudit` (D-156) and `TouchTargetsA11yTest` are the gate.
