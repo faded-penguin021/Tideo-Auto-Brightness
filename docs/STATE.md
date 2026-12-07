@@ -44,6 +44,10 @@ Every unit below runs on the owner's go-ahead.
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision.
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–10, none started, named in the plan. Findings: 0.
+- **Proximity sensor switch** — `docs/plans/PROXIMITY_TOGGLE.md`, issue #170 (DE-072): a Live
+  Debug switch, on by default and device-local, AAB first.
+  [x] 0 plan · [ ] 1 owner's AAB change and report · [ ] 2 runtime gate, 1.17.0 · [ ] 3 card,
+  strings, documents · [ ] 4 device check and close-out. Findings: 2, both parked.
 
 ## Owner queue
 
@@ -65,6 +69,11 @@ Every unit below runs on the owner's go-ahead.
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases).
+2. **[2026-12-07] Add the proximity switch to AAB and report back what you changed (#170).** The
+   spec, its four checks and what the report should hold are Unit 1 of
+   `docs/plans/PROXIMITY_TOGGLE.md`. Units 2–4 wait on that report and your go-ahead, which also
+   accepts or strikes the plan's design recommendations. No command settles this: it closes when a
+   session receives the report.
 
 ## Decided non-items
 
@@ -75,6 +84,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 ## Changelog
 
 Newest first; ledger rows are the durable detail.
+
+- 2026-12-07 — **#170 planned: holding an ultrasonic proximity sensor blocks "Hey Google" on a
+  MediaTek POCO, and the owner chose a device-local Live Debug switch, AAB first (DE-072).**
 
 - 2026-12-06 — **Compose accessibility checks wait for the next Compose BOM bump (DE-071); a
   pointer sits on `composeBom` in `gradle/libs.versions.toml`.**

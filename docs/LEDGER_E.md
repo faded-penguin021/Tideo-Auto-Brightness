@@ -718,3 +718,12 @@
   `ui-test-junit4-accessibility`, starts at Compose 1.8.0 (BOM 2025.04.01); the app is on BOM
   2024.12.01, and a bump for this alone would be a speculative bump (D-135). Until then
   `SemanticsAudit` (D-156) and `TouchTargetsA11yTest` are the gate.
+- DE-072: **#170: on a MediaTek POCO whose proximity sensor is Elliptic Labs' ultrasonic one,
+  Tideo's screen-on `TYPE_PROXIMITY` listener keeps the audio HAL's voice wake-up off, so "Hey
+  Google" is dead while the service runs; the owner chose a switch, on by default, in Live Debug
+  and outside every profile, AAB first as `%AAB_ProxEnabled` (owner, 2026-12-07).** The tree
+  confirms the listener's lifetime, a pause included; the HAL half rests on the reporter's logcat.
+  Tasker's override pause does release prof759 (task567 act21 runs task551's OFF path), which
+  Tideo never ported: parked, with `stop()` leaving `proximityNear` set, as the plan's two
+  findings. Carbon advised a `control_prefs` key and a gate on the sensor flow, since
+  `BrightnessPipelineController.kt` sits at its 315-line cap.
