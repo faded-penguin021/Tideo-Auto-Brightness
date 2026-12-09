@@ -1144,6 +1144,81 @@
         ]
       }
     },
+    "proximity": {
+      "declared": [
+        {
+          "anchor": "ProximityTracker",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/ProximityTracker.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.runtime.ProximityTracker"
+        },
+        {
+          "anchor": "SwitchedProximitySource",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/SwitchedProximitySource.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.runtime.SwitchedProximitySource"
+        },
+        {
+          "anchor": "AndroidProximitySensorSource",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/sensor/ProximitySensorSource.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.sensor.AndroidProximitySensorSource"
+        },
+        {
+          "anchor": "ProximitySensorSource",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/sensor/ProximitySensorSource.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.sensor.ProximitySensorSource"
+        }
+      ],
+      "derived": {
+        "consumers": [
+          {
+            "ambiguous": [],
+            "anchors": [
+              "AndroidProximitySensorSource",
+              "SwitchedProximitySource"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/AppModule.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ProximitySensorSource",
+              "ProximityTracker"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/BrightnessPipelineController.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ProximitySensorSource"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/ProximityTracker.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ProximitySensorSource"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/SwitchedProximitySource.kt"
+          }
+        ],
+        "owners": [
+          "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/ProximityTracker.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/SwitchedProximitySource.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/sensor/ProximitySensorSource.kt"
+        ],
+        "tests": [
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/BrightnessPipelineControllerTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/SwitchedProximitySourceTest.kt"
+        ]
+      }
+    },
     "super-dimming": {
       "declared": [
         {

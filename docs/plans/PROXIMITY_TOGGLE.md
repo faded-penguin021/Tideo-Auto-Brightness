@@ -50,6 +50,10 @@ Qualcomm phones where the clash is unreported.
    also floated testing it in the tasks that read `%AAB_Proximity`; Unit 1 step 4 recommends
    against needing that, and it stays the owner's call.
 4. Next release.
+5. **A flip re-runs Set Initial Brightness, as `_ToggleProx` does (owner, 2026-12-09, DE-076),**
+   never while paused or stopped. It goes through the controller's existing `reapply()`, so no
+   controller line and no `dev-05`; the Unit 1 report's review below wrongly priced it at
+   controller lines.
 
 ## Design this plan adopts unless the owner says otherwise
 
@@ -202,7 +206,10 @@ the script's own reading:
 - [x] **0 — plan** (this file, DE-072).
 - [x] **1 — AAB change and report (owner).** Done 2026-12-09, AAB v3.4.12: see "Unit 1
   report"; the gate passed the re-run of (a) and (d) (DE-075).
-- [ ] **2 — runtime gate and store.** The `control_prefs` key, the gated source and its wiring;
+- [x] **2 — runtime gate and store.** Done 2026-12-09: `SwitchedProximitySource` in front of the
+  sensor, `proximity_enabled` in `ControlPrefsStore`, 1.17.0 / vc35. The guide is re-pinned only;
+  its proximity paragraph (§6.5) gains the switch in Unit 3, with the card. As specified:
+  The `control_prefs` key, the gated source and its wiring;
   tests seen failing first: default on registers; off registers nothing and reads far; off while
   near clears it and offers the recheck; on again registers; a flip while hibernated is inert
   until wake. Register the owner in `codemap/features.toml`. Fix the comment at
@@ -241,3 +248,14 @@ Fix class: the default (PROTOCOLS Session discipline 5), not widened.
 2. **`stop()` leaves `proximityNear` as it was;** `hibernate()` and `emergencyStop()` clear it.
    Parked. Reopens if anything reads the flag while the service is stopped. Not a fork: no
    behaviour a user can see depends on it today.
+3. **A switch-off while covered runs both DD-024's recheck and the flip's Set Initial Brightness**
+   (Neon's Unit 2 review), as AAB runs task545's exit and `_ToggleProx`'s Perform Task. The second
+   can snap after the recheck's animation, and its 1.5 s settle window would swallow a slider move
+   made inside it. Parked: it needs the sensor covered while the user taps the switch. Reopens on
+   a report of a jump or a lost override right after switching off. Not a fork: the owner chose
+   both runs (DE-076).
+4. **`reapplyProfile()` never checks `hibernated`,** unlike `calibrateDisplayInternal()`, so a
+   reapply queued just before a screen-off runs after `hibernate()` with no lux (Neon, read from
+   the code, not reproduced). The switch adds only a flip landing in that instant; the circadian
+   refresh and settings apply already reach it. Parked. Reopens on a report of a brightness or
+   mode write while the screen is off, or with any change to `reapply()`'s guards.

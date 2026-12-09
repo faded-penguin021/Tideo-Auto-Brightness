@@ -718,7 +718,7 @@
   `ui-test-junit4-accessibility`, starts at Compose 1.8.0 (BOM 2025.04.01); the app is on BOM
   2024.12.01, and a bump for this alone would be a speculative bump (D-135). Until then
   `SemanticsAudit` (D-156) and `TouchTargetsA11yTest` are the gate.
-- DE-072: **#170: on a MediaTek POCO whose proximity sensor is Elliptic Labs' ultrasonic one,
+- DE-072 [cited]: **#170: on a MediaTek POCO whose proximity sensor is Elliptic Labs' ultrasonic one,
   Tideo's screen-on `TYPE_PROXIMITY` listener keeps the audio HAL's voice wake-up off, so "Hey
   Google" is dead while the service runs; the owner chose a switch, on by default, in Live Debug
   and outside every profile, AAB first as `%AAB_ProxEnabled` (owner, 2026-12-07).** The tree
@@ -751,3 +751,8 @@
   off; the owner reports it stayed free across a screen off and on, as Tasker's Power Usage
   ordering predicts. Tideo's port of the switch therefore follows that context, not the
   Profile Status gates first specified.
+- DE-076 [cited]: **A flip of #170's proximity switch re-runs Set Initial Brightness, never while
+  paused or stopped, as AAB v3.4.12's `_ToggleProx` does (owner, 2026-12-09).** The switched source
+  calls the controller's existing `reapply()` on a flip it sees while sensing, so the controller
+  gains no line; the plan's claim that matching AAB needed controller lines was wrong. Unlike
+  task618's wake re-init it keeps the smoothing state, and a flip while hibernated runs nothing.

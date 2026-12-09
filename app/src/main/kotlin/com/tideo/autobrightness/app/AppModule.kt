@@ -3,6 +3,7 @@ package com.tideo.autobrightness.app
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
+import com.tideo.autobrightness.app.control.ControlPrefsStore
 import com.tideo.autobrightness.app.runtime.AndroidContextSignalSource
 import com.tideo.autobrightness.app.runtime.AppProfileCatalog
 import com.tideo.autobrightness.app.runtime.BrightnessPipelineController
@@ -16,6 +17,7 @@ import com.tideo.autobrightness.app.runtime.StoredDisplayCalibrationSink
 import com.tideo.autobrightness.app.runtime.NightLightTemperatureRoute
 import com.tideo.autobrightness.app.runtime.OverridePointSink
 import com.tideo.autobrightness.app.runtime.SuperDimmingCoordinator
+import com.tideo.autobrightness.app.runtime.SwitchedProximitySource
 import com.tideo.autobrightness.app.runtime.ToastContextLoadSink
 import com.tideo.autobrightness.app.runtime.ToastDebugSink
 import com.tideo.autobrightness.app.runtime.ToastHandoffSink
@@ -32,6 +34,7 @@ import com.tideo.autobrightness.app.settings.NightLightVerdictStore
 import com.tideo.autobrightness.app.settings.OverridePointStore
 import com.tideo.autobrightness.app.settings.UserProfileStore
 import com.tideo.autobrightness.app.storage.contextBaselineDataStore
+import com.tideo.autobrightness.app.storage.controlPrefsDataStore
 import com.tideo.autobrightness.app.storage.contextRulesDataStore
 import com.tideo.autobrightness.app.storage.displayPrefsDataStore
 import com.tideo.autobrightness.app.storage.experimentPrefsDataStore
@@ -142,8 +145,11 @@ class AppModule(context: Context) {
                 override suspend fun discard(lux: Double, brightness: Double) =
                     overridePointStore.delete(OverridePoint(lux = lux, brightness = brightness))
             },
-            // prof759/task545: proximity damps smoothing alpha ×0.1.
-            proximitySource = AndroidProximitySensorSource(appContext),
+            // prof759/task545: ×0.1 smoothing damp; DE-072: device-local switch; DE-076: a flip reapplies.
+            proximitySource = SwitchedProximitySource(
+                AndroidProximitySensorSource(appContext),
+                ControlPrefsStore(appContext.controlPrefsDataStore).proximityEnabled,
+            ) { controller.reapply() },
             callbackLog = LiveRuntimeState.sensorCallbacks,
             scaleRefreshPeriodMs = CircadianScaleRefresh.PERIOD_MS,
             handoffSink = handoffFlash,

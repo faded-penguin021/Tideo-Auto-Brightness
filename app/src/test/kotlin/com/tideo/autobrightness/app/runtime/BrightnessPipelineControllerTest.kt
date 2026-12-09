@@ -24,7 +24,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -269,6 +271,115 @@ class BrightnessPipelineControllerTest {
         assertTrue(after.sensor.settling > before.sensor.settling, "exit should run task544 on the last raw reading")
         assertNotNull(after.sensor.lastCycle)
         assertTrue(after.sensor.lastCycle!!.endMs > before.sensor.lastCycle!!.endMs)
+        scope.cancel()
+    }
+
+    private class SwitchedRig(val enabled: MutableStateFlow<Boolean> = MutableStateFlow(true)) {
+        val proximity = FakeProximity()
+        var active = 0
+        var flips = 0
+        lateinit var controller: BrightnessPipelineController
+        private val counted = object : ProximitySensorSource {
+            override fun near(): Flow<Boolean> = proximity.flow.onStart { active++ }.onCompletion { active-- }
+        }
+        val source = SwitchedProximitySource(counted, enabled) { flips++; controller.reapply() }
+    }
+
+    @Test
+    fun proximitySwitchedOffWhileNear_clearsItAndOffersTheRecheck_DE072() = runTest {
+        val sensor = FakeSensor()
+        val rig = SwitchedRig()
+        var nowMs = 1_000L
+        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
+        rig.controller = BrightnessPipelineController(
+            lightSensor = sensor, brightness = FakeBrightness(), brightnessObserver = FakeObserver(),
+            settingsProvider = { settings }, scope = scope, clock = { nowMs + testScheduler.currentTime },
+            proximitySource = rig.source,
+        )
+        rig.controller.start()
+        advanceUntilIdle()
+        assertEquals(1, rig.active, "default on registers")
+        rig.proximity.flow.emit(true)
+        sensor.flow.emit(sample(400.0))
+        advanceUntilIdle()
+        nowMs += 60_000L
+        val before = rig.controller.state.value
+        assertTrue(before.proximityNear)
+
+        rig.enabled.value = false
+        advanceUntilIdle()
+        val after = rig.controller.state.value
+        assertEquals(0, rig.active, "off unregisters at once, screen still on")
+        assertFalse(after.proximityNear, "off while near must read far")
+        assertTrue(after.sensor.settling > before.sensor.settling, "and offer DD-024's recheck")
+        assertEquals(1, rig.flips)
+
+        rig.enabled.value = true
+        advanceUntilIdle()
+        assertEquals(1, rig.active, "on again registers")
+        rig.proximity.flow.emit(true)
+        advanceUntilIdle()
+        assertTrue(rig.controller.state.value.proximityNear)
+        scope.cancel()
+    }
+
+    @Test
+    fun proximityFlip_reRunsInitialBrightness_unlessPaused_DE076() = runTest {
+        val sensor = FakeSensor()
+        val brightness = FakeBrightness()
+        val rig = SwitchedRig()
+        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
+        rig.controller = BrightnessPipelineController(
+            lightSensor = sensor, brightness = brightness, brightnessObserver = FakeObserver(),
+            settingsProvider = { settings }, scope = scope, clock = { testScheduler.currentTime },
+            proximitySource = rig.source,
+        )
+        rig.controller.start()
+        sensor.flow.emit(sample(400.0))
+        advanceUntilIdle()
+        val settled = brightness.writes.size
+
+        rig.enabled.value = false
+        advanceUntilIdle()
+        assertTrue(brightness.writes.size > settled, "switching off re-runs the initial brightness")
+
+        rig.controller.pause()
+        advanceUntilIdle()
+        val paused = brightness.writes.size
+        rig.enabled.value = true
+        advanceUntilIdle()
+        assertEquals(2, rig.flips)
+        assertEquals(paused, brightness.writes.size, "a flip while paused writes nothing")
+        scope.cancel()
+    }
+
+    @Test
+    fun proximityFlipWhileHibernated_isInertUntilWake_DE072() = runTest {
+        val brightness = FakeBrightness()
+        val rig = SwitchedRig()
+        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
+        rig.controller = BrightnessPipelineController(
+            lightSensor = FakeSensor(), brightness = brightness, brightnessObserver = FakeObserver(),
+            settingsProvider = { settings }, scope = scope, clock = { testScheduler.currentTime },
+            proximitySource = rig.source,
+        )
+        rig.controller.start()
+        advanceUntilIdle()
+        rig.controller.onScreenOff()
+        advanceUntilIdle()
+        assertEquals(0, rig.active)
+
+        rig.enabled.value = false
+        advanceUntilIdle()
+        assertEquals(0, rig.flips, "a flip while hibernated runs nothing")
+
+        rig.controller.onScreenOn()
+        advanceUntilIdle()
+        assertEquals(0, rig.active, "the wake honours the switch")
+        assertEquals(0, rig.flips, "the wake's own init is not a flip")
+        rig.enabled.value = true
+        advanceUntilIdle()
+        assertEquals(1, rig.active)
         scope.cancel()
     }
 

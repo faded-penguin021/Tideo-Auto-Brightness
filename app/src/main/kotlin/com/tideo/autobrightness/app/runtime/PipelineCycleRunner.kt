@@ -227,7 +227,7 @@ internal class PipelineCycleRunner(
             animation = settings.toAnimationConfig(),
             dynamicScaling = settings.toDynamicScalingConfig(),
             previous = previous,
-            // prof759/task545: near damps only the reported LuxAlpha ×0.1, never smoothing.
+            // prof759/task545: near damps the smoothing LuxAlpha ×0.1 (task535 A3b, DD-024).
             proximityNear = s.proximityNear,
         )
     }

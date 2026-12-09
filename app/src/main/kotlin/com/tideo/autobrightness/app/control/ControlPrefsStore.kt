@@ -25,8 +25,15 @@ class ControlPrefsStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[FORCE_DARK] = enabled }
     }
 
+    val proximityEnabled: Flow<Boolean> = dataStore.data.map { it[PROXIMITY] ?: true }
+
+    suspend fun setProximityEnabled(enabled: Boolean) {
+        dataStore.edit { it[PROXIMITY] = enabled }
+    }
+
     private companion object {
         val EXTERNAL_CONTROL = booleanPreferencesKey("external_control_enabled")
         val FORCE_DARK = booleanPreferencesKey("force_dark_enabled")
+        val PROXIMITY = booleanPreferencesKey("proximity_enabled")
     }
 }
