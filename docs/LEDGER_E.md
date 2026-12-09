@@ -756,3 +756,8 @@
   calls the controller's existing `reapply()` on a flip it sees while sensing, so the controller
   gains no line; the plan's claim that matching AAB needed controller lines was wrong. Unlike
   task618's wake re-init it keeps the smoothing state, and a flip while hibernated runs nothing.
+- DE-077: **`SettingsScreensTest.handoff_saysWhenTheThresholdIsRaised` failed once with a
+  `ComposeTimeoutException` from `awaitText`'s 10 s `waitUntil` (line 485), in a full ladder run
+  on 2026-12-09 whose diff did not touch Hand-off.** It passed alone and in the next full run, so
+  it is recorded as a load-timing flake (Robolectric JVMs run under QEMU here). Acted on only if it
+  fails again (owner, 2026-12-09).
