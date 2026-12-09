@@ -46,7 +46,7 @@ Every unit below runs on the owner's go-ahead.
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–10, none started, named in the plan. Findings: 0.
 - **Proximity sensor switch** — `docs/plans/PROXIMITY_TOGGLE.md`, issue #170 (DE-072): a Live
   Debug switch, on by default and device-local, AAB first.
-  [x] 0 plan · [ ] 1 owner's AAB change and report ((a), (d) to re-run) · [ ] 2 runtime
+  [x] 0 plan · [x] 1 owner's AAB change and report (v3.4.12, DE-075) · [ ] 2 runtime
   gate, 1.17.0 · [ ] 3 card,
   strings, documents · [ ] 4 device check and close-out. Findings: 2, both parked.
 - **Blocks the 1.17.0 release: drop a redundant null check (owner, 2026-12-07).** F-Droid's vc34
@@ -77,12 +77,12 @@ Every unit below runs on the owner's go-ahead.
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases).
-2. **[2026-12-09] Re-run AAB checks (a) and (d) for #170 with your flashlight profile disabled,
-   since it held the sensor during the first run (DE-074).** With Tideo's service stopped and the
-   screen on, flip the Debug scene's proximity switch on, then off, then turn the screen off and
-   on. Check: `adb shell dumpsys sensorservice | grep 'handle=0x00000052'` prints a line while
-   the switch is on and nothing once it is off, wake included; then the Variable Value gate
-   stands. Details: "Unit 1 report" in `docs/plans/PROXIMITY_TOGGLE.md`.
+2. **[2026-12-09] Give the go-ahead for #170's Unit 2 and choose how Tideo treats AAB's toggle
+   re-init.** `_ToggleProx` runs "Set Initial Brightness" on both paths, a full wake re-init: (a)
+   Tideo skips it and records a `dev-05`, its gated sensor flow giving "far" plus the DD-024
+   recheck; or (b) Tideo re-runs its wake init on a flip, which needs controller lines over the
+   315-line cap. Recommended: (a), since (b) means raising a cap the plan forbids raising, for a
+   jump nobody asked for. Details: "Unit 1 report" in `docs/plans/PROXIMITY_TOGGLE.md`.
 
 ## Decided non-items
 
@@ -94,6 +94,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-09 — **#170 Unit 1 done: re-run with the flashlight profile off, AAB v3.4.12's Variable
+  Value gate frees the proximity sensor when switched off, across a wake too (DE-075).**
 - 2026-12-09 — **#170: the owner's flashlight profile outside AAB held the proximity sensor, so
   checks (a) and (d) are void and re-run with it disabled (DE-074 supersedes DE-073).**
 - 2026-12-09 — **#170's AAB checks: the Variable Value gate fails (a) and (d), since Tasker keeps

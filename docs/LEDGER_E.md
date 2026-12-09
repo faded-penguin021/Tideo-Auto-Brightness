@@ -744,3 +744,10 @@
   Tasker released and re-registered within a second. Whether a false Variable Value state frees
   the sensor is untested, and a Tasker listener in `dumpsys sensorservice` counts against an
   AAB gate only once every other profile using Proximity Sensor is disabled.
+- DE-075: **#170's AAB gate works: a false Variable Value state in prof759 makes Tasker release
+  the proximity sensor, so the owner's AAB v3.4.12 holds no listener with the switch off (owner,
+  2026-12-09).** Re-run with DE-074's flashlight profile disabled and Tideo stopped, `dumpsys
+  sensorservice` listed one connection on the sensor with the switch on and none after it went
+  off; the owner reports it stayed free across a screen off and on, as Tasker's Power Usage
+  ordering predicts. Tideo's port of the switch therefore follows that context, not the
+  Profile Status gates first specified.
