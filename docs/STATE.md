@@ -46,7 +46,7 @@ Every unit below runs on the owner's go-ahead.
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–10, none started, named in the plan. Findings: 0.
 - **Proximity sensor switch** — `docs/plans/PROXIMITY_TOGGLE.md`, issue #170 (DE-072): a Live
   Debug switch, on by default and device-local, AAB first.
-  [x] 0 plan · [ ] 1 owner's AAB change and report (change received 2026-12-09) · [ ] 2 runtime
+  [x] 0 plan · [ ] 1 owner's AAB change and report (gate failed (a), (d)) · [ ] 2 runtime
   gate, 1.17.0 · [ ] 3 card,
   strings, documents · [ ] 4 device check and close-out. Findings: 2, both parked.
 - **Blocks the 1.17.0 release: drop a redundant null check (owner, 2026-12-07).** F-Droid's vc34
@@ -77,11 +77,12 @@ Every unit below runs on the owner's go-ahead.
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases).
-2. **[2026-12-09] Finish the AAB proximity switch report (#170): run checks (a)–(d), name the
-   AAB version, and accept or strike the review's recommendations.** What arrived and what is owed
-   is the "Unit 1 report" section of `docs/plans/PROXIMITY_TOGGLE.md`; the main recommendation is
-   to drop both "Set Initial Brightness" calls from `_ToggleProx`. Units 2–4 then wait on your
-   go-ahead. No command settles this: it closes when a session receives the rest.
+2. **[2026-12-09] Find an AAB gate that releases Tasker's proximity listener (#170): the Variable
+   Value state does not (DE-073).** First test the spec's premise: with Tideo's service stopped and
+   the screen on, disable "Proximity Detection" by hand in Tasker. Check: `adb shell dumpsys
+   sensorservice | grep 'handle=0x00000052'` prints `connections=0` if Profile Status Off releases
+   it, which makes the spec's Profile Status gates the fix. Details: "Unit 1 report" in
+   `docs/plans/PROXIMITY_TOGGLE.md`.
 
 ## Decided non-items
 
@@ -93,6 +94,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-09 — **#170's AAB checks: the Variable Value gate fails (a) and (d), since Tasker keeps
+  the proximity listener and re-registers it at wake (DE-073); (b) passes, (c) re-latches `near`
+  after a delay. The owner keeps "Set Initial Brightness" in `_ToggleProx` and the `far` readout.**
 - 2026-12-09 — **#170's AAB change arrived: prof759 gains a Variable Value state on
   `%AAB_ProxEnabled !~ Off` instead of the spec's gated Profile Status actions, which the review
   recommends adopting; checks (a)–(d) and the owner's calls on the review are still owed.**

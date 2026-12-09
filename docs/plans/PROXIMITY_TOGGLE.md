@@ -134,12 +134,31 @@ reads far, and nothing else changes. Default on. Never in a profile.
 - the answers to (a)–(d);
 - whether A3b or prof769 changed, and which AAB version carries it.
 
-## Unit 1 report (partial, received 2026-12-09)
+## Unit 1 report (received 2026-12-09; the gate failed (a) and (d))
 
-The owner sent the change as a Tasker description and the Debug scene's HTML. It departs from
-steps 2 and 3 on purpose; the session's review follows each part. **Still owed:** answers to
-(a)–(d), the AAB version, whether task570 seeds the global, whether A3b and prof769 are unchanged,
-and the owner's call on each "recommended" line below.
+The owner sent the change as a Tasker description and the Debug scene's HTML, then ran the checks
+with a guided Termux script over adb on the OnePlus CPH2653 (Android 17, Tasker 6.8.0-beta), AAB
+v3.4.12, with "Set Initial Brightness" still in `_ToggleProx`. It departs from steps 2 and 3 on
+purpose; the session's review follows each part, and the results overturn its verdict on the gate.
+
+**Results**, read from `dumpsys sensorservice`'s registration log (newest first), which agreed with
+the script's own reading:
+
+- (a) **fails.** Tasker's MonitorService registered the proximity sensor (handle 0x52) at
+  12:19:06 and logged no release after the switch went off near 12:34; the sensor still showed
+  `connections=1`.
+- (b) passes: covered, switching off turned the readout `far`, with no visible brightness change.
+- (c) `near` came back while still covered, after a delay.
+- (d) **fails.** Screen-off released it at 12:38:12, as it releases all of Tasker's sensors; the
+  wake at 12:38:19 registered it again with the switch off.
+- So the Variable Value state deactivates prof759, and its exit task runs, but Tasker keeps
+  listening, against its Power Usage page's ordering (DE-073). Untested: whether Profile Status
+  Off releases it, which is spec step 2's premise; and whether another profile outside AAB uses
+  Proximity Sensor.
+- Owner's calls: keep the Variable Value state; keep both "Set Initial Brightness" calls
+  (recommendation declined); readout stays `far`; help line takes "covered". Display State `Is:On`
+  and task545 A5's `If %SCREEN ~ On` predate this change; task570 does not seed the global; task535
+  and prof769 are unchanged.
 
 - **Gate: a third state on prof759,** Variable Value `%AAB_ProxEnabled !~ Off`, beside Proximity
   Sensor and Display State `Is:On`. No Profile Status action gained a condition;
@@ -150,8 +169,9 @@ and the owner's call on each "recommended" line below.
   off, so that exit cannot write brightness then. Tasker's Power Usage page ranks Proximity with
   the sensors in its costliest tier, which "won't become eligible for monitoring until all items
   further up the list are active"; Variable Value is presumably its first tier, "Other State".
-  (a) and (d) confirm that on the phone. Its Proximity Sensor page warns the state "may be
-  unreliable in a profile mixed with other contexts", which makes (c) the check to watch.
+  (a) and (d) were to confirm that on the phone; both failed (Results above), so as a sensor
+  gate this verdict no longer stands. Its Proximity Sensor page warns the state "may be
+  unreliable in a profile mixed with other contexts".
 - **Display State `Is:On` on prof759 and `If %SCREEN ~ On` on task545 A5** are in no extraction
   record; when they were added is owed. Tideo already listens only while awake and gates the
   recheck on the screen, so neither needs porting.
@@ -174,8 +194,9 @@ and the owner's call on each "recommended" line below.
 ## Units
 
 - [x] **0 — plan** (this file, DE-072).
-- [ ] **1 — AAB change and report (owner).** Above; the change arrived 2026-12-09, see "Unit 1
-  report" for what is still owed.
+- [ ] **1 — AAB change and report (owner).** Above; the change and its checks arrived
+  2026-12-09, and the gate failed (a) and (d): see "Unit 1 report". The unit stays open until an
+  AAB gate releases the sensor.
 - [ ] **2 — runtime gate and store.** The `control_prefs` key, the gated source and its wiring;
   tests seen failing first: default on registers; off registers nothing and reads far; off while
   near clears it and offers the recheck; on again registers; a flip while hibernated is inert

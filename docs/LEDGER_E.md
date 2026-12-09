@@ -727,3 +727,11 @@
   Tideo never ported: parked, with `stop()` leaving `proximityNear` set, as the plan's two
   findings. Carbon advised a `control_prefs` key and a gate on the sensor flow, since
   `BrightnessPipelineController.kt` sits at its 315-line cap.
+- DE-073: **A false Variable Value state in prof759 does not make Tasker release the proximity
+  sensor: Tasker 6.8.0-beta kept its listener after `%AAB_ProxEnabled` went Off and registered it
+  again at wake (owner's OnePlus CPH2653, Android 17, AAB v3.4.12, 2026-12-09).** The registration
+  log in `dumpsys sensorservice` showed no MonitorService release after the switch-off and a new
+  registration seconds after the screen came on, while the profile itself did deactivate and its
+  exit task set `far`. Tasker's Power Usage page, which says its costliest tier (sensors,
+  Proximity among them) is not monitored until a profile's cheaper contexts are active, does not
+  hold for this state here, so #170's AAB gate must be something other than a profile context.
