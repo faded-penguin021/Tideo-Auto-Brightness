@@ -780,3 +780,21 @@
   the shim of itself, which execs the stand-in again: read from its source, since a reproduction
   was refused. The stand-in was not taken off PATH, which would sidestep a session rail; the
   session ran `--guards-only` and `verify.sh`'s other steps by hand and said so in its commit.
+- DE-080: **The display calibration plan is retired with its Unit 5 device checks parked by the
+  owner, who expects no way to run them (2026-12-09); Units 1–4 shipped (DE-027…DE-032) and the
+  Pixel's reporter saw it calibrate on the vc33 debug build (DE-037).** Parked, never run: the
+  OnePlus regression checks (a recalibration matching DD-081's line, the `NO_ACCESS` message with
+  DUMP revoked, the Adaptive Brightness message), the Pixel's calibration trace, `sdk_full` and
+  sunlight High Brightness Mode hand-off, and the POCO F4's trace and failed-run dump, without which
+  the ceiling fix is not shown to apply there (DE-027). Reopens when a Pixel or HyperOS user sends
+  a calibration trace or reports a failed calibration, or when the owner chooses to run the
+  OnePlus checks; a reopened check starts a new plan. What it left alone keeps its rows: DE-005,
+  DE-006, DE-016, DE-028, DD-078 and DD-079.
+- DE-081: **The HyperOS brightness scale plan is retired with its Unit 2, the #157 reporter's
+  device check, parked by the owner (2026-12-09); #157 was seen closed on 2026-12-09, closed
+  2026-11-15, and Unit 1 shipped in 1.15.3 (DE-023).** Parked, never reported: days of use with
+  the screen never brighter than the dashboard says, and the read-side check that
+  `settings get system screen_brightness` is about `mScreenBrightness × 254 + 1` with the system
+  slider low (DE-024). Reopens when a HyperOS user reports the screen brighter than the dashboard,
+  or override points read on a wider scale than 0–255; that gets a DE row and a new plan. The
+  scale decisions stay in DE-018 and DC-026.

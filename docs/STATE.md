@@ -32,14 +32,6 @@ Every unit below runs on the owner's go-ahead.
   spec only (owner, 2026-10-19); the phone's ColorOS 17 meets its device gate. Unit 5 also lets
   an adb-elevated user authorise Shizuku (#157, DE-017).
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–13, none started, named in the plan. Findings: 0.
-- **Display calibration** — `docs/plans/DISPLAY_CALIBRATION_CEILING.md`, Units 1–4 shipped
-  (DE-005, DE-015, DE-027…DE-032).
-  [ ] 5 device checks and close-out: the Pixel calibrates (DE-037); its HBM check and the F4 trace
-  stay open and do not block release. Findings: 0.
-- **HyperOS brightness scale** — `docs/plans/HYPEROS_SETTING_SCALE.md`, issue #157 (DE-014,
-  DE-016…DE-018).
-  [x] 0 plan · [x] 1 one scale (DE-023) · [ ] 2 reporter's device checks · [ ] 3 close-out.
-  Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision.
@@ -82,6 +74,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-09 — **The display calibration and HyperOS brightness scale plans are retired and
+  deleted; their open device checks are parked by the owner, each with what reopens it (DE-080,
+  DE-081).**
 - 2026-12-09 — **Live Debug's longer help opens from ⓘ buttons (card titles and the proximity and
   "Only when plugged in" switches), and every help line and note there is the small helper style
   (owner, DE-078).**
