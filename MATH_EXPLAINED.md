@@ -637,7 +637,10 @@ higher one can't make Tideo react to it either.
 > brightness and its animation follow from that: when the light drops from 300 to 2 lux, smoothed
 > lux goes to ~278 instead of 79. Settling steps (§6.4) continue in these smaller steps. The
 > **Smoothing α** in Live Debug shows the reduced value that is actually used. Once the sensor is
-> uncovered, Tideo checks the latest sensor reading at the normal α.
+> uncovered, Tideo checks the latest sensor reading at the normal α. Live Debug → **Proximity
+> sensor** can switch the sensor off on this phone (it is on by default): Tideo then never damps
+> α, and switching off while covered counts as uncovering. Turn it off only if "Hey Google" stops
+> responding while the screen is on, as it can on phones that sense proximity with ultrasound.
 
 ---
 

@@ -47,15 +47,8 @@ Every unit below runs on the owner's go-ahead.
 - **Proximity sensor switch** — `docs/plans/PROXIMITY_TOGGLE.md`, issue #170 (DE-072): a Live
   Debug switch, on by default and device-local, AAB first.
   [x] 0 plan · [x] 1 owner's AAB change and report (v3.4.12, DE-075) · [x] 2 runtime
-  gate, 1.17.0 (DE-076) · [ ] 3 card, strings, documents · [ ] 4 device check and close-out.
+  gate, 1.17.0 (DE-076) · [x] 3 card, strings, documents · [ ] 4 device check and close-out.
   Findings: 4, all parked.
-- **Blocks the 1.17.0 release: drop a redundant null check (owner, 2026-12-07).** F-Droid's vc34
-  build warns `DisplayBrightnessReader.kt:77:35 Condition is always 'true'`: `sample` comes from
-  `lines?.let { … }`, so `&& lines != null` adds nothing; make it `if (sample != null)`, no
-  behaviour change. Prose-held: no check stops a tag. Done when `grep -c 'lines != null'
-  platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/DisplayBrightnessReader.kt`
-  prints 0 and `:platform:compileReleaseKotlin` shows no `w:` for the file.
-  [ ] 1 cleanup.
 
 ## Owner queue
 
@@ -76,7 +69,8 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases; 107 on 2026-12-09, with the six proximity
+   card strings that #143's body does not list yet).
 
 ## Decided non-items
 
@@ -88,6 +82,11 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-09 — **#170 Unit 3: Live Debug's Proximity sensor card (Near/Far readout, the switch,
+  AAB's help line), shown only on a phone with the sensor; `DEVICE_TEST_SCRIPT.md` §22, the e2e
+  default and the extraction, parity and DataStore maps follow (DE-072).**
+- 2026-12-09 — **The redundant `lines != null` in `DisplayBrightnessReader.kt` is gone, so
+  `:platform:compileReleaseKotlin` no longer warns about it; it blocked 1.17.0 (owner).**
 - 2026-12-09 — **#170 Unit 2: the proximity switch's runtime gate and `control_prefs` key, default
   on; a flip re-runs Set Initial Brightness through `reapply()` (owner chose AAB's way, DE-076).
   The tree is 1.17.0 / vc35 and the guide re-pinned.**

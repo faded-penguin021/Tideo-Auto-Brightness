@@ -91,6 +91,13 @@ Extraction notes:
 - **Context:** State **Proximity** (code 125, arg0=1). **Pri 4.**
 - Enter and exit both run **task545 "Detect Proximity"** (XML L16424; transcribed S3.5 → `tasks/task545_detect-proximity.md`): `If %caller1 ~ *enter* → %AAB_Proximity = near; Else-If %caller1 ~ *exit* → %AAB_Proximity = far`.
 - **It does NOT pause the pipeline** (owner-verified, D-022): `near` only *damps* smoothing — task544 act28–29 sets `LuxAlpha = lux_results2 × 0.1`, so brightness reacts an order of magnitude slower while the phone is at the ear / in a pocket.
+- **Owner's AAB v3.4.12 (2026-12-09, DE-072, DE-075, DE-076), not in this XML:** prof759 gains
+  two states beside Proximity: Variable Value `%AAB_ProxEnabled !~ Off` and Display State `Is:On`
+  (the latter's date is unrecorded). The global is unset until the Debug scene's switch runs a new
+  task `_ToggleProx` (`%par1` On/Off: set the global; on Off also set `%AAB_Proximity` far; then,
+  if `%AAB_Service ~ On & %AAB_Manual_Override !~ true`, Perform Task "Set Initial Brightness (Java)
+  V3"). A false state releases Tasker's listener (DE-075). Tideo: `SwitchedProximitySource`, the
+  `proximity_enabled` key in `control_prefs`, and Live Debug's Proximity sensor card.
 
 ## prof769 "Panic (Reset)" → task528
 - **Contexts (all must hold; XML L722–743, verified S3.5/D-022):** Event **2083** (significant-motion/shake trigger, no args) **+** State **120 arg0=3** (Orientation: *upside down*) **+** State **123 arg0=1** (same state family as prof754; label inferred — display-active). **Pri 15** (highest — beats everything).

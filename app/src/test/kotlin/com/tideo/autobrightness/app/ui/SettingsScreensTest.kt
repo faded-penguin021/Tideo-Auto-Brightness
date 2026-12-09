@@ -1161,6 +1161,41 @@ class SettingsScreensTest {
     }
 
     @Test
+    fun liveDebug_proximityCard_readsNearOrFar_andItsSwitchTurnsTheSensorOff_DE072() {
+        var enabled by mutableStateOf(true)
+        var near by mutableStateOf(true)
+        compose.setContent {
+            MaterialTheme {
+                LiveDebugContent(
+                    state = LiveDebugUiState(
+                        pipeline = PipelineState(proximityNear = near),
+                        hasProximitySensor = true,
+                        proximityEnabled = enabled,
+                    ),
+                    onSelectDebug = {}, onBack = {},
+                    onSetProximityEnabled = { enabled = it },
+                )
+            }
+        }
+        compose.onNodeWithTag("debug_proximity").performScrollTo().assertTextEquals("Proximity: Near")
+        compose.onNodeWithText("'Hey Google'", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("switch_proximityEnabled").performScrollTo().performClick()
+        assertFalse(enabled)
+        near = false
+        compose.onNodeWithTag("debug_proximity").assertTextEquals("Proximity: Far")
+        compose.onNodeWithTag("switch_proximityEnabled").performClick()
+        assertTrue(enabled)
+    }
+
+    @Test
+    fun liveDebug_proximityCard_isAbsentWithoutAProximitySensor_DE072() {
+        compose.setContent {
+            MaterialTheme { LiveDebugContent(state = LiveDebugUiState(), onSelectDebug = {}, onBack = {}) }
+        }
+        compose.onNodeWithTag("proximity_card").assertDoesNotExist()
+    }
+
+    @Test
     fun liveDebug_debugNote_showsOnlyWhenFlashesAreOffAndACategoryIsPicked() {
         var state by mutableStateOf(LiveDebugUiState(flashVisibility = FlashVisibility.OFF, debugLevel = 3))
         compose.setContent {

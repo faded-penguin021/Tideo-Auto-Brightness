@@ -74,7 +74,7 @@ class DumpsysDisplayBrightnessReader(
                 else -> DumpStatus.SAMPLE
             }
             attempts += DumpAttempt(sources[index].name, status, sample, nowMs() - began)
-            if (sample != null && lines != null) {
+            if (sample != null) {
                 preferred = index
                 return DisplayBrightnessRead(sample, attempts, DisplayBrightnessDump.corroboration(lines))
             }

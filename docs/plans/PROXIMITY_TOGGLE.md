@@ -217,7 +217,12 @@ the script's own reading:
   1.17.0 / vc35 after settling the tag with `git ls-remote --tags --refs origin 'refs/tags/v*'`,
   with `fastlane/metadata/android/en-US/changelogs/35.txt` and the `MATH_EXPLAINED.md` re-pin
   (DE-039). Owes Neon's glue review (rule 28).
-- [ ] **3 — Live Debug card, strings and documents.** Read `design/m3_audit.md` first. The card,
+- [x] **3 — Live Debug card, strings and documents.** Done 2026-12-09: a Proximity sensor card
+  after Light sensor, only where `hasProximitySensor` finds one, with a Near/Far readout (Far while
+  off, as AAB), the switch and AAB's help line with "covered"; §22 is steps 75–78, all manual.
+  The switch writes `control_prefs` only: the running source does the reapply (DE-076). The guide
+  is still pinned at 1.17.0, and only §6.5 changed. As specified:
+  Read `docs/rebuild/design/m3_audit.md` first. The card,
   switch and readout in `LiveDebugViewModel` and `LiveDebugScreen`, with their screen tests;
   English strings, Chinese
   falling back (#143, whose count in the Owner queue rises). From the Unit 1 report: "owner's

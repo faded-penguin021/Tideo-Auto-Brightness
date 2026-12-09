@@ -70,8 +70,6 @@ import com.tideo.autobrightness.app.ui.components.fmtPercent
 import com.tideo.autobrightness.app.ui.components.goldValue
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
 
-// %AAB_Debug 10 categories (D-023): verbatim labels from debug_labels string-array (D-131 i18n).
-
 /**
  * Live Debug Info scene (S12.6b, G2R-F6): glass-box readout of runtime vars, grouped as in Tasker original.
  * Global debug-category selector (moved off Misc, G2R-F9). Reached from Menu hub.
@@ -109,6 +107,7 @@ fun LiveDebugScreen(navController: NavHostController, vm: LiveDebugViewModel = v
         },
         onSetFlashVisibility = vm::setFlashVisibility,
         onSetUseDeviceScale = vm::setUseDeviceScale,
+        onSetProximityEnabled = vm::setProximityEnabled,
         onBack = { navController.popBackStack() },
     )
 }
@@ -124,6 +123,7 @@ fun LiveDebugContent(
     onEnableGlobalToasts: () -> Unit = {},
     onSetFlashVisibility: (FlashVisibility) -> Unit = {},
     onSetUseDeviceScale: (Boolean) -> Unit = {},
+    onSetProximityEnabled: (Boolean) -> Unit = {},
 ) {
     val p = state.pipeline
     Scaffold(topBar = { AabTopBar(title = stringResource(R.string.title_live_debug), onBack = onBack) }) { padding ->
@@ -188,6 +188,10 @@ fun LiveDebugContent(
             }
 
             LightSensorCard(p.sensor, state.sensorCallbacks)
+
+            if (state.hasProximitySensor) {
+                ProximityCard(p.proximityNear, state.proximityEnabled, onSetProximityEnabled)
+            }
 
             DebugLevelSelector(state.debugLevel, onSelectDebug)
             if (state.flashVisibility == FlashVisibility.OFF && state.debugLevel != 0) {
@@ -328,6 +332,25 @@ private val FLASH_OPTIONS = listOf(
     Triple(FlashVisibility.INSIDE_TIDEO, R.string.flash_visibility_inside, "flash_visibility_inside"),
     Triple(FlashVisibility.OFF, R.string.flash_visibility_off, "flash_visibility_off"),
 )
+
+// Tasker: Debug scene %AAB_Proximity readout + _ToggleProx switch (owner's AAB v3.4.12, not in this XML, DE-072).
+@Composable
+private fun ProximityCard(near: Boolean, enabled: Boolean, onSet: (Boolean) -> Unit) {
+    DiagnosticCard(stringResource(R.string.proximity_title), "proximity_card") {
+        Metric(
+            stringResource(R.string.debug_proximity),
+            stringResource(if (near) R.string.debug_proximity_near else R.string.debug_proximity_far),
+            "debug_proximity",
+        )
+        SwitchSettingRow(
+            label = stringResource(R.string.proximity_switch),
+            checked = enabled,
+            onCheckedChange = onSet,
+            helper = stringResource(R.string.proximity_help),
+            testTag = "switch_proximityEnabled",
+        )
+    }
+}
 
 @Composable
 private fun BrightnessScaleCard(

@@ -974,6 +974,33 @@ threshold** to 40, and Apply. Wait until the Dashboard shows "Super dimming N%".
     no screen, so it is not checked here. Afterwards, set Log Level and Trust back as they were
     and tap **Resume context automation** (step 25).
 
+## 22. Proximity sensor switch (#170, DE-072, DE-076)
+
+E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
+
+Setup **[BASIC]**: a phone with a proximity sensor (Live Debug shows a **Proximity sensor** card;
+it is absent without one), service running, screen on, changing light. No other app may hold the
+sensor: in Tasker, disable every profile with a Proximity Sensor state, AAB's prof759 included
+(DE-074). `adb shell dumpsys sensorservice` lists active connections by package; the debug build's
+is `com.tideo.autobrightness.debug`.
+
+75. **On by default, Tideo listens.** Live Debug → **Proximity sensor**: **Use the proximity
+    sensor** is on. **Expected:** `dumpsys sensorservice` shows Tideo's package on the proximity
+    sensor; **Proximity** reads **Far**, and **Near** while you cover the top of the phone (§4).
+76. **Off lets the sensor go, across a wake too.** Uncovered, switch it off. **Expected:** within
+    a second `dumpsys sensorservice` no longer shows Tideo on the proximity sensor, **Proximity**
+    reads **Far** and covering it changes nothing. The flip re-runs Set Initial Brightness
+    (DE-076), but on a settled screen that lands on the brightness already shown, so nothing
+    visible changes; unit tests carry it. Turn the screen off for 10 s and on. **Expected:**
+    still no Tideo connection.
+77. **Off while covered catches up.** Switch it on, cover the sensor until **Proximity** reads
+    **Near** and **Smoothing α** drops to a tenth, then switch it off still covered. **Expected:**
+    **Proximity** reads **Far** at once and brightness reaches the level for the light without
+    any change in light. **Fail:** it stays damped until the light next changes.
+78. **On again listens again.** Switch it on, uncovered. **Expected:** within a second Tideo is
+    back on the proximity sensor in `dumpsys sensorservice`, and covering reads **Near**. Restore
+    any Tasker profile disabled in the setup.
+
 ---
 
 **On completion:** flip the affected `PARITY_CHECKLIST.md` rows to `device-verified`; record any failures

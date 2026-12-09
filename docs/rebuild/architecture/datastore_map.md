@@ -1,6 +1,6 @@
 # DataStore, personal-data, and backup map (DA-034)
 
-The rebuild deliberately uses **ten independent DataStores** instead of one mega-store. Each owns a
+The rebuild deliberately uses **independent DataStores** instead of one mega-store. Each owns a
 single cohesive concern with its own lifetime, write cadence and failure mode, so a corrupt or
 schema-drifted file in one never takes down the others. They are declared in
 `app/.../storage/AppDataStores.kt`.
@@ -14,9 +14,10 @@ schema-drifted file in one never takes down the others. They are declared in
 | 5 | `overridePointsDataStore` | `aab_override_points.json` | typed JSON | `OverridePoints` (≤50 records) | **1** (`OverridePoints.SCHEMA_VERSION`) | `OverridePointsSerializer` | Runtime-captured manual-override training points for the curve wizard; append-mostly, capped at 50. Distinct lifetime from user settings. |
 | 6 | `userProfilesDataStore` | `aab_user_profiles.json` | typed JSON | `SavedProfiles` (named profiles) | **1** (`SavedProfiles.SCHEMA_VERSION`) | `SavedProfilesSerializer` | User-editable named profiles (built-ins seeded once). Context rules target these by name; kept apart so a profile-store problem can't corrupt the live settings. |
 | 7 | `powerDrawDataStore` | `power_draw.preferences_pb` | Preferences | measured OLED current/power samples (task524) | n/a (schema-less) | — (Preferences) | Disposable device-specific diagnostic/calibration data. |
-| 8 | `controlPrefsDataStore` | `control_prefs.preferences_pb` | Preferences | `external_control_enabled` (opt-in gate) | n/a (schema-less) | — (Preferences) | **D-157**: the device-local consent flag for the external intent-control surface. Its OWN store — deliberately **not** an `AabSettings` field — so profile apply/import/reset can never flip it. |
+| 8 | `controlPrefsDataStore` | `control_prefs.preferences_pb` | Preferences | `external_control_enabled` (opt-in gate), `force_dark_enabled` (D-172), `proximity_enabled` (default on, DE-072) | n/a (schema-less) | — (Preferences) | **D-157**: the device-local consent flag for the external intent-control surface, later joined by other device-local switches. Its OWN store — deliberately **not** an `AabSettings` field — so profile apply/import/reset can never flip it. |
 | 9 | `contextBaselineDataStore` | `aab_context_baseline.json` | typed JSON | `ContextBaseline` (nullable `AabSettings` snapshot + `userProfileName`) | **2** (`ContextBaseline.SCHEMA_VERSION`) | `ContextBaselineSerializer` | **D-170**: the pre-override baseline snapshot (Tasker task626 `_ContextResume` / `%AAB_ProfileUser` revert file). Context-rule loads write through to store 1; this holds what the no-match revert restores. Kept apart so the snapshot/clear cadence and a corrupt snapshot (degrades to "no revert reference") never touch the live settings file. **DA-018**: v2 added `userProfileName` — the persisted `%AAB_ProfileUser` name (the last manually-loaded profile, default `"Default"`), the no-match/Resume revert TARGET. It outlives the snapshot (a snapshot `clear()` preserves it via `copy`). Additive → v1 files decode with the default; no migration hook reads the constant. |
 | 10 | `displayPrefsDataStore` | `display_prefs.preferences_pb` | Preferences | device display facts: the Night Light verdict (`night_light_key_not_honoured`, DD-048), the Night Light anchor and prior (`night_light_anchor_k`, `night_light_prior_on`, `night_light_prior_k`, DC-056, DD-059), and the display calibration (`display_calibration` as `level:raw,…` or `error`, `display_calibration_field`, `display_calibration_build`, DD-077) | n/a (schema-less) | — (Preferences) | Facts about this device and OS build, never part of a profile, so profile apply/import/reset cannot touch them; the verdict and the calibration are stamped with `Build.FINGERPRINT` and lapse after an OS update. |
+| 11 | `flashPrefsDataStore` | `flash_prefs.preferences_pb` | Preferences | `flash_visibility` (Live Debug → Flashes) | n/a (schema-less) | — (Preferences) | **DE-062**: device-local, like `control_prefs`, so no profile, export, import or context baseline carries it. |
 
 One file outside DataStore: `:platform`'s brightness controller keeps D-134's saved pre-service
 brightness mode (`saved_brightness_mode`) and the bright-light hand-off marker (`handed_off`) in the
@@ -45,8 +46,8 @@ reconcile a hand-off.
   profile fields are untouched to new factory values once, keeping its globals (DE-055). A future
   default change must extend that pin to its key (layer: `AabSettingsMigrationTest`'s
   frozen-defaults test fails until it is looked at).
-- The five **Preferences** stores (`service_health`, `experiment_prefs`, `power_draw`, `control_prefs`,
-  `display_prefs`) are intentionally schema-less key/value bags (no serializer, no version); they hold
+- The **Preferences** stores (`service_health`, `experiment_prefs`, `power_draw`, `control_prefs`,
+  `flash_prefs`, `display_prefs`) are intentionally schema-less key/value bags (no serializer, no version); they hold
   disposable/optional data or device facts.
 
 ## Why not one store
@@ -92,7 +93,7 @@ enter backup. DataStore files resolve under the `file` domain at `datastore/<nam
 | Override points (`aab_override_points.json`) | **No** | **No** | Behavioral learning data (lux/brightness history), not required configuration. The new device learns fresh points. |
 | Service health (`service_health.preferences_pb`) | **No** | **No** | Volatile timestamps/reasons are diagnostics and meaningless after restore. |
 | Power draw (`power_draw.preferences_pb`) | **No** | **No** | Device-specific measurements must not be applied to different hardware. |
-| External-control gate (`control_prefs.preferences_pb`) | **No** | **No** | Consent is device-local and defaults off after restore/transfer; a migrated install must explicitly re-enable its exported control surface. |
+| External-control gate and device switches (`control_prefs.preferences_pb`) | **No** | **No** | Consent is device-local and defaults off after restore/transfer; a migrated install must explicitly re-enable its exported control surface. The proximity switch returns to on, its default, since the sensor clash it avoids is one phone's (DE-072). |
 | Display facts (`display_prefs.preferences_pb`) | **No** | **No** | The Night Light verdict and the display calibration describe one panel and one OS build; another device must probe and calibrate its own. |
 | Brightness-mode state (`shared_prefs/screen_brightness_controller.xml`) | **No** | **No** | The saved pre-service mode and the hand-off marker describe this device's live mode; restored elsewhere they would restore or reclaim a mode that was never saved there. |
 | Crash files (`crash/`) | **No** | **No** | Sensitive diagnostics are local-only and irrelevant on a replacement/restored install. |

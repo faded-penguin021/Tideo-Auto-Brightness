@@ -601,3 +601,24 @@ reason = "re-runs steps 32, 38 and 38a, whose own rows say what is automated; th
 id = "s21_74"
 status = "manual"
 reason = "overwrites the saved Outdoors profile and loads it by hand, both on the UI boundary's denylist"
+
+# §22 Proximity sensor switch
+[[scenario]]
+id = "s22_75"
+status = "manual"
+reason = "the Near half needs the sensor covered by hand, and the listener check needs every other app's proximity listener disabled first"
+
+[[scenario]]
+id = "s22_76"
+status = "manual"
+reason = "needs other apps' proximity listeners disabled; not yet scripted, though the switch-off, dumpsys and screen-off halves could be"
+
+[[scenario]]
+id = "s22_77"
+status = "manual"
+reason = "the sensor must stay covered by hand while the switch is tapped"
+
+[[scenario]]
+id = "s22_78"
+status = "manual"
+reason = "the Near half needs the sensor covered by hand; restores the owner's Tasker profiles"

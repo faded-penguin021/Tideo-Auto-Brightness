@@ -14,6 +14,9 @@ interface ProximitySensorSource {
     fun near(): Flow<Boolean>
 }
 
+fun hasProximitySensor(context: Context): Boolean =
+    (context.getSystemService(Context.SENSOR_SERVICE) as SensorManager).getDefaultSensor(Sensor.TYPE_PROXIMITY) != null
+
 class AndroidProximitySensorSource(private val context: Context) : ProximitySensorSource {
     override fun near(): Flow<Boolean> = callbackFlow {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager

@@ -581,6 +581,14 @@
     <string name="brightness_scale_standard">0–255 (default)</string>
     <string name="brightness_scale_device">0–%1$d (this phone\'s reported maximum)</string>
     <string name="brightness_scale_help">This phone says it uses 0–%1$d, but many such phones really use 0–255, so Tideo cannot tell on its own. Switch, then check that brightness follows the light. Applies to this phone only, never saved in profiles. If you calibrated the display range, run it again.</string>
+
+    <!-- Live Debug: proximity sensor switch (DE-072, AAB v3.4.12's Debug scene), shown only where the phone has the sensor. -->
+    <string name="proximity_title">Proximity sensor</string>
+    <string name="debug_proximity">Proximity</string>
+    <string name="debug_proximity_near">Near</string>
+    <string name="debug_proximity_far">Far</string>
+    <string name="proximity_switch">Use the proximity sensor</string>
+    <string name="proximity_help">The proximity sensor slows down brightness changes while the sensor is covered and keeps the panic gesture from firing in a pocket. Only disable this if wake word detection (e.g. \'Hey Google\') does not work while the screen is on.</string>
     <string name="debug_override_disposition">Last override</string>
     <string name="debug_override_values">Observed / settled / expected</string>
     <string name="debug_override_write">Write at override</string>
