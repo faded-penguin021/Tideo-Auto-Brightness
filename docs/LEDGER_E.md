@@ -761,3 +761,22 @@
   on 2026-12-09 whose diff did not touch Hand-off.** It passed alone and in the next full run, so
   it is recorded as a load-timing flake (Robolectric JVMs run under QEMU here). Acted on only if it
   fails again (owner, 2026-12-09).
+- DE-078: **Live Debug's longer help opens from ⓘ, and every help line and note on it is
+  `bodySmall` in `onSurfaceVariant`, m3_audit §2.3's helper role (owner, 2026-12-09).**
+  `DiagnosticCard` takes an optional `help` that puts the ⓘ in its title, used by Panic
+  Sensitivity, Flashes and Brightness scale; the proximity and "Only when plugged in" switches use
+  `SwitchSettingRow`'s `help`, while the chosen flash option's line, the scale card's
+  who-is-it-for note and the debug-muted note stay visible. `HelperText` in `SettingsControls.kt`
+  is the one helper style, also behind `SwitchSettingRow`, `IntSliderSettingField` and the
+  calibration card's notes, and the scale card's static Info icon went because it read as a second
+  ⓘ. The DE-072 screen test now taps ⓘ before it finds "Hey Google", a change to a pre-existing
+  test that a fresh-context review approved against the owner's request. That review found gold
+  notes unreadable in light theme (1.27:1 on the card), so no note is gold, and noted that the
+  scale help's "run it again" and the proximity help's pocket guard are now one tap away.
+- DE-079: **In a hosted Claude Code session on 2026-12-09, `scripts/test-ladder-guards.sh` stalled
+  twice after its 318th fixture, at "no hashing tool is not fatal", until the 1- and 2-hour
+  background limits stopped the ladder.** That session put a stand-in `rm` first on PATH whose
+  `run_next_rm` execs the next `rm` on PATH, and under the fixture's `env -i PATH=<shim>` that is
+  the shim of itself, which execs the stand-in again: read from its source, since a reproduction
+  was refused. The stand-in was not taken off PATH, which would sidestep a session rail; the
+  session ran `--guards-only` and `verify.sh`'s other steps by hand and said so in its commit.

@@ -1,2 +1,3 @@
 New:
 - Live Debug → Proximity sensor: turn it off if "Hey Google" stops responding while the screen is on (some Xiaomi, Redmi and POCO phones) (#170)
+- Live Debug: longer explanations open from the ⓘ buttons, and help text is one size

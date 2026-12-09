@@ -1178,6 +1178,7 @@ class SettingsScreensTest {
             }
         }
         compose.onNodeWithTag("debug_proximity").performScrollTo().assertTextEquals("Proximity: Near")
+        compose.onNodeWithTag("help_switch_proximityEnabled").performScrollTo().performClick()
         compose.onNodeWithText("'Hey Google'", substring = true, useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("switch_proximityEnabled").performScrollTo().performClick()
         assertFalse(enabled)

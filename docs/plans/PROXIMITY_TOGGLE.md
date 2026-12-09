@@ -220,6 +220,7 @@ the script's own reading:
 - [x] **3 — Live Debug card, strings and documents.** Done 2026-12-09: a Proximity sensor card
   after Light sensor, only where `hasProximitySensor` finds one, with a Near/Far readout (Far while
   off, as AAB), the switch and AAB's help line with "covered"; §22 is steps 75–78, all manual.
+  The help line later moved behind the switch's ⓘ (owner, DE-078).
   The switch writes `control_prefs` only: the running source does the reapply (DE-076). The guide
   is still pinned at 1.17.0, and only §6.5 changed. As specified:
   Read `docs/rebuild/design/m3_audit.md` first. The card,

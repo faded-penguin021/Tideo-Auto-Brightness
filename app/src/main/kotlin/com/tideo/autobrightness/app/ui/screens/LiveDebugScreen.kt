@@ -13,13 +13,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -61,6 +57,7 @@ import com.tideo.autobrightness.app.state.NightLightDebug
 import com.tideo.autobrightness.app.ui.components.AabTopBar
 import com.tideo.autobrightness.app.ui.components.DiagnosticCard
 import com.tideo.autobrightness.app.ui.components.DiagnosticLine
+import com.tideo.autobrightness.app.ui.components.HelperText
 import com.tideo.autobrightness.app.ui.components.SwitchSettingRow
 import com.tideo.autobrightness.app.ui.components.fmt
 import com.tideo.autobrightness.app.ui.components.fmtAlpha
@@ -195,9 +192,9 @@ fun LiveDebugContent(
 
             DebugLevelSelector(state.debugLevel, onSelectDebug)
             if (state.flashVisibility == FlashVisibility.OFF && state.debugLevel != 0) {
-                Text(
+                HelperText(
                     stringResource(R.string.flash_visibility_debug_muted),
-                    modifier = Modifier.testTag("flash_visibility_debug_muted"),
+                    Modifier.testTag("flash_visibility_debug_muted"),
                 )
             }
 
@@ -228,6 +225,7 @@ private fun PanicSensitivityCard(
     DiagnosticCard(
         title = stringResource(R.string.title_panic_sensitivity),
         testTag = "panic_sensitivity_card",
+        help = stringResource(R.string.panic_sensitivity_help),
     ) {
         var position by remember(current) { mutableFloatStateOf(current.toFloat()) }
         val level = position.roundToInt()
@@ -248,16 +246,12 @@ private fun PanicSensitivityCard(
             modifier = Modifier.fillMaxWidth().testTag("panic_sensitivity_slider")
                 .semantics { contentDescription = sliderLabel },
         )
-        Text(
-            stringResource(R.string.panic_sensitivity_help),
-            modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
-        )
         // DB-009: opt-in external power restriction (issue #110). Off by default for usability.
         SwitchSettingRow(
             label = stringResource(R.string.panic_plugged_label),
             checked = requiresPlugged,
             onCheckedChange = onSetRequiresPlugged,
-            helper = stringResource(R.string.panic_plugged_help),
+            help = R.string.panic_plugged_help,
             testTag = "switch_panicRequiresPlugged",
         )
     }
@@ -276,6 +270,7 @@ private fun FlashesCard(
     DiagnosticCard(
         title = stringResource(R.string.title_global_flash),
         testTag = "flash_visibility_card",
+        help = stringResource(R.string.livedebug_flash_desc),
     ) {
         Column(Modifier.selectableGroup()) {
             FLASH_OPTIONS.forEach { (state, label, tag) ->
@@ -291,7 +286,7 @@ private fun FlashesCard(
                 }
             }
         }
-        Text(
+        HelperText(
             stringResource(
                 when (visibility) {
                     FlashVisibility.EVERYWHERE -> R.string.flash_visibility_everywhere_help
@@ -299,7 +294,7 @@ private fun FlashesCard(
                     FlashVisibility.OFF -> R.string.flash_visibility_off_help
                 },
             ),
-            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp).testTag("flash_visibility_help"),
+            Modifier.padding(top = 4.dp, bottom = 8.dp).testTag("flash_visibility_help"),
         )
         val statusLabel = stringResource(R.string.livedebug_flash_status)
         val statusValue = stringResource(
@@ -313,14 +308,10 @@ private fun FlashesCard(
             append("$statusLabel: ")
             goldValue(statusValue)
         }
-        Text(
-            stringResource(R.string.livedebug_flash_desc),
-            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-        )
         OutlinedButton(
             onClick = onEnable,
             enabled = visibility == FlashVisibility.EVERYWHERE,
-            modifier = Modifier.fillMaxWidth().testTag("global_flash_enable"),
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("global_flash_enable"),
         ) {
             Text(stringResource(if (status != GlobalFlashStatus.OFF) R.string.livedebug_flash_open_settings else R.string.livedebug_flash_enable_settings))
         }
@@ -346,7 +337,7 @@ private fun ProximityCard(near: Boolean, enabled: Boolean, onSet: (Boolean) -> U
             label = stringResource(R.string.proximity_switch),
             checked = enabled,
             onCheckedChange = onSet,
-            helper = stringResource(R.string.proximity_help),
+            help = R.string.proximity_help,
             testTag = "switch_proximityEnabled",
         )
     }
@@ -359,15 +350,15 @@ private fun BrightnessScaleCard(
     enabled: Boolean,
     onSelect: (Boolean) -> Unit,
 ) {
-    DiagnosticCard(stringResource(R.string.brightness_scale_title), "brightness_scale_card") {
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics(mergeDescendants = true) {}
-                .testTag("brightness_scale_info"),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Icon(Icons.Filled.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.brightness_scale_info), modifier = Modifier.padding(start = 8.dp))
-        }
+    DiagnosticCard(
+        stringResource(R.string.brightness_scale_title),
+        "brightness_scale_card",
+        help = stringResource(R.string.brightness_scale_help, deviceMaximum),
+    ) {
+        HelperText(
+            stringResource(R.string.brightness_scale_info),
+            Modifier.padding(bottom = 4.dp).testTag("brightness_scale_info"),
+        )
         Column(Modifier.selectableGroup()) {
             listOf(
                 Triple(false, stringResource(R.string.brightness_scale_standard), "brightness_scale_standard"),
@@ -387,10 +378,6 @@ private fun BrightnessScaleCard(
                 }
             }
         }
-        Text(
-            stringResource(R.string.brightness_scale_help, deviceMaximum),
-            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-        )
     }
 }
 

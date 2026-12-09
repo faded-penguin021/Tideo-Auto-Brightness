@@ -649,7 +649,9 @@ destination. The S12.5a drawer is retired.
 > Night Light from AAB's newer debug page (status, circadian adjustment, temperature of the active
 > mode, DE-038). Proximity sensor from AAB v3.4.12's Debug scene, not in this XML: its switch
 > beside the `%AAB_Proximity` readout calls `_ToggleProx`; Tideo's card shows Near or Far (Far while
-> off, as AAB does), the switch and AAB's help line, only on a phone with the sensor (DE-072).
+> off, as AAB does), the switch and AAB's help line behind the switch's ⓘ, only on a phone with
+> the sensor (DE-072). Longer help on this screen opens from ⓘ, and its help and notes are
+> `bodySmall` (DE-078).
 
 | Element | Type | Disposition |
 |---|---|---|

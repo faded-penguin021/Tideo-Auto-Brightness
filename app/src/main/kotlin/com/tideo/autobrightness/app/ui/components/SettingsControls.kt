@@ -87,6 +87,16 @@ internal fun HelpInfoButton(tag: String, label: String, onClick: () -> Unit) {
     }
 }
 
+@Composable
+internal fun HelperText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
+}
+
 /** Numeric field for draft-edit model (S12.5b). Text seeded once per epoch to avoid mid-keystroke corruption. Committed value shown in [brackets] (Tasker G2-F1). */
 @Composable
 fun NumberSettingField(
@@ -171,14 +181,7 @@ fun IntSliderSettingField(
             modifier = modifier.fillMaxWidth().testTag(testTag).semantics { contentDescription = label },
         )
         val msg = help?.let { stringResource(it) }?.takeIf { showHelp } ?: helper
-        if (msg != null) {
-            Text(
-                msg,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("helptext_$testTag"),
-            )
-        }
+        if (msg != null) HelperText(msg, Modifier.testTag("helptext_$testTag"))
     }
 }
 
@@ -205,14 +208,7 @@ fun SwitchSettingRow(
             Text(label, style = MaterialTheme.typography.bodyLarge)
             val helpText = help?.let { if (helpArgs.isEmpty()) stringResource(it) else stringResource(it, *helpArgs) }
             val msg = helpText?.takeIf { showHelp } ?: helper
-            if (msg != null) {
-                Text(
-                    msg,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("helptext_$testTag"),
-                )
-            }
+            if (msg != null) HelperText(msg, Modifier.testTag("helptext_$testTag"))
         }
         if (help != null) HelpInfoButton(testTag, label) { showHelp = !showHelp }
         Switch(

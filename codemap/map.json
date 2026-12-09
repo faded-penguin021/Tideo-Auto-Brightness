@@ -633,6 +633,7 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/FlashVisibilityTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/RuntimeDebugTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/ToastContextLoadSinkTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/LiveDebugHelpTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/ui/SettingsScreensTest.kt"
         ]
       }

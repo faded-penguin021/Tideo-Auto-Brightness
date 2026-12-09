@@ -82,6 +82,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-09 — **Live Debug's longer help opens from ⓘ buttons (card titles and the proximity and
+  "Only when plugged in" switches), and every help line and note there is the small helper style
+  (owner, DE-078).**
 - 2026-12-09 — **#170 Unit 3: Live Debug's Proximity sensor card (Near/Far readout, the switch,
   AAB's help line), shown only on a phone with the sensor; `DEVICE_TEST_SCRIPT.md` §22, the e2e
   default and the extraction, parity and DataStore maps follow (DE-072).**
