@@ -735,3 +735,12 @@
   exit task set `far`. Tasker's Power Usage page, which says its costliest tier (sensors,
   Proximity among them) is not monitored until a profile's cheaper contexts are active, does not
   hold for this state here, so #170's AAB gate must be something other than a profile context.
+  Superseded by DE-074.
+- DE-074: **The proximity listener DE-073 saw after the switch-off belonged to another Tasker
+  profile, so (a) and (d) said nothing about prof759's gate (owner, 2026-12-09).** The owner's own
+  "Chop Motion Flashlight And Others", outside AAB (Shake event, Not Proximity Sensor, Display
+  State On, Application Not Maps), kept Tasker's MonitorService registered on the sensor: with it
+  and prof759 both disabled the sensor listed no connection, and with only prof759 disabled
+  Tasker released and re-registered within a second. Whether a false Variable Value state frees
+  the sensor is untested, and a Tasker listener in `dumpsys sensorservice` counts against an
+  AAB gate only once every other profile using Proximity Sensor is disabled.

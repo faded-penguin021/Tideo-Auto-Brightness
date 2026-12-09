@@ -134,7 +134,11 @@ reads far, and nothing else changes. Default on. Never in a profile.
 - the answers to (a)–(d);
 - whether A3b or prof769 changed, and which AAB version carries it.
 
-## Unit 1 report (received 2026-12-09; the gate failed (a) and (d))
+## Unit 1 report (received 2026-12-09; (a) and (d) to re-run)
+
+**(a) and (d) below are void (DE-074):** the owner's flashlight profile outside AAB holds the
+proximity sensor through a Not Proximity Sensor state, so Tasker kept the listener whatever
+prof759 did. Re-run them with that profile disabled; the Variable Value gate's verdict waits on it.
 
 The owner sent the change as a Tasker description and the Debug scene's HTML, then ran the checks
 with a guided Termux script over adb on the OnePlus CPH2653 (Android 17, Tasker 6.8.0-beta), AAB
@@ -169,8 +173,8 @@ the script's own reading:
   off, so that exit cannot write brightness then. Tasker's Power Usage page ranks Proximity with
   the sensors in its costliest tier, which "won't become eligible for monitoring until all items
   further up the list are active"; Variable Value is presumably its first tier, "Other State".
-  (a) and (d) were to confirm that on the phone; both failed (Results above), so as a sensor
-  gate this verdict no longer stands. Its Proximity Sensor page warns the state "may be
+  (a) and (d) were to confirm that on the phone; their first run is void (DE-074) and the
+  verdict waits on the re-run. Its Proximity Sensor page warns the state "may be
   unreliable in a profile mixed with other contexts".
 - **Display State `Is:On` on prof759 and `If %SCREEN ~ On` on task545 A5** are in no extraction
   record; when they were added is owed. Tideo already listens only while awake and gates the
@@ -196,7 +200,8 @@ the script's own reading:
 - [x] **0 — plan** (this file, DE-072).
 - [ ] **1 — AAB change and report (owner).** Above; the change and its checks arrived
   2026-12-09, and the gate failed (a) and (d): see "Unit 1 report". The unit stays open until an
-  AAB gate releases the sensor.
+  AAB gate releases the sensor; DE-074 voids (a) and (d), which re-run with the owner's
+  flashlight profile disabled.
 - [ ] **2 — runtime gate and store.** The `control_prefs` key, the gated source and its wiring;
   tests seen failing first: default on registers; off registers nothing and reads far; off while
   near clears it and offers the recheck; on again registers; a flip while hibernated is inert
