@@ -134,10 +134,48 @@ reads far, and nothing else changes. Default on. Never in a profile.
 - the answers to (a)–(d);
 - whether A3b or prof769 changed, and which AAB version carries it.
 
+## Unit 1 report (partial, received 2026-12-09)
+
+The owner sent the change as a Tasker description and the Debug scene's HTML. It departs from
+steps 2 and 3 on purpose; the session's review follows each part. **Still owed:** answers to
+(a)–(d), the AAB version, whether task570 seeds the global, whether A3b and prof769 are unchanged,
+and the owner's call on each "recommended" line below.
+
+- **Gate: a third state on prof759,** Variable Value `%AAB_ProxEnabled !~ Off`, beside Proximity
+  Sensor and Display State `Is:On`. No Profile Status action gained a condition;
+  `_QSToggleAABService V2` is unchanged. Review: adopt it. It is one gate for every Profile
+  Status On, and a context going false is an ordinary deactivation, so task545's exit (far, then
+  DD-024's recheck) runs on a switch-off while near: step 3's hand-built version and check (b)'s
+  unknown fall away. The profile is disabled while the service is off, paused or the screen is
+  off, so that exit cannot write brightness then. Tasker's Power Usage page ranks Proximity with
+  the sensors in its costliest tier, which "won't become eligible for monitoring until all items
+  further up the list are active"; Variable Value is presumably its first tier, "Other State".
+  (a) and (d) confirm that on the phone. Its Proximity Sensor page warns the state "may be
+  unreliable in a profile mixed with other contexts", which makes (c) the check to watch.
+- **Display State `Is:On` on prof759 and `If %SCREEN ~ On` on task545 A5** are in no extraction
+  record; when they were added is owed. Tideo already listens only while awake and gates the
+  recheck on the screen, so neither needs porting.
+- **Toggle task `_ToggleProx`,** `%par1` `On`/`Off`: Stop if `%par1` is unset. On: set the global
+  `On`, then, if `%AAB_Service ~ On & %AAB_Manual_Override !~ true`, Perform Task "Set Initial
+  Brightness (Java) V3". Off: set `Off`, set `%AAB_Proximity` `far`, then the same guarded
+  Perform Task. Review, recommended: drop both Perform Tasks, leaving the Variable Sets and the
+  `far` (a belt, since the exit task sets it). task618 is the wake re-init (`_EvaluateContexts
+  V2`, a fresh reading, `%LuxAlpha` 1 and no animation, `%LastAAB` and `%AutoBrightRunning`
+  rewritten) and lands on a running cycle mid-session; on Off while near it races the exit task's
+  recheck, which task544's cooldown likely drops; and Unit 2 could port it only with controller
+  lines the 315-line cap does not have, so Tideo would carry a `dev-05` instead.
+- **Debug scene:** a switch beside the Proximity readout, unset reads on, calling `_ToggleProx`
+  at priority 10. The readout shows `far` while off, not step 5's `Off`; recommended `Off`, and
+  either way Tideo matches. Help line as sent: *"The proximity sensor slows down brightness
+  changes while the sensor is active and keeps the panic gesture from firing in a pocket. Only
+  disable this if wake word detection (e.g. 'Hey Google') does not work while the screen is
+  on."* Recommended: "covered" for "active", which reads as the switch being on.
+
 ## Units
 
 - [x] **0 — plan** (this file, DE-072).
-- [ ] **1 — AAB change and report (owner).** Above.
+- [ ] **1 — AAB change and report (owner).** Above; the change arrived 2026-12-09, see "Unit 1
+  report" for what is still owed.
 - [ ] **2 — runtime gate and store.** The `control_prefs` key, the gated source and its wiring;
   tests seen failing first: default on registers; off registers nothing and reads far; off while
   near clears it and offers the recheck; on again registers; a flip while hibernated is inert
