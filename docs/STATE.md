@@ -39,8 +39,8 @@ Every unit below runs on the owner's go-ahead.
 - **Proximity sensor switch** — `docs/plans/PROXIMITY_TOGGLE.md`, issue #170 (DE-072): a Live
   Debug switch, on by default and device-local, AAB first.
   [x] 0 plan · [x] 1 owner's AAB change and report (v3.4.12, DE-075) · [x] 2 runtime
-  gate, 1.17.0 (DE-076) · [x] 3 card, strings, documents · [ ] 4 device check and close-out.
-  Findings: 4, all parked.
+  gate, 1.17.0 (DE-076) · [x] 3 card, strings, documents · [ ] 4 device check and close-out: §22 passed on the
+  owner's phone (DE-082); the reporter's "Hey Google" answer is owed. Findings: 4, all parked.
 
 ## Owner queue
 
@@ -74,6 +74,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-09 — **#170: the proximity switch passed `DEVICE_TEST_SCRIPT.md` §22, steps 75–78, on
+  the owner's phone (DE-082); Unit 4 waits on the reporter's "Hey Google" check.**
 - 2026-12-09 — **The display calibration and HyperOS brightness scale plans are retired and
   deleted; their open device checks are parked by the owner, each with what reopens it (DE-080,
   DE-081).**

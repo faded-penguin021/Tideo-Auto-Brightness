@@ -798,3 +798,11 @@
   slider low (DE-024). Reopens when a HyperOS user reports the screen brighter than the dashboard,
   or override points read on a wider scale than 0–255; that gets a DE row and a new plan. The
   scale decisions stay in DE-018 and DC-026.
+- DE-082: **The proximity switch passed `DEVICE_TEST_SCRIPT.md` §22, steps 75–78, on the owner's
+  phone with a 1.17.0 debug build (owner, 2026-12-09), so #170 Unit 4 waits only on the reporter's
+  "Hey Google" answer and the close-out.** With every other proximity listener disabled,
+  `dumpsys sensorservice | grep 'handle=0x00000052'` printed `tcs3720 Proximity Sensor Wakeup
+  (handle=0x00000052, connections=1)` while the switch was on and nothing while it was off,
+  across the screen-off in step 76 too; the evidence is that one connection, not a package name.
+  Near and Far read at the expected moments, and the owner reported the off-while-covered catch-up
+  and the re-listen behaving as written. Which commit the build came from was not reported.

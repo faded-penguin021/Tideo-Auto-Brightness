@@ -235,7 +235,8 @@ the script's own reading:
   the readout, off-while-covered catching up, and on again. Run `e2e/run.sh tests/unit`, which
   neither the ladder nor CI does. Re-run the guide's diff from its pin.
   Owes the glue review if it touches runtime wiring.
-- [ ] **4 — device check and close-out (owner, then a session).** The owner walks §22 on their
+- [ ] **4 — device check and close-out (owner, then a session).** §22 passed on the owner's
+  phone, 2026-12-09 (DE-082). The owner walks §22 on their
   phone and sends the reporter a debug build; whether "Hey Google" answers with the switch off is
   the reporter's to confirm, relayed by the owner. **No session posts on #170** (DB-082). Then the
   ledger rows, the closing triage of the findings below, this file's deletion and its line's
