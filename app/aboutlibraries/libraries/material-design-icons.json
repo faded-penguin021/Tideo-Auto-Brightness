@@ -1,0 +1,13 @@
+{
+  "uniqueId": "com.google:material-design-icons",
+  "name": "Material Design icons (folder, save and tune glyphs in res/drawable)",
+  "developers": [
+    {
+      "name": "Google"
+    }
+  ],
+  "website": "https://github.com/google/material-design-icons",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

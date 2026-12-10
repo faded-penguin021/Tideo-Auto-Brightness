@@ -61,8 +61,8 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases; 107 on 2026-12-09, with the six proximity
-   card strings that #143's body does not list yet).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases; 110 on 2026-12-10, with the six proximity
+   card strings and DE-083's three licenses-screen strings that #143's body does not list yet).
 
 ## Decided non-items
 
@@ -74,6 +74,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-10 — **About → Open-source licenses lists every library and font the APK ships with its
+  license text, generated at build time by the AboutLibraries plugin; `OpenSourceNoticesTest`
+  fails when a new dependency lacks a notice (owner, DE-083).**
 - 2026-12-09 — **#170: the proximity switch passed `DEVICE_TEST_SCRIPT.md` §22, steps 75–78, on
   the owner's phone (DE-082); Unit 4 waits on the reporter's "Hey Google" check.**
 - 2026-12-09 — **The display calibration and HyperOS brightness scale plans are retired and

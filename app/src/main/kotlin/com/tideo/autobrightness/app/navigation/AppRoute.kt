@@ -31,7 +31,8 @@ enum class AppRoute(
     PrivilegedDisplay("privileged_display", "Privileged Display", R.string.title_privileged_display, "D-149"),
     // S13d: static reference screens (extraction/scenes/about.md + user_guide.md); User Guide is post-onboarding destination (G2R-F80).
     UserGuide("user_guide", "User Guide", R.string.title_user_guide, "S13d"),
-    About("about", "About", R.string.title_about, "S13d");
+    About("about", "About", R.string.title_about, "S13d"),
+    OpenSourceLicenses("open_source_licenses", "Open-source licenses", R.string.title_open_source_licenses, "DE-083");
 
     companion object {
         /** Profiles & Contexts (one merged destination, S12.9f). */

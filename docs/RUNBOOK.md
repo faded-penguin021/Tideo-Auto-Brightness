@@ -78,6 +78,7 @@ violated during maintenance:
 | Privilege tiers / permissions / DataStore schema | `architecture/*` |
 | Material 3 audit | `design/m3_audit.md` |
 | What the F-Droid compatibility CI proves (and does not) | `FDROID_VALIDATION.md` |
+| Third-party notices the APK shows (About → Open-source licenses) | `app/aboutlibraries/` (DE-083; RUNBOOK §8) |
 | Threat model — assets, attackers, invariants | `SECURITY_AUDIT_MODEL.md` |
 | The standing on-device acceptance pass (permanent, cited by §number) | `DEVICE_TEST_SCRIPT.md` |
 | What the *unreleased* train changed, for the owner to check (ephemeral) | `DEVICE_TEST_SCRIPT_<version>.md` |
@@ -375,6 +376,15 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
   (`groups: "*"`), monthly. **gradle is security-only** (`open-pull-requests-limit: 0`) — a gradle PR
   appears only on an advisory; no speculative bumps (D-135). Read `.github/dependabot.yml` +
   DB-038 first.
+- **A Gradle library added or bumped, in this playbook or any other (DE-083):** the APK's
+  third-party notices come from the AboutLibraries plugin, and `OpenSourceNoticesTest` fails when
+  a library in the debug list, which holds every release library, has no license text. Fix it with
+  that project's own notice: `app/aboutlibraries/licenses/<project-key>.json` and a
+  `libraries/<artifact>.json` pointing the library at it, as `MIT-Shizuku-API` does. Only Apache-2.0
+  text is shared under its bare SPDX key, since that text names no copyright holder; the test fails
+  a bare-key `MIT` or `BSD-3-Clause` text. A bundled font, icon or other copied asset is invisible
+  to the plugin and needs its own `libraries/` entry; that half is prose only, as nothing scans
+  `res/`.
 - **Scorecard.dev is run-once/local (v5.5.0, ephemeral — not a CI gate).** Its recommendations
   survive as the two rails below. **Pinned-Dependencies** is now half-mechanised —
   `scripts/guards/action-pins.sh` (DB-076) holds the shape checks named in step 2, and the tag↔SHA

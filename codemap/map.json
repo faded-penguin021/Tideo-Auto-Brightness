@@ -979,6 +979,42 @@
         ]
       }
     },
+    "open-source-notices": {
+      "declared": [
+        {
+          "anchor": "OpenSourceLicensesContent",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceLicensesScreen.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.ui.screens.OpenSourceLicensesContent"
+        },
+        {
+          "anchor": "parseOpenSourceNotices",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceNotices.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.ui.screens.parseOpenSourceNotices"
+        }
+      ],
+      "derived": {
+        "consumers": [
+          {
+            "ambiguous": [],
+            "anchors": [
+              "parseOpenSourceNotices"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceLicensesScreen.kt"
+          }
+        ],
+        "owners": [
+          "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceLicensesScreen.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceNotices.kt"
+        ],
+        "tests": [
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/OpenSourceNoticesTest.kt"
+        ]
+      }
+    },
     "privilege": {
       "declared": [
         {

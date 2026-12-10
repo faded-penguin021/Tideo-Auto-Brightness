@@ -46,3 +46,7 @@ keywords = ["scale"]
 anchors = ["SwitchedProximitySource", "ProximityTracker", "ProximitySensorSource",
            "AndroidProximitySensorSource"]
 keywords = ["proximity"]
+
+[open-source-notices]
+anchors = ["parseOpenSourceNotices", "OpenSourceLicensesContent"]
+keywords = ["license", "notices"]

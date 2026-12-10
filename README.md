@@ -237,6 +237,12 @@ Strings that are not translated yet show in English.
 
 [MIT](LICENSE) © 2026 /u/v_uurtjevragen. 
 
+The app ships open-source code and assets: AndroidX, Kotlin and other Apache-2.0 libraries, the MIT
+[Shizuku-API](https://github.com/RikkaApps/Shizuku-API) client library (not the Apache-2.0 Shizuku
+app, which it only talks to), the IBM Plex fonts (SIL OFL 1.1) and three Material Design icons
+(Apache-2.0). Their notices and full license texts are in the app under About → Open-source
+licenses, generated at build time from `app/aboutlibraries/` and the Gradle dependency graph.
+
 [aab]: https://github.com/faded-penguin021/AdvancedAutoBrightness
 [releases]: https://github.com/faded-penguin021/tideo-auto-brightness/releases
 [fdroid]: https://f-droid.org/packages/com.tideo.autobrightness/
