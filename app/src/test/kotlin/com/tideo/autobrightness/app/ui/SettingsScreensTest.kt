@@ -482,7 +482,7 @@ class SettingsScreensTest {
         compose.onNodeWithTag("calibration_button").performScrollTo().assertIsNotEnabled()
     }
 
-    private fun awaitText(text: String, substring: Boolean = false) = compose.waitUntil(10_000) {
+    private fun awaitText(text: String, substring: Boolean = false) = compose.waitUntil(30_000) {
         compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
     }
 

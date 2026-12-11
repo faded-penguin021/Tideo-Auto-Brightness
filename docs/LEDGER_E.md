@@ -874,3 +874,7 @@
   `gradle/actions/dependency-submission` at `build.yml`'s wrapper-validation SHA, not GitHub's
   unpinned automatic submission (DB-038), with the action's cache off, since its default is
   Gradle's commercial caching service. It has never run: Unit 5 checks the `sbom` count.
+- DE-094: **`SettingsScreensTest`'s `awaitText` waits 30 s, not 10 s, for the Hand-off preview
+  (owner, 2026-12-11).** The preview is computed on `Dispatchers.Default`, and under QEMU test
+  JVMs it twice overran 10 s in full ladder runs (DE-077, DE-087); no app failure was ever seen.
+  A timing flake cannot be made to fail on demand, so the fix was not seen failing first.

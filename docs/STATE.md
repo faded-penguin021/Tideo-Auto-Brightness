@@ -69,13 +69,7 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases; 110 on 2026-12-10, with the six proximity
    card strings and DE-083's three licenses-screen strings that #143's body does not list yet).
-2. **[2026-12-11] Decide whether to fix the Hand-off screen test's 10-second wait now that the
-   flake has come back.** A second Hand-off test in `SettingsScreensTest` timed out at the same
-   `awaitText` line (485) during a full ladder run, then passed alone and on the next run. You said
-   to act if it failed again (DE-077). Options: raise the `awaitText` timeout for these tests
-   (recommended: it is a QEMU load timing issue, not an app bug), or keep watching. Settles it:
-   your answer; `grep -n 'DE-077\|DE-087' docs/LEDGER_E.md` shows both failures (DE-087).
-3. **[2026-12-11] Report a flaky harness test to AMH upstream.** One check in
+2. **[2026-12-11] Report a flaky harness test to AMH upstream.** One check in
    `scripts/test-ladder-guards.sh` fails when its scratch repository's random commit hash happens
    to contain "800", which turned a ladder run red once; the script is upstream's, so this repo
    cannot fix it. Open an issue on AMH naming the case "a new queue item under both caps passes
@@ -92,6 +86,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-11 — **The Hand-off screen tests wait 30 s, not 10 s, for the preview (owner, DE-094).**
 - 2026-12-11 — **`docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES`, so a change to its
   declines trips the rule-review advisory (owner, DE-088).**
 - 2026-12-11 — **The licence-audit follow-ups (DE-084), Units 1–4: R8 declined and one copyright
