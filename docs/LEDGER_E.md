@@ -835,3 +835,13 @@
   passing only (searched `R8`, `minif`, `proguard`, `obfusc` in the ledgers, `docs/history/` and
   `docs/rebuild/`). README reads "faded-penguin021 (u/v_uurtjevragen on Reddit)" and the in-app
   licence body names the holder as `LICENSE` does, in both languages; `about_author` stays.
+- DE-086 [cited]: **Requests to ipwho.is send `User-Agent: Tideo-Auto-Brightness`, with no version,
+  instead of Android's default `Dalvik/2.1.0 (Linux; U; Android N; <model> Build/<id>)`.**
+  The value is the same on every install, so it says nothing about the device; a non-blank one
+  avoids blocks aimed at blank agents. `GeoIpLocationClient.configureConnection` holds the
+  request setup, and a test on an in-memory `HttpURLConnection` covers it.
+- DE-087: **DE-077's flake recurred: `SettingsScreensTest.handoff_namesTheMinimumAndTheExit` timed
+  out in `awaitText`'s 10 s `waitUntil` (line 485) in a full ladder run on 2026-12-11 whose diff
+  touched only `:platform`'s geo-IP client and documents.** It passed alone (97 of 97) and in the
+  next full run. DE-077 said to act on a second failure; that is queued for the owner, not done
+  in DE-086's unit.

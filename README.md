@@ -149,7 +149,8 @@ request, and only as a last resort:
 - **IP-geolocation fallback (optional, off by default, HTTPS).** Circadian scaling needs an approximate location to compute local sunrise/sunset. Tideo tries, in order: a fixed latitude/longitude you pin → the device's
   last-known location → a fresh GPS/network fix. Only if *all* of those are unavailable does it fall
   back to a single `GET https://ipwho.is/` (HTTPS), disclosing your public IP to that third party so it
-  can estimate your city. **You can turn it off** under
+  can estimate your city. The request identifies itself only as `Tideo-Auto-Brightness`, never by
+  your phone's model or Android build. **You can turn it off** under
   **Circadian → Date & location → "IP-based location fallback"**, and it is **off until you opt in**. When
   it is off, Tideo never contacts ipwho.is. Automatic acquisition is attempted at most once per day;
   successful approximate coordinates are stored only in the app's on-device preferences so circadian

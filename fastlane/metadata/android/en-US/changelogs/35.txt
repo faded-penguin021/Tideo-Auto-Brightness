@@ -2,3 +2,5 @@ New:
 - Live Debug → Proximity sensor: turn it off if "Hey Google" stops responding while the screen is on (some Xiaomi, Redmi and POCO phones) (#170)
 - Live Debug: longer explanations open from the ⓘ buttons, and help text is one size
 - About → Open-source licenses: the libraries and fonts Tideo ships, with their licenses
+Privacy:
+- the optional IP location lookup no longer sends your phone's model to ipwho.is

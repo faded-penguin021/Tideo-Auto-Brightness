@@ -99,7 +99,9 @@ unnecessary identifiers or internal authorization/restoration state.
 ### Geo-IP network exchange
 
 The geo-IP provider and every network between the device and it are outside the trust boundary.
-The request discloses at least the user's public IP address and timing to the provider; returned
+The request discloses at least the user's public IP address and timing to the provider, and a fixed
+`User-Agent: Tideo-Auto-Brightness` instead of Android's default, which names the device model and
+build (DE-086); returned
 headers, status, body, coordinates, timezone/location labels, and error text are untrusted.
 Enabling geo-IP must be an explicit, informed user choice and must not silently broaden into
 telemetry.

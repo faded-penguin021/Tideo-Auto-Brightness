@@ -4,7 +4,10 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.CancellationException
 import org.junit.Test
 import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /** G2R-F83 / D-121: ipwho.is geo-IP fallback (task90 act28, HTTPS). */
@@ -63,5 +66,20 @@ class GeoIpLocationClientTest {
             ),
         )
         assertNull(GeoIpLocationClient.readBounded(ByteArrayInputStream(exact + byteArrayOf(0))))
+    }
+
+    @Test
+    fun connectionIsConfiguredWithGenericUserAgent() {
+        val conn = object : HttpURLConnection(URL("https://ipwho.is/")) {
+            override fun connect() = Unit
+            override fun disconnect() = Unit
+            override fun usingProxy() = false
+        }
+        GeoIpLocationClient.configureConnection(conn)
+        assertEquals(30_000, conn.connectTimeout)
+        assertEquals(30_000, conn.readTimeout)
+        assertEquals("GET", conn.requestMethod)
+        assertFalse(conn.instanceFollowRedirects)
+        assertEquals("Tideo-Auto-Brightness", conn.getRequestProperty("User-Agent"))
     }
 }

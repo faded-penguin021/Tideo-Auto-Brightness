@@ -6,7 +6,10 @@
   owner's go-ahead (`plan-runner.sh --approve 1`); Units 2–4 then run hands-off, one fresh session
   each; Unit 5 is the owner's.
 - **Unit 1 is done (2026-12-11, DE-085):** the R8 decline in `DECIDED_NON_ITEMS.md`, and
-  "faded-penguin021" as the copyright holder in README and the in-app licence body. Unit 2 is next.
+  "faded-penguin021" as the copyright holder in README and the in-app licence body.
+- **Unit 2 is done (2026-12-11, DE-086):** ipwho.is receives `User-Agent: Tideo-Auto-Brightness`,
+  set in `GeoIpLocationClient.configureConnection` and tested first-failing on a null agent.
+  Unit 3 is next.
 - The owner proposed seven follow-ups after the DE-083 licence audit, each open to scrutiny.
   Carbon (Gemini 4 Carbon, `-e medium`, run `20261211T071017Z-neon-advisor-hygiene-followups`)
   judged all seven adopt-with-change. Two of its premises were wrong and are corrected below; its
@@ -91,7 +94,7 @@ updates its STATE line and its box here.
   `docs/rebuild/architecture/permission_audit.md:60` ("builds are not minified") cites the
   decline; `README.md:238`. Re-grep `v_uurtjevragen` (outside `docs/rebuild/extraction/`, which
   quotes Tasker) and `minif`.
-- [ ] **2 — Geo-IP `User-Agent` (item 3).** Extract `internal fun
+- [x] **2 — Geo-IP `User-Agent` (item 3).** Extract `internal fun
   configureConnection(conn: HttpURLConnection)` without changing behaviour; a test passing an
   in-memory `HttpURLConnection` subclass is seen failing on a null `User-Agent`; then set it.
   Remove a restating comment line to stay within `platform=339`. Owes the glue review.

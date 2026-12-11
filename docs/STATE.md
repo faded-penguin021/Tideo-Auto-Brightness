@@ -44,7 +44,7 @@ Every unit below runs on the owner's go-ahead.
 - **Dependency and privacy follow-ups to DE-083** — `docs/plans/HYGIENE_FOLLOWUPS.md` (DE-084):
   Gradle dependency submission, restart after an update, a generic geo-IP `User-Agent`, the
   `:domain` JVM pin, the R8 decline, no accessibility events, one copyright name.
-  [x] 0 plan · [x] 1 R8 decline, copyright (DE-085) · [ ] 2 `User-Agent` · [ ] 3 update restart,
+  [x] 0 plan · [x] 1 R8 decline, copyright (DE-085) · [x] 2 `User-Agent` (DE-086) · [ ] 3 update restart,
   accessibility · [ ] 4 JVM pin, dependency submission · [ ] 5 owner checks. Findings: 0.
 
 ## Owner queue
@@ -68,6 +68,12 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases; 110 on 2026-12-10, with the six proximity
    card strings and DE-083's three licenses-screen strings that #143's body does not list yet).
+2. **[2026-12-11] Decide whether to fix the Hand-off screen test's 10-second wait now that the
+   flake has come back.** A second Hand-off test in `SettingsScreensTest` timed out at the same
+   `awaitText` line (485) during a full ladder run, then passed alone and on the next run. You said
+   to act if it failed again (DE-077). Options: raise the `awaitText` timeout for these tests
+   (recommended: it is a QEMU load timing issue, not an app bug), or keep watching. Settles it:
+   your answer; `grep -n 'DE-077\|DE-087' docs/LEDGER_E.md` shows both failures (DE-087).
 
 ## Decided non-items
 
@@ -79,6 +85,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-11 — **Requests to ipwho.is identify themselves only as `Tideo-Auto-Brightness`, never by
+  the phone's model or build (DE-086); the Hand-off test flake recurred and is queued (DE-087).**
 - 2026-12-11 — **R8 is declined in `docs/rebuild/DECIDED_NON_ITEMS.md` (`-dontobfuscate` if ever
   reopened), and README and the in-app licence name "faded-penguin021" as `LICENSE` does (DE-085).**
 - 2026-12-11 — **The owner's seven follow-ups to the licence audit are planned, five units,
