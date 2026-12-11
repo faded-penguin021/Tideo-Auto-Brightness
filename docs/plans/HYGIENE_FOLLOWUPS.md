@@ -104,8 +104,8 @@ updates its STATE line and its box here.
   `fastlane/metadata/android/en-US/full_description.txt:57`, which say what ipwho.is learns, and
   `SECURITY.md:31` if it does; a `changelogs/35.txt` line within the `fdroid-changelog.sh` limit.
   Re-grep `ipwho` and `geo-IP`.
-- [ ] **3 — update restart, screen-off cold start, accessibility events (items 2, 6).** Manifest
-  action and receiver branch, reason `package_replaced`; tests seen failing first for
+- [ ] **3 — update restart, screen-off cold start, accessibility events (items 2, 6).**
+  Manifest action and receiver branch, reason `package_replaced`; tests seen failing first for
   enabled-starts and disabled-does-not, which await `AppProcessScope`; the three existing
   receiver tests untouched. Then the screen-off start (design line 2): a failing
   `AmbientMonitoringServiceTest` with `isInteractive` false, the fix in `ensureRunning`'s
@@ -121,8 +121,8 @@ updates its STATE line and its box here.
   owns the service lifecycle, if it describes startup (find it with `codemap.py feature`);
   `changelogs/35.txt`. Re-grep `boot`, `BOOT_COMPLETED`, `accessibility service` and
   `typeWindowStateChanged`.
-- [ ] **4 — `:domain` JVM pin and dependency submission (items 4, 1).** Settle the buildserver
-  JDK from the newest `fdroid-compat.yml` run's log (`gh run list --workflow fdroid-compat.yml`,
+- [ ] **4 — `:domain` JVM pin and dependency submission (items 4, 1).**
+  Settle the buildserver JDK from the newest `fdroid-compat.yml` run's log (`gh run list --workflow fdroid-compat.yml`,
   then `gh run view <id> --log` for the Java version) and apply design line 4. Measure for the
   disclosure: `javap -v` major before and after, and `classes*.dex` SHA-256 of
   `:app:assembleRelease` before and after. The gate is that two clean release builds of the new
@@ -136,8 +136,8 @@ updates its STATE line and its box here.
   `docs/RUNBOOK.md:346` and `:517–519` (the JDK lockstep) if the pin adds a constraint;
   `docs/rebuild/FDROID_VALIDATION.md` if the buildserver JDK finding belongs there.
   Re-grep `jvmTarget`, `JDK 21`, `Dependabot` and a sibling workflow's file name.
-- [ ] **5 — owner checks and close-out (owner, then a session).** On the phone: Unit 3's new
-  steps and §19's overlay. After the train merges: run the submission workflow (or push to
+- [ ] **5 — owner checks and close-out (owner, then a session).**
+  On the phone: Unit 3's new steps and §19's overlay. After the train merges: run the submission workflow (or push to
   `main`) and re-run the `sbom` command above; it worked when `pkg:maven` is above 0. Then the
   findings' triage, this file's deletion and its STATE line's removal.
   **Docs:** the device results and the `sbom` count as ledger rows; the STATE changelog line.
