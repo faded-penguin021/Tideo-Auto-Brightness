@@ -41,6 +41,11 @@ Every unit below runs on the owner's go-ahead.
   [x] 0 plan · [x] 1 owner's AAB change and report (v3.4.12, DE-075) · [x] 2 runtime
   gate, 1.17.0 (DE-076) · [x] 3 card, strings, documents · [ ] 4 device check and close-out: §22 passed on the
   owner's phone (DE-082); the reporter's "Hey Google" answer is owed. Findings: 4, all parked.
+- **Dependency and privacy follow-ups to DE-083** — `docs/plans/HYGIENE_FOLLOWUPS.md` (DE-084):
+  Gradle dependency submission, restart after an update, a generic geo-IP `User-Agent`, the
+  `:domain` JVM pin, the R8 decline, no accessibility events, one copyright name.
+  [x] 0 plan · [ ] 1 R8 decline, copyright · [ ] 2 `User-Agent` · [ ] 3 update restart,
+  accessibility · [ ] 4 JVM pin, dependency submission · [ ] 5 owner checks. Findings: 0.
 
 ## Owner queue
 
@@ -74,6 +79,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-11 — **The owner's seven follow-ups to the licence audit are planned, five units,
+  Unit 1 on the owner's go-ahead (DE-084).**
 - 2026-12-10 — **About → Open-source licenses lists every library and font the APK ships with its
   license text, generated at build time by the AboutLibraries plugin; `OpenSourceNoticesTest`
   fails when a new dependency lacks a notice (owner, DE-083).**

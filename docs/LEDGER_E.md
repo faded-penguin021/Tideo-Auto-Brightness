@@ -824,3 +824,8 @@
   when a library has no text (seen with `shizuku-api.json` removed), when a text-less license has
   no same-SPDX text beside it, or when a non-Apache text sits under its bare SPDX key, crediting
   every library of that license to one holder (seen with a generic `MIT.json` added).
+- DE-084: **The owner's seven follow-ups to DE-083 are planned in `docs/plans/HYGIENE_FOLLOWUPS.md`
+  (owner, 2026-12-11).** Carbon judged all seven adopt-with-change; two of its premises failed a
+  check in the tree, since `:domain` already compiles to Java 21 (major 65), not 1.8, and it
+  missed GitHub's 2025 Gradle auto-submission setting, passed over because its action is unpinned
+  (DB-038). GitHub's dependency graph listed no Maven package (2026-12-11).
