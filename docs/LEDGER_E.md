@@ -829,3 +829,9 @@
   check in the tree, since `:domain` already compiles to Java 21 (major 65), not 1.8, and it
   missed GitHub's 2025 Gradle auto-submission setting, passed over because its action is unpinned
   (DB-038). GitHub's dependency graph listed no Maven package (2026-12-11).
+- DE-085: **R8 is deferred and declined in `docs/rebuild/DECIDED_NON_ITEMS.md`, `-dontobfuscate`
+  if ever reopened; the copyright holder is "faded-penguin021" everywhere (owner, 2026-12-11).**
+  No row decided R8 before: D-137, DA-026 and DA-040 mention unminified builds in
+  passing only (searched `R8`, `minif`, `proguard`, `obfusc` in the ledgers, `docs/history/` and
+  `docs/rebuild/`). README reads "faded-penguin021 (u/v_uurtjevragen on Reddit)" and the in-app
+  licence body names the holder as `LICENSE` does, in both languages; `about_author` stays.

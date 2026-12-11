@@ -153,7 +153,7 @@
     <string name="about_ack_header">致谢</string>
     <string name="about_ack_tasker">感谢 Tasker 的开发者 João Dias — 最初的 Advanced Auto Brightness 正是基于这款自动化应用构建的。</string>
     <string name="about_license_header">MIT 许可证</string>
-    <string name="about_license_body">版权所有 (c) 2026 /u/v_uurtjevragen\n\n特此免费授予任何获得本软件及相关文档文件（以下简称“软件”）副本的人不受限制地处理本软件的权利，包括但不限于使用、复制、修改、合并、发布、分发、再许可和/或出售本软件副本的权利，以及允许获得本软件的人享有上述权利，但须遵守以下条件：\n\n上述版权声明和本许可声明应包含在本软件的所有副本或实质性部分中。\n\n本软件按“原样”提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性和不侵权的担保。在任何情况下，作者或版权持有人均不对因本软件、使用本软件或与本软件有关的其他行为而产生、引起或相关的任何索赔、损害或其他责任负责，无论其依据是合同、侵权行为还是其他法律理论。</string>
+    <string name="about_license_body">版权所有 (c) 2026 faded-penguin021\n\n特此免费授予任何获得本软件及相关文档文件（以下简称“软件”）副本的人不受限制地处理本软件的权利，包括但不限于使用、复制、修改、合并、发布、分发、再许可和/或出售本软件副本的权利，以及允许获得本软件的人享有上述权利，但须遵守以下条件：\n\n上述版权声明和本许可声明应包含在本软件的所有副本或实质性部分中。\n\n本软件按“原样”提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性和不侵权的担保。在任何情况下，作者或版权持有人均不对因本软件、使用本软件或与本软件有关的其他行为而产生、引起或相关的任何索赔、损害或其他责任负责，无论其依据是合同、侵权行为还是其他法律理论。</string>
 
     <!-- User Guide: keep [TIP], [WARN] and Markdown markers for the renderer. -->
     <string name="guide_banner">Tideo 自动亮度 — 使用指南</string>

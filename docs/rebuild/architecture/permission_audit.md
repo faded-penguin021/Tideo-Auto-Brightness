@@ -57,8 +57,8 @@ Android logcat calls and the app-private crash ring.
 
 The remaining production `Log.w`/`Log.e` calls are fixed strings for profile read/format outcomes;
 they contain no user or system values. There is no logging API in `platform/src/main`. Android release
-builds are not minified, so this conclusion rests on call-site data minimization rather than assuming
-log stripping. User-facing curve-wizard reports and live diagnostics are deliberate foreground tools,
+builds are not minified (an owner decline, `DECIDED_NON_ITEMS.md`, DE-085), so this conclusion
+rests on call-site data minimization rather than assuming log stripping. User-facing curve-wizard reports and live diagnostics are deliberate foreground tools,
 not automatic logs or telemetry; clipboard export always follows an explicit tap/run.
 
 ## Opt-in and disclosure result

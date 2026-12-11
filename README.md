@@ -235,7 +235,7 @@ Strings that are not translated yet show in English.
 
 ## License
 
-[MIT](LICENSE) © 2026 /u/v_uurtjevragen. 
+[MIT](LICENSE) © 2026 faded-penguin021 (u/v_uurtjevragen on Reddit).
 
 The app ships open-source code and assets: AndroidX, Kotlin and other Apache-2.0 libraries, the MIT
 [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) client library (not the Apache-2.0 Shizuku

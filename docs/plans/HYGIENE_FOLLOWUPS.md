@@ -5,6 +5,8 @@
 - **Unit 0 is this file, ledger row DE-084 and the STATE entries (2026-12-11).** Unit 1 needs the
   owner's go-ahead (`plan-runner.sh --approve 1`); Units 2–4 then run hands-off, one fresh session
   each; Unit 5 is the owner's.
+- **Unit 1 is done (2026-12-11, DE-085):** the R8 decline in `DECIDED_NON_ITEMS.md`, and
+  "faded-penguin021" as the copyright holder in README and the in-app licence body. Unit 2 is next.
 - The owner proposed seven follow-ups after the DE-083 licence audit, each open to scrutiny.
   Carbon (Gemini 4 Carbon, `-e medium`, run `20261211T071017Z-neon-advisor-hygiene-followups`)
   judged all seven adopt-with-change. Two of its premises were wrong and are corrected below; its
@@ -78,7 +80,7 @@ the unit's key strings again (named in each line) for any document added since. 
 updates its STATE line and its box here.
 
 - [x] **0 — plan** (this file, DE-084, STATE).
-- [ ] **1 — R8 decline and the copyright name (items 5, 7).** Before writing the row, search
+- [x] **1 — R8 decline and the copyright name (items 5, 7).** Before writing the row, search
   `docs/LEDGER*.md`, `docs/history/` and `docs/rebuild/` for `R8`, `minif`, `proguard` and
   `obfusc` (rule 10). A `DECIDED_NON_ITEMS.md` decline: deferred, breakage risk named
   (kotlinx.serialization, the Shizuku binder, manifest entry points, F-Droid reproducibility per
