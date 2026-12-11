@@ -30,7 +30,7 @@ Features:
 * Emergency recovery: flip the phone upside-down and shake to force brightness to
   max with an SOS vibration.
 * Surfaces: foreground-service notification with actions, a Quick Settings tile, a
-  home-screen widget, and boot-start.
+  home-screen widget, and a restart after boot or an app update.
 
 Privilege tiers:
 
@@ -46,8 +46,8 @@ About the permissions Tideo requests:
 * Usage access (PACKAGE_USAGE_STATS): used only by per-app context rules to read
   the foreground app; granted from a Settings screen, not a runtime dialog.
 * Accessibility service: optional and presentation-only. It draws the debug/context
-  flash overlay system-wide. It does not read screen content and does not consume
-  input events. With it off, Tideo falls back to a foreground toast.
+  flash overlay system-wide. It does not read screen content and subscribes to no
+  accessibility events. With it off, Tideo falls back to a foreground toast.
 
 Privacy:
 

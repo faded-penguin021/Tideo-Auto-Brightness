@@ -1,13 +1,16 @@
 package com.tideo.autobrightness.app.runtime
 
 import android.os.Looper
+import com.tideo.autobrightness.R
 import org.junit.After
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.xmlpull.v1.XmlPullParser
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -53,5 +56,18 @@ class AabToastAccessibilityServiceTest {
         AabFlash.show(RuntimeEnvironment.getApplication(), "hello")
         shadowOf(Looper.getMainLooper()).idle() // run the handler-posted overlay show
         assertTrue(AabFlash.isGlobal())
+    }
+
+    @Test
+    fun metadata_requestsNoAccessibilityEvents() {
+        RuntimeEnvironment.getApplication().resources.getXml(R.xml.aab_accessibility_service).use { parser ->
+            while (parser.next() != XmlPullParser.START_TAG) { /* skip to the root element */ }
+            assertEquals("accessibility-service", parser.name)
+            assertEquals(0, parser.getAttributeIntValue(ANDROID_NS, "accessibilityEventTypes", 0))
+        }
+    }
+
+    private companion object {
+        const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
     }
 }

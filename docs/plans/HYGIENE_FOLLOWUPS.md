@@ -9,7 +9,10 @@
   "faded-penguin021" as the copyright holder in README and the in-app licence body.
 - **Unit 2 is done (2026-12-11, DE-086):** ipwho.is receives `User-Agent: Tideo-Auto-Brightness`,
   set in `GeoIpLocationClient.configureConnection` and tested first-failing on a null agent.
-  Unit 3 is next.
+- **Unit 3 is done (2026-12-11, DE-089, DE-090):** `MY_PACKAGE_REPLACED` restarts an enabled
+  service, a first start with the screen off hibernates at once, and the accessibility service
+  requests no event types. Its device steps (§3 12a–12b, §19's overlay) are Unit 5's. Unit 4 is
+  next.
 - The owner proposed seven follow-ups after the DE-083 licence audit, each open to scrutiny.
   Carbon (Gemini 4 Carbon, `-e medium`, run `20261211T071017Z-neon-advisor-hygiene-followups`)
   judged all seven adopt-with-change. Two of its premises were wrong and are corrected below; its
@@ -104,7 +107,7 @@ updates its STATE line and its box here.
   `fastlane/metadata/android/en-US/full_description.txt:57`, which say what ipwho.is learns, and
   `SECURITY.md:31` if it does; a `changelogs/35.txt` line within the `fdroid-changelog.sh` limit.
   Re-grep `ipwho` and `geo-IP`.
-- [ ] **3 — update restart, screen-off cold start, accessibility events (items 2, 6).**
+- [x] **3 — update restart, screen-off cold start, accessibility events (items 2, 6).**
   Manifest action and receiver branch, reason `package_replaced`; tests seen failing first for
   enabled-starts and disabled-does-not, which await `AppProcessScope`; the three existing
   receiver tests untouched. Then the screen-off start (design line 2): a failing

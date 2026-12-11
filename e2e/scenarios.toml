@@ -121,6 +121,16 @@ id = "s03_12"
 status = "manual"
 reason = "reboot is forbidden"
 
+[[scenario]]
+id = "s03_12a"
+status = "manual"
+reason = "not yet scripted: reinstalls the app over the running service and judges the restart by eye"
+
+[[scenario]]
+id = "s03_12b"
+status = "manual"
+reason = "not yet scripted: reinstalls with the screen off and reads dumpsys sensorservice before waking it"
+
 # §4 Proximity
 [[scenario]]
 id = "s04_13"

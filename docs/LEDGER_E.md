@@ -849,3 +849,16 @@
   declines were already legislation, but a change to it raised no rule-file WARN, and
   DE-085's unit found the local rule-review wrapper refusing to review its edit there. `PROTOCOLS.md` and `HARNESS_LOCAL.md`
   now say so.
+- DE-089 [cited]: **An app update restarts an enabled service as a boot does, and a cold start with
+  the screen off hibernates at once (owner, 2026-12-11).** `BootCompletedReceiver` takes
+  `MY_PACKAGE_REPLACED`, exempt from the background-start restriction, with reason
+  `package_replaced`. Tasker's prof753 (XML L3) is an event (code 210) that never fires at
+  enable, so `ensureRunning`'s first start reads `isInteractive` and queues the screen-off path
+  ahead of the pipeline's start, before any sensor tick.
+- DE-090 [cited]: **The flash overlay's accessibility service requests no event types
+  (owner, 2026-12-11).** It requested `typeWindowStateChanged` while `onAccessibilityEvent` did
+  nothing; the attribute is omitted, since an empty value fails AAPT2.
+- DE-091: **`test-ladder-guards.sh` case "a new queue item under both caps passes and names no cap"
+  can fail at random: its forbidden pattern `CAP|800|bytes` matched the fixture repo's commit hash
+  `d708009` in the verdict line (2026-12-11, DE-089's ladder run).** It passed alone twice
+  (378 of 378). The script is shipped (rule 27), so the fix is upstream's; rerun the ladder.

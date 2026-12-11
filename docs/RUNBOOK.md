@@ -25,7 +25,7 @@ in place: a correction is a new row plus one appended pointer on the old one.
   sensor, brightness/secure-dimming writers, PrivilegeManager, ContentObserver override
   detector, battery/wifi/location/foreground-app readers).
 - **`:app`** — Compose M3 UI (~9 screens), DataStore settings (`AabSettings`), foreground
-  service runtime, QS tile, boot receiver, notification.
+  service runtime, QS tile, boot and update receiver, notification.
 
 ## Invariants (BINDING — `AGENTS.md` rule 18)
 
@@ -328,7 +328,7 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
   changes: all apps" pages. Build an **impact matrix** scoped to *this app's* surfaces only
   (don't audit the whole OS): specialUse FGS + FGS background-job quotas, ongoing
   notification + actions, `WRITE_SECURE_SETTINGS`/Settings writes, background location,
-  `PACKAGE_USAGE_STATS`, exported boot receiver, app widget, QS tile, accessibility overlay,
+  `PACKAGE_USAGE_STATS`, exported boot/update receiver, app widget, QS tile, accessibility overlay,
   edge-to-edge enforcement, predictive back, package visibility `<queries>`, 16 KB page size.
   Mark each row **no-op / config-only / code change / blocker**; put the matrix in `STATE.md`
   `## Active work`, creating that section if it is absent. Every "code change"/"blocker" row gets a sub-task before flipping targetSdk.

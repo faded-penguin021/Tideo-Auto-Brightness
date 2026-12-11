@@ -44,8 +44,8 @@ Every unit below runs on the owner's go-ahead.
 - **Dependency and privacy follow-ups to DE-083** — `docs/plans/HYGIENE_FOLLOWUPS.md` (DE-084):
   Gradle dependency submission, restart after an update, a generic geo-IP `User-Agent`, the
   `:domain` JVM pin, the R8 decline, no accessibility events, one copyright name.
-  [x] 0 plan · [x] 1 R8 decline, copyright (DE-085) · [x] 2 `User-Agent` (DE-086) · [ ] 3 update restart,
-  accessibility · [ ] 4 JVM pin, dependency submission · [ ] 5 owner checks. Findings: 0.
+  [x] 0 plan · [x] 1 R8 decline, copyright (DE-085) · [x] 2 `User-Agent` (DE-086) · [x] 3 update restart,
+  accessibility (DE-089, DE-090) · [ ] 4 JVM pin, dependency submission · [ ] 5 owner checks. Findings: 0.
 
 ## Owner queue
 
@@ -74,6 +74,12 @@ Every unit below runs on the owner's go-ahead.
    to act if it failed again (DE-077). Options: raise the `awaitText` timeout for these tests
    (recommended: it is a QEMU load timing issue, not an app bug), or keep watching. Settles it:
    your answer; `grep -n 'DE-077\|DE-087' docs/LEDGER_E.md` shows both failures (DE-087).
+3. **[2026-12-11] Report a flaky harness test to AMH upstream.** One check in
+   `scripts/test-ladder-guards.sh` fails when its scratch repository's random commit hash happens
+   to contain "800", which turned a ladder run red once; the script is upstream's, so this repo
+   cannot fix it. Open an issue on AMH naming the case "a new queue item under both caps passes
+   and names no cap" and its pattern `CAP|800|bytes`. Settles it: the issue's link, or a later
+   AMH release whose script no longer contains `'CAP|800|bytes'` (DE-091).
 
 ## Decided non-items
 
@@ -87,12 +93,10 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-11 — **`docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES`, so a change to its
   declines trips the rule-review advisory (owner, DE-088).**
-- 2026-12-11 — **Requests to ipwho.is identify themselves only as `Tideo-Auto-Brightness`, never by
-  the phone's model or build (DE-086); the Hand-off test flake recurred and is queued (DE-087).**
-- 2026-12-11 — **R8 is declined in `docs/rebuild/DECIDED_NON_ITEMS.md` (`-dontobfuscate` if ever
-  reopened), and README and the in-app licence name "faded-penguin021" as `LICENSE` does (DE-085).**
-- 2026-12-11 — **The owner's seven follow-ups to the licence audit are planned, five units,
-  Unit 1 on the owner's go-ahead (DE-084).**
+- 2026-12-11 — **The licence-audit follow-ups (DE-084), Units 1–3: R8 declined and one copyright
+  name (DE-085), a fixed geo-IP `User-Agent` (DE-086), a restart after an app update, a screen-off
+  start that hibernates at once, and no accessibility events (DE-089, DE-090); two test flakes are
+  queued (DE-087, DE-091).**
 - 2026-12-10 — **About → Open-source licenses lists every library and font the APK ships with its
   license text, generated at build time by the AboutLibraries plugin; `OpenSourceNoticesTest`
   fails when a new dependency lacks a notice (owner, DE-083).**

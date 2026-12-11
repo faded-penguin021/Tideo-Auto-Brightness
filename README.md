@@ -176,7 +176,7 @@ A 3-module Gradle build:
 - **`:domain`**: pure JVM/Kotlin. All brightness math and decision logic (smoothing, curve mapping,
   thresholds, animation, circadian scale, context resolution). No Android dependencies.
 - **`:platform`**: Android library. Real system adapters behind small interfaces: light sensor, brightness writer (the 0–255 setting), secure-dimming writer, tiered privilege manager, brightness-override observer, and battery/Wi-Fi/location/foreground-app readers.
-- **`:app`**: Compose Material 3 UI, DataStore settings, the foreground monitoring service, a Quick Settings tile, a home-screen widget, a boot receiver, and interactive notification.
+- **`:app`**: Compose Material 3 UI, DataStore settings, the foreground monitoring service, a Quick Settings tile, a home-screen widget, a boot and update receiver, and interactive notification.
 
 ## Building
 

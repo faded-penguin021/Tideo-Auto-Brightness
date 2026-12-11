@@ -71,7 +71,7 @@ The manifest review must inventory at least:
 | Surface | Expected boundary and audit assumption |
 |---|---|
 | Exported launcher activity | Any app or user may launch it. Launching UI must not itself perform a privileged action or treat intent extras/data as trusted. |
-| Exported boot receiver | Boot broadcasts are lifecycle hints, not authorization. The receiver must re-check persisted user opt-in and tolerate duplicates or spoofed explicit delivery. |
+| Exported boot receiver | Boot and `MY_PACKAGE_REPLACED` broadcasts are lifecycle hints, not authorization. The receiver must re-check persisted user opt-in and tolerate duplicates or spoofed explicit delivery. |
 | Exported widget provider | System widget broadcasts and identifiers are untrusted input. Privileged widget actions should terminate at non-exported components or authenticated, immutable app-created `PendingIntent`s. |
 | Exported automation receiver | Any co-installed app can send explicit or matching broadcasts. The entire surface must be inert until the user explicitly enables external control; enabling it does not authorize arbitrary commands, profile paths, or privilege expansion. |
 | Exported QS tile service | The platform binding permission is part of the boundary and must remain declared. Binder callbacks and lifecycle churn still require validation and idempotence. |
@@ -188,7 +188,7 @@ These are release-blocking security properties:
    display state despite coroutine cancellation, duplicate callbacks, service teardown, or process
    lifecycle changes, to the extent Android permits; restoration is idempotent and does not
    overwrite a newer user-owned value without an explicit ownership rule.
-6. **No unwanted resurrection.** Boot, sticky restart, tile/widget calls, and redelivered intents
+6. **No unwanted resurrection.** Boot, app update, sticky restart, tile/widget calls, and redelivered intents
    cannot restart monitoring after persisted user opt-out. Failure to read consent fails closed.
 7. **Bounded resource use.** Documents, network responses, command output, retries, sensors,
    notifications, and IPC delivery have size/time/rate bounds that prevent sustained battery,

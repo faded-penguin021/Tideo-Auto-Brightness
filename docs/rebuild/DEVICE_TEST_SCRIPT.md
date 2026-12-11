@@ -225,6 +225,15 @@ E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
     set for the ambient level; context automation resumes (manual lock cleared on wake).
 12. Reboot the device. **Expected:** the service self-starts (foreground notification returns) if it was
     enabled (specialUse FGS is boot-eligible).
+12a. **An update restarts the service (DE-089).** Service running, screen on: `adb install -r` the
+    same or a newer build. **Expected:** within a few seconds the foreground notification returns
+    and brightness follows the light again, without opening Tideo. Repeat with the service
+    switched off first. **Expected:** it stays off.
+12b. **An update with the screen off starts asleep (DE-089).** Service running: turn the screen
+    off, then `adb install -r` the build. **Expected:** the notification returns, and
+    `adb shell dumpsys sensorservice` shows no Tideo connection on the light sensor while the
+    screen stays off. Turn the screen on. **Expected:** sensing resumes and an initial brightness
+    is set, as in step 11.
 
 ## 4. Proximity damp (prof759/task545)
 
@@ -861,7 +870,9 @@ dropped with the flash "Control command ignored — external control is off" (st
 Tideo the flash is the pill at the foot of the screen, or the overlay while the Accessibility
 service (Flashes card → Enable) is on, since the overlay comes first; outside Tideo it is the
 overlay, else a plain Android toast. Run steps 62–64 once with the service off and once with it
-on, and afterwards put back the Log level, the Flashes choice and Automation control.
+on, and afterwards put back the Log level, the Flashes choice and Automation control. The service
+requests no accessibility events (DE-090), so the overlay over the launcher with it on is the check
+that it still draws.
 
 62. **On.** Choose **On**, stay on Live Debug Info and send the verb. **Expected:** the flash.
     Press Home and send it again. **Expected:** the flash over the launcher, as the overlay or a

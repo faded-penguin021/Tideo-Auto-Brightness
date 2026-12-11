@@ -1359,6 +1359,26 @@ class BrightnessPipelineControllerTest {
     }
 
     @Test
+    fun screenOffQueuedBeforeStart_leavesNoOverrideDetectionRunning() = runTest {
+        val observer = FakeObserver()
+        val brightness = FakeBrightness()
+        var now = 1_000L
+        val (controller, scope) = newController(brightness = brightness, observer = observer, clock = { now })
+        controller.onScreenOff() // DE-089: a cold start with the screen off queues this first
+        controller.start()
+        advanceUntilIdle()
+        assertTrue(controller.state.value.hibernated)
+
+        now = 10_000L // past the start's settle window
+        brightness.current = 200
+        observer.flow.emit(200)
+        advanceUntilIdle()
+        assertFalse(controller.state.value.paused, "a framework write while hibernated is not an override")
+        assertNull(controller.state.value.overrideDiagnostic)
+        scope.cancel()
+    }
+
+    @Test
     fun hibernateStopsOverrideDetection_andWakeRestartsIt() = runTest {
         val sensor = FakeSensor()
         val observer = FakeObserver()
