@@ -845,3 +845,7 @@
   touched only `:platform`'s geo-IP client and documents.** It passed alone (97 of 97) and in the
   next full run. DE-077 said to act on a second failure; that is queued for the owner, not done
   in DE-086's unit.
+- DE-088: **`docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES` (owner, 2026-12-11).** Its
+  declines were already legislation, but a change to it raised no rule-file WARN, and
+  DE-085's unit found the local rule-review wrapper refusing to review its edit there. `PROTOCOLS.md` and `HARNESS_LOCAL.md`
+  now say so.

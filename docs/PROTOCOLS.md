@@ -379,7 +379,8 @@ named in `RULE_FILES` (`amh.conf`) — that tripwire only *surfaces* the obligat
 pass; the review itself stays prose-enforced (the D-162 no-attestation-gates line holds).
 STATE.md and the ledger files are deliberately outside the tripwire (they change in nearly
 every unit — warn fatigue kills tripwires), so their legislative sections stay wholly
-prose-covered; so does `docs/rebuild/DECIDED_NON_ITEMS.md`, which is not in `RULE_FILES` either. **One level of meta only:** the reviewer reports, the session triages, the
+prose-covered. `docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES` (owner, DE-088), so a
+change to it trips the advisory like any rule file. **One level of meta only:** the reviewer reports, the session triages, the
 owner arbitrates via the Owner queue — nobody reviews the reviewer.
 
 ## Incident: leaked credential (DA-006)

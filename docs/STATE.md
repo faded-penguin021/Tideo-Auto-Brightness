@@ -85,6 +85,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-11 — **`docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES`, so a change to its
+  declines trips the rule-review advisory (owner, DE-088).**
 - 2026-12-11 — **Requests to ipwho.is identify themselves only as `Tideo-Auto-Brightness`, never by
   the phone's model or build (DE-086); the Hand-off test flake recurred and is queued (DE-087).**
 - 2026-12-11 — **R8 is declined in `docs/rebuild/DECIDED_NON_ITEMS.md` (`-dontobfuscate` if ever
