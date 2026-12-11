@@ -15,6 +15,8 @@
 - **Unit 4 is done (2026-12-11, DE-092, DE-093):** F-Droid's buildserver runs OpenJDK 21 (Debian
   trixie's default), so `:domain` is pinned to 21, with unchanged dex; `dependency-submission.yml`
   submits `:app`'s release runtime classpath on each push to `main`. Unit 5 is next.
+- **Unit 5's phone steps passed (2026-12-11, DE-095):** §3 12a–12b and §19's overlay, driven over
+  adb. The `sbom` check after the merge and the close-out remain.
 - The owner proposed seven follow-ups after the DE-083 licence audit, each open to scrutiny.
   Carbon (Gemini 4 Carbon, `-e medium`, run `20261211T071017Z-neon-advisor-hygiene-followups`)
   judged all seven adopt-with-change. Two of its premises were wrong and are corrected below; its

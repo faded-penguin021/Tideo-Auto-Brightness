@@ -878,3 +878,11 @@
   (owner, 2026-12-11).** The preview is computed on `Dispatchers.Default`, and under QEMU test
   JVMs it twice overran 10 s in full ladder runs (DE-077, DE-087); no app failure was ever seen.
   A timing flake cannot be made to fail on demand, so the fix was not seen failing first.
+- DE-095: **DE-089 and DE-090 passed on the owner's OnePlus 13 on 2026-12-11, with the 1.17.0 /
+  vc35 debug build driven over adb: `docs/rebuild/DEVICE_TEST_SCRIPT.md` §3 steps 12a–12b and
+  §19's overlay.** An `adb install -r` with the screen on brought the foreground service and its
+  light, proximity and panic sensors back within 3 s; with the service off it stayed off; with the
+  screen off it returned with no sensor connection, and the sensors came back on unlock. Over the
+  launcher a dropped control verb (`LOAD_PROFILE`, Flashes On) drew the overlay, whose service
+  `dumpsys accessibility` listed with empty `eventTypes`; that brightness then followed the light
+  was not measured.

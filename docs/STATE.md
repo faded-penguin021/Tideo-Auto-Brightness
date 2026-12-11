@@ -46,7 +46,7 @@ Every unit below runs on the owner's go-ahead.
   `:domain` JVM pin, the R8 decline, no accessibility events, one copyright name.
   [x] 0 plan · [x] 1 R8 decline, copyright (DE-085) · [x] 2 `User-Agent` (DE-086) · [x] 3 update restart,
   accessibility (DE-089, DE-090) · [x] 4 JVM pin, dependency submission (DE-092, DE-093) · [ ] 5 owner
-  checks. Findings: 0.
+  checks: the phone steps passed (DE-095); the `sbom` count after the merge is owed. Findings: 0.
 
 ## Owner queue
 
@@ -86,6 +86,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-11 — **The update restart, the screen-off start and the event-less flash overlay passed
+  `DEVICE_TEST_SCRIPT.md` §3 steps 12a–12b and §19's overlay on the owner's phone (DE-095).**
 - 2026-12-11 — **The Hand-off screen tests wait 30 s, not 10 s, for the preview (owner, DE-094).**
 - 2026-12-11 — **`docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES`, so a change to its
   declines trips the rule-review advisory (owner, DE-088).**
