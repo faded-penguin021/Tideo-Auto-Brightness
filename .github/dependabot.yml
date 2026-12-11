@@ -3,7 +3,9 @@
 # gradle — SECURITY updates only. Version-update PRs stay disabled
 # (open-pull-requests-limit: 0 is GitHub's documented "security only" pattern): speculative
 # dependency bumps were declined as wrong cost/benefit for a solo F-Droid app (2026-06-29,
-# STATE.md) — a bump happens on an advisory, not a cadence.
+# STATE.md) — a bump happens on an advisory, not a cadence. Those advisories come from the
+# dependency graph, which learns Gradle dependencies only from dependency-submission.yml's
+# submission of `:app`'s release runtime classpath on each push to main (DE-093).
 #
 # github-actions — version updates ENABLED, because the actions are pinned to commit SHAs
 # (DB-038). A SHA pin is immutable, which is the point: a moved tag can no longer change what

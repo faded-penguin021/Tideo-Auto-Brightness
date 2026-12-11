@@ -180,8 +180,8 @@ A 3-module Gradle build:
 
 ## Building
 
-Requires JDK 21+ (the toolchain targets 21) and the Android SDK (`local.properties` with `sdk.dir`,
-or run `scripts/setup-android-sdk.sh`).
+Requires JDK 21+ (`:domain` compiles to Java 21 bytecode, `:app` and `:platform` to 17) and the
+Android SDK (`local.properties` with `sdk.dir`, or run `scripts/setup-android-sdk.sh`).
 
 ```bash
 ./gradlew :domain:test              # pure-JVM engine + golden parity tests

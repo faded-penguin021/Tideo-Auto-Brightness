@@ -11,8 +11,10 @@
   set in `GeoIpLocationClient.configureConnection` and tested first-failing on a null agent.
 - **Unit 3 is done (2026-12-11, DE-089, DE-090):** `MY_PACKAGE_REPLACED` restarts an enabled
   service, a first start with the screen off hibernates at once, and the accessibility service
-  requests no event types. Its device steps (§3 12a–12b, §19's overlay) are Unit 5's. Unit 4 is
-  next.
+  requests no event types. Its device steps (§3 12a–12b, §19's overlay) are Unit 5's.
+- **Unit 4 is done (2026-12-11, DE-092, DE-093):** F-Droid's buildserver runs OpenJDK 21 (Debian
+  trixie's default), so `:domain` is pinned to 21, with unchanged dex; `dependency-submission.yml`
+  submits `:app`'s release runtime classpath on each push to `main`. Unit 5 is next.
 - The owner proposed seven follow-ups after the DE-083 licence audit, each open to scrutiny.
   Carbon (Gemini 4 Carbon, `-e medium`, run `20261211T071017Z-neon-advisor-hygiene-followups`)
   judged all seven adopt-with-change. Two of its premises were wrong and are corrected below; its
@@ -124,7 +126,7 @@ updates its STATE line and its box here.
   owns the service lifecycle, if it describes startup (find it with `codemap.py feature`);
   `changelogs/35.txt`. Re-grep `boot`, `BOOT_COMPLETED`, `accessibility service` and
   `typeWindowStateChanged`.
-- [ ] **4 — `:domain` JVM pin and dependency submission (items 4, 1).**
+- [x] **4 — `:domain` JVM pin and dependency submission (items 4, 1).**
   Settle the buildserver JDK from the newest `fdroid-compat.yml` run's log (`gh run list --workflow fdroid-compat.yml`,
   then `gh run view <id> --log` for the Java version) and apply design line 4. Measure for the
   disclosure: `javap -v` major before and after, and `classes*.dex` SHA-256 of

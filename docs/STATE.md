@@ -45,7 +45,8 @@ Every unit below runs on the owner's go-ahead.
   Gradle dependency submission, restart after an update, a generic geo-IP `User-Agent`, the
   `:domain` JVM pin, the R8 decline, no accessibility events, one copyright name.
   [x] 0 plan · [x] 1 R8 decline, copyright (DE-085) · [x] 2 `User-Agent` (DE-086) · [x] 3 update restart,
-  accessibility (DE-089, DE-090) · [ ] 4 JVM pin, dependency submission · [ ] 5 owner checks. Findings: 0.
+  accessibility (DE-089, DE-090) · [x] 4 JVM pin, dependency submission (DE-092, DE-093) · [ ] 5 owner
+  checks. Findings: 0.
 
 ## Owner queue
 
@@ -93,9 +94,10 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-11 — **`docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES`, so a change to its
   declines trips the rule-review advisory (owner, DE-088).**
-- 2026-12-11 — **The licence-audit follow-ups (DE-084), Units 1–3: R8 declined and one copyright
+- 2026-12-11 — **The licence-audit follow-ups (DE-084), Units 1–4: R8 declined and one copyright
   name (DE-085), a fixed geo-IP `User-Agent` (DE-086), a restart after an app update, a screen-off
-  start that hibernates at once, and no accessibility events (DE-089, DE-090); two test flakes are
+  start that hibernates at once, and no accessibility events (DE-089, DE-090); `:domain` pinned to
+  Java 21 (DE-092) and a Gradle dependency-submission workflow (DE-093); two test flakes are
   queued (DE-087, DE-091).**
 - 2026-12-10 — **About → Open-source licenses lists every library and font the APK ships with its
   license text, generated at build time by the AboutLibraries plugin; `OpenSourceNoticesTest`

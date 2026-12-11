@@ -16,7 +16,7 @@ That makes a green `build.yml` weak evidence. Their build differs from ours in w
 
 | | our `build.yml` | F-Droid |
 |---|---|---|
-| Toolchain | runner JDK + our Gradle wrapper | `fdroidserver:buildserver` image, `gradlew-fdroid` |
+| Toolchain | runner JDK + our Gradle wrapper | `fdroidserver:buildserver` image, `gradlew-fdroid`; Debian trixie's `default-jdk-headless`, OpenJDK 21 (image of 2026-12-01, DE-092) |
 | Wrapper jar | used | **deleted** (unverifiable binary), Gradle re-fetched by checksum |
 | Signing | none (debug) | none — builds unsigned, then compares to our signed APK |
 | Driven by | this repo | the fdroiddata recipe (`subdir`, `gradle:`, `Binaries:`) |

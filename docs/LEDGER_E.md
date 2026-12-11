@@ -862,3 +862,15 @@
   can fail at random: its forbidden pattern `CAP|800|bytes` matched the fixture repo's commit hash
   `d708009` in the verdict line (2026-12-11, DE-089's ladder run).** It passed alone twice
   (378 of 378). The script is shipped (rule 27), so the fix is upstream's; rerun the ladder.
+- DE-092 [cited]: **`:domain` is pinned to Java 21 bytecode, the major 65 it already shipped
+  (owner, 2026-12-11).** Every builder runs JDK 21: CI's `setup-java`, and F-Droid's buildserver
+  image of 2026-12-01, Debian trixie, whose `default-jdk-headless` is OpenJDK 21, with a recipe
+  that installs no other (read from the image's config and provisioning layer; the run log prints
+  no Java version). `javap -v` read major 65 before and after, and one clean `:app:assembleRelease`
+  before the pin and two after gave identical `sha256sum` of `classes*.dex`. That a JDK below 21
+  now fails the build follows from the target and was not run, as no JDK 17 is installed here.
+- DE-093 [cited]: **`dependency-submission.yml` submits `:app`'s release runtime classpath to
+  GitHub's dependency graph on each push to `main` (owner, 2026-12-11).** It runs
+  `gradle/actions/dependency-submission` at `build.yml`'s wrapper-validation SHA, not GitHub's
+  unpinned automatic submission (DB-038), with the action's cache off, since its default is
+  Gradle's commercial caching service. It has never run: Unit 5 checks the `sbom` count.
