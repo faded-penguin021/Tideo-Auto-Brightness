@@ -886,3 +886,16 @@
   launcher a dropped control verb (`LOAD_PROFILE`, Flashes On) drew the overlay, whose service
   `dumpsys accessibility` listed with empty `eventTypes`; that brightness then followed the light
   was not measured.
+- DE-096 [cited]: **A Kotlin compiler warning, in main or test code, fails the ladder (owner,
+  2026-12-11).** The 1.17.0 blocker, a redundant `lines != null` in `DisplayBrightnessReader.kt`,
+  was a compiler warning found in F-Droid's build log, because nothing here failed on one. The root
+  `build.gradle.kts` sets `allWarningsAsErrors` on every Kotlin compile from the
+  `warningsAsErrors` Gradle property, off by default so F-Droid's rebuild never fails on a warning
+  only its toolchain emits; `verify.sh`, `warm-gradle.sh`, both release workflows' Test + lint
+  lines and RUNBOOK §3's Acceptance line pass `-PwarningsAsErrors=true` (DB-080), and the gated
+  compiles are debug and test ones, equal to release only while there is no release source set.
+  Main code compiled clean; test code held five warnings in `AabSettingsMigrationTest` and
+  `UserProfileStoreTest`, fixed by hoisting three inline `Json { … }` builders and opting in to
+  `ExperimentalSerializationApi`, with no assertion changed. Run once the same day and not added
+  by this unit: detekt 1.23.8 (0 real defects in 23 bug-rule findings, 1,553 under defaults),
+  actionlint 1.7.12 (0) and ShellCheck 0.11.0 (0).

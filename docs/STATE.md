@@ -86,6 +86,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-11 — **A Kotlin compiler warning in main or test code now fails the ladder, through
+  `-PwarningsAsErrors=true`, never in F-Droid's build; detekt, actionlint and ShellCheck were run
+  once and found nothing to fix (owner, DE-096).**
 - 2026-12-11 — **The update restart, the screen-off start and the event-less flash overlay passed
   `DEVICE_TEST_SCRIPT.md` §3 steps 12a–12b and §19's overlay on the owner's phone (DE-095).**
 - 2026-12-11 — **The Hand-off screen tests wait 30 s, not 10 s, for the preview (owner, DE-094).**

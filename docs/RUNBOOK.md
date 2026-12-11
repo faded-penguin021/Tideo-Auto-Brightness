@@ -129,7 +129,8 @@ Each: *when · read first · code to touch · parity obligations · acceptance �
 - **Code:** the Compose screen in `:app`; settings via `AabSettings`/DataStore.
 - **Parity:** keep user-facing behavior/labels faithful; honor the scene→screen consolidation
   matrix rather than reintroducing one-scene-per-screen.
-- **Acceptance:** `:app:testDebugUnitTest`, `:app:assembleDebug`, `:platform:lintDebug :app:lintDebug`.
+- **Acceptance:** `:app:testDebugUnitTest`, `:app:assembleDebug`, `:platform:lintDebug :app:lintDebug`,
+  each with `-PwarningsAsErrors=true` as the ladder runs them (DE-096).
 - **Record:** update `screen_map.md` + `PARITY_CHECKLIST.md` + `STATE.md`.
 
 ### 4. Bug fix

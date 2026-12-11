@@ -59,8 +59,10 @@ GRADLE_ARGS=()
 # DB-074: BOTH Android modules are linted. `:app:lintDebug` alone left every Android adapter in
 # `:platform` unchecked — AGP reports a library's own findings only in that library's report — and
 # two NewApi errors sat there unseen. Adding a module means adding its lint task here.
-step "domain + platform + app tests, lint (hard gate, both Android modules), debug APK"
-./gradlew :domain:test :platform:test :app:testDebugUnitTest \
+# DE-096: -PwarningsAsErrors=true fails every Kotlin compile on a warning, tests included; the
+# build files leave it off, so only this set (and its DB-080 copies) is gated, never F-Droid.
+step "domain + platform + app tests, lint (hard gate, both Android modules), debug APK, no Kotlin warnings"
+./gradlew -PwarningsAsErrors=true :domain:test :platform:test :app:testDebugUnitTest \
 	:platform:lintDebug :app:lintDebug :app:assembleDebug \
 	${GRADLE_ARGS[@]+"${GRADLE_ARGS[@]}"} || bad "Gradle verification set"
 
