@@ -938,3 +938,11 @@
   tests), on a tree whose only changes were `e2e/` and documents.** A third failure after the wait
   was tripled suggests the preview can stall, not only run slow, under QEMU test JVMs; changing the
   test is the owner's call (P21), so it is queued, not done.
+- DE-104: **The Hand-off preview's scan takes its coroutine context as a parameter,
+  `Dispatchers.Default` in the app and the composition's own test dispatcher in UI tests, which
+  ends DE-077/DE-087/DE-103's flake (owner asked for a real fix, 2026-12-13).** The same scan passed
+  in 1–5 s in the failing fork, so it stalled rather than ran slow; native CI never failed it, which
+  points at `Default` scheduling under qemu, and every outcome a thread dump could show led to this
+  fix (Carbon, advisor pass). `handoff_previewNeedsNoFreeDefaultThread_DE104` holds every `Default`
+  worker and failed on the unfixed tree; the three Hand-off tests assert directly and `awaitText`
+  is gone, judged unweakened against DD-070, DD-071 and DD-076 by a fresh-context pass (P21).

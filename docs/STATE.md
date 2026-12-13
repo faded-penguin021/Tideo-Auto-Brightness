@@ -70,13 +70,6 @@ Every unit below runs on the owner's go-ahead.
    cannot fix it. Open an issue on AMH naming the case "a new queue item under both caps passes
    and names no cap" and its pattern `CAP|800|bytes`. Settles it: the issue's link, or a later
    AMH release whose script no longer contains `'CAP|800|bytes'` (DE-091).
-3. **[2026-12-13] Decide what to do about the Hand-off screen test that still times out.**
-   `SettingsScreensTest.handoff_namesTheMinimumAndTheExit` failed a full ladder run again even
-   with the 30 s wait, its third failure; no app fault has been seen. Options: (a) look for why the
-   preview can stall in tests, (b) wait longer again, (c) leave it and rerun on a failure.
-   Recommendation: (a), since a wider wait already failed. Settles it: your choice here, then a
-   ladder run where `grep -c 'handoff_namesTheMinimumAndTheExit FAILED' .orch/evidence/ladder.log`
-   prints 0 (DE-103).
 
 ## Decided non-items
 
@@ -91,7 +84,7 @@ Newest first; ledger rows are the durable detail.
 - 2026-12-13 — **#170's proximity plan retired without the reporter's check (owner, DE-098), its
   findings parked (DE-099…DE-102). The phone E2E suite on ColorOS 17: four s11 failures were the
   harness tapping a clipped Apply, fixed and rerun green (DE-097). The Hand-off flake recurred
-  at 30 s (DE-103).**
+  at 30 s (DE-103); its preview now runs on the test's own dispatcher in UI tests (owner, DE-104).**
 - 2026-12-10..11 — **Licence-audit follow-ups:** an open-source licenses screen (DE-083), R8
   declined, a fixed geo-IP `User-Agent`, a restart after updates, no accessibility events,
   `:domain` on Java 21, dependency submission (DE-085…DE-093), phone-checked (DE-095); a Kotlin

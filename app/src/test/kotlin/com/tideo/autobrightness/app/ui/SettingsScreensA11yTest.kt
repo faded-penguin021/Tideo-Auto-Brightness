@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.coroutines.EmptyCoroutineContext
 
 /** A4 acceptance (D-156): renders group-1 settings screens under assertAllInteractiveNodesAreLabeled gate
  * plus heading assertions for TalkBack section jumps (A0 primitives; no screen-local fixes needed). */
@@ -44,6 +45,7 @@ class SettingsScreensA11yTest {
                 HandoffContent(
                     AabSettings(handoffEnabled = true), AabSettings(handoffEnabled = true),
                     epoch = 0, dirty = false, onEdit = {}, onApply = {}, onDiscard = {}, onBack = {}, onReset = {},
+                    previewContext = EmptyCoroutineContext,
                 )
             }
         }

@@ -27,6 +27,7 @@ import com.tideo.autobrightness.domain.brightness.BrightnessCurveConfig
 import com.tideo.autobrightness.domain.brightness.HandoffRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
@@ -75,6 +76,7 @@ fun HandoffContent(
     onReset: (() -> Unit)? = null,
     calibration: DisplayCalibrationUi? = null,
     onCalibrate: () -> Unit = {},
+    previewContext: CoroutineContext = Dispatchers.Default,
 ) {
     DraftSettingsScaffold(stringResource(R.string.title_handoff), dirty, onApply, onDiscard, onBack, criticalError, onReset) { padding ->
         SettingsColumn(padding) {
@@ -82,7 +84,7 @@ fun HandoffContent(
             // DD-076: the minimum follows the applied curve.
             val curveConfig = committed.toBrightnessCurveConfig()
             val preview by produceState<HandoffPreview?>(null, draft.handoffEnabled, draft.handoffLux, curveConfig) {
-                value = withContext(Dispatchers.Default) { handoffPreview(draft, curveConfig) }
+                value = withContext(previewContext) { handoffPreview(draft, curveConfig) }
             }
             HandoffCard(draft, committed, epoch, preview, onEdit)
             if (calibration != null) DisplayCalibrationCard(calibration, onCalibrate)

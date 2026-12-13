@@ -18,7 +18,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -61,10 +60,16 @@ import com.tideo.autobrightness.app.ui.screens.MiscContent
 import com.tideo.autobrightness.app.ui.screens.ReactivityContent
 import com.tideo.autobrightness.app.ui.screens.ToolsContent
 import com.tideo.autobrightness.platform.privilege.Tier
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -398,6 +403,7 @@ class SettingsScreensTest {
                 CurveBrightnessContent(
                     draft, draft, emptyList(), epoch = 0, dirty = false,
                     onEdit = {}, onApply = {}, onDiscard = {}, onBack = {}, live = live,
+                    previewContext = EmptyCoroutineContext,
                 )
             }
         }
@@ -408,7 +414,7 @@ class SettingsScreensTest {
             MaterialTheme {
                 HandoffContent(
                     draft, draft, epoch = 0, dirty = false, onEdit = {}, onApply = {}, onDiscard = {}, onBack = {},
-                    calibration = calibration, onCalibrate = onCalibrate,
+                    calibration = calibration, onCalibrate = onCalibrate, previewContext = EmptyCoroutineContext,
                 )
             }
         }
@@ -482,29 +488,40 @@ class SettingsScreensTest {
         compose.onNodeWithTag("calibration_button").performScrollTo().assertIsNotEnabled()
     }
 
-    private fun awaitText(text: String, substring: Boolean = false) = compose.waitUntil(30_000) {
-        compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
-    }
-
     @Test
     fun handoff_namesTheMinimumAndTheExit() {
         handoff(AabSettings(handoffEnabled = true))
-        awaitText("Lowest valid for this curve: 25132 lx")
+        compose.onNodeWithText("Lowest valid for this curve: 25132 lx").performScrollTo().assertExists()
         compose.onNodeWithText("Takes back control below 20105 lx").performScrollTo().assertExists()
     }
 
     @Test
     fun handoff_saysWhenTheThresholdIsRaised() {
         handoff(AabSettings(handoffEnabled = true, handoffLux = 1_000, handoffHysteresis = 0.5))
-        awaitText("Hands off at 25132 lx instead", substring = true)
+        compose.onNodeWithText("Hands off at 25132 lx instead", substring = true).performScrollTo().assertExists()
         compose.onNodeWithText("Takes back control below 12566 lx").performScrollTo().assertExists()
     }
 
     @Test
     fun handoff_saysWhenTheCurveNeverQualifies() {
         handoff(AabSettings(handoffEnabled = true, form2B = -2f))
-        awaitText("so it never hands off", substring = true)
+        compose.onNodeWithText("so it never hands off", substring = true).performScrollTo().assertExists()
         compose.onNodeWithText("Takes back control", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun handoff_previewNeedsNoFreeDefaultThread_DE104() {
+        val workers = maxOf(2, Runtime.getRuntime().availableProcessors())
+        val started = CountDownLatch(workers)
+        val release = CountDownLatch(1)
+        try {
+            repeat(workers) { CoroutineScope(Dispatchers.Default).launch { started.countDown(); release.await() } }
+            started.await(30, TimeUnit.SECONDS)
+            handoff(AabSettings(handoffEnabled = true))
+            compose.onNodeWithText("Lowest valid for this curve: 25132 lx").performScrollTo().assertExists()
+        } finally {
+            release.countDown()
+        }
     }
 
     @Test
