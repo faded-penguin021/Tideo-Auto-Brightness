@@ -909,3 +909,32 @@
   owner's manual brightness mode (s02_10c), the held grant (s06_16), an AOSP daltonizer value
   (s11_32c) and the unbound overlay service (s19_65); the journal ended empty, and step 7 found
   two default-valued stores plus daltonizer 11 → 0, the owner's own change mid-run.
+- DE-098: **#170 closes without the reporter's "Hey Google" check (owner, 2026-12-13): the owner
+  expects no timely answer and merges the train without it, as their last comment on the issue
+  says, so the proximity switch plan retires here.** It delivered AAB v3.4.12's Variable Value
+  gate (DE-075), the runtime gate and `control_prefs` key with a reapply on a flip (DE-076), Live
+  Debug's Proximity sensor card (DE-072) and `DEVICE_TEST_SCRIPT.md` §22, passed on the owner's
+  phone (DE-082). Parked: whether the switch brings "Hey Google" back on the reporter's MediaTek
+  POCO; reopens on a report that it does not.
+- DE-099: **Parked at #170's close: Tideo holds the proximity sensor through a pause, where
+  Tasker releases it (task567 act21 → task551 act10).** Resume re-runs only the initial brightness
+  and restarts no sensor, and the panic pocket guard reads the same flag. Reopens on a report with
+  the switch on where a paused Tideo is the complaint, or if the owner wants pause parity.
+- DE-100: **Parked at #170's close: `stop()` leaves `proximityNear` as it was, while `hibernate()`
+  and `emergencyStop()` clear it.** No behaviour a user can see depends on it. Reopens if anything
+  reads the flag while the service is stopped.
+- DE-101: **Parked at #170's close: a switch-off while covered runs both DD-024's recheck and the
+  flip's Set Initial Brightness, as AAB runs task545's exit and `_ToggleProx`'s Perform Task.** The
+  second can snap after the recheck's animation, and its 1.5 s settle window would swallow a slider
+  move inside it; the owner chose both runs (DE-076). Reopens on a report of a jump or a lost
+  override right after switching off.
+- DE-102: **Parked at #170's close: `reapplyProfile()` never checks `hibernated`, unlike
+  `calibrateDisplayInternal()`, so a reapply queued just before a screen-off runs after
+  `hibernate()` with no lux (read from the code, not reproduced).** The switch adds only a flip in
+  that instant; the circadian refresh and settings apply already reach it. Reopens on a report of a
+  brightness or mode write while the screen is off, or with any change to `reapply()`'s guards.
+- DE-103: **DE-087's flake recurred past DE-094's 30 s: `SettingsScreensTest.handoff_namesTheMinimumAndTheExit`
+  timed out in `awaitText` after 30 000 ms in a full ladder run on 2026-12-13 (1 of 1047 `:app`
+  tests), on a tree whose only changes were `e2e/` and documents.** A third failure after the wait
+  was tripled suggests the preview can stall, not only run slow, under QEMU test JVMs; changing the
+  test is the owner's call (P21), so it is queued, not done.
