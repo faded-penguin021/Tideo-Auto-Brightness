@@ -357,6 +357,33 @@ def test_an_off_screen_target_is_swiped_into_view_in_either_direction():
     assert d.swipes == ["scrollForward"] * 2 + ["scrollBackward"] * 2
 
 
+def test_a_target_clipped_by_its_scrollable_is_swiped_until_its_tap_point_shows():
+    # ColorOS 17: Apply dumped at the viewport's foot, its centre under the navigation bar,
+    # so the tap went to the system and Apply never ran (2026-12-13).
+    page = ('<hierarchy rotation="0"><node package="{p}" scrollable="true" bounds="[0,0][400,300]">'
+            '<node package="{p}" resource-id="service_switch" text="" bounds="{b}"/>'
+            '</node></hierarchy>')
+    clipped = page.format(p=DEBUG_PKG, b="[0,280][200,340]")
+    shown = page.format(p=DEBUG_PKG, b="[0,200][200,260]")
+    handle, d = _scrolling_ui([clipped, shown])
+    handle.click("switch")
+    assert d.swipes == ["scrollForward"] and d.clicks == [(100, 230)]
+    # Clipped to nothing at the edge: swiped too, never refused as empty.
+    handle, d = _scrolling_ui([page.format(p=DEBUG_PKG, b="[0,300][200,300]"), shown])
+    handle.click("switch")
+    assert d.swipes == ["scrollForward"] and d.clicks == [(100, 230)]
+    # Never brought into view: refused, not tapped where the system takes it.
+    handle, d = _scrolling_ui([clipped])
+    with pytest.raises(UiDenied, match="out of reach"):
+        handle.click("switch")
+    assert d.clicks == []
+    # A read needs no tap point: no swipe, and the value is read where it is.
+    lux = page.replace("service_switch", "value_lux").replace('text=""', 'text="7"')
+    app, d = FakeAdb(DEBUG_PKG), ScrollingU2([lux.format(p=DEBUG_PKG, b="[0,280][200,340]")])
+    assert Ui(SimpleNamespace(device=app), d, UiAllowlist(LUX)).read("lux") == "7"
+    assert d.swipes == []
+
+
 def test_an_absent_target_stops_at_both_ends():
     blank = (f'<hierarchy rotation="0"><node package="{DEBUG_PKG}" scrollable="true" '
              f'text="x"/></hierarchy>')

@@ -25,7 +25,9 @@ how to run it is RUNBOOK playbook 9, and what a PASS does not prove is under Kno
   `NotificationShade` window focused and Tideo's label in the row's app-name header; a collapsed
   row is expanded once per opening, and only when the unredacted notification dump shows the
   debug package alone posted its title. The shade closes by `cmd statusbar collapse`, never Back.
-  A target off screen is swiped into view only through the package's own scrollable in the dump.
+  A target off screen is swiped into view only through the package's own scrollable in the dump;
+  a tapped one until its centre lies inside that scrollable, since a clipped node's centre can
+  sit under the navigation bar, and is refused if it never does (DE-097).
   uiautomator2's RPCs are gated too: reads pass, a click or one swipe only as just authorised.
   Its install/IME/shell conveniences raise (DD-033).
 - **Not a sandbox.** The gates confine library internals and harness code using public APIs. Code

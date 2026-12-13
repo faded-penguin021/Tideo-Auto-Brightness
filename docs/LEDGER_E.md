@@ -899,3 +899,13 @@
   `ExperimentalSerializationApi`, with no assertion changed. Run once the same day and not added
   by this unit: detekt 1.23.8 (0 real defects in 23 bug-rule findings, 1,553 under defaults),
   actionlint 1.7.12 (0) and ShellCheck 0.11.0 (0).
+- DE-097: **RUNBOOK playbook 9 on 1.17.0-debug vc35 (6c97778's app tree, owner's CPH2653 now on
+  ColorOS 17 / SDK 37, 2026-12-13): 13 pass, 6 skip by rule, 5 fail; four were a harness defect,
+  fixed and rerun green, and s02_10b stays open on light (DE-025).** Each s11 Apply landed on the
+  navigation bar: Privileged Display's inline Apply dumped clipped at the scroll's foot, centre
+  y 3138 under the bar's 3104–3168, and `Ui._dump` stopped swiping once the node existed. `Ui`
+  now swipes an acting target until its centre lies inside its scrollables and refuses one that
+  never gets there, while reads stay as they were. The skips were the unattended wake pair, the
+  owner's manual brightness mode (s02_10c), the held grant (s06_16), an AOSP daltonizer value
+  (s11_32c) and the unbound overlay service (s19_65); the journal ended empty, and step 7 found
+  two default-valued stores plus daltonizer 11 → 0, the owner's own change mid-run.

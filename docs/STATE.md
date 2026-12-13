@@ -86,6 +86,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-13 — **The device E2E suite ran on the owner's phone, now on ColorOS 17: four s11
+  failures were the harness tapping a clipped Apply under the navigation bar, fixed in `e2e/`
+  and rerun green; s02_10b stays open on changing light (DE-097).**
 - 2026-12-11 — **A Kotlin compiler warning in main or test code now fails the ladder, through
   `-PwarningsAsErrors=true`, never in F-Droid's build; detekt, actionlint and ShellCheck were run
   once and found nothing to fix (owner, DE-096).**
