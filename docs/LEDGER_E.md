@@ -946,3 +946,8 @@
   fix (Carbon, advisor pass). `handoff_previewNeedsNoFreeDefaultThread_DE104` holds every `Default`
   worker and failed on the unfixed tree; the three Hand-off tests assert directly and `awaitText`
   is gone, judged unweakened against DD-070, DD-071 and DD-076 by a fresh-context pass (P21).
+- DE-105: **`release-preflight.yml` classifies `app/aboutlibraries/` as shipping (2026-12-13).**
+  It is the AboutLibraries plugin's `configPath`, whose notices the licenses screen bundles into
+  the APK (DE-083); the classifier had no case for it, so PR #171's preflight failed closed on
+  `app/aboutlibraries/libraries/ibm-plex.json`. A pin line holds the case, and every path the PR
+  changes now classifies.
