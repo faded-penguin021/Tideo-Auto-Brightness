@@ -639,7 +639,8 @@ higher one can't make Tideo react to it either.
 > **Smoothing α** in Live Debug shows the reduced value that is actually used. Once the sensor is
 > uncovered, Tideo checks the latest sensor reading at the normal α. Live Debug → **Proximity
 > sensor** can switch the sensor off on this phone (it is on by default): Tideo then never damps
-> α, and switching off while covered counts as uncovering. Turn it off only if "Hey Google" stops
+> α, the upside-down shake reset no longer checks that the phone is out of a pocket, and switching
+> off while covered counts as uncovering. Turn it off only if "Hey Google" stops
 > responding while the screen is on, as it can on phones that sense proximity with ultrasound.
 
 ---

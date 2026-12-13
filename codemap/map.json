@@ -989,6 +989,13 @@
           "symbol": "com.tideo.autobrightness.app.ui.screens.OpenSourceLicensesContent"
         },
         {
+          "anchor": "OpenSourceLicensesScreen",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceLicensesScreen.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.ui.screens.OpenSourceLicensesScreen"
+        },
+        {
           "anchor": "parseOpenSourceNotices",
           "files": [
             "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceNotices.kt"
@@ -998,6 +1005,13 @@
       ],
       "derived": {
         "consumers": [
+          {
+            "ambiguous": [],
+            "anchors": [
+              "OpenSourceLicensesScreen"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/navigation/NavGraph.kt"
+          },
           {
             "ambiguous": [],
             "anchors": [
@@ -1210,6 +1224,13 @@
             "platform/src/main/kotlin/com/tideo/autobrightness/platform/sensor/ProximitySensorSource.kt"
           ],
           "symbol": "com.tideo.autobrightness.platform.sensor.ProximitySensorSource"
+        },
+        {
+          "anchor": "hasProximitySensor",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/sensor/ProximitySensorSource.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.sensor.hasProximitySensor"
         }
       ],
       "derived": {
@@ -1243,6 +1264,13 @@
               "ProximitySensorSource"
             ],
             "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/SwitchedProximitySource.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "hasProximitySensor"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/LiveDebugViewModel.kt"
           }
         ],
         "owners": [
@@ -1252,7 +1280,8 @@
         ],
         "tests": [
           "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/BrightnessPipelineControllerTest.kt",
-          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/SwitchedProximitySourceTest.kt"
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/SwitchedProximitySourceTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/sensor/ProximitySensorPresenceTest.kt"
         ]
       }
     },

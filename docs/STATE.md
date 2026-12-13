@@ -84,7 +84,8 @@ Newest first; ledger rows are the durable detail.
 - 2026-12-13 — **#170's proximity plan retired without the reporter's check (owner, DE-098), its
   findings parked (DE-099…DE-102). The phone E2E suite on ColorOS 17: four s11 failures were the
   harness tapping a clipped Apply, fixed and rerun green (DE-097). The Hand-off flake recurred
-  at 30 s (DE-103); its preview now runs on the test's own dispatcher in UI tests (owner, DE-104).**
+  at 30 s (DE-103); its preview now runs on the test's own dispatcher in UI tests (owner, DE-104). Release preflight
+  classifies `app/aboutlibraries/` (DE-105); the PR-time review's follow-ups (DE-106).**
 - 2026-12-10..11 — **Licence-audit follow-ups:** an open-source licenses screen (DE-083), R8
   declined, a fixed geo-IP `User-Agent`, a restart after updates, no accessibility events,
   `:domain` on Java 21, dependency submission (DE-085…DE-093), phone-checked (DE-095); a Kotlin

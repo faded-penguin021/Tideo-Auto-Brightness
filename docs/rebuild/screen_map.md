@@ -714,6 +714,8 @@ Routed screens (`AppRoute` → `ui/screens/*.kt`):
 - **User Guide** → `UserGuideScreen.kt` — static themed HTML in a `WebView` (no JS / no network).
 - **About** → `AboutScreen.kt` — About / MIT-license page (Chart.js acknowledgment dropped — charts are
   native Compose now).
+- **Open-source licenses** → `OpenSourceLicensesScreen.kt` — the bundled third-party notices, grouped by
+  license, reached from About (DE-083).
 
 (Plus the non-`AppRoute` **Onboarding** flow, `ui/onboarding/OnboardingScreen.kt`.)
 

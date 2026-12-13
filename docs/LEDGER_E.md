@@ -951,3 +951,9 @@
   the APK (DE-083); the classifier had no case for it, so PR #171's preflight failed closed on
   `app/aboutlibraries/libraries/ibm-plex.json`. A pin line holds the case, and every path the PR
   changes now classifies.
+- DE-106: **PR #171's Carbon PR-time review found no blocking defect; its doc, codemap and CI-filter
+  gaps are fixed (2026-12-13).** A screen-off cold start (DE-089) registers the sensors in `start()`
+  before the queued screen-off hibernates them, a window of one settings load, recorded and not
+  fixed: nothing shows it and DE-095 passed on the phone. Declined: the licenses screen's padding,
+  which matches `SettingsScaffold`, and future-only cases (a tie in license group order, a clipped
+  action target with no resource id).
