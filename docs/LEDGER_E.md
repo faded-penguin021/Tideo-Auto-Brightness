@@ -996,3 +996,7 @@
   held unexecuted runnables, so an earlier test left work that ran after its teardown. The class
   passed alone, and the full `:app` suite passed 1048 of 1048 on a rerun; which test leaks was not
   identified. Changing a test is the owner's call (P21), so it is queued.
+- DE-111: **The owner chose to wait for a second failure before hunting the Robolectric test that
+  leaked work into `AndroidContextSignalSourceTest` (DE-110's option b, owner, 2026-12-14).** One
+  `UncaughtExceptionsBeforeTest` does not justify changing tests; if it recurs, record the run and
+  re-queue option (a), finding and fixing the leaking test, under P21's fresh-context pass.

@@ -68,11 +68,6 @@ Every unit below runs on the owner's go-ahead.
    run goes on only after that one process is ended by hand. AMH 18.0.1 fixes it, but sits on
    AMH's unmerged `session/dd169-replay` branch: merge and tag it there, then upgrade here.
    Settles it: `grep AMH_VERSION= amh.conf` prints 18.0.1 or later (DE-109).
-4. **[2026-12-14] Should a test that leaks an exception into the next one be hunted down?**
-   `AndroidContextSignalSourceTest` failed once because an earlier Robolectric test left work
-   running after it ended; it passed alone and on a full rerun. Options: (a) find and fix the
-   leaking test, (b) wait for a second failure. Recommendation: (b), as one failure does not yet
-   justify changing tests; settles it: your answer (DE-110).
 
 ## Decided non-items
 
@@ -84,6 +79,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-14 — **The leaking Robolectric test waits for a second failure (owner, DE-111).**
 - 2026-12-14 — **The licence-audit follow-ups retired: the dependency graph lists 138 Maven
   packages after #171's merge (DE-107); Gradle 8.14.4 for its first two advisories, as 1.17.1 /
   vc36 after v1.17.0's tag (DE-108). Queued: AMH 18.0.1 for a hosted-session hang (DE-109) and a
