@@ -59,3 +59,11 @@
   tool, which ends DE-109's hang, and makes the queue-item cap case ignore `800` inside a commit
   hash, which also settles DE-091's flake that DE-109 expected 18.0.1 to leave. Both Owner-queue
   items are closed; no behaviour of this repository changed.
+- DF-002: **Four ladder failures seen only on the Windows host are fixed (2026-12-14); claude-dev
+  and CI passed the same commit.** Git for Windows sets `core.autocrlf=true`: 35.txt read 501
+  codepoints against `fdroid-changelog.sh`'s 500 (493 committed), and `OpenSourceNoticesTest` met
+  a CRLF `IBM-Plex-OFL.txt`; both paths are now pinned LF in `.gitattributes`, as `map.json` is. The
+  codemap tests' `shutil.rmtree` could not unlink git's read-only objects, and the two no-python3
+  fixtures' linked `bash.exe` found no DLL beside the link; a chmod retry and `tool_dir`'s exec shims
+  fix them, no assertion changed; each suite was rerun green on the host. A checkout made earlier
+  keeps CRLF until re-checked-out.

@@ -65,6 +65,20 @@ expect_fail() { # <label> [substring the diagnostic must contain]
 	ok
 }
 
+# A directory holding only the named tools, for a PATH that leaves one out. Each is a script that
+# execs the real tool by absolute path, never a link: Windows loads an executable's DLLs from the
+# directory it was started from, so a linked bash.exe there dies silently with 127 (DF-002).
+tool_dir() { # <dir> <tool>...
+	local d=$1 t real
+	shift
+	mkdir -p "$d"
+	for t in "$@"; do
+		real=$(type -P "$t") || return 1
+		printf '#!%s\nexec %q "$@"\n' "$BASH" "$real" >"$d/$t"
+		chmod +x "$d/$t"
+	done
+}
+
 # =============================================================================
 printf '\n· fdroid-changelog\n'
 
@@ -1564,9 +1578,9 @@ run_guard rw-claude-list redaction-wiring
 expect_fail "a Claude settings file that is not an object fails" "top level is not an object"
 
 rw_tree rw-nopython
-mkdir -p "$SANDBOX/rw-nopython/scripts/guards" "$SANDBOX/rw-nopath"
+mkdir -p "$SANDBOX/rw-nopython/scripts/guards"
 cp "$ROOT/scripts/guards/redaction-wiring.sh" "$SANDBOX/rw-nopython/scripts/guards/redaction-wiring.sh"
-for t in bash dirname; do ln -sf "$(command -v "$t")" "$SANDBOX/rw-nopath/$t"; done
+tool_dir "$SANDBOX/rw-nopath" bash dirname || bad "rw-nopath: a tool is not on PATH"
 OUT=$( (cd "$SANDBOX/rw-nopython" && PATH=$SANDBOX/rw-nopath bash scripts/guards/redaction-wiring.sh 2>&1) )
 RC=$?
 expect_fail "no python3 on PATH fails and names it" "python3 is not on PATH"
@@ -1628,9 +1642,9 @@ expect_fail "a malformed features.toml fails" "invalid TOML"
 # A PATH holding the guard's other tools and no python3. Built by hand, since run_guard's own
 # mkdir and cp would not survive that PATH.
 codemap_tree cm-nopython
-mkdir -p "$SANDBOX/cm-nopython/scripts/guards" "$SANDBOX/cm-nopath"
+mkdir -p "$SANDBOX/cm-nopython/scripts/guards"
 cp "$ROOT/scripts/guards/codemap.sh" "$SANDBOX/cm-nopython/scripts/guards/codemap.sh"
-for t in bash dirname git; do ln -sf "$(command -v "$t")" "$SANDBOX/cm-nopath/$t"; done
+tool_dir "$SANDBOX/cm-nopath" bash dirname git || bad "cm-nopath: a tool is not on PATH"
 OUT=$( (cd "$SANDBOX/cm-nopython" && PATH=$SANDBOX/cm-nopath bash scripts/guards/codemap.sh 2>&1) )
 RC=$?
 expect_fail "no python3 on PATH fails and names it" "python3 is not on PATH"

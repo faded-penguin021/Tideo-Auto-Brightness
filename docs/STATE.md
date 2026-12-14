@@ -69,7 +69,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 Newest first; ledger rows are the durable detail.
 
 - 2026-12-14 — **AMH 18.0.1, no prose owed; it closes the queue items on the hosted-session hang
-  (DE-109) and the `800` flake (DE-091) (DF-001). The ledger rolls over to `LEDGER_F.md`.**
+  (DE-109) and the `800` flake (DE-091) (DF-001). The ledger rolls over to `LEDGER_F.md`. Four
+  Windows-host-only ladder failures fixed: two CRLF checkouts and two test fixtures (DF-002).**
 - 2026-12-14 — **The leaking Robolectric test waits for a second failure (owner, DE-111).**
 - 2026-12-14 — **The licence-audit follow-ups retired: the dependency graph lists 138 Maven
   packages after #171's merge (DE-107); Gradle 8.14.4 for its first two advisories, as 1.17.1 /

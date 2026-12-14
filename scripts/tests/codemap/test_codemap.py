@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -233,10 +234,24 @@ class Malformed(unittest.TestCase):
         self.assertFailsAt("val a = 1\nprivate\nfun f() = 1\n", 2, 1, "alone on its line")
 
 
+def rmtree(path):
+    """Remove a temporary tree. Git writes its objects read-only, and Windows refuses to unlink a
+    read-only file, so clear the bit and retry (DF-002)."""
+
+    def retry(func, target, _exc):
+        os.chmod(target, stat.S_IRWXU)
+        func(target)
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry)
+    else:
+        shutil.rmtree(path, onerror=retry)
+
+
 class Cli(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="codemap-test-"))
-        self.addCleanup(shutil.rmtree, self.tmp)
+        self.addCleanup(rmtree, self.tmp)
 
     def tree(self, name="t", files=TREE, newline="\n"):
         root = self.tmp / name
@@ -375,7 +390,7 @@ class References(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        shutil.rmtree(cls.tmp)
+        rmtree(cls.tmp)
 
     def who(self, symbol, key="references"):
         proc = run(["--root", str(self.root), "who-uses", symbol, "--json"])
@@ -624,7 +639,7 @@ class Features(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        shutil.rmtree(cls.tmp)
+        rmtree(cls.tmp)
 
     def tree(self, name, registry=None, extra=None):
         files = dict(FEAT)
