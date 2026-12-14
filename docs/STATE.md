@@ -36,12 +36,6 @@ Every unit below runs on the owner's go-ahead.
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision.
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–10, none started, named in the plan. Findings: 0.
-- **Dependency and privacy follow-ups to DE-083** — `docs/plans/HYGIENE_FOLLOWUPS.md` (DE-084):
-  Gradle dependency submission, restart after an update, a generic geo-IP `User-Agent`, the
-  `:domain` JVM pin, the R8 decline, no accessibility events, one copyright name.
-  [x] 0 plan · [x] 1 R8 decline, copyright (DE-085) · [x] 2 `User-Agent` (DE-086) · [x] 3 update restart,
-  accessibility (DE-089, DE-090) · [x] 4 JVM pin, dependency submission (DE-092, DE-093) · [ ] 5 owner
-  checks: the phone steps passed (DE-095); the `sbom` count after the merge is owed. Findings: 0.
 
 ## Owner queue
 
@@ -58,12 +52,11 @@ Every unit below runs on the owner's go-ahead.
 > escalations land here too.
 
 1. **[2026-10-04] Get the untranslated Chinese strings translated; they show in English until
-   then.** #143 lists every key the command below lists (body updated 2026-12-06); paste the replies into
+   then.** #143 lists every key the command below lists (body updated 2026-12-14); paste the replies into
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases; 110 on 2026-12-10, with the six proximity
-   card strings and DE-083's three licenses-screen strings that #143's body does not list yet).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (110 on 2026-12-14).
 2. **[2026-12-11] Report a flaky harness test to AMH upstream.** One check in
    `scripts/test-ladder-guards.sh` fails when its scratch repository's random commit hash happens
    to contain "800", which turned a ladder run red once; the script is upstream's, so this repo
@@ -81,6 +74,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-14 — **The licence-audit follow-ups retired: the dependency graph lists 138 Maven
+  packages after #171's merge (DE-107).**
 - 2026-12-13 — **#170's proximity plan retired without the reporter's check (owner, DE-098), its
   findings parked (DE-099…DE-102). The phone E2E suite on ColorOS 17: four s11 failures were the
   harness tapping a clipped Apply, fixed and rerun green (DE-097). The Hand-off flake recurred

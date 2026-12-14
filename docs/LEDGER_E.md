@@ -957,3 +957,14 @@
   fixed: nothing shows it and DE-095 passed on the phone. Declined: the licenses screen's padding,
   which matches `SettingsScaffold`, and future-only cases (a tie in license group order, a clipped
   action target with no resource id).
+- DE-107: **The dependency and privacy follow-ups to DE-083 retire with Unit 5's `sbom` check
+  (2026-12-14): after #171's squash merge, `dependency-submission.yml` submitted `:app`'s release
+  runtime classpath and GitHub's SBOM listed 138 `pkg:maven` packages, up from 0 (DE-093).** The
+  first attempt failed while configuring the build, on 101 `429 Too Many Requests` answers from
+  Maven Central, with the job's cache off and three other workflows resolving at once; a re-run of
+  the failed job passed with no 429. Should the job hit 429 again, the owner approved (2026-12-14)
+  a CI-only init script that points it at Google's Maven Central mirror, as the cloud container's
+  `~/.gradle/init.d` does, leaving `settings.gradle.kts` and F-Droid's build on Maven Central. The
+  plan delivered DE-085, DE-086, DE-089, DE-090, DE-092, DE-093 and DE-095's phone checks and
+  raised no findings, so nothing is parked and its file is deleted. The graph's first two alerts
+  named Gradle itself (DE-108).
