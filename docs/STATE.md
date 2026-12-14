@@ -17,7 +17,7 @@ Harness AMH 18.0.0, scripts and hand-applied seed prose together (DE-069); the l
 (`scripts/session-facts.sh`, DC-030), settled by hand with
 `git ls-remote --tags --refs origin 'refs/tags/v*'`.
 
-The tree declares 1.17.0 / vc35; whether that is already tagged, so that the next code unit owes
+The tree declares 1.17.1 / vc36; whether that is already tagged, so that the next code unit owes
 a bump, is the session banner's call. Never bump twice in one train. Tideo reads and writes the
 brightness setting as 0–255 by default (DE-023); where the device config's maximum is not 255,
 Live Debug → Brightness scale lets the user pick it, device-local (DE-065). The light-stall
@@ -75,7 +75,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 Newest first; ledger rows are the durable detail.
 
 - 2026-12-14 — **The licence-audit follow-ups retired: the dependency graph lists 138 Maven
-  packages after #171's merge (DE-107).**
+  packages after #171's merge (DE-107); Gradle 8.14.4 for its first two advisories, as 1.17.1 /
+  vc36 after v1.17.0's tag (DE-108).**
 - 2026-12-13 — **#170's proximity plan retired without the reporter's check (owner, DE-098), its
   findings parked (DE-099…DE-102). The phone E2E suite on ColorOS 17: four s11 failures were the
   harness tapping a clipped Apply, fixed and rerun green (DE-097). The Hand-off flake recurred

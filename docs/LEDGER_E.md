@@ -968,3 +968,15 @@
   plan delivered DE-085, DE-086, DE-089, DE-090, DE-092, DE-093 and DE-095's phone checks and
   raised no findings, so nothing is parked and its file is deleted. The graph's first two alerts
   named Gradle itself (DE-108).
+- DE-108: **The Gradle wrapper moves from 8.14.3 to 8.14.4 for GHSA-w78c-w6vf-rw82
+  (CVE-2026-22816) and GHSA-mqwm-5m85-gmcv (CVE-2026-22865), both high and both fixed in 8.14.4
+  (2026-12-14).** They are the dependency graph's first alerts (DE-107), raised against
+  `org.gradle:gradle-core` in `settings.gradle.kts`: Gradle resolving from the next repository
+  when one does not answer or its host is unknown, a build-time risk. Dependabot's security update
+  failed with `security_update_dependency_not_found`, as the version lives in
+  `gradle-wrapper.properties`, which those updates do not edit, so the bump is by hand under
+  D-135's advisory-driven policy. `./gradlew wrapper` ran twice, the second time under 8.14.4:
+  only the distribution URL and its SHA-256 changed, and the unchanged wrapper jar matches the
+  SHA-256 services.gradle.org publishes for 8.14.4. It ships as 1.17.1 / vc36, as release
+  preflight counts wrapper files as shipping and the owner tagged v1.17.0 first (2026-12-14); no
+  source file differs from that tag, and whether the alerts close is the next submission's to show.

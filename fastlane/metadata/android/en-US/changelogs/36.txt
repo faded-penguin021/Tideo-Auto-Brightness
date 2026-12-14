@@ -1,0 +1,2 @@
+Fixes:
+- built with Gradle 8.14.4, which fixes two security advisories in the build tool; nothing in the app changes
