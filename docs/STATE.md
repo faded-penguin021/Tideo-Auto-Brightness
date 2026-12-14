@@ -63,6 +63,16 @@ Every unit below runs on the owner's go-ahead.
    cannot fix it. Open an issue on AMH naming the case "a new queue item under both caps passes
    and names no cap" and its pattern `CAP|800|bytes`. Settles it: the issue's link, or a later
    AMH release whose script no longer contains `'CAP|800|bytes'` (DE-091).
+3. **[2026-12-14] Upgrade to AMH 18.0.1 once it is tagged; until then a full ladder run in a
+   cloud session hangs.** A harness self-test loops forever on the session's `rm` guard, and the
+   run goes on only after that one process is ended by hand. AMH 18.0.1 fixes it, but sits on
+   AMH's unmerged `session/dd169-replay` branch: merge and tag it there, then upgrade here.
+   Settles it: `grep AMH_VERSION= amh.conf` prints 18.0.1 or later (DE-109).
+4. **[2026-12-14] Should a test that leaks an exception into the next one be hunted down?**
+   `AndroidContextSignalSourceTest` failed once because an earlier Robolectric test left work
+   running after it ended; it passed alone and on a full rerun. Options: (a) find and fix the
+   leaking test, (b) wait for a second failure. Recommendation: (b), as one failure does not yet
+   justify changing tests; settles it: your answer (DE-110).
 
 ## Decided non-items
 
@@ -76,7 +86,8 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-14 — **The licence-audit follow-ups retired: the dependency graph lists 138 Maven
   packages after #171's merge (DE-107); Gradle 8.14.4 for its first two advisories, as 1.17.1 /
-  vc36 after v1.17.0's tag (DE-108).**
+  vc36 after v1.17.0's tag (DE-108). Queued: AMH 18.0.1 for a hosted-session hang (DE-109) and a
+  leaking Robolectric test (DE-110).**
 - 2026-12-13 — **#170's proximity plan retired without the reporter's check (owner, DE-098), its
   findings parked (DE-099…DE-102). The phone E2E suite on ColorOS 17: four s11 failures were the
   harness tapping a clipped Apply, fixed and rerun green (DE-097). The Hand-off flake recurred

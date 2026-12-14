@@ -980,3 +980,19 @@
   SHA-256 services.gradle.org publishes for 8.14.4. It ships as 1.17.1 / vc36, as release
   preflight counts wrapper files as shipping and the owner tagged v1.17.0 first (2026-12-14); no
   source file differs from that tag, and whether the alerts close is the next submission's to show.
+- DE-109: **The harness self-test's no-hasher fixture loops forever in a hosted Claude Code
+  session (2026-12-14): its PATH shim runs the session's `rm` stand-in, which runs the shim again,
+  so a full ladder run here stalls until that process is ended.** It happened in both full runs
+  that day; ending the one process by hand, with the owner's approval the second time, let the
+  suite finish 372 passed, 0 failed. AMH 18.0.1 fixes it in `test-ladder-guards.sh` by chaining
+  each shim to the next real copy of its tool, but on 2026-12-14 that sat on AMH's unmerged
+  `session/dd169-replay` branch with no `amh-v18.0.1` tag. The script is upstream's (rule 27), so
+  this repository takes the fix with the 18.0.1 upgrade; the "800" flake of DE-091 is unchanged
+  there.
+- DE-110: **`AndroidContextSignalSourceTest.batteryFlow_mapsPluggedAndPercent_DD025` failed once
+  in a full ladder run (2026-12-14) with `UncaughtExceptionsBeforeTest`, an exception leaked from
+  an earlier Robolectric test in the same JVM.** Its suppressed causes were a
+  `NullPointerException` on a null `ActivityThread` and Robolectric's warning that the main looper
+  held unexecuted runnables, so an earlier test left work that ran after its teardown. The class
+  passed alone, and the full `:app` suite passed 1048 of 1048 on a rerun; which test leaks was not
+  identified. Changing a test is the owner's call (P21), so it is queued.
