@@ -1,0 +1,61 @@
+# DEVIATIONS & DISCOVERIES LEDGER F — permanent registry (DF-001…)
+
+> **Append-only registry — NEVER archived, compressed, or truncated.** The continuation of
+> `LEDGER_E.md`, which closed at its 1000-line cap (D-153 mechanism, DA-001 line-based
+> cap). Code comments and docs cite entries as bare `DF-0NN` and must always resolve here, so no
+> entry may ever be deleted or summarized away. **Append new maintenance deviations as DF-001,
+> DF-002, … at the bottom** — one continuous sequence, never restart numbering. Code + golden
+> vectors are ground truth; an entry that conflicts with current code is historical, and the code
+> settles present behaviour. **Search before appending (DA-006):** grep the ledger files for the topic
+> first — extend or cite an existing row rather than append a near-duplicate.
+>
+> **Rows are immutable (AMH 10.0.0).** The ` [cited]` marker is metadata and may be synchronized in
+> place — the citation rung requires it to track the citation set in BOTH directions, so any
+> append-only guard must permit adding AND dropping it (AMH 10.3.0). Otherwise correct a detail with
+> a new row and append `Corrected by <ID>.` to the old row, or replace its whole conclusion with a
+> new row and append `Superseded by <ID>.` The first pointer is final; which verb is honest is the
+> reviewer's call, not a guard's.
+>
+> **Paths in rows (AMH 14.0.0).** A row's immutability covers its text, not the lifetime or location
+> of a file it names. A new path reference must resolve in the tree where the row is authored; a
+> committed row's target may later move or disappear, and that drift leaves the historical text
+> alone. A new path that does not resolve, and any citation of a plan's path (PROTOCOLS **Session
+> discipline** 5), are both forbidden — and both are **prose-only here**: this repository ships no
+> path-reference guard and nothing scans rows for plan paths, so the rule-review pass is the whole
+> enforcement.
+>
+> **Boundaries determine when machinery intervenes, not how much content an author should produce
+> (AMH 12.0.0/13.0.0).** `LEDGER_ROW_SENTENCE_CAP` and `LEDGER_ROW_CHAR_CAP` are rejection
+> boundaries for new rows; `LEDGER_LINE_CAP` is a rollover boundary; this volume's byte size is
+> measurement only, reported and never judged. Crossing a rejection boundary rejects the row;
+> passing one proves no more than the absence of obvious oversizing, and is not a verdict on
+> concision, scope or quality. Never merge sentences, repunctuate, or drop useful qualifiers solely
+> to move a counter; nearing a boundary is a classification signal, so split the material or reduce
+> it to its durable conclusion. The keys are
+> named here and deliberately not restated as a number, because nothing checks this preamble
+> against the config and a copied number goes stale the first time a cap moves. Read them from
+> `amh.conf`; a green ladder deliberately does not print the limits. Bytes are counted with
+> `LC_ALL=C` over the whole row, line breaks included, so ASCII is one
+> byte per character and non-ASCII UTF-8 is charged by encoded bytes. Capture the durable lesson,
+> not the whole debugging narrative — the narrative stays in the commit and its PR body (which
+> survive the squash as the merged commit's message) and `docs/history/` is frozen (DB-010). But
+> the SEQUENCE of work does not survive: intermediate states inside a train are destroyed, so
+> anything a later session must be able to look up belongs in the row, not in the history around
+> it. Rows already present at HEAD are historical and exempt.
+>
+> **File cap & rollover.** THIS FILE holds at most `LEDGER_LINE_CAP` lines from `amh.conf`,
+> named rather than restated for the same reason as the row cap above; the ladder prints the
+> live count against it on every run. The FINAL row may finish past the cap, but no row
+> may ever START past it: when this file stands at more than that many lines, create
+> **`LEDGER_F.md`** with this same header discipline and start numbering at **DF-001**.
+> The suffix advances as an odometer over A–Z without limit (`_Z` → `_AA`, `_AZ` → `_BA`,
+> `_ZZ` → `_AAA`). The volumes form a chain walked from `LEDGER.md`; a volume after a missing
+> link is unreachable and is not a volume, however well its name is shaped. The ladder computes
+> and prints the next reachable volume name when rollover is due.
+> Existing rows are never moved, renumbered, or rewritten by a rollover.
+- DF-001: **AMH 18.0.0 -> 18.0.1 (2026-12-14): `scripts/test-ladder-guards.sh` and its
+  manifest line copied from the tag, both version keys raised together as in DE-069, no seed prose
+  owed.** The tagged patch chains each no-hasher and no-Python shim to the next real copy of its
+  tool, which ends DE-109's hang, and makes the queue-item cap case ignore `800` inside a commit
+  hash, which also settles DE-091's flake that DE-109 expected 18.0.1 to leave. Both Owner-queue
+  items are closed; no behaviour of this repository changed.

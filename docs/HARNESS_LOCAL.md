@@ -2,9 +2,10 @@
 
 This repository runs the **Agentic Maintenance Harness**
 ([`faded-penguin021/AMH`](https://github.com/faded-penguin021/AMH)), adopted at **amh-v9.1.0**
-and upgraded to **amh-v18.0.0** in full — shipped scripts copied, and the hand-applied seed prose
-and adapter steps of 17.1.0 and 18.0.0 applied in the same commit (DE-069), on top of 17.0.0's
-(DE-042) and 15.1.0's (DD-066) — under the `full` profile.
+and upgraded to **amh-v18.0.1** in full — 18.0.1 copied its fixture suite and manifest and owed
+no prose (DF-001); the hand-applied seed prose and adapter steps of 17.1.0 and 18.0.0 landed with
+their scripts in one commit (DE-069), on top of 17.0.0's (DE-042) and 15.1.0's (DD-066) — under
+the `full` profile.
 `AGENTS.md` is the constitution, `docs/PROTOCOLS.md` the procedures every session is bound by,
 `docs/STATE.md` the working memory, `docs/LEDGER*.md` the permanent registry, `docs/RUNBOOK.md`
 the playbooks, `scripts/ladder.sh` the one verification entrypoint.
@@ -254,7 +255,7 @@ which you chose and why.
 
 | Key | Ours | Why |
 |---|---|---|
-| `AMH_PROSE_VERSION` | `18.0.0` (no stock key) | **Ours entirely.** The version whose binding prose the tree follows, against `AMH_VERSION` for the shipped scripts. The two are **equal today** — the 18.0.0 upgrade landed scripts and seed prose in one commit (DE-069), as 17.0.0 (DE-042) and 15.1.0 (DD-066) did and DC-036 had closed the earlier 9.2.0…14.0.0 split — so `doc-facts.sh` is silent on the pair. The key stays because the **Upgrading** section below reads the changelog forward from it, which is the reason it exists; while the two differ the guard warns every run and fails if `AGENTS.md` drops its disclosure sentence first. Set them equal only in the commit that lands the prose (DC-031, DC-036). |
+| `AMH_PROSE_VERSION` | `18.0.1` (no stock key) | **Ours entirely.** The version whose binding prose the tree follows, against `AMH_VERSION` for the shipped scripts. The two are **equal today** — the 18.0.0 upgrade landed scripts and seed prose in one commit (DE-069), as 17.0.0 (DE-042) and 15.1.0 (DD-066) did and DC-036 had closed the earlier 9.2.0…14.0.0 split, and 18.0.1 owed no prose (DF-001) — so `doc-facts.sh` is silent on the pair. The key stays because the **Upgrading** section below reads the changelog forward from it, which is the reason it exists; while the two differ the guard warns every run and fails if `AGENTS.md` drops its disclosure sentence first. Set them equal only in the commit that lands the prose (DC-031, DC-036). |
 | `BRANCH_PREFIX` | `claude` | Session branches are `claude/<topic>`, a short kebab-case name for the work; `AGENTS.md` **Git** overrules a harness-assigned name without the prefix (owner, DE-056). No rail reads the namespace. |
 | `MERGE_MODE` | `branch-train` | DA-002: branches are cut from the newest session branch, superseded ones deleted unmerged, only the final superset squash-merged. |
 | `REMOTE_FLAG` | `AAB_REMOTE` | Pre-existing neutral flag (D-176). See the adapter note below. |

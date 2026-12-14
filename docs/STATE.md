@@ -12,8 +12,8 @@ adds super dimming and Privileged Display.
 
 ## Current state
 
-Harness AMH 18.0.0, scripts and hand-applied seed prose together (DE-069); the live ledger is
-`LEDGER_E.md`. **Release standing is NOT recorded here:** the session banner computes it
+Harness AMH 18.0.1, scripts and hand-applied seed prose together (DE-069, DF-001); the live ledger is
+`LEDGER_F.md`. **Release standing is NOT recorded here:** the session banner computes it
 (`scripts/session-facts.sh`, DC-030), settled by hand with
 `git ls-remote --tags --refs origin 'refs/tags/v*'`.
 
@@ -57,17 +57,6 @@ Every unit below runs on the owner's go-ahead.
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (110 on 2026-12-14).
-2. **[2026-12-11] Report a flaky harness test to AMH upstream.** One check in
-   `scripts/test-ladder-guards.sh` fails when its scratch repository's random commit hash happens
-   to contain "800", which turned a ladder run red once; the script is upstream's, so this repo
-   cannot fix it. Open an issue on AMH naming the case "a new queue item under both caps passes
-   and names no cap" and its pattern `CAP|800|bytes`. Settles it: the issue's link, or a later
-   AMH release whose script no longer contains `'CAP|800|bytes'` (DE-091).
-3. **[2026-12-14] Upgrade to AMH 18.0.1 once it is tagged; until then a full ladder run in a
-   cloud session hangs.** A harness self-test loops forever on the session's `rm` guard, and the
-   run goes on only after that one process is ended by hand. AMH 18.0.1 fixes it, but sits on
-   AMH's unmerged `session/dd169-replay` branch: merge and tag it there, then upgrade here.
-   Settles it: `grep AMH_VERSION= amh.conf` prints 18.0.1 or later (DE-109).
 
 ## Decided non-items
 
@@ -79,6 +68,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-14 — **AMH 18.0.1, no prose owed; it closes the queue items on the hosted-session hang
+  (DE-109) and the `800` flake (DE-091) (DF-001). The ledger rolls over to `LEDGER_F.md`.**
 - 2026-12-14 — **The leaking Robolectric test waits for a second failure (owner, DE-111).**
 - 2026-12-14 — **The licence-audit follow-ups retired: the dependency graph lists 138 Maven
   packages after #171's merge (DE-107); Gradle 8.14.4 for its first two advisories, as 1.17.1 /

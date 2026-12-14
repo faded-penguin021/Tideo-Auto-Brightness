@@ -4,10 +4,10 @@ Tideo Auto Brightness is a native Kotlin/Compose Android app. It recreates the T
 `Advanced_Auto_Brightness_V3.3` with feature parity and is in maintenance.
 
 Maintenance uses the [Agentic Maintenance Harness](https://github.com/faded-penguin021/AMH).
-This constitution records **AMH 18.0.0**. `AMH_VERSION` in `amh.conf` is authoritative, and
+This constitution records **AMH 18.0.1**. `AMH_VERSION` in `amh.conf` is authoritative, and
 `scripts/guards/doc-facts.sh` fails on a mismatch.
 `AMH_PROSE_VERSION` names the version whose rules this tree's prose follows; today it equals
-`AMH_VERSION` (DE-069). While the two differ, the guard requires the literal sentence **"the
+`AMH_VERSION` (DF-001). While the two differ, the guard requires the literal sentence **"the
 binding prose is AMH `<AMH_PROSE_VERSION>`"** here; rewording it turns the branch red as omitting
 it does. `docs/HARNESS_LOCAL.md` "Upgrading" reads the upstream changelog forward from
 `AMH_PROSE_VERSION`, so set the two equal only in the commit that lands the prose (DC-031, DC-036).
@@ -59,7 +59,7 @@ rail, advisory or hook updates its tag here in the same commit (prose).
 7. Never read the Tasker source XML whole; follow `docs/rebuild/XML_RECIPES.md`. → Source of truth
    [prose]
 8. Ledger rows are immutable: never reword, compress, delete or renumber one; correct it with a new
-   row and a pointer line on the old, and append to the live volume, `docs/LEDGER_E.md`. Never edit
+   row and a pointer line on the old, and append to the live volume, `docs/LEDGER_F.md`. Never edit
    `docs/history/`. → Memory [prose; guard partial: new-row length, volume rollover and
    `ledger-prefix.sh` check length and placement, never immutability]
 9. A row header is ``- D-NNN[ [cited]]: …``; a row cited by code carries `[cited]`; a sub-item is
