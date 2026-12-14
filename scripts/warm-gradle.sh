@@ -32,7 +32,8 @@ fi
 
 {
   echo "=== warm-gradle start $(date -u +%FT%TZ) ==="
-  if nice -n 19 ./gradlew --quiet \
+  # -PwarningsAsErrors=true is a compiler input (DE-096): without it every compile reruns later.
+  if nice -n 19 ./gradlew --quiet -PwarningsAsErrors=true \
       :domain:test :platform:test :app:testDebugUnitTest \
       :platform:lintDebug :app:lintDebug :app:assembleDebug; then
     echo "=== warm-gradle DONE $(date -u +%FT%TZ) ==="

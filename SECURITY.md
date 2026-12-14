@@ -29,7 +29,8 @@ residual risks are in [`docs/rebuild/SECURITY_REVIEW.md`](docs/rebuild/SECURITY_
   `pm grant` — `Settings.Secure` dimming (`WRITE_SECURE_SETTINGS`) and `dumpsys wifi` SSID
   reads (`DUMP`).
 - The app makes **no network calls** except the optional, default-OFF geo-IP location fallback
-  (HTTPS `ipwho.is`); cleartext traffic is disabled app-wide via network-security-config.
+  (HTTPS `ipwho.is`, with a fixed app-only `User-Agent`); cleartext traffic is disabled app-wide
+  via network-security-config.
 - The Shizuku user service (`ShizukuUserService.exec`) runs shell commands in Shizuku's
   privileged process, but its binder is handed only to this app by the Shizuku manager (which
   gates it on the user's per-app Shizuku authorization); the app itself sends only fixed

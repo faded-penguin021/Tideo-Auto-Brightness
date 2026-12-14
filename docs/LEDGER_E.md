@@ -705,3 +705,255 @@
   since DE-042 moved our sections from the runbook; their facts went into **Acceptance ladder**.
   A new adapter dot-dir must join `release-preflight.yml`'s `classify_path`, which fails closed
   on an unclassified path: the rule review caught `.agents/hooks.json` before any PR did.
+- DE-070: **Duplicate English strings with one meaning and one role are `translatable="false"`
+  `@string/` aliases of a canonical key (owner, 2026-12-06): 23 keys onto 17 canonical keys.**
+  Kept apart: "Off"/"On"/"Status"/"Failed" outside the service-status set, `profiles_active_tag`,
+  the two "Dimming curve" keys, `notif_channel_override`, `debug_handoff_android` and
+  `chart_brightness`; the zh file already split "Off" (已关闭 vs 关闭) and "Active" (运行中 vs 使用中) by role.
+  Each removed zh entry equalled its canonical's, so no zh text changed, and three keys that were
+  untranslated now show their canonical's zh. Lint's ExtraTranslation keeps an alias untranslated.
+- DE-071: **Compose's `enableAccessibilityChecks()` (contrast, touch-target and label checks
+  from Google's Accessibility Test Framework) is wanted in the Robolectric a11y tests, and deferred
+  to the next Compose BOM bump made for another reason (owner, 2026-12-06).** Its artifact,
+  `ui-test-junit4-accessibility`, starts at Compose 1.8.0 (BOM 2025.04.01); the app is on BOM
+  2024.12.01, and a bump for this alone would be a speculative bump (D-135). Until then
+  `SemanticsAudit` (D-156) and `TouchTargetsA11yTest` are the gate.
+- DE-072 [cited]: **#170: on a MediaTek POCO whose proximity sensor is Elliptic Labs' ultrasonic one,
+  Tideo's screen-on `TYPE_PROXIMITY` listener keeps the audio HAL's voice wake-up off, so "Hey
+  Google" is dead while the service runs; the owner chose a switch, on by default, in Live Debug
+  and outside every profile, AAB first as `%AAB_ProxEnabled` (owner, 2026-12-07).** The tree
+  confirms the listener's lifetime, a pause included; the HAL half rests on the reporter's logcat.
+  Tasker's override pause does release prof759 (task567 act21 runs task551's OFF path), which
+  Tideo never ported: parked, with `stop()` leaving `proximityNear` set, as the plan's two
+  findings. Carbon advised a `control_prefs` key and a gate on the sensor flow, since
+  `BrightnessPipelineController.kt` sits at its 315-line cap.
+- DE-073: **A false Variable Value state in prof759 does not make Tasker release the proximity
+  sensor: Tasker 6.8.0-beta kept its listener after `%AAB_ProxEnabled` went Off and registered it
+  again at wake (owner's OnePlus CPH2653, Android 17, AAB v3.4.12, 2026-12-09).** The registration
+  log in `dumpsys sensorservice` showed no MonitorService release after the switch-off and a new
+  registration seconds after the screen came on, while the profile itself did deactivate and its
+  exit task set `far`. Tasker's Power Usage page, which says its costliest tier (sensors,
+  Proximity among them) is not monitored until a profile's cheaper contexts are active, does not
+  hold for this state here, so #170's AAB gate must be something other than a profile context.
+  Superseded by DE-074.
+- DE-074: **The proximity listener DE-073 saw after the switch-off belonged to another Tasker
+  profile, so (a) and (d) said nothing about prof759's gate (owner, 2026-12-09).** The owner's own
+  "Chop Motion Flashlight And Others", outside AAB (Shake event, Not Proximity Sensor, Display
+  State On, Application Not Maps), kept Tasker's MonitorService registered on the sensor: with it
+  and prof759 both disabled the sensor listed no connection, and with only prof759 disabled
+  Tasker released and re-registered within a second. Whether a false Variable Value state frees
+  the sensor is untested, and a Tasker listener in `dumpsys sensorservice` counts against an
+  AAB gate only once every other profile using Proximity Sensor is disabled.
+- DE-075: **#170's AAB gate works: a false Variable Value state in prof759 makes Tasker release
+  the proximity sensor, so the owner's AAB v3.4.12 holds no listener with the switch off (owner,
+  2026-12-09).** Re-run with DE-074's flashlight profile disabled and Tideo stopped, `dumpsys
+  sensorservice` listed one connection on the sensor with the switch on and none after it went
+  off; the owner reports it stayed free across a screen off and on, as Tasker's Power Usage
+  ordering predicts. Tideo's port of the switch therefore follows that context, not the
+  Profile Status gates first specified.
+- DE-076 [cited]: **A flip of #170's proximity switch re-runs Set Initial Brightness, never while
+  paused or stopped, as AAB v3.4.12's `_ToggleProx` does (owner, 2026-12-09).** The switched source
+  calls the controller's existing `reapply()` on a flip it sees while sensing, so the controller
+  gains no line; the plan's claim that matching AAB needed controller lines was wrong. Unlike
+  task618's wake re-init it keeps the smoothing state, and a flip while hibernated runs nothing.
+- DE-077: **`SettingsScreensTest.handoff_saysWhenTheThresholdIsRaised` failed once with a
+  `ComposeTimeoutException` from `awaitText`'s 10 s `waitUntil` (line 485), in a full ladder run
+  on 2026-12-09 whose diff did not touch Hand-off.** It passed alone and in the next full run, so
+  it is recorded as a load-timing flake (Robolectric JVMs run under QEMU here). Acted on only if it
+  fails again (owner, 2026-12-09).
+- DE-078: **Live Debug's longer help opens from ⓘ, and every help line and note on it is
+  `bodySmall` in `onSurfaceVariant`, m3_audit §2.3's helper role (owner, 2026-12-09).**
+  `DiagnosticCard` takes an optional `help` that puts the ⓘ in its title, used by Panic
+  Sensitivity, Flashes and Brightness scale; the proximity and "Only when plugged in" switches use
+  `SwitchSettingRow`'s `help`, while the chosen flash option's line, the scale card's
+  who-is-it-for note and the debug-muted note stay visible. `HelperText` in `SettingsControls.kt`
+  is the one helper style, also behind `SwitchSettingRow`, `IntSliderSettingField` and the
+  calibration card's notes, and the scale card's static Info icon went because it read as a second
+  ⓘ. The DE-072 screen test now taps ⓘ before it finds "Hey Google", a change to a pre-existing
+  test that a fresh-context review approved against the owner's request. That review found gold
+  notes unreadable in light theme (1.27:1 on the card), so no note is gold, and noted that the
+  scale help's "run it again" and the proximity help's pocket guard are now one tap away.
+- DE-079: **In a hosted Claude Code session on 2026-12-09, `scripts/test-ladder-guards.sh` stalled
+  twice after its 318th fixture, at "no hashing tool is not fatal", until the 1- and 2-hour
+  background limits stopped the ladder.** That session put a stand-in `rm` first on PATH whose
+  `run_next_rm` execs the next `rm` on PATH, and under the fixture's `env -i PATH=<shim>` that is
+  the shim of itself, which execs the stand-in again: read from its source, since a reproduction
+  was refused. The stand-in was not taken off PATH, which would sidestep a session rail; the
+  session ran `--guards-only` and `verify.sh`'s other steps by hand and said so in its commit.
+- DE-080: **The display calibration plan is retired with its Unit 5 device checks parked by the
+  owner, who expects no way to run them (2026-12-09); Units 1–4 shipped (DE-027…DE-032) and the
+  Pixel's reporter saw it calibrate on the vc33 debug build (DE-037).** Parked, never run: the
+  OnePlus regression checks (a recalibration matching DD-081's line, the `NO_ACCESS` message with
+  DUMP revoked, the Adaptive Brightness message), the Pixel's calibration trace, `sdk_full` and
+  sunlight High Brightness Mode hand-off, and the POCO F4's trace and failed-run dump, without which
+  the ceiling fix is not shown to apply there (DE-027). Reopens when a Pixel or HyperOS user sends
+  a calibration trace or reports a failed calibration, or when the owner chooses to run the
+  OnePlus checks; a reopened check starts a new plan. What it left alone keeps its rows: DE-005,
+  DE-006, DE-016, DE-028, DD-078 and DD-079.
+- DE-081: **The HyperOS brightness scale plan is retired with its Unit 2, the #157 reporter's
+  device check, parked by the owner (2026-12-09); #157 was seen closed on 2026-12-09, closed
+  2026-11-15, and Unit 1 shipped in 1.15.3 (DE-023).** Parked, never reported: days of use with
+  the screen never brighter than the dashboard says, and the read-side check that
+  `settings get system screen_brightness` is about `mScreenBrightness × 254 + 1` with the system
+  slider low (DE-024). Reopens when a HyperOS user reports the screen brighter than the dashboard,
+  or override points read on a wider scale than 0–255; that gets a DE row and a new plan. The
+  scale decisions stay in DE-018 and DC-026.
+- DE-082: **The proximity switch passed `DEVICE_TEST_SCRIPT.md` §22, steps 75–78, on the owner's
+  phone with a 1.17.0 debug build (owner, 2026-12-09), so #170 Unit 4 waits only on the reporter's
+  "Hey Google" answer and the close-out.** With every other proximity listener disabled,
+  `dumpsys sensorservice | grep 'handle=0x00000052'` printed `tcs3720 Proximity Sensor Wakeup
+  (handle=0x00000052, connections=1)` while the switch was on and nothing while it was off,
+  across the screen-off in step 76 too; the evidence is that one connection, not a package name.
+  Near and Far read at the expected moments, and the owner reported the off-while-covered catch-up
+  and the re-listen behaving as written. Which commit the build came from was not reported.
+- DE-083 [cited]: **The APK's third-party notices are generated by the AboutLibraries Gradle plugin
+  (15.3.0, on the Gradle Plugin Portal only) and shown at About → Open-source licenses (owner,
+  2026-12-10).** The owner's SBOM question found the shipped Apache-2.0 AndroidX and Kotlin
+  libraries, the MIT Shizuku-API client (all four `dev.rikka.shizuku` POMs name it, not the
+  Apache-2.0 Shizuku app), the OFL IBM Plex fonts and three copied Material icons credited nowhere
+  in the APK, while the e2e Python packages and the workflow actions ship in no artifact, the root
+  `LICENSE` covers `e2e/`, and no shipped jar or AAR held a NOTICE file (measured 2026-12-10).
+  Google's oss-licenses plugin was passed over because its runtime library is Play services; this
+  one runs with `offlineMode` and `includeMetaData = false`, so two clean
+  `:app:prepareLibraryDefinitionsRelease` runs gave one SHA-256 (measured, `sha256sum`), and
+  `fdroid-compat.yml` is the cross-environment check. `app/aboutlibraries/` holds the texts
+  (Apache-2.0, Shizuku-API's MIT notice, the Plex OFL kept equal to `docs/licenses/IBM-Plex-OFL.txt`)
+  and the library entries the plugin cannot derive, and since the plugin keeps a POM's text-less
+  license beside such an override, `parseOpenSourceNotices` lists a library only under licenses
+  with text. `OpenSourceNoticesTest`, over the debug list that holds every release library, fails
+  when a library has no text (seen with `shizuku-api.json` removed), when a text-less license has
+  no same-SPDX text beside it, or when a non-Apache text sits under its bare SPDX key, crediting
+  every library of that license to one holder (seen with a generic `MIT.json` added).
+- DE-084: **The owner's seven follow-ups to DE-083 are planned in `docs/plans/HYGIENE_FOLLOWUPS.md`
+  (owner, 2026-12-11).** Carbon judged all seven adopt-with-change; two of its premises failed a
+  check in the tree, since `:domain` already compiles to Java 21 (major 65), not 1.8, and it
+  missed GitHub's 2025 Gradle auto-submission setting, passed over because its action is unpinned
+  (DB-038). GitHub's dependency graph listed no Maven package (2026-12-11).
+- DE-085: **R8 is deferred and declined in `docs/rebuild/DECIDED_NON_ITEMS.md`, `-dontobfuscate`
+  if ever reopened; the copyright holder is "faded-penguin021" everywhere (owner, 2026-12-11).**
+  No row decided R8 before: D-137, DA-026 and DA-040 mention unminified builds in
+  passing only (searched `R8`, `minif`, `proguard`, `obfusc` in the ledgers, `docs/history/` and
+  `docs/rebuild/`). README reads "faded-penguin021 (u/v_uurtjevragen on Reddit)" and the in-app
+  licence body names the holder as `LICENSE` does, in both languages; `about_author` stays.
+- DE-086 [cited]: **Requests to ipwho.is send `User-Agent: Tideo-Auto-Brightness`, with no version,
+  instead of Android's default `Dalvik/2.1.0 (Linux; U; Android N; <model> Build/<id>)`.**
+  The value is the same on every install, so it says nothing about the device; a non-blank one
+  avoids blocks aimed at blank agents. `GeoIpLocationClient.configureConnection` holds the
+  request setup, and a test on an in-memory `HttpURLConnection` covers it.
+- DE-087: **DE-077's flake recurred: `SettingsScreensTest.handoff_namesTheMinimumAndTheExit` timed
+  out in `awaitText`'s 10 s `waitUntil` (line 485) in a full ladder run on 2026-12-11 whose diff
+  touched only `:platform`'s geo-IP client and documents.** It passed alone (97 of 97) and in the
+  next full run. DE-077 said to act on a second failure; that is queued for the owner, not done
+  in DE-086's unit.
+- DE-088: **`docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES` (owner, 2026-12-11).** Its
+  declines were already legislation, but a change to it raised no rule-file WARN, and
+  DE-085's unit found the local rule-review wrapper refusing to review its edit there. `PROTOCOLS.md` and `HARNESS_LOCAL.md`
+  now say so.
+- DE-089 [cited]: **An app update restarts an enabled service as a boot does, and a cold start with
+  the screen off hibernates at once (owner, 2026-12-11).** `BootCompletedReceiver` takes
+  `MY_PACKAGE_REPLACED`, exempt from the background-start restriction, with reason
+  `package_replaced`. Tasker's prof753 (XML L3) is an event (code 210) that never fires at
+  enable, so `ensureRunning`'s first start reads `isInteractive` and queues the screen-off path
+  ahead of the pipeline's start, before any sensor tick.
+- DE-090 [cited]: **The flash overlay's accessibility service requests no event types
+  (owner, 2026-12-11).** It requested `typeWindowStateChanged` while `onAccessibilityEvent` did
+  nothing; the attribute is omitted, since an empty value fails AAPT2.
+- DE-091: **`test-ladder-guards.sh` case "a new queue item under both caps passes and names no cap"
+  can fail at random: its forbidden pattern `CAP|800|bytes` matched the fixture repo's commit hash
+  `d708009` in the verdict line (2026-12-11, DE-089's ladder run).** It passed alone twice
+  (378 of 378). The script is shipped (rule 27), so the fix is upstream's; rerun the ladder.
+- DE-092 [cited]: **`:domain` is pinned to Java 21 bytecode, the major 65 it already shipped
+  (owner, 2026-12-11).** Every builder runs JDK 21: CI's `setup-java`, and F-Droid's buildserver
+  image of 2026-12-01, Debian trixie, whose `default-jdk-headless` is OpenJDK 21, with a recipe
+  that installs no other (read from the image's config and provisioning layer; the run log prints
+  no Java version). `javap -v` read major 65 before and after, and one clean `:app:assembleRelease`
+  before the pin and two after gave identical `sha256sum` of `classes*.dex`. That a JDK below 21
+  now fails the build follows from the target and was not run, as no JDK 17 is installed here.
+- DE-093 [cited]: **`dependency-submission.yml` submits `:app`'s release runtime classpath to
+  GitHub's dependency graph on each push to `main` (owner, 2026-12-11).** It runs
+  `gradle/actions/dependency-submission` at `build.yml`'s wrapper-validation SHA, not GitHub's
+  unpinned automatic submission (DB-038), with the action's cache off, since its default is
+  Gradle's commercial caching service. It has never run: Unit 5 checks the `sbom` count.
+- DE-094: **`SettingsScreensTest`'s `awaitText` waits 30 s, not 10 s, for the Hand-off preview
+  (owner, 2026-12-11).** The preview is computed on `Dispatchers.Default`, and under QEMU test
+  JVMs it twice overran 10 s in full ladder runs (DE-077, DE-087); no app failure was ever seen.
+  A timing flake cannot be made to fail on demand, so the fix was not seen failing first.
+- DE-095: **DE-089 and DE-090 passed on the owner's OnePlus 13 on 2026-12-11, with the 1.17.0 /
+  vc35 debug build driven over adb: `docs/rebuild/DEVICE_TEST_SCRIPT.md` §3 steps 12a–12b and
+  §19's overlay.** An `adb install -r` with the screen on brought the foreground service and its
+  light, proximity and panic sensors back within 3 s; with the service off it stayed off; with the
+  screen off it returned with no sensor connection, and the sensors came back on unlock. Over the
+  launcher a dropped control verb (`LOAD_PROFILE`, Flashes On) drew the overlay, whose service
+  `dumpsys accessibility` listed with empty `eventTypes`; that brightness then followed the light
+  was not measured.
+- DE-096 [cited]: **A Kotlin compiler warning, in main or test code, fails the ladder (owner,
+  2026-12-11).** The 1.17.0 blocker, a redundant `lines != null` in `DisplayBrightnessReader.kt`,
+  was a compiler warning found in F-Droid's build log, because nothing here failed on one. The root
+  `build.gradle.kts` sets `allWarningsAsErrors` on every Kotlin compile from the
+  `warningsAsErrors` Gradle property, off by default so F-Droid's rebuild never fails on a warning
+  only its toolchain emits; `verify.sh`, `warm-gradle.sh`, both release workflows' Test + lint
+  lines and RUNBOOK §3's Acceptance line pass `-PwarningsAsErrors=true` (DB-080), and the gated
+  compiles are debug and test ones, equal to release only while there is no release source set.
+  Main code compiled clean; test code held five warnings in `AabSettingsMigrationTest` and
+  `UserProfileStoreTest`, fixed by hoisting three inline `Json { … }` builders and opting in to
+  `ExperimentalSerializationApi`, with no assertion changed. Run once the same day and not added
+  by this unit: detekt 1.23.8 (0 real defects in 23 bug-rule findings, 1,553 under defaults),
+  actionlint 1.7.12 (0) and ShellCheck 0.11.0 (0).
+- DE-097: **RUNBOOK playbook 9 on 1.17.0-debug vc35 (6c97778's app tree, owner's CPH2653 now on
+  ColorOS 17 / SDK 37, 2026-12-13): 13 pass, 6 skip by rule, 5 fail; four were a harness defect,
+  fixed and rerun green, and s02_10b stays open on light (DE-025).** Each s11 Apply landed on the
+  navigation bar: Privileged Display's inline Apply dumped clipped at the scroll's foot, centre
+  y 3138 under the bar's 3104–3168, and `Ui._dump` stopped swiping once the node existed. `Ui`
+  now swipes an acting target until its centre lies inside its scrollables and refuses one that
+  never gets there, while reads stay as they were. The skips were the unattended wake pair, the
+  owner's manual brightness mode (s02_10c), the held grant (s06_16), an AOSP daltonizer value
+  (s11_32c) and the unbound overlay service (s19_65); the journal ended empty, and step 7 found
+  two default-valued stores plus daltonizer 11 → 0, the owner's own change mid-run.
+- DE-098: **#170 closes without the reporter's "Hey Google" check (owner, 2026-12-13): the owner
+  expects no timely answer and merges the train without it, as their last comment on the issue
+  says, so the proximity switch plan retires here.** It delivered AAB v3.4.12's Variable Value
+  gate (DE-075), the runtime gate and `control_prefs` key with a reapply on a flip (DE-076), Live
+  Debug's Proximity sensor card (DE-072) and `DEVICE_TEST_SCRIPT.md` §22, passed on the owner's
+  phone (DE-082). Parked: whether the switch brings "Hey Google" back on the reporter's MediaTek
+  POCO; reopens on a report that it does not.
+- DE-099: **Parked at #170's close: Tideo holds the proximity sensor through a pause, where
+  Tasker releases it (task567 act21 → task551 act10).** Resume re-runs only the initial brightness
+  and restarts no sensor, and the panic pocket guard reads the same flag. Reopens on a report with
+  the switch on where a paused Tideo is the complaint, or if the owner wants pause parity.
+- DE-100: **Parked at #170's close: `stop()` leaves `proximityNear` as it was, while `hibernate()`
+  and `emergencyStop()` clear it.** No behaviour a user can see depends on it. Reopens if anything
+  reads the flag while the service is stopped.
+- DE-101: **Parked at #170's close: a switch-off while covered runs both DD-024's recheck and the
+  flip's Set Initial Brightness, as AAB runs task545's exit and `_ToggleProx`'s Perform Task.** The
+  second can snap after the recheck's animation, and its 1.5 s settle window would swallow a slider
+  move inside it; the owner chose both runs (DE-076). Reopens on a report of a jump or a lost
+  override right after switching off.
+- DE-102: **Parked at #170's close: `reapplyProfile()` never checks `hibernated`, unlike
+  `calibrateDisplayInternal()`, so a reapply queued just before a screen-off runs after
+  `hibernate()` with no lux (read from the code, not reproduced).** The switch adds only a flip in
+  that instant; the circadian refresh and settings apply already reach it. Reopens on a report of a
+  brightness or mode write while the screen is off, or with any change to `reapply()`'s guards.
+- DE-103: **DE-087's flake recurred past DE-094's 30 s: `SettingsScreensTest.handoff_namesTheMinimumAndTheExit`
+  timed out in `awaitText` after 30 000 ms in a full ladder run on 2026-12-13 (1 of 1047 `:app`
+  tests), on a tree whose only changes were `e2e/` and documents.** A third failure after the wait
+  was tripled suggests the preview can stall, not only run slow, under QEMU test JVMs; changing the
+  test is the owner's call (P21), so it is queued, not done.
+- DE-104: **The Hand-off preview's scan takes its coroutine context as a parameter,
+  `Dispatchers.Default` in the app and the composition's own test dispatcher in UI tests, which
+  ends DE-077/DE-087/DE-103's flake (owner asked for a real fix, 2026-12-13).** The same scan passed
+  in 1–5 s in the failing fork, so it stalled rather than ran slow; native CI never failed it, which
+  points at `Default` scheduling under qemu, and every outcome a thread dump could show led to this
+  fix (Carbon, advisor pass). `handoff_previewNeedsNoFreeDefaultThread_DE104` holds every `Default`
+  worker and failed on the unfixed tree; the three Hand-off tests assert directly and `awaitText`
+  is gone, judged unweakened against DD-070, DD-071 and DD-076 by a fresh-context pass (P21).
+- DE-105: **`release-preflight.yml` classifies `app/aboutlibraries/` as shipping (2026-12-13).**
+  It is the AboutLibraries plugin's `configPath`, whose notices the licenses screen bundles into
+  the APK (DE-083); the classifier had no case for it, so PR #171's preflight failed closed on
+  `app/aboutlibraries/libraries/ibm-plex.json`. A pin line holds the case, and every path the PR
+  changes now classifies.
+- DE-106: **PR #171's Carbon PR-time review found no blocking defect; its doc, codemap and CI-filter
+  gaps are fixed (2026-12-13).** A screen-off cold start (DE-089) registers the sensors in `start()`
+  before the queued screen-off hibernates them, a window of one settings load, recorded and not
+  fixed: nothing shows it and DE-095 passed on the phone. Declined: the licenses screen's padding,
+  which matches `SettingsScaffold`, and future-only cases (a tie in license group order, a clipped
+  action target with no resource id).

@@ -56,3 +56,10 @@ propose an item listed here unless the owner reopens it.
   `ACTION_USER_PRESENT`/unlock (owner, 2026-08-30), a larger fixed or blanket settle window, wake
   baseline adoption, a recent-write token set (D-034/D-051(d)), and auto-learning the device
   maximum.
+- **No R8: release builds stay unminified (owner, 2026-12-11; DE-085).** The size and speed gain
+  is not worth the breakage risk: kotlinx.serialization's generated serializers, the
+  Shizuku binder's AIDL classes, classes loaded by name outside the manifest (`ShizukuUserService`,
+  `ColorDisplayCli` run through `app_process`), F-Droid's reproducible rebuild (D-137; DA-026: no
+  R8 means no optimizer churn across toolchains), and readable stack traces in the logcat users
+  send. Do not propose minification; if the owner ever
+  reopens it, it is with `-dontobfuscate`.

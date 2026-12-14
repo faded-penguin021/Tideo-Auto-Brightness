@@ -75,7 +75,7 @@
     <!-- D-111: Tasker-style sticky Load / Save / Contexts action bar on the Profiles &amp; Contexts screen. -->
     <string name="profiles_action_load">Load</string>
     <string name="profiles_action_save">Save</string>
-    <string name="profiles_action_contexts">Contexts</string>
+    <string name="profiles_action_contexts" translatable="false">@string/title_contexts</string>
     <string name="profiles_load_title">Load &amp; manage</string>
     <string name="profiles_contexts_title">Context rules</string>
     <string name="profiles_close">Close</string>
@@ -139,10 +139,10 @@
     <string name="dashboard_status_paused">Paused</string>
     <string name="dashboard_status_active">Active — monitoring ambient light</string>
     <!-- Compact status-pill labels (the long status strings above wrap inside the hero pill). -->
-    <string name="dashboard_pill_off">Off</string>
-    <string name="dashboard_pill_starting">Starting…</string>
+    <string name="dashboard_pill_off" translatable="false">@string/dashboard_status_off</string>
+    <string name="dashboard_pill_starting" translatable="false">@string/dashboard_status_starting</string>
     <string name="dashboard_pill_override">Override</string>
-    <string name="dashboard_pill_paused">Paused</string>
+    <string name="dashboard_pill_paused" translatable="false">@string/dashboard_status_paused</string>
     <string name="dashboard_pill_active">Active</string>
     <string name="dashboard_pill_android">Android</string>
     <string name="dashboard_active_profile">Profile</string>
@@ -155,7 +155,7 @@
     <string name="dashboard_last_sample">Last sensor sample: %1$s</string>
     <string name="dashboard_brightness">Brightness</string>
     <string name="dashboard_perceived_brightness">Perceived brightness</string>
-    <string name="dashboard_circadian">Circadian</string>
+    <string name="dashboard_circadian" translatable="false">@string/title_circadian</string>
     <string name="dashboard_super_dimming">Super dimming</string>
     <string name="dashboard_lux_raw">Raw %1$s lux · %2$s</string>
     <string name="dashboard_active_context">Active context</string>
@@ -172,13 +172,13 @@
     <string name="dashboard_tile_request_failed">Couldn\'t open the tile picker on this device</string>
 
     <!-- Home-screen widget -->
-    <string name="widget_title">Tideo Auto Brightness</string>
+    <string name="widget_title" translatable="false">@string/app_name</string>
     <string name="widget_description">Live brightness, lux, profile and context with a quick service toggle and reset.</string>
-    <string name="widget_status_off">Off</string>
-    <string name="widget_status_active">Active</string>
-    <string name="widget_status_paused">Paused</string>
-    <string name="widget_status_starting">Starting…</string>
-    <string name="widget_status_android">Android</string>
+    <string name="widget_status_off" translatable="false">@string/dashboard_status_off</string>
+    <string name="widget_status_active" translatable="false">@string/dashboard_pill_active</string>
+    <string name="widget_status_paused" translatable="false">@string/dashboard_status_paused</string>
+    <string name="widget_status_starting" translatable="false">@string/dashboard_status_starting</string>
+    <string name="widget_status_android" translatable="false">@string/dashboard_pill_android</string>
     <string name="widget_caption_brightness">BRIGHTNESS</string>
     <string name="widget_caption_lux">LUX</string>
     <string name="widget_caption_profile">PROFILE</string>
@@ -186,21 +186,24 @@
     <string name="widget_dash">—</string>
     <string name="widget_turn_on">Turn on</string>
     <string name="widget_turn_off">Turn off</string>
-    <string name="widget_reset">Reset</string>
+    <string name="widget_reset" translatable="false">@string/action_reset</string>
 
     <!-- About screen (S13d — extraction/scenes/about.md). Chart.js acknowledgment dropped (removed in
          the Kotlin rebuild). -->
     <string name="title_about">About</string>
     <string name="title_user_guide">User Guide</string>
-    <string name="about_app_name">Tideo Auto Brightness</string>
+    <string name="about_app_name" translatable="false">@string/app_name</string>
     <string name="about_heading">About &amp; License</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_intro">This project is a complete, native replacement for Android\'s stock auto-brightness system — a more intelligent, responsive, and customizable brightness experience.</string>
     <string name="about_author">Created by /u/v_uurtjevragen, who built the original in Tasker and authored this native Android rebuild.</string>
     <string name="about_ack_header">Acknowledgments</string>
     <string name="about_ack_tasker">Thanks to João Dias, creator of Tasker — the automation app the original Advanced Auto Brightness was built on.</string>
+    <string name="title_open_source_licenses">Open-source licenses</string>
+    <string name="oss_intro">Tideo is built with the open-source libraries and fonts below. Each list is followed by the full text of the license it is used under.</string>
+    <string name="oss_unreadable">The license list could not be read.</string>
     <string name="about_license_header">MIT License</string>
-    <string name="about_license_body">Copyright (c) 2026 /u/v_uurtjevragen\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
+    <string name="about_license_body">Copyright (c) 2026 faded-penguin021\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
 
     <!-- User Guide (S13d — extraction/scenes/user_guide.md, ported verbatim into sections). -->
     <string name="guide_banner">Tideo Auto Brightness — User Guide</string>
@@ -237,7 +240,7 @@
     <string name="power_prep_title">Calibration prep</string>
     <string name="power_prep_message">For accurate results:\n\n1. Enable Airplane Mode (important)\n2. Close background apps\n3. Do not touch the screen during the test\n4. Unplug the charger\n\nThe screen will turn white and sweep through brightness levels for ~1–2 minutes.</string>
     <string name="power_start">Start</string>
-    <string name="power_cancel">Cancel</string>
+    <string name="power_cancel" translatable="false">@string/confirm_cancel</string>
     <string name="power_result_success">Calibration complete (%1$d points)</string>
     <string name="power_result_no_sensor">Battery current sensor not available on this device</string>
     <string name="power_result_charging">Please unplug the charger and try again</string>
@@ -253,7 +256,7 @@
     <string name="chart_reference">Reference</string>
     <string name="chart_curve">Curve</string>
     <string name="chart_now">Now</string>
-    <string name="chart_handoff">Hand-off</string>
+    <string name="chart_handoff" translatable="false">@string/debug_handoff</string>
     <string name="chart_lux">Lux</string>
     <string name="chart_brightness">Brightness</string>
     <string name="chart_threshold_pct">Threshold %</string>
@@ -490,7 +493,7 @@
     <string name="superdimming_setup_elevated">Set up elevated access</string>
     <string name="sd_graph_dimming">Dimming curve</string>
     <string name="sd_graph_circadian">Circadian Dimming</string>
-    <string name="sd_header_super">Super dimming</string>
+    <string name="sd_header_super" translatable="false">@string/dashboard_super_dimming</string>
     <string name="sd_header_pwm">PWM (flicker) handling</string>
     <string name="sd_header_circadian_spread">Circadian dim spread</string>
     <string name="sd_needs_elevated">Super dimming needs elevated access (WRITE_SECURE_SETTINGS).</string>
@@ -539,7 +542,7 @@
     <string name="debug_service">Service</string>
     <string name="debug_service_running">Running</string>
     <string name="debug_service_stopped">Stopped</string>
-    <string name="debug_override">Manual override</string>
+    <string name="debug_override" translatable="false">@string/dashboard_manual_override</string>
     <string name="debug_override_no">No</string>
     <string name="debug_handoff">Hand-off</string>
     <string name="debug_handoff_android">Android</string>
@@ -576,11 +579,19 @@
     <string name="debug_write_settings_api_max">Settings API max</string>
 
     <!-- Live Debug: brightness scale choice (DE-065), shown only where the phone reports a maximum other than 255. -->
-    <string name="brightness_scale_title">Brightness scale</string>
+    <string name="brightness_scale_title" translatable="false">@string/settings_scale</string>
     <string name="brightness_scale_info">Only for phones where Tideo\'s brightest setting still looks very dim or stuck near 0. Most phones should leave this on 0–255.</string>
     <string name="brightness_scale_standard">0–255 (default)</string>
     <string name="brightness_scale_device">0–%1$d (this phone\'s reported maximum)</string>
     <string name="brightness_scale_help">This phone says it uses 0–%1$d, but many such phones really use 0–255, so Tideo cannot tell on its own. Switch, then check that brightness follows the light. Applies to this phone only, never saved in profiles. If you calibrated the display range, run it again.</string>
+
+    <!-- Live Debug: proximity sensor switch (DE-072, AAB v3.4.12's Debug scene), shown only where the phone has the sensor. -->
+    <string name="proximity_title">Proximity sensor</string>
+    <string name="debug_proximity">Proximity</string>
+    <string name="debug_proximity_near">Near</string>
+    <string name="debug_proximity_far">Far</string>
+    <string name="proximity_switch">Use the proximity sensor</string>
+    <string name="proximity_help">The proximity sensor slows down brightness changes while the sensor is covered and keeps the panic gesture from firing in a pocket. Only disable this if wake word detection (e.g. \'Hey Google\') does not work while the screen is on.</string>
     <string name="debug_override_disposition">Last override</string>
     <string name="debug_override_values">Observed / settled / expected</string>
     <string name="debug_override_write">Write at override</string>
@@ -592,7 +603,7 @@
     <string name="debug_reclaim_ok">Recovered</string>
     <string name="debug_reclaim_failed">Failed</string>
     <!-- Live Debug: Night Light card (DE-038). -->
-    <string name="debug_night_light_title">Night Light</string>
+    <string name="debug_night_light_title" translatable="false">@string/pd_section_night_light</string>
     <string name="debug_night_light_status">Status</string>
     <string name="debug_night_light_circadian">Circadian adjustment</string>
     <string name="debug_night_light_temperature">Color temperature</string>
@@ -647,7 +658,7 @@
     <string name="circadian_set_fixed">Set fixed</string>
     <string name="circadian_use_live_data">Use live data</string>
     <string name="circadian_use_live_date">Live date</string>
-    <string name="graph_circadian">Circadian</string>
+    <string name="graph_circadian" translatable="false">@string/title_circadian</string>
     <string name="graph_taper">Taper</string>
     <string name="circadian_scaling_header">Circadian scaling</string>
     <string name="circadian_taper_header">Compression taper</string>
@@ -791,7 +802,7 @@
     <string name="handoff_calibration_header">Display range calibration</string>
     <string name="handoff_calibration_label">Hardware brightness curve</string>
     <string name="handoff_calibration_checking">Checking…</string>
-    <string name="handoff_calibration_running">Calibrating…</string>
+    <string name="handoff_calibration_running" translatable="false">@string/power_calibrating</string>
     <string name="handoff_calibration_calibrated">Calibrated</string>
     <string name="handoff_calibration_failed">Failed</string>
     <string name="handoff_calibration_needed">Update needed</string>
@@ -846,9 +857,9 @@
     <string name="pd_grant_shizuku_failed">Shizuku grant failed: %1$s</string>
     <string name="pd_grant_root_ok">Granted via root.</string>
     <string name="pd_grant_root_failed">Root grant failed or unavailable.</string>
-    <string name="pd_adb_copied">ADB command copied</string>
+    <string name="pd_adb_copied" translatable="false">@string/ssid_help_copied</string>
     <string name="pd_section_night_light">Night Light</string>
-    <string name="pd_night_light_switch">Night Light</string>
+    <string name="pd_night_light_switch" translatable="false">@string/pd_section_night_light</string>
     <string name="pd_night_light_temp_label">Temperature: %1$d K</string>
     <string name="pd_night_light_temp_default">Temperature: device default</string>
     <string name="pd_night_light_temp_hint">Lower = warmer (stronger filter). This device\'s range is %1$d–%2$d K.</string>

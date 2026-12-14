@@ -39,6 +39,7 @@ import com.tideo.autobrightness.app.ui.graph.BrightnessCurveChart
 import com.tideo.autobrightness.domain.wizard.OverridePoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 
 internal fun List<FieldError>.forField(name: String): String? = firstOrNull { it.field == name }?.message
 
@@ -103,6 +104,7 @@ fun CurveBrightnessContent(
     onReset: (() -> Unit)? = null,
     onDeleteOverridePoint: ((OverridePoint) -> Unit)? = null,
     live: PipelineState = PipelineState(),
+    previewContext: CoroutineContext = Dispatchers.Default,
 ) {
     DraftSettingsScaffold(stringResource(R.string.title_curve_brightness), dirty, onApply, onDiscard, onBack, criticalError, onReset) { padding ->
         SettingsColumn(padding) {
@@ -116,7 +118,7 @@ fun CurveBrightnessContent(
             }
             var pendingDelete by remember { mutableStateOf<OverridePoint?>(null) }
             val handoff by produceState<HandoffPreview?>(null, draft.handoffEnabled, draft.handoffLux, curveConfig) {
-                value = withContext(Dispatchers.Default) { handoffPreview(draft, curveConfig) }
+                value = withContext(previewContext) { handoffPreview(draft, curveConfig) }
             }
             BrightnessCurveChart(
                 curveConfig,

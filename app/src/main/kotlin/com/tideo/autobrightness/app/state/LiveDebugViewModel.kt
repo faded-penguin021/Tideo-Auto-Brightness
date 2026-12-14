@@ -14,11 +14,14 @@ import com.tideo.autobrightness.app.runtime.FlashVisibility
 import com.tideo.autobrightness.app.runtime.LiveRuntimeState
 import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.runtime.SensorCallbacks
+import com.tideo.autobrightness.app.control.ControlPrefsStore
+import com.tideo.autobrightness.app.storage.controlPrefsDataStore
 import com.tideo.autobrightness.app.storage.flashPrefsDataStore
 import com.tideo.autobrightness.app.storage.settingsDataStore
 import com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.Tier
+import com.tideo.autobrightness.platform.sensor.hasProximitySensor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,6 +52,8 @@ data class LiveDebugUiState(
     val scaleOfferedMaximum: Int? = null,
     val useDeviceScale: Boolean = false,
     val calibrating: Boolean = false,
+    val hasProximitySensor: Boolean = false,
+    val proximityEnabled: Boolean = true,
 )
 
 data class NightLightDebug(
@@ -93,6 +98,8 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
     private val flashStore = FlashPrefsStore(app.flashPrefsDataStore)
     private val scalePrefs = BrightnessScalePrefs(app)
     private val useDeviceScale = MutableStateFlow(scalePrefs.useDeviceMaximum)
+    private val controlPrefs = ControlPrefsStore(app.controlPrefsDataStore)
+    private val hasProximity = hasProximitySensor(app)
 
     val state: StateFlow<LiveDebugUiState> = combine(
         combine(LiveRuntimeState.pipeline, LiveRuntimeState.sensorCallbacks.state, ::Pair),
@@ -102,12 +109,12 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
         combine(
             globalToasts,
             flashStore.visibility,
-            combine(useDeviceScale, LiveRuntimeState.calibrating, ::Pair),
+            combine(useDeviceScale, LiveRuntimeState.calibrating, controlPrefs.proximityEnabled, ::Triple),
             ::Triple,
         ),
     ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings,
-        (global, visibility, scale) ->
-        val (deviceScale, calibrating) = scale
+        (global, visibility, local) ->
+        val (deviceScale, calibrating, proximity) = local
         LiveDebugUiState(
             pipeline = pipeline,
             sensorCallbacks = callbacks,
@@ -130,6 +137,8 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             scaleOfferedMaximum = scalePrefs.offeredMaximum,
             useDeviceScale = deviceScale,
             calibrating = calibrating,
+            hasProximitySensor = hasProximity,
+            proximityEnabled = proximity,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveDebugUiState())
 
@@ -166,6 +175,10 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             useDeviceScale.value = value
             if (app.settingsDataStore.data.first().serviceEnabled) AutoBrightnessRuntime.reapply(app)
         }
+    }
+
+    fun setProximityEnabled(value: Boolean) {
+        viewModelScope.launch { controlPrefs.setProximityEnabled(value) }
     }
 
     fun refreshGlobalToastStatus() {

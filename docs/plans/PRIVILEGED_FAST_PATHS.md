@@ -242,7 +242,7 @@ becomes a new DD row in the unit that acts on it:
   - The advice that sends users to Shizuku cannot be followed in the app today:
     `calibration_failed_no_access` and `help_handoff_calibration` ("allow root or Shizuku"),
     and `pd_night_light_needs_shizuku` ("Start Shizuku"). The review decides whether they
-    change. The display-calibration plan's Unit 4 already limits that advice to the cause where
+    change. Display calibration already limits that advice to the cause where
     every source was unavailable (DE-032).
   - Device: the owner removes Tideo's authorisation in the Shizuku app, then Privileged Display
     offers "Use Shizuku" at ELEVATED; after the tap, a Shizuku use answers again (Unit 4's helper
@@ -466,7 +466,11 @@ becomes a new DD row in the unit that acts on it:
 12. **Android 17 platform changes.** Per-app memory limits (the resident helper). Reflection
     limits apply only to apps targeting 37, which we don't. No new activity starts are planned
     (BAL hardening). QPR2 (37.2) promises no behaviour change, and its two brightness additions
-    are absent on ColorOS 17 (Context).
+    are absent on ColorOS 17 (Context). QPR2 also adds App Memory Budgets (`<memory-budget>`,
+    `MemoryBudgetManager`, over-budget listener; Google's post, 2026-12-03): soft per-process
+    targets that could make Unit 6's memory check measurable. Whether they reach the helper,
+    which Shizuku starts outside Tideo's app process, is unchecked; no unit uses them before F1's
+    `sdk_full` reads 37.2.
 13. **Unit sizing.** About one focused hour each, with binary acceptance. Should anything be
     split, merged or reordered?
 

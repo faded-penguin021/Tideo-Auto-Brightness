@@ -8,8 +8,8 @@ name: Build
 # to Node 24 from 2026-06-16 and remove Node 20 on 2026-09-16. Every action used across these workflows is
 # a major that declares `runs.using: node24` (checkout@v7, setup-java@v6, setup-android@v4, cache@v6,
 # upload-artifact@v7, download-artifact@v8, wrapper-validation@v6; codeql-action@v4, github-script@v9,
-# action-gh-release@v3 in the sibling workflows). Do NOT downgrade any of these to a Node 20 major — it
-# reintroduces the deprecation warning and will hard-break after 2026-09-16.
+# action-gh-release@v3, dependency-submission@v6 in the sibling workflows). Do NOT downgrade any of these
+# to a Node 20 major — it reintroduces the deprecation warning and will hard-break after 2026-09-16.
 #
 # Actions are pinned to commit SHAs with the resolved version in a trailing comment (DB-038). The comment
 # is the readable half of the pin, not decoration: keep the two in sync. Dependabot maintains both — see
@@ -47,16 +47,16 @@ jobs:
       # and the F-Droid toolchain all need it, so "don't commit binaries" is not available to us.
       # This is the control that stands in for it: the jar is checked against Gradle's published
       # checksums before anything executes it. It runs in EVERY workflow that invokes the wrapper
-      # (codeql, release, release-signing, fdroid-compat's native job), not just this one —
-      # validating only the ordinary build runner would leave the release path, which is what
+      # (codeql, release, release-signing, dependency-submission, fdroid-compat's native job), not
+      # just this one — validating only the ordinary build runner would leave the release path, which is what
       # actually ships an APK, unprotected. Must stay after checkout and before the first Gradle
       # invocation; here that is scripts/ladder.sh → verify.sh → ./gradlew.
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c  # v6.4.1
 
-      # JDK 21: Robolectric 4.16+ requires it to run tests under SDK 36 (Android 16 / targetSdk 36).
-      # The app still compiles to 17 bytecode (sourceCompatibility/jvmTarget = 17) — this is only the
-      # JDK that runs Gradle + the test JVM.
+      # JDK 21: Robolectric 4.16+ requires it to run tests under SDK 36 (Android 16 / targetSdk 36), and
+      # `:domain` compiles to 21 bytecode (DE-092). `:app` and `:platform` compile to 17
+      # (sourceCompatibility/jvmTarget = 17).
       - name: Set up JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
         with:

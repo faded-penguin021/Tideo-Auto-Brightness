@@ -26,6 +26,7 @@ import com.tideo.autobrightness.app.state.CalibrationBadge
 import com.tideo.autobrightness.app.state.DisplayCalibrationUi
 import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.HelpInfoButton
+import com.tideo.autobrightness.app.ui.components.HelperText
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 
 // Tasker: scene "Hand-off Behavior" Display Range Calibration (AAB hand-off export, DD-077).
@@ -94,14 +95,7 @@ internal fun DisplayCalibrationCard(state: DisplayCalibrationUi, onCalibrate: ()
 }
 
 @Composable
-private fun Note(text: String, tag: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag(tag),
-    )
-}
+private fun Note(text: String, tag: String) = HelperText(text, Modifier.testTag(tag))
 
 private fun badgeText(badge: CalibrationBadge?) = when (badge) {
     null -> R.string.handoff_calibration_checking

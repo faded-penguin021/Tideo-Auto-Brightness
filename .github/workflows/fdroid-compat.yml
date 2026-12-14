@@ -30,6 +30,7 @@ on:
       - 'gradle/**'
       - 'gradle.properties'
       - 'fastlane/metadata/**'
+      - 'app/aboutlibraries/**'
       - 'scripts/fdroid-check.py'
       - '.github/workflows/fdroid-compat.yml'
       - '.github/workflows/release.yml'

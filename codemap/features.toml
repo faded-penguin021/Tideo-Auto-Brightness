@@ -41,3 +41,12 @@ keywords = ["flash", "toast"]
 [brightness-scale]
 anchors = ["BrightnessScalePrefs", "AndroidScreenBrightnessController"]
 keywords = ["scale"]
+
+[proximity]
+anchors = ["SwitchedProximitySource", "ProximityTracker", "ProximitySensorSource",
+           "AndroidProximitySensorSource", "hasProximitySensor"]
+keywords = ["proximity"]
+
+[open-source-notices]
+anchors = ["parseOpenSourceNotices", "OpenSourceLicensesContent", "OpenSourceLicensesScreen"]
+keywords = ["license", "notices"]

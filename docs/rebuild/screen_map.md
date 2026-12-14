@@ -647,7 +647,11 @@ destination. The S12.5a drawer is retired.
 > Reactivity (threshold + dead zone) and Circadian (uncompressed vs true scale) (G2R-F7/F8). Power-draw
 > calibration stays on Tools. Later cards: Brightness Writes (DC-007), Light Sensor (DC-066), and
 > Night Light from AAB's newer debug page (status, circadian adjustment, temperature of the active
-> mode, DE-038).
+> mode, DE-038). Proximity sensor from AAB v3.4.12's Debug scene, not in this XML: its switch
+> beside the `%AAB_Proximity` readout calls `_ToggleProx`; Tideo's card shows Near or Far (Far while
+> off, as AAB does), the switch and AAB's help line behind the switch's ⓘ, only on a phone with
+> the sensor (DE-072). Longer help on this screen opens from ⓘ, and its help and notes are
+> `bodySmall` (DE-078).
 
 | Element | Type | Disposition |
 |---|---|---|
@@ -700,7 +704,8 @@ Routed screens (`AppRoute` → `ui/screens/*.kt`):
   opt-in `ControlPrefsViewModel` toggle for the exported `ControlReceiver` + a "Show actions" verb-list
   dialog — Tasker/MacroDroid intent surface, default OFF).
 - **Live Debug** → `LiveDebugScreen.kt` — the 10 named `%AAB_Debug` categories (D-023) + panic
-  sensitivity slider (D-116); the debug-category selector lives here now (S12.6b, G2R-F9).
+  sensitivity slider (D-116); the debug-category selector lives here now (S12.6b, G2R-F9). The
+  device-local proximity switch (DE-072) and Brightness scale (DE-065) also live here.
 - **Profiles & Contexts** → `ProfilesContextsScreen.kt` — **merged Profiles + Contexts** (S12.9f, D-070):
   saved-profile CRUD / import-export (`ProfilesBody`, housed in `ProfilesScreen.kt`) above a context-rule
   list/editor (`ContextRulesSection`, housed in `ContextsScreen.kt`) over `ContextRuleStore`. After the
@@ -709,6 +714,8 @@ Routed screens (`AppRoute` → `ui/screens/*.kt`):
 - **User Guide** → `UserGuideScreen.kt` — static themed HTML in a `WebView` (no JS / no network).
 - **About** → `AboutScreen.kt` — About / MIT-license page (Chart.js acknowledgment dropped — charts are
   native Compose now).
+- **Open-source licenses** → `OpenSourceLicensesScreen.kt` — the bundled third-party notices, grouped by
+  license, reached from About (DE-083).
 
 (Plus the non-`AppRoute` **Onboarding** flow, `ui/onboarding/OnboardingScreen.kt`.)
 

@@ -255,6 +255,31 @@ def count(xml: str, t: Target) -> int:
     return len(_candidates(ElementTree.fromstring(xml), t))
 
 
+def in_view(xml: str, t: Target) -> bool:
+    """Whether the one node `t` names has its tap point inside every scrollable of its package
+    around it. Compose dumps a node its scroll container clips, so a centre can sit under the
+    navigation bar, whose tap the system takes (2026-12-13). None or several: resolve() judges."""
+    root = ElementTree.fromstring(xml)
+    found = _candidates(root, t)
+    own = _BOUNDS.fullmatch(found[0].get("bounds", "")) if len(found) == 1 else None
+    if not own:
+        return True
+    l, top, r, b = map(int, own.groups())
+    if r <= l or b <= top:  # clipped to nothing
+        return False
+    parent = {c: p for p in root.iter() for c in p}
+    x, y = (l + r) // 2, (top + b) // 2
+    e = parent.get(found[0])
+    while e is not None:
+        m = _BOUNDS.fullmatch(e.get("bounds", ""))
+        if e.get("scrollable") == "true" and e.get("package") == t.package and m:
+            l, top, r, b = map(int, m.groups())
+            if not (l <= x < r and top <= y < b):
+                return False
+        e = parent.get(e)
+    return True
+
+
 def resolve(xml: str, t: Target) -> Node:
     """The one node `t` names in this hierarchy, or raise."""
     root = ElementTree.fromstring(xml)
@@ -392,7 +417,9 @@ class Ui:
         # window made each swipe wait out uiautomator2's selector timeout.
         for forward in (True, False):
             for _ in range(MAX_SWIPES):
-                if count(xml, t) or not has_scrollable(xml, t.package):
+                # A read needs the node; an action needs its tap point too.
+                shown = count(xml, t) and (t.action == "read" or in_view(xml, t))
+                if shown or not has_scrollable(xml, t.package):
                     return xml
                 self._swipe(t.package, forward)
                 self._foreground(t)
@@ -405,7 +432,10 @@ class Ui:
         t = self._allow[name]
         if t.action != action:
             raise UiDenied(f"{name} is declared for {t.action}, not {action}")
-        return t, resolve(self._dump(t), t)
+        xml = self._dump(t)
+        if action != "read" and t.package != SHADE_PKG and not in_view(xml, t):
+            raise UiDenied(f"{name}: its tap point lies outside its scrollable, out of reach")
+        return t, resolve(xml, t)
 
     def exists(self, name: str) -> bool:
         """Whether the read target is on screen (scrolled to if needed): one node, or none."""

@@ -1,0 +1,14 @@
+{
+  "uniqueId": "com.ibm:plex",
+  "artifactVersion": "Sans 3.005, Mono 2.005",
+  "name": "IBM Plex Sans and IBM Plex Mono (fonts)",
+  "developers": [
+    {
+      "name": "IBM Corp."
+    }
+  ],
+  "website": "https://github.com/IBM/plex",
+  "licenses": [
+    "OFL-1.1-IBM-Plex"
+  ]
+}

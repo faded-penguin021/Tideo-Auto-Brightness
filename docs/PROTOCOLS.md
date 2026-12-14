@@ -379,7 +379,8 @@ named in `RULE_FILES` (`amh.conf`) — that tripwire only *surfaces* the obligat
 pass; the review itself stays prose-enforced (the D-162 no-attestation-gates line holds).
 STATE.md and the ledger files are deliberately outside the tripwire (they change in nearly
 every unit — warn fatigue kills tripwires), so their legislative sections stay wholly
-prose-covered; so does `docs/rebuild/DECIDED_NON_ITEMS.md`, which is not in `RULE_FILES` either. **One level of meta only:** the reviewer reports, the session triages, the
+prose-covered. `docs/rebuild/DECIDED_NON_ITEMS.md` is in `RULE_FILES` (owner, DE-088), so a
+change to it trips the advisory like any rule file. **One level of meta only:** the reviewer reports, the session triages, the
 owner arbitrates via the Owner queue — nobody reviews the reviewer.
 
 ## Incident: leaked credential (DA-006)
@@ -458,6 +459,10 @@ owner-verified — no emulator, no KVM):
                                               # gate is not a gate: unless checkDependencies is on,
                                               # AGP reports a library's findings only in that
                                               # library's own report (DB-074).
+# The ladder adds -PwarningsAsErrors=true to its Gradle line, so a Kotlin compiler warning in
+# main or test code fails it (DE-096); add the flag to any line above to see what it sees.
+# Silencing a warning instead (@Suppress, -nowarn) is a decision the commit body justifies:
+# prose-held, as no guard reads suppressions.
 ```
 
 ## Working-memory compression

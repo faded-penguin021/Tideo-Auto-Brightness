@@ -58,4 +58,17 @@ class ControlPrefsStoreTest {
         store.setForceDarkEnabled(false)
         assertFalse(store.forceDarkEnabled.first(), "opt-out must revert to disabled")
     }
+
+    @Test
+    fun proximityDefaultsToEnabled() = withStore { store ->
+        assertTrue(store.proximityEnabled.first(), "the proximity switch must default ON")
+    }
+
+    @Test
+    fun proximityRoundTrips() = withStore { store ->
+        store.setProximityEnabled(false)
+        assertFalse(store.proximityEnabled.first())
+        store.setProximityEnabled(true)
+        assertTrue(store.proximityEnabled.first(), "switching back on must persist")
+    }
 }

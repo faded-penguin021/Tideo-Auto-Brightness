@@ -17,7 +17,7 @@ Harness AMH 18.0.0, scripts and hand-applied seed prose together (DE-069); the l
 (`scripts/session-facts.sh`, DC-030), settled by hand with
 `git ls-remote --tags --refs origin 'refs/tags/v*'`.
 
-The tree declares 1.16.0 / vc34; whether that is already tagged, so that the next code unit owes
+The tree declares 1.17.0 / vc35; whether that is already tagged, so that the next code unit owes
 a bump, is the session banner's call. Never bump twice in one train. Tideo reads and writes the
 brightness setting as 0–255 by default (DE-023); where the device config's maximum is not 255,
 Live Debug → Brightness scale lets the user pick it, device-local (DE-065). The light-stall
@@ -32,18 +32,16 @@ Every unit below runs on the owner's go-ahead.
   spec only (owner, 2026-10-19); the phone's ColorOS 17 meets its device gate. Unit 5 also lets
   an adb-elevated user authorise Shizuku (#157, DE-017).
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–13, none started, named in the plan. Findings: 0.
-- **Display calibration** — `docs/plans/DISPLAY_CALIBRATION_CEILING.md`, Units 1–4 shipped
-  (DE-005, DE-015, DE-027…DE-032).
-  [ ] 5 device checks and close-out: the Pixel calibrates (DE-037); its HBM check and the F4 trace
-  stay open and do not block release. Findings: 0.
-- **HyperOS brightness scale** — `docs/plans/HYPEROS_SETTING_SCALE.md`, issue #157 (DE-014,
-  DE-016…DE-018).
-  [x] 0 plan · [x] 1 one scale (DE-023) · [ ] 2 reporter's device checks · [ ] 3 close-out.
-  Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision.
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–10, none started, named in the plan. Findings: 0.
+- **Dependency and privacy follow-ups to DE-083** — `docs/plans/HYGIENE_FOLLOWUPS.md` (DE-084):
+  Gradle dependency submission, restart after an update, a generic geo-IP `User-Agent`, the
+  `:domain` JVM pin, the R8 decline, no accessibility events, one copyright name.
+  [x] 0 plan · [x] 1 R8 decline, copyright (DE-085) · [x] 2 `User-Agent` (DE-086) · [x] 3 update restart,
+  accessibility (DE-089, DE-090) · [x] 4 JVM pin, dependency submission (DE-092, DE-093) · [ ] 5 owner
+  checks: the phone steps passed (DE-095); the `sbom` count after the merge is owed. Findings: 0.
 
 ## Owner queue
 
@@ -60,11 +58,18 @@ Every unit below runs on the owner's go-ahead.
 > escalations land here too.
 
 1. **[2026-10-04] Get the untranslated Chinese strings translated; they show in English until
-   then.** #143 lists every key the command below lists (body updated 2026-12-02); paste the replies into
+   then.** #143 lists every key the command below lists (body updated 2026-12-06); paste the replies into
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (106 on 2026-12-02).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (101 on 2026-12-06, after DE-070's aliases; 110 on 2026-12-10, with the six proximity
+   card strings and DE-083's three licenses-screen strings that #143's body does not list yet).
+2. **[2026-12-11] Report a flaky harness test to AMH upstream.** One check in
+   `scripts/test-ladder-guards.sh` fails when its scratch repository's random commit hash happens
+   to contain "800", which turned a ladder run red once; the script is upstream's, so this repo
+   cannot fix it. Open an issue on AMH naming the case "a new queue item under both caps passes
+   and names no cap" and its pattern `CAP|800|bytes`. Settles it: the issue's link, or a later
+   AMH release whose script no longer contains `'CAP|800|bytes'` (DE-091).
 
 ## Decided non-items
 
@@ -76,48 +81,20 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
-- 2026-12-05 — **AMH 17.0.0 → 18.0.0, scripts and seed prose together (DE-069):** finding triage,
-  plan retirement and the queue-item rung in `docs/PROTOCOLS.md`, four new `amh.conf` keys, and
-  17.1.0's Antigravity adapter under `.agents/`; the Gemini CLI adapter is not taken (owner). The
-  queue item on #166 closed: the v1.16.0 `release.yml` run at 25836cd succeeded with
-  `softprops/action-gh-release` 8a0cd651 and published `app-release.apk`.
-
-- 2026-12-03 — **#165's reporter confirmed Live Debug → Brightness scale on their Fairphone 6:
-  with "0–4095" picked on the release-signed test build, brightness no longer sits at 0 (DE-065).
-  The Owner-queue item that waited on them is closed.**
-- 2026-12-02 — **`MATH_EXPLAINED.md` re-checked from its 1.16.0 pin for the units after the bump:
-  §1 names Live Debug → Brightness scale (DE-065), §10's High Brightness Mode toast follows Live
-  Debug → Flashes (DE-062); every §15 path exists at HEAD.**
-- 2026-12-02 — **Flash visibility (#161) closed out: its plan is deleted, its facts are in
-  DE-040, DE-041, DE-059 and DE-062…DE-064 and `parity_gaps.md`; the e2e comments that waited on
-  its Unit 4 sample now cite DE-064. The owner closes #161.**
-- 2026-12-02 — **`DEVICE_TEST_SCRIPT.md` §21 steps 71–74 passed on the owner's OnePlus 13,
-  reported 2026-12-02 for a run some time earlier (DE-052…DE-055); the refused-write and
-  pre-1.14.0 profile cases rest on unit tests alone.**
-- 2026-12-02 — **`shellcheck -x` (0.9) is clean on every repo-local `scripts/` shell script —
-  `guards/*.sh`, `tests/local-guards.sh`, `session-facts.sh`, `verify.sh`, `bootstrap.sh`,
-  `setup-android-sdk.sh`, `warm-gradle.sh`. Its 43 findings held no bug: each carries a disable
-  with its reason (file-wide for literal backticks in `comment-budget.sh` and `local-guards.sh`),
-  and two empty env prefixes are spelled `''`. No in-repo caller runs shellcheck.**
-- 2026-12-02 — **`scripts/guards/redaction-wiring.sh` checks both adapters still wire the
-  output-redaction hook (owner, DE-068). #143's body now lists all 106 untranslated strings.**
-- 2026-12-02 — **RUNBOOK §8's verdict on a Dependabot PR now says when to merge (owner, DE-067).**
-- 2026-12-02 — **Dependabot #166 (four action bumps) checked under RUNBOOK §8: each pin is its
-  tag's commit, no comment went stale, and its CI was green at `0a221d2` when seen. `setup-java`
-  in the release workflows ran at the same SHA in `build`; `action-gh-release` v3.0.4 is the
-  Owner-queue item on the first release after #166.**
-- 2026-12-02 — **Live Debug → Brightness scale (#165, DE-065, DE-066), device-local, never in a
-  profile, export or backup; DE-018's D1 is now (a) plus (b).**
-- 2026-11-30..12-01 — **Flash visibility Units 1–4 (#161, DE-059, DE-062…DE-064); §19 steps
-  62–66 passed on the owner's phone, step 66 by hand, where the context-load flash proved to
-  ignore the Log level.**
-- 2026-11-22..30 — **`AGENTS.md`: 30 numbered rules, held under 24,000 bytes (DE-056…DE-061).
-  No KVM CI unless the phone E2E suite proves insufficient. F-Droid's rebuild of 1.15.3 matched
-  ours (seen 2026-11-22). Plan reviews name Neon, not Astra (owner, 2026-11-30).**
-- 2026-11-20..21 — **Light refactor and its follow-ups (DE-043…DE-055)**; the owner's OnePlus 13
-  passed `DEVICE_TEST_SCRIPT.md` §20 on 2026-11-21.
-- 2026-11-15..19 — **AMH 15.1.0 -> 17.0.0 (DE-042); #161 planned and decided (DE-040, DE-041); the
-  design-tells redesign planned; `MATH_EXPLAINED.md` re-checked at every bump (DE-039).**
-- 2026-06-23..11-14 — **v1.0.0 → 1.15.3 (D-096…DD-093, DE-001…DE-038); the 1.14.x Night Light
-  plan is archived as `docs/history/NIGHT_LIGHT_CIRCADIAN_FIX.md`.** 1.15.2's screen service-off
-  Apply is still unverified on device.
+- 2026-12-13 — **#170's proximity plan retired without the reporter's check (owner, DE-098), its
+  findings parked (DE-099…DE-102). The phone E2E suite on ColorOS 17: four s11 failures were the
+  harness tapping a clipped Apply, fixed and rerun green (DE-097). The Hand-off flake recurred
+  at 30 s (DE-103); its preview now runs on the test's own dispatcher in UI tests (owner, DE-104). Release preflight
+  classifies `app/aboutlibraries/` (DE-105); the PR-time review's follow-ups (DE-106).**
+- 2026-12-10..11 — **Licence-audit follow-ups:** an open-source licenses screen (DE-083), R8
+  declined, a fixed geo-IP `User-Agent`, a restart after updates, no accessibility events,
+  `:domain` on Java 21, dependency submission (DE-085…DE-093), phone-checked (DE-095); a Kotlin
+  warning fails the ladder (DE-096).
+- 2026-12-07..09 — **#170's proximity switch, 1.17.0 / vc35 (DE-072…DE-076, DE-082); Live Debug
+  ⓘ help (DE-078); two device plans retired (DE-080, DE-081); F-Droid's 1.16.0 rebuild matched.**
+- 2026-11-30..12-06 — **AMH 18.0.0 (DE-069); Brightness scale for #165 (DE-065, DE-066); flash
+  visibility for #161 (DE-059, DE-062…DE-064); string aliases (DE-070).**
+- 2026-11-15..30 — **AMH 15.1.0 → 17.0.0 (DE-042); the light refactor (DE-043…DE-055);
+  `AGENTS.md` held to 30 rules (DE-056…DE-061).**
+- 2026-06-23..11-14 — **v1.0.0 → 1.15.3 (D-096…DD-093, DE-001…DE-038).** 1.15.2's screen
+  service-off Apply is still unverified on device.

@@ -25,7 +25,7 @@ in place: a correction is a new row plus one appended pointer on the old one.
   sensor, brightness/secure-dimming writers, PrivilegeManager, ContentObserver override
   detector, battery/wifi/location/foreground-app readers).
 - **`:app`** — Compose M3 UI (~9 screens), DataStore settings (`AabSettings`), foreground
-  service runtime, QS tile, boot receiver, notification.
+  service runtime, QS tile, boot and update receiver, notification.
 
 ## Invariants (BINDING — `AGENTS.md` rule 18)
 
@@ -78,6 +78,7 @@ violated during maintenance:
 | Privilege tiers / permissions / DataStore schema | `architecture/*` |
 | Material 3 audit | `design/m3_audit.md` |
 | What the F-Droid compatibility CI proves (and does not) | `FDROID_VALIDATION.md` |
+| Third-party notices the APK shows (About → Open-source licenses) | `app/aboutlibraries/` (DE-083; RUNBOOK §8) |
 | Threat model — assets, attackers, invariants | `SECURITY_AUDIT_MODEL.md` |
 | The standing on-device acceptance pass (permanent, cited by §number) | `DEVICE_TEST_SCRIPT.md` |
 | What the *unreleased* train changed, for the owner to check (ephemeral) | `DEVICE_TEST_SCRIPT_<version>.md` |
@@ -128,7 +129,8 @@ Each: *when · read first · code to touch · parity obligations · acceptance �
 - **Code:** the Compose screen in `:app`; settings via `AabSettings`/DataStore.
 - **Parity:** keep user-facing behavior/labels faithful; honor the scene→screen consolidation
   matrix rather than reintroducing one-scene-per-screen.
-- **Acceptance:** `:app:testDebugUnitTest`, `:app:assembleDebug`, `:platform:lintDebug :app:lintDebug`.
+- **Acceptance:** `:app:testDebugUnitTest`, `:app:assembleDebug`, `:platform:lintDebug :app:lintDebug`,
+  each with `-PwarningsAsErrors=true` as the ladder runs them (DE-096).
 - **Record:** update `screen_map.md` + `PARITY_CHECKLIST.md` + `STATE.md`.
 
 ### 4. Bug fix
@@ -327,7 +329,7 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
   changes: all apps" pages. Build an **impact matrix** scoped to *this app's* surfaces only
   (don't audit the whole OS): specialUse FGS + FGS background-job quotas, ongoing
   notification + actions, `WRITE_SECURE_SETTINGS`/Settings writes, background location,
-  `PACKAGE_USAGE_STATS`, exported boot receiver, app widget, QS tile, accessibility overlay,
+  `PACKAGE_USAGE_STATS`, exported boot/update receiver, app widget, QS tile, accessibility overlay,
   edge-to-edge enforcement, predictive back, package visibility `<queries>`, 16 KB page size.
   Mark each row **no-op / config-only / code change / blocker**; put the matrix in `STATE.md`
   `## Active work`, creating that section if it is absent. Every "code change"/"blocker" row gets a sub-task before flipping targetSdk.
@@ -375,6 +377,22 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
   (`groups: "*"`), monthly. **gradle is security-only** (`open-pull-requests-limit: 0`) — a gradle PR
   appears only on an advisory; no speculative bumps (D-135). Read `.github/dependabot.yml` +
   DB-038 first.
+- **Where Gradle alerts come from (DE-093):** the dependency graph learns Gradle dependencies only
+  from `dependency-submission.yml`, which submits `:app`'s release runtime classpath on each push
+  to `main`, so a test- or lint-only library raises none. An alert on a shipped library opens a
+  security PR that bumps its version in `gradle/libs.versions.toml`; treat it as the library bump
+  below. Check the graph with
+  `gh api repos/faded-penguin021/Tideo-Auto-Brightness/dependency-graph/sbom --jq '[.sbom.packages[].externalRefs[]?.referenceLocator | select(startswith("pkg:maven"))] | length'`
+  (above 0 once a submission has run).
+- **A Gradle library added or bumped, in this playbook or any other (DE-083):** the APK's
+  third-party notices come from the AboutLibraries plugin, and `OpenSourceNoticesTest` fails when
+  a library in the debug list, which holds every release library, has no license text. Fix it with
+  that project's own notice: `app/aboutlibraries/licenses/<project-key>.json` and a
+  `libraries/<artifact>.json` pointing the library at it, as `MIT-Shizuku-API` does. Only Apache-2.0
+  text is shared under its bare SPDX key, since that text names no copyright holder; the test fails
+  a bare-key `MIT` or `BSD-3-Clause` text. A bundled font, icon or other copied asset is invisible
+  to the plugin and needs its own `libraries/` entry; that half is prose only, as nothing scans
+  `res/`.
 - **Scorecard.dev is run-once/local (v5.5.0, ephemeral — not a CI gate).** Its recommendations
   survive as the two rails below. **Pinned-Dependencies** is now half-mechanised —
   `scripts/guards/action-pins.sh` (DB-076) holds the shape checks named in step 2, and the tag↔SHA
@@ -412,13 +430,15 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
      (`git worktree add --detach <scratch dir> <head SHA>`, removed with
      `git worktree remove --force <scratch dir>`). This lists those workflows:
      `grep -LE '^  pull_request:' .github/workflows/*.y*ml` (`release.yml`, `release-signing.yml`,
-     `clean-dist.yml`, `translation-badges.yml` and `redirect-external-prs.yml`, 2026-11-03). A
+     `clean-dist.yml`, `translation-badges.yml`, `redirect-external-prs.yml` and
+     `dependency-submission.yml`, 2026-12-11). A
      bumped line in one is covered at PR time when a step using the same action at the same SHA
      ran, not skipped, in a job the PR's checks list; the record names that job, and it shows the
      action runs, not that this file's own inputs work with it. A pin no PR-run workflow carries
      has no automatic PR-time run:
      `pins() { tr '\n' '\0' | xargs -0 grep -hoE "uses[\"']? *: *[\"']?[^@ \"']+@[0-9a-f]{40}" /dev/null | sed -E "s/.*[: \"']//" | sort -u; }; comm -23 <(grep -LE '^  pull_request:' .github/workflows/*.y*ml | pins) <(grep -lE '^  pull_request:' .github/workflows/*.y*ml | pins)`
-     (`actions/github-script` and `softprops/action-gh-release`, 2026-11-03). Route each such bump
+     (`actions/github-script`, `softprops/action-gh-release` and
+     `gradle/actions/dependency-submission`, 2026-12-11). Route each such bump
      to the Owner queue with the check that settles it, never into the record as green:
      - `release-signing.yml` only signs and uploads an artifact, so the owner may dispatch it on
        the PR branch (Actions → Release Signing → Run workflow), which runs its own copy with its
@@ -430,6 +450,8 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
        is the next outside contributor's PR, which nobody can schedule; its check is the same
        command with `--workflow redirect-external-prs.yml`, or the owner accepts it as watch-only,
        a broken run costing one missing triage comment.
+     - `dependency-submission.yml` runs on the merge's push to `main`; its check is the same
+       command with `--workflow dependency-submission.yml`, a broken run costing only fresh alerts.
      Both commands match a two-space-indented `pull_request:` line, nothing more. Any other
      spelling of the trigger lists as never-PR, the safe direction, while a PR workflow whose
      `branches:`, `paths:` or `types:` filter, or a job or step `if:`, skipped this PR still lists
@@ -504,10 +526,13 @@ local ladder when discovery is index-dependent. Then triage in this order:
      exact failing task and fix the *code* (playbooks 1–5). This is the common case; trust it.
    - **Toolchain/environment mismatch** (CI runner differs from local): the symptom is a failure that
      does **not** reproduce locally. Fix the *workflow*, not the code. Known examples:
-     - **JDK version** — Robolectric 4.16+ needs **JDK 21** to run SDK-36 tests; all workflows pin
-       `java-version: '21'`. A `setup-java` pinned to 17 throws `initializationError` /
-       `targetSdkVersion > maxSdkVersion` only in CI. Bump the workflow JDK in lockstep with any
-       Robolectric/targetSdk change (RUNBOOK §7).
+     - **JDK version** — all workflows pin `java-version: '21'`, for two reasons. Robolectric 4.16+
+       needs **JDK 21** to run SDK-36 tests (`initializationError` / `targetSdkVersion >
+       maxSdkVersion` on an older JDK), so bump the workflow JDK in lockstep with any
+       Robolectric/targetSdk change (RUNBOOK §7). And `:domain` compiles to Java 21 (DE-092), so a
+       JDK below 21 fails compiling it, locally, in CI and on F-Droid, before any test runs: raising
+       that pin needs every builder, the `fdroidserver:buildserver` image's default JDK too, at the
+       new version first.
      - **SDK/build-tools** — CI relies on AGP fetching the compile SDK on demand; a new `compileSdk`
        just works, but a new build-tools requirement may need a `setup-android` tweak.
    - **Flake** (network blip, cache corruption, runner OOM, `actions/*` outage): non-deterministic,

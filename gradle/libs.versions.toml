@@ -1,6 +1,7 @@
 [versions]
 kotlin = "2.0.21"
 agp = "8.13.2"
+# DE-071: at 2025.04.01 or later, enable ui-test-junit4-accessibility's checks in the a11y tests.
 composeBom = "2024.12.01"
 activityCompose = "1.9.3"
 appcompat = "1.7.1"
@@ -15,6 +16,7 @@ androidxTestCore = "1.6.1"
 androidxTestJunit = "1.2.1"
 shizuku = "13.1.5"
 coreKtx = "1.13.1"
+aboutLibraries = "15.3.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -52,3 +54,4 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+aboutlibraries-android = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutLibraries" }

@@ -45,6 +45,7 @@ PREF_DEFAULTS = {
     "aab_settings/debugLevel": "0",
     "control_prefs/external_control_enabled": "false",
     "control_prefs/force_dark_enabled": "false",
+    "control_prefs/proximity_enabled": "true",  # ControlPrefsStore (DE-072)
     "flash_prefs/flash_visibility": "EVERYWHERE",  # FlashVisibilityStore (DE-062)
 }
 OVERRIDE_POINTS_STORE = "files/datastore/aab_override_points.json"

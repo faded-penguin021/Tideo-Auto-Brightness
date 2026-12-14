@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 android {
@@ -18,8 +19,8 @@ android {
         // the change — RUNBOOK §6 "Cutting a release". `release-preflight.yml` (D-124) enforces this on PRs.
         // Per-version history is NOT kept here — see the docs/STATE.md Changelog, docs/LEDGER.md, and
         // fastlane/.../changelogs/<versionCode>.txt.
-        versionCode = 34
-        versionName = "1.16.0"
+        versionCode = 35
+        versionName = "1.17.0"
         manifestPlaceholders["appLabel"] = "Tideo Auto Brightness"
     }
 
@@ -105,6 +106,22 @@ androidComponents {
     beforeVariants(selector().withBuildType("release")) { variant ->
         (variant as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest = false
     }
+}
+
+aboutLibraries {
+    offlineMode = true
+    collect {
+        configPath = file("aboutlibraries")
+    }
+    export {
+        includeMetaData = false
+    }
+}
+
+// DE-083: OpenSourceNoticesTest compares the bundled font notice with this copy; without the input
+// a build-cache hit would skip that comparison after an edit to the copy alone.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("docs/licenses/IBM-Plex-OFL.txt")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {

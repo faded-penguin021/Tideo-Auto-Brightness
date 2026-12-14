@@ -144,6 +144,7 @@ jobs:
               gradle.properties|gradle/libs.versions.toml|gradle/wrapper/*) echo ships ;;
               gradlew|gradlew.bat|buildSrc/*) echo ships ;;
               */proguard-rules.pro|*/consumer-rules.pro) echo ships ;;
+              app/aboutlibraries/*) echo ships ;;                                     # licenses screen's bundled notices (DE-083)
               docs/*|.github/*|.claude/*|.codex/*|.agents/*|scripts/*|fastlane/*|codemap/*) echo nonships ;;
               */src/test/*|*/src/testFixtures/*|*/src/androidTest/*|*/src/sharedTest/*) echo nonships ;;
               */src/debug/*|e2e/*) echo nonships ;;                                 # debug variant only; owner-run device harness (DD-058)
@@ -155,6 +156,7 @@ jobs:
           # Pin both sides of the scope boundary in the workflow that enforces it.
           [ "$(classify_path app/src/main/AndroidManifest.xml)" = ships ]
           [ "$(classify_path app/build.gradle.kts)" = ships ]
+          [ "$(classify_path app/aboutlibraries/libraries/ibm-plex.json)" = ships ]
           [ "$(classify_path amh.conf)" = nonships ]
           [ "$(classify_path scripts/ladder.sh)" = nonships ]
           [ "$(classify_path .agents/hooks.json)" = nonships ]

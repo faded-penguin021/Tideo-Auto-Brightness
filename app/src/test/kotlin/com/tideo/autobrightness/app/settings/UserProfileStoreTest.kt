@@ -15,6 +15,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+private val encodeDefaultsJson = Json { encodeDefaults = true }
+
 /** S12.6d: user-editable profile store (built-ins seed once; factory restore re-seeds). */
 class UserProfileStoreTest {
 
@@ -120,7 +122,7 @@ class UserProfileStoreTest {
     @Test
     fun readFrom_leavesAnUpgradedFileAlone() = runTest {
         val upgraded = SavedProfiles(legacyBuiltIns, seeded = true, factoryRevision = SavedProfiles.FACTORY_REVISION)
-        val json = Json { encodeDefaults = true }.encodeToString(SavedProfiles.serializer(), upgraded)
+        val json = encodeDefaultsJson.encodeToString(SavedProfiles.serializer(), upgraded)
         val read = SavedProfilesSerializer.readFrom(json.byteInputStream())
         assertEquals(3.0, read.profiles.first { it.name == "Default" }.settings.thresholdMidpoint, "a chosen 3.0 is kept")
     }

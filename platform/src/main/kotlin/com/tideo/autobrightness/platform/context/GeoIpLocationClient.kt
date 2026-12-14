@@ -14,6 +14,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.net.HttpURLConnection
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import kotlin.coroutines.coroutineContext
@@ -40,9 +41,10 @@ class GeoIpLocationClient(
         private const val URL_GEO_IP = "https://ipwho.is/"
         private const val TIMEOUT_MS = 30_000 // task90 act28
         internal const val MAX_RESPONSE_BYTES = 16 * 1024
+        // DE-086: a fixed agent; Android's default names the phone model and build.
+        private const val USER_AGENT = "Tideo-Auto-Brightness"
         private val JSON = Json { ignoreUnknownKeys = true }
 
-        /** Parse ipwho.is JSON response. */
         fun parse(json: String): LocationSnapshot? {
             val body = runCatching { JSON.parseToJsonElement(json).jsonObject }.getOrNull() ?: return null
             if (body["success"]?.jsonPrimitive?.booleanOrNull != true) return null
@@ -59,12 +61,8 @@ class GeoIpLocationClient(
          * Parent awaits (real suspension), finally disconnects, releasing blocked child.
          */
         private suspend fun fetchGeoIp(): String? = coroutineScope {
-            val conn = (URL(URL_GEO_IP).openConnection() as HttpsURLConnection).apply {
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-                requestMethod = "GET"
-                instanceFollowRedirects = false
-            }
+            val conn = URL(URL_GEO_IP).openConnection() as HttpsURLConnection
+            configureConnection(conn)
             val request = async(Dispatchers.IO) {
                 if (conn.responseCode != HttpsURLConnection.HTTP_OK) null
                 else conn.inputStream.use { readBounded(it, conn.contentLengthLong) }
@@ -79,6 +77,14 @@ class GeoIpLocationClient(
                 // Close socket to unpark blocked read.
                 conn.disconnect()
             }
+        }
+
+        internal fun configureConnection(conn: HttpURLConnection) {
+            conn.connectTimeout = TIMEOUT_MS
+            conn.readTimeout = TIMEOUT_MS
+            conn.requestMethod = "GET"
+            conn.instanceFollowRedirects = false
+            conn.setRequestProperty("User-Agent", USER_AGENT)
         }
 
         internal suspend fun readBounded(input: InputStream, declaredBytes: Long = -1L): String? {

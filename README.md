@@ -149,7 +149,8 @@ request, and only as a last resort:
 - **IP-geolocation fallback (optional, off by default, HTTPS).** Circadian scaling needs an approximate location to compute local sunrise/sunset. Tideo tries, in order: a fixed latitude/longitude you pin → the device's
   last-known location → a fresh GPS/network fix. Only if *all* of those are unavailable does it fall
   back to a single `GET https://ipwho.is/` (HTTPS), disclosing your public IP to that third party so it
-  can estimate your city. **You can turn it off** under
+  can estimate your city. The request identifies itself only as `Tideo-Auto-Brightness`, never by
+  your phone's model or Android build. **You can turn it off** under
   **Circadian → Date & location → "IP-based location fallback"**, and it is **off until you opt in**. When
   it is off, Tideo never contacts ipwho.is. Automatic acquisition is attempted at most once per day;
   successful approximate coordinates are stored only in the app's on-device preferences so circadian
@@ -175,12 +176,12 @@ A 3-module Gradle build:
 - **`:domain`**: pure JVM/Kotlin. All brightness math and decision logic (smoothing, curve mapping,
   thresholds, animation, circadian scale, context resolution). No Android dependencies.
 - **`:platform`**: Android library. Real system adapters behind small interfaces: light sensor, brightness writer (the 0–255 setting), secure-dimming writer, tiered privilege manager, brightness-override observer, and battery/Wi-Fi/location/foreground-app readers.
-- **`:app`**: Compose Material 3 UI, DataStore settings, the foreground monitoring service, a Quick Settings tile, a home-screen widget, a boot receiver, and interactive notification.
+- **`:app`**: Compose Material 3 UI, DataStore settings, the foreground monitoring service, a Quick Settings tile, a home-screen widget, a boot and update receiver, and interactive notification.
 
 ## Building
 
-Requires JDK 21+ (the toolchain targets 21) and the Android SDK (`local.properties` with `sdk.dir`,
-or run `scripts/setup-android-sdk.sh`).
+Requires JDK 21+ (`:domain` compiles to Java 21 bytecode, `:app` and `:platform` to 17) and the
+Android SDK (`local.properties` with `sdk.dir`, or run `scripts/setup-android-sdk.sh`).
 
 ```bash
 ./gradlew :domain:test              # pure-JVM engine + golden parity tests
@@ -235,7 +236,13 @@ Strings that are not translated yet show in English.
 
 ## License
 
-[MIT](LICENSE) © 2026 /u/v_uurtjevragen. 
+[MIT](LICENSE) © 2026 faded-penguin021 (u/v_uurtjevragen on Reddit).
+
+The app ships open-source code and assets: AndroidX, Kotlin and other Apache-2.0 libraries, the MIT
+[Shizuku-API](https://github.com/RikkaApps/Shizuku-API) client library (not the Apache-2.0 Shizuku
+app, which it only talks to), the IBM Plex fonts (SIL OFL 1.1) and three Material Design icons
+(Apache-2.0). Their notices and full license texts are in the app under About → Open-source
+licenses, generated at build time from `app/aboutlibraries/` and the Gradle dependency graph.
 
 [aab]: https://github.com/faded-penguin021/AdvancedAutoBrightness
 [releases]: https://github.com/faded-penguin021/tideo-auto-brightness/releases

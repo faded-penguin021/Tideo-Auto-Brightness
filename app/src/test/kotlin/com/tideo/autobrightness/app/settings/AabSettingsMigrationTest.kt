@@ -1,12 +1,16 @@
 package com.tideo.autobrightness.app.settings
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+
+private val encodeDefaultsJson = Json { encodeDefaults = true }
+private val ignoreUnknownKeysJson = Json { ignoreUnknownKeys = true }
 
 class AabSettingsMigrationTest {
 
@@ -149,7 +153,7 @@ class AabSettingsMigrationTest {
 
     @Test
     fun `every default is frozen, because a file written before DD-030 omits keys at their default`() {
-        val now = Json { encodeDefaults = true }.encodeToJsonElement(AabSettings.serializer(), AabSettings())
+        val now = encodeDefaultsJson.encodeToJsonElement(AabSettings.serializer(), AabSettings())
         assertEquals(
             Json.parseToJsonElement(frozenDefaults), now,
             "A default changed, so an old file that omitted that key would silently take the new value: pin the " +
@@ -182,6 +186,7 @@ class AabSettingsMigrationTest {
         assertEquals(listOf(1L, 5L, 30L, 1510L), readV3(json).animation())
     }
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Test
     fun `a file written now holds every key, round-trips, and keeps a schema version a v3 build accepts`() = runTest {
         val out = java.io.ByteArrayOutputStream()
@@ -191,7 +196,7 @@ class AabSettingsMigrationTest {
         val allKeys = (0 until descriptor.elementsCount).map { descriptor.getElementName(it) }.toSet()
         assertEquals(allKeys, written.keys, "every key, defaults included")
         assertEquals(listOf(40L, 5L, 30L, 1510L), AabSettingsSerializer.readFrom(out.toByteArray().inputStream()).animation())
-        val v3Reader = Json { ignoreUnknownKeys = true }.decodeFromString(AabSettings.serializer(), out.toString())
+        val v3Reader = ignoreUnknownKeysJson.decodeFromString(AabSettings.serializer(), out.toString())
         assertTrue(v3Reader.schemaVersion in 1..3, "a downgrade or an equal-versionCode reinstall keeps the file")
         assertEquals(listOf(40L, 5L, 30L, 1510L), v3Reader.animation())
     }

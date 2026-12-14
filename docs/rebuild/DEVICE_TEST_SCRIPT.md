@@ -225,6 +225,15 @@ E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
     set for the ambient level; context automation resumes (manual lock cleared on wake).
 12. Reboot the device. **Expected:** the service self-starts (foreground notification returns) if it was
     enabled (specialUse FGS is boot-eligible).
+12a. **An update restarts the service (DE-089).** Service running, screen on: `adb install -r` the
+    same or a newer build. **Expected:** within a few seconds the foreground notification returns
+    and brightness follows the light again, without opening Tideo. Repeat with the service
+    switched off first. **Expected:** it stays off.
+12b. **An update with the screen off starts asleep (DE-089).** Service running: turn the screen
+    off, then `adb install -r` the build. **Expected:** the notification returns, and
+    `adb shell dumpsys sensorservice` shows no Tideo connection on the light sensor while the
+    screen stays off. Turn the screen on. **Expected:** sensing resumes and an initial brightness
+    is set, as in step 11.
 
 ## 4. Proximity damp (prof759/task545)
 
@@ -861,7 +870,9 @@ dropped with the flash "Control command ignored — external control is off" (st
 Tideo the flash is the pill at the foot of the screen, or the overlay while the Accessibility
 service (Flashes card → Enable) is on, since the overlay comes first; outside Tideo it is the
 overlay, else a plain Android toast. Run steps 62–64 once with the service off and once with it
-on, and afterwards put back the Log level, the Flashes choice and Automation control.
+on, and afterwards put back the Log level, the Flashes choice and Automation control. The service
+requests no accessibility events (DE-090), so the overlay over the launcher with it on is the check
+that it still draws.
 
 62. **On.** Choose **On**, stay on Live Debug Info and send the verb. **Expected:** the flash.
     Press Home and send it again. **Expected:** the flash over the launcher, as the overlay or a
@@ -973,6 +984,33 @@ threshold** to 40, and Apply. Wait until the Dashboard shows "Super dimming N%".
     The Quick Settings choice that DD-031 also keeps is set only by a Tasker import and is on
     no screen, so it is not checked here. Afterwards, set Log Level and Trust back as they were
     and tap **Resume context automation** (step 25).
+
+## 22. Proximity sensor switch (#170, DE-072, DE-076)
+
+E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
+
+Setup **[BASIC]**: a phone with a proximity sensor (Live Debug shows a **Proximity sensor** card;
+it is absent without one), service running, screen on, changing light. No other app may hold the
+sensor: in Tasker, disable every profile with a Proximity Sensor state, AAB's prof759 included
+(DE-074). `adb shell dumpsys sensorservice` lists active connections by package; the debug build's
+is `com.tideo.autobrightness.debug`.
+
+75. **On by default, Tideo listens.** Live Debug → **Proximity sensor**: **Use the proximity
+    sensor** is on. **Expected:** `dumpsys sensorservice` shows Tideo's package on the proximity
+    sensor; **Proximity** reads **Far**, and **Near** while you cover the top of the phone (§4).
+76. **Off lets the sensor go, across a wake too.** Uncovered, switch it off. **Expected:** within
+    a second `dumpsys sensorservice` no longer shows Tideo on the proximity sensor, **Proximity**
+    reads **Far** and covering it changes nothing. The flip re-runs Set Initial Brightness
+    (DE-076), but on a settled screen that lands on the brightness already shown, so nothing
+    visible changes; unit tests carry it. Turn the screen off for 10 s and on. **Expected:**
+    still no Tideo connection.
+77. **Off while covered catches up.** Switch it on, cover the sensor until **Proximity** reads
+    **Near** and **Smoothing α** drops to a tenth, then switch it off still covered. **Expected:**
+    **Proximity** reads **Far** at once and brightness reaches the level for the light without
+    any change in light. **Fail:** it stays damped until the light next changes.
+78. **On again listens again.** Switch it on, uncovered. **Expected:** within a second Tideo is
+    back on the proximity sensor in `dumpsys sensorservice`, and covering reads **Near**. Restore
+    any Tasker profile disabled in the setup.
 
 ---
 

@@ -17,6 +17,7 @@ import com.tideo.autobrightness.app.ui.screens.HandoffScreen
 import com.tideo.autobrightness.app.ui.screens.LiveDebugScreen
 import com.tideo.autobrightness.app.ui.screens.MenuScreen
 import com.tideo.autobrightness.app.ui.screens.MiscScreen
+import com.tideo.autobrightness.app.ui.screens.OpenSourceLicensesScreen
 import com.tideo.autobrightness.app.ui.screens.PrivilegedDisplayScreen
 import com.tideo.autobrightness.app.ui.screens.ProfilesContextsScreen
 import com.tideo.autobrightness.app.ui.screens.ReactivityScreen
@@ -58,6 +59,7 @@ fun AppNavGraph(
         // S13d: real static reference screens (charts + About/Guide replace the placeholders).
         composable(AppRoute.UserGuide.route) { UserGuideScreen(navController) }
         composable(AppRoute.About.route) { AboutScreen(navController) }
+        composable(AppRoute.OpenSourceLicenses.route) { OpenSourceLicensesScreen(navController) }
     }
 }
 

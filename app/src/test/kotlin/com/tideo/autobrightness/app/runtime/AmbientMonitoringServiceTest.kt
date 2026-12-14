@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
 import com.tideo.autobrightness.R
@@ -363,6 +364,24 @@ class AmbientMonitoringServiceTest {
             assertTrue(!shadowOf(service).isStoppedBySelf, "a running service must not stop on PAUSE/REAPPLY")
         } finally {
             controller.destroy()
+        }
+    }
+
+    @Test
+    fun coldStart_withTheScreenOff_hibernatesAtOnce() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
+        shadowOf(app.getSystemService(PowerManager::class.java)).turnScreenOn(false)
+        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        try {
+            val service = controller.get()
+            service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
+            waitUntil { service.controller.state.value.hibernated }
+            assertTrue(service.controller.state.value.serviceOn, "hibernated, not stopped")
+        } finally {
+            controller.destroy()
+            shadowOf(app.getSystemService(PowerManager::class.java)).turnScreenOn(true)
+            runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = false) } }
         }
     }
 

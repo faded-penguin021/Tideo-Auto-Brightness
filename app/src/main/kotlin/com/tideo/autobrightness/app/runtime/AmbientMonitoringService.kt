@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.service.quicksettings.TileService
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -97,12 +98,14 @@ class AmbientMonitoringService : Service() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent?) {
             when (intent?.action) {
-                Intent.ACTION_SCREEN_OFF -> {
-                    controller.onScreenOff(); contextEngine.onScreenOff()
-                }
+                Intent.ACTION_SCREEN_OFF -> onScreenOff()
                 Intent.ACTION_SCREEN_ON -> onScreenOn()
             }
         }
+    }
+
+    private fun onScreenOff() {
+        controller.onScreenOff(); contextEngine.onScreenOff()
     }
 
     /**
@@ -244,10 +247,8 @@ class AmbientMonitoringService : Service() {
                             if (enabled) {
                                 ensureRunning()
                             } else {
-                                // NOT D-140's disableAndStop(): that persists serviceEnabled = false,
-                                // which would turn a transient read failure into a write, and its
-                                // LiveRuntimeState.reset() + widget repaint are moot when the runtime
-                                // never started.
+                                // NOT D-140's disableAndStop(): its serviceEnabled = false would turn a transient
+                                // read failure into a write; its reset and widget repaint are moot unstarted.
                                 stopNotRunning(startId)
                             }
                         }
@@ -271,11 +272,14 @@ class AmbientMonitoringService : Service() {
 
     private fun ensureRunning() {
         // DA-030: runtimeStarted latches; runtimeStartCount must NOT (tests distinguish activations).
+        val startAsleep = !runtimeStarted && !getSystemService(PowerManager::class.java).isInteractive
         runtimeStarted = true
         runtimeStartCount++
         LiveRuntimeState.claim(this)
         // Refresh tier cache at resume points so out-of-band grants are reflected (G1-F5).
         privilegeManager.refresh()
+        // DE-089: Tasker's prof753 (XML L3) is an event; a screen-off start queues hibernate before any tick.
+        if (startAsleep) onScreenOff()
         controller.start()
         contextEngine.start(scope)
         displayToggles.start(scope)
