@@ -67,3 +67,10 @@
   fixtures' linked `bash.exe` found no DLL beside the link; a chmod retry and `tool_dir`'s exec shims
   fix them, no assertion changed; each suite was rerun green on the host. A checkout made earlier
   keeps CRLF until re-checked-out.
+- DF-003: **The Shizuku and Android 17 fast-paths plan ships its new paths behind one
+  experimental opt-in, off by default (owner, 2026-12-15).** The owner judged OEM breakage likely:
+  the testability rule checks one phone, and the per-fingerprint probe catches a path that throws, not
+  one that returns a wrong value (DE-007's 4095 cap). The switch gates Units 6, 7 and 9–12, sits
+  on Privileged Display with an ⓘ that asks for reports, and keeps three states so a later default
+  flip leaves an explicit off alone. Graduation is per path and evidence-based. Whether the switch
+  is removed after graduation is the plan's Q7; the recommendation is to keep it as a kill switch.

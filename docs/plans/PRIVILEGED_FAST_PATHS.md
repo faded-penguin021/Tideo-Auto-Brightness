@@ -18,6 +18,9 @@
     Unit 2's F1 confirms it over adb (`getprop ro.build.version.sdk` prints 37).
 - **Unit 1's reviewer is Neon** (Gemini 4 Neon, `.orch/neon.sh`), replacing Astra (owner,
   2026-11-30).
+- **The new paths ship as an experimental opt-in, off by default** (owner, 2026-12-15, DF-003):
+  see "Experimental opt-in" below. Whether the switch is removed after graduation is still open
+  (Q7).
 - **Testability rule (owner, 2026-10-19).** The plan covers only what works on that phone and can
   be checked there.
   - A unit whose device check fails is dropped and recorded, never shipped untested.
@@ -141,6 +144,7 @@ becomes a new DD row in the unit that acts on it:
   - Every new path probes for capability and keeps its verdict keyed by `Build.FINGERPRINT`, as
     `NightLightVerdictStore` and `DisplayCalibrationStore` do. It falls back to today's path on
     any failure.
+  - A gated path runs only while the experimental opt-in is on (next section).
   - BASIC behaviour is unchanged except for the public Android 17 APIs (Units 9 and 12).
   - No new dependencies.
 - **Version.** One bump per train. The first code unit takes the next minor (1.16.0) and the next free versionCode, and adds `changelogs/<vc>.txt` (≤ 500 characters).
@@ -155,6 +159,56 @@ becomes a new DD row in the unit that acts on it:
     `e2e/scenarios.toml` rows in the same commit.
   - New strings go through resources, and each one adds to Owner-queue item 1's Chinese backlog.
   - Code comments cite DD rows, never this plan, and ledger rows never cite its path.
+
+## Experimental opt-in (owner, 2026-12-15)
+
+**Why.** The testability rule checks every unit on one phone, and these paths go to every OEM.
+The per-fingerprint probe catches a path that throws. It does not catch one that succeeds with a
+wrong answer: DE-007's BrightnessInfo stopping at 4095 is that kind, and it would quietly kill
+the HBM flash. Units 6, 9 and 10 also replace paths that work today for every user. Hidden
+interfaces (Units 7, 10 and 11) are where OEMs diverge most.
+
+**What it gates.**
+- Gated: the new paths of Units 6, 7, 9, 10, 11 and 12.
+- Not gated:
+  - Units 3, 4 and 8. They are docs, diagnostics and the build. Unit 4's helper card is what a
+    report quotes, so it shows whether the switch is on.
+  - Unit 5. Each grant is an explicit tap whose result the user sees, and its authorisation step
+    fixes #157.
+
+**Behaviour.**
+- Off by default. Off means today's paths exactly: no probe of a new path and no resident helper.
+- One stored preference with three states: unset, on and off. Unset follows the default, so a
+  later default flip never overrides a user's explicit off. One policy owner reads it wherever a
+  path is chosen (DE-049).
+- Turning it off at runtime returns to today's paths within one tick. Unit 6 unbinds the helper,
+  Units 9 and 10 unregister their listeners, and Unit 7 goes back to the dumpsys readout. Each
+  unit's glue review covers its own teardown.
+- A path that misbehaves on one OEM is never excluded by brand (D-048: OEM variance is
+  documented, never branched). Either its probe learns to detect the failure, or it stays opt-in.
+
+**UI.**
+- A `SwitchSettingRow` on Privileged Display with an ⓘ help text. The text says what the switch
+  changes, that it is experimental, and that Tideo falls back by itself. It asks users to report
+  what worked as well as what broke at the repository's issue tracker, naming the URL. A report
+  includes the device, ROM, Android and Shizuku versions and Live Debug's helper card. The app has
+  no repository link yet, so this is its first.
+- The Privileged group is ELEVATED-only (D-149), so a BASIC user cannot opt in. Units 9 and 12
+  use public APIs and could run at BASIC; they stay off there until graduation. They call the
+  same API on either tier, so ELEVATED reports cover them.
+- The strings join Owner-queue item 1's Chinese backlog.
+
+**Reports and graduation.**
+- The owner opens a pinned tracking issue when the first gated unit ships. No agent opens or
+  replies to it (Status).
+- Graduation is the owner's call, per path. It is not a date. Proposed criteria:
+  - the switch has shipped in at least two releases;
+  - there are working reports from at least three OEMs besides OPlus;
+  - no breakage report on that path is open.
+  No reports is not evidence that it works.
+- Graduating flips the default to on. Whether the switch is then removed is Q7. The
+  recommendation is to keep it, under the ⓘ, as a kill switch: OEM updates keep changing hidden
+  interfaces after graduation, and the fallback code stays anyway for users without Shizuku.
 
 ## Units (sequential)
 
@@ -214,12 +268,17 @@ becomes a new DD row in the unit that acts on it:
 - Acceptance: `--guards-only` green, and the commit body states that the four items match
   `privilege_tiers.md` and AGENTS.md's count.
 
-**4. Open the code train and measure the helper (no behaviour change).**
+**4. Open the code train, measure the helper and add the opt-in switch (no behaviour change).**
 - Do the version bump.
 - `ShizukuShell` counts binds, helper starts (`onServiceConnected`), each call's round-trip time
   in ms, and failures and timeouts, and exposes them as a StateFlow.
-- Live Debug gets a "Shizuku helper" card (`LiveDebugViewModel`, `LiveDebugScreen`).
-- Tests: the stats reducer, and `HardcodedStringCheckTest`. Glue review.
+- Live Debug gets a "Shizuku helper" card (`LiveDebugViewModel`, `LiveDebugScreen`). The card
+  shows the opt-in's state.
+- The experimental opt-in: its three-state preference, its policy owner (registered in
+  `codemap/features.toml`), and its switch and ⓘ on Privileged Display. It gates nothing yet.
+  Add a row to `datastore_map.md`. If this runs past the hour, split it into its own unit.
+- Tests: the stats reducer, the preference's default and its explicit off, and
+  `HardcodedStringCheckTest`. Glue review.
 - Device: during a Night Light ramp or a display-range calibration with Shizuku answering,
   record helper starts against calls, and the latency. That is the baseline, recorded in a DD
   row.
@@ -406,6 +465,10 @@ becomes a new DD row in the unit that acts on it:
 - `datastore_map.md` for the new verdict keys.
 - `permission_audit.md`: confirm the manifest is unchanged.
 - A STATE Owner-queue item: "run §19 on `<version>`-debug".
+- A STATE Owner-queue item for graduation. It names the criteria, the tracking issue and the
+  command that counts its reports. A DD row holds the criteria and Q7's answer, because this file
+  goes next.
+- The release changelog names the switch and asks for reports.
 - Delete this file. Its durable content lives in DD rows and changelog lines.
 
 ## Review brief for Neon (Unit 1)
@@ -473,6 +536,10 @@ becomes a new DD row in the unit that acts on it:
     `sdk_full` reads 37.2.
 13. **Unit sizing.** About one focused hour each, with binary acceptance. Should anything be
     split, merged or reordered?
+14. **The experimental opt-in.** Which units it gates and which it leaves out. Whether a runtime
+    off returns every path cleanly. The three-state preference. Whether ELEVATED-only reach is
+    enough for Units 9 and 12. Whether the graduation criteria can be met by a self-selected
+    group of reporters.
 
 **Questions.**
 - **Q1** The helper's idle window. Should rare operations (force dark) keep per-operation
@@ -484,9 +551,11 @@ becomes a new DD row in the unit that acts on it:
 - **Q5** Are the one-tap grants correctly kept out of the runtime-use count?
 - **Q6** TaskStackListener against UsageStats `ACTIVITY_RESUMED`: split screen, picture-in-
   picture, the lock screen.
+- **Q7** After graduation, remove the switch, or keep it as a kill switch with the default on?
+  Are the proposed graduation criteria the right ones?
 
 **Deliverable.** A list of findings, each tagged blocker, should-fix or nit, naming its unit and
-consideration. Answers to Q1–Q6. A list of units to drop and of anything missing.
+consideration. Answers to Q1–Q7. A list of units to drop and of anything missing.
 
 ## Excluded (not compatible or not testable on the phone)
 
@@ -517,8 +586,11 @@ consideration. Answers to Q1–Q6. A list of units to drop and of anything missi
   - Key suites: `:platform:testDebugUnitTest`, `:app:testDebugUnitTest` and `:domain:test`.
   - Glue and rule review verdicts in the commit body.
   - The commit body says what ran and what couldn't be checked on the device.
+  - For a gated unit (6, 7 and 9–12), tests cover the switch both on and off.
 - **Device.**
   - Each unit's §19 steps run on the owner's phone on ColorOS 17.
+  - For a gated unit, the §19 steps also turn the switch off at runtime and confirm that today's
+    path answers again.
   - The agent confirms them over adb: it reads freely, and writes settings only under the Phone
     rule.
   - The playbook-9 E2E suite runs after Units 6 and 9 and at close-out.

@@ -30,7 +30,8 @@ Every unit below runs on the owner's go-ahead.
 
 - **Faster Shizuku paths and Android 17 display APIs** — `docs/plans/PRIVILEGED_FAST_PATHS.md`,
   spec only (owner, 2026-10-19); the phone's ColorOS 17 meets its device gate. Unit 5 also lets
-  an adb-elevated user authorise Shizuku (#157, DE-017).
+  an adb-elevated user authorise Shizuku (#157, DE-017). Its new paths ship as an experimental
+  opt-in, off by default (DF-003).
   [x] 0 plan · [ ] 1 Neon review · [ ] 2–13, none started, named in the plan. Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
@@ -68,6 +69,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-15 — **The fast-paths plan puts its new paths behind an experimental opt-in on
+  Privileged Display, off by default, graduating per path on users' reports (owner, DF-003).**
 - 2026-12-14 — **AMH 18.0.1, no prose owed; it closes the queue items on the hosted-session hang
   (DE-109) and the `800` flake (DE-091) (DF-001). The ledger rolls over to `LEDGER_F.md`. Four
   Windows-host-only ladder failures fixed: two CRLF checkouts and two test fixtures (DF-002).**
