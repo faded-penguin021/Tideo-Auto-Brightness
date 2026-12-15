@@ -19,8 +19,8 @@
 - **Unit 1's reviewer is Neon** (Gemini 4 Neon, `.orch/neon.sh`), replacing Astra (owner,
   2026-11-30).
 - **The new paths ship as an experimental opt-in, off by default** (owner, 2026-12-15, DF-003):
-  see "Experimental opt-in" below. Whether the switch is removed after graduation is still open
-  (Q7).
+  see "Experimental opt-in" below. The switch lives in Live Debug and stays as a kill switch after
+  graduation (owner, 2026-12-15, DF-004).
 - **Testability rule (owner, 2026-10-19).** The plan covers only what works on that phone and can
   be checked there.
   - A unit whose device check fails is dropped and recorded, never shipped untested.
@@ -181,21 +181,26 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 - One stored preference with three states: unset, on and off. Unset follows the default, so a
   later default flip never overrides a user's explicit off. One policy owner reads it wherever a
   path is chosen (DE-049).
+- The preference is device-local, in SharedPreferences like Brightness scale's (DE-065, DE-066),
+  so no profile, export or backup carries it. Restoring an opt-in onto another phone would turn it
+  on for an OEM the user never tried it on.
 - Turning it off at runtime returns to today's paths within one tick. Unit 6 unbinds the helper,
   Units 9 and 10 unregister their listeners, and Unit 7 goes back to the dumpsys readout. Each
   unit's glue review covers its own teardown.
 - A path that misbehaves on one OEM is never excluded by brand (D-048: OEM variance is
   documented, never branched). Either its probe learns to detect the failure, or it stays opt-in.
 
-**UI.**
-- A `SwitchSettingRow` on Privileged Display with an ⓘ help text. The text says what the switch
-  changes, that it is experimental, and that Tideo falls back by itself. It asks users to report
+**UI (owner, 2026-12-15, DF-004).**
+- A `SwitchSettingRow` in Live Debug, beside Unit 4's helper card, with an ⓘ help text. The text
+  says what the switch changes, that it is experimental, that Tideo falls back by itself, and that
+  the faster helper paths need Shizuku while the rest work on any tier. It asks users to report
   what worked as well as what broke at the repository's issue tracker, naming the URL. A report
-  includes the device, ROM, Android and Shizuku versions and Live Debug's helper card. The app has
-  no repository link yet, so this is its first.
-- The Privileged group is ELEVATED-only (D-149), so a BASIC user cannot opt in. Units 9 and 12
-  use public APIs and could run at BASIC; they stay off there until graduation. They call the
-  same API on either tier, so ELEVATED reports cover them.
+  includes the device, ROM, Android and Shizuku versions and the helper card. The app has no
+  repository link yet, so this is its first.
+- Why Live Debug. Every tier reaches it from the menu's Info section, while the Privileged group
+  is ELEVATED-only (D-149), so a BASIC user can opt in to Units 9 and 12's public-API paths. It
+  already holds device behaviour switches (Brightness scale, proximity) with ⓘ help (DE-078), and
+  it is where a reporter copies the helper card from.
 - The strings join Owner-queue item 1's Chinese backlog.
 
 **Reports and graduation.**
@@ -206,9 +211,9 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
   - there are working reports from at least three OEMs besides OPlus;
   - no breakage report on that path is open.
   No reports is not evidence that it works.
-- Graduating flips the default to on. Whether the switch is then removed is Q7. The
-  recommendation is to keep it, under the ⓘ, as a kill switch: OEM updates keep changing hidden
-  interfaces after graduation, and the fallback code stays anyway for users without Shizuku.
+- Graduating flips the default to on, and the switch stays as a kill switch (owner, 2026-12-15,
+  DF-004): OEM updates keep changing hidden interfaces after graduation, and the fallback code
+  stays anyway for users without Shizuku. The ⓘ text then stops calling that path experimental.
 
 ## Units (sequential)
 
@@ -274,9 +279,9 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
   in ms, and failures and timeouts, and exposes them as a StateFlow.
 - Live Debug gets a "Shizuku helper" card (`LiveDebugViewModel`, `LiveDebugScreen`). The card
   shows the opt-in's state.
-- The experimental opt-in: its three-state preference, its policy owner (registered in
-  `codemap/features.toml`), and its switch and ⓘ on Privileged Display. It gates nothing yet.
-  Add a row to `datastore_map.md`. If this runs past the hour, split it into its own unit.
+- The experimental opt-in: its device-local three-state preference, its policy owner
+  (registered in `codemap/features.toml`), and its switch and ⓘ in Live Debug. It gates nothing
+  yet. If this runs past the hour, split it into its own unit.
 - Tests: the stats reducer, the preference's default and its explicit off, and
   `HardcodedStringCheckTest`. Glue review.
 - Device: during a Night Light ramp or a display-range calibration with Shizuku answering,
@@ -466,8 +471,7 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 - `permission_audit.md`: confirm the manifest is unchanged.
 - A STATE Owner-queue item: "run §19 on `<version>`-debug".
 - A STATE Owner-queue item for graduation. It names the criteria, the tracking issue and the
-  command that counts its reports. A DD row holds the criteria and Q7's answer, because this file
-  goes next.
+  command that counts its reports. A DD row holds the criteria, because this file goes next.
 - The release changelog names the switch and asks for reports.
 - Delete this file. Its durable content lives in DD rows and changelog lines.
 
@@ -537,9 +541,9 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 13. **Unit sizing.** About one focused hour each, with binary acceptance. Should anything be
     split, merged or reordered?
 14. **The experimental opt-in.** Which units it gates and which it leaves out. Whether a runtime
-    off returns every path cleanly. The three-state preference. Whether ELEVATED-only reach is
-    enough for Units 9 and 12. Whether the graduation criteria can be met by a self-selected
-    group of reporters.
+    off returns every path cleanly. The three-state, device-local preference. Whether Live
+    Debug, a diagnostics screen, suits a behaviour switch. Whether the graduation criteria can be
+    met by a self-selected group of reporters.
 
 **Questions.**
 - **Q1** The helper's idle window. Should rare operations (force dark) keep per-operation
@@ -551,8 +555,8 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 - **Q5** Are the one-tap grants correctly kept out of the runtime-use count?
 - **Q6** TaskStackListener against UsageStats `ACTIVITY_RESUMED`: split screen, picture-in-
   picture, the lock screen.
-- **Q7** After graduation, remove the switch, or keep it as a kill switch with the default on?
-  Are the proposed graduation criteria the right ones?
+- **Q7** Are the proposed graduation criteria the right ones? (The switch stays after
+  graduation: the owner decided that, DF-004.)
 
 **Deliverable.** A list of findings, each tagged blocker, should-fix or nit, naming its unit and
 consideration. Answers to Q1–Q7. A list of units to drop and of anything missing.

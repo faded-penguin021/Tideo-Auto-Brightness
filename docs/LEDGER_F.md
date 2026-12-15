@@ -74,3 +74,9 @@
   on Privileged Display with an ⓘ that asks for reports, and keeps three states so a later default
   flip leaves an explicit off alone. Graduation is per path and evidence-based. Whether the switch
   is removed after graduation is the plan's Q7; the recommendation is to keep it as a kill switch.
+  Amended by DF-004.
+- DF-004: **DF-003's opt-in switch moves to Live Debug and stays as a kill switch after
+  graduation (owner, 2026-12-15).** Live Debug is reached from every tier, so BASIC users can opt
+  in to Units 9 and 12's public-API paths; Privileged Display is ELEVATED-only (D-149). It already
+  holds Brightness scale's device switch with ⓘ help (DE-078) and the helper card reports quote.
+  The preference is device-local like DE-066's, so no backup carries an opt-in to another phone.
