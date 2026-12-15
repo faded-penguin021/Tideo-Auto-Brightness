@@ -194,18 +194,59 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 - A `SwitchSettingRow` in Live Debug, beside Unit 4's helper card, with an ⓘ help text. The text
   says what the switch changes, that it is experimental, that Tideo falls back by itself, and that
   the faster helper paths need Shizuku while the rest work on any tier. It asks users to report
-  what worked as well as what broke at the repository's issue tracker, naming the URL. A report
-  includes the device, ROM, Android and Shizuku versions and the helper card. The app has no
-  repository link yet, so this is its first.
+  what worked as well as what broke, and says: if something got worse, turn the switch off first;
+  if that fixes it, copy the report and file it.
+- Under the switch, two buttons (owner, 2026-12-15, DF-005): "Copy report", and "Report on
+  GitHub", which opens the matching issue form in the browser. These are the app's first
+  repository link and its first outbound link from a user tap.
 - Why Live Debug. Every tier reaches it from the menu's Info section, while the Privileged group
   is ELEVATED-only (D-149), so a BASIC user can opt in to Units 9 and 12's public-API paths. It
   already holds device behaviour switches (Brightness scale, proximity) with ⓘ help (DE-078), and
   it is where a reporter copies the helper card from.
 - The strings join Owner-queue item 1's Chinese backlog.
 
+**The report (owner, 2026-12-15, DF-005).** One builder owns it (DE-049), and each gated unit adds
+its own section in its own commit.
+- Base section (Unit 4b):
+  - Tideo's version and versionCode;
+  - the manufacturer, model, `Build.DISPLAY`, `Build.FINGERPRINT`, `SDK_INT` and `SDK_INT_FULL`;
+  - the tier, the Shizuku version and whether Tideo is authorised;
+  - the switch's state (unset, on or off);
+  - Unit 4's helper stats: starts, calls, latency, failures and timeouts.
+- Per gated path:
+  - its fingerprint verdict;
+  - which path answers now, the new one or the fallback;
+  - its fallbacks since the process started, and the last failure's exception class and bounded
+    message.
+- A side-by-side read. Generating the report runs each usable gated path once beside its
+  fallback and prints both, so a value that is plausible but wrong shows up. The probe misses
+  exactly that class, and it is why the switch exists. Examples: Unit 7's BrightnessInfo against
+  `mScreenBrightness`; Unit 9's event count against the safety poll's catches; Unit 10's pushed
+  app against UsageStats (printed as agree or disagree, never the package); Unit 11's stored HDR
+  setting against what the display reports.
+- Privacy. Clipboard only, never a share intent or a file, as the crash-log copy does (D-158).
+  The report holds no Wi-Fi name, package name, location, rule name or raw `dumpsys` output, and
+  it is bounded at 4,000 characters. Nothing is sent by Tideo; the user pastes it.
+- Tests: a fixture whose SSID, foreground package and rule names are set produces a report
+  containing none of them; the bound holds; each section renders its unprobed state.
+
+**Issue forms (owner, 2026-12-15, DF-005).** Two GitHub issue forms in `.github/ISSUE_TEMPLATE/`,
+added in Unit 4b:
+- `experimental-works.yml`, labelled `experimental-works`: "What did you use it for?" and the
+  pasted report.
+- `experimental-broke.yml`, labelled `experimental-broke`: "What got worse?", "Does turning the
+  switch off fix it?" (yes, no, not tried), and the pasted report.
+- The report is required in both and carries the device facts, so the forms do not ask for them
+  again.
+- `bug_report.md`'s diagnostics section adds one line: with the experimental switch on, turn it
+  off and retry; if that fixes it, use the experimental form instead.
+- GitHub serves issue forms from the default branch only. "Report on GitHub" works once the train
+  is merged, and the form's rendering is checked on `main` then, not before.
+
 **Reports and graduation.**
-- The owner opens a pinned tracking issue when the first gated unit ships. No agent opens or
-  replies to it (Status).
+- The owner may pin an issue announcing the switch and linking both forms. No agent opens or
+  replies to an issue (Status).
+- The owner closes an `experimental-works` report once read; a closed one still counts.
 - Graduation is the owner's call, per path. It is not a date. Proposed criteria:
   - the switch has shipped in at least two releases;
   - there are working reports from at least three OEMs besides OPlus;
@@ -273,20 +314,26 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 - Acceptance: `--guards-only` green, and the commit body states that the four items match
   `privilege_tiers.md` and AGENTS.md's count.
 
-**4. Open the code train, measure the helper and add the opt-in switch (no behaviour change).**
+**4. Open the code train and measure the helper (no behaviour change).**
 - Do the version bump.
 - `ShizukuShell` counts binds, helper starts (`onServiceConnected`), each call's round-trip time
   in ms, and failures and timeouts, and exposes them as a StateFlow.
-- Live Debug gets a "Shizuku helper" card (`LiveDebugViewModel`, `LiveDebugScreen`). The card
-  shows the opt-in's state.
-- The experimental opt-in: its device-local three-state preference, its policy owner
-  (registered in `codemap/features.toml`), and its switch and ⓘ in Live Debug. It gates nothing
-  yet. If this runs past the hour, split it into its own unit.
-- Tests: the stats reducer, the preference's default and its explicit off, and
-  `HardcodedStringCheckTest`. Glue review.
+- Live Debug gets a "Shizuku helper" card (`LiveDebugViewModel`, `LiveDebugScreen`).
+- Tests: the stats reducer, and `HardcodedStringCheckTest`. Glue review.
 - Device: during a Night Light ramp or a display-range calibration with Shizuku answering,
   record helper starts against calls, and the latency. That is the baseline, recorded in a DD
   row.
+
+**4b. The opt-in switch, its report and its issue forms (no behaviour change).**
+- The experimental opt-in: its device-local three-state preference, its policy owner
+  (registered in `codemap/features.toml`), and its switch and ⓘ in Live Debug. It gates nothing
+  yet. The helper card shows its state.
+- The report builder with its base section, "Copy report" and "Report on GitHub".
+- The two issue forms and `bug_report.md`'s line.
+- Tests: the preference's default and its explicit off, the report's privacy, bound and
+  unprobed states, and `HardcodedStringCheckTest`. Glue review.
+- Device: the owner copies the report and pastes it into a note; the agent checks the device
+  facts against F1 and confirms it holds none of the private fields.
 
 **5. One-tap Shizuku grants and battery-optimization exemption.**
 - **Authorisation first, for an adb-elevated user too** (added 2026-10-31 from issue #157,
@@ -471,8 +518,12 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 - `permission_audit.md`: confirm the manifest is unchanged.
 - A STATE Owner-queue item: "run §19 on `<version>`-debug".
 - A STATE Owner-queue item for graduation. It names the criteria, the tracking issue and the
-  command that counts its reports. A DD row holds the criteria, because this file goes next.
+  command that counts its reports by label:
+  `gh api 'search/issues?q=repo:faded-penguin021/Tideo-Auto-Brightness+label:experimental-works&per_page=100' --jq '.items[].title'`,
+  and the same for `experimental-broke` with `+state:open`. A DD row holds the criteria, because
+  this file goes next.
 - The release changelog names the switch and asks for reports.
+- The forms render on `main`, checked by the owner after the merge.
 - Delete this file. Its durable content lives in DD rows and changelog lines.
 
 ## Review brief for Neon (Unit 1)
@@ -543,7 +594,9 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 14. **The experimental opt-in.** Which units it gates and which it leaves out. Whether a runtime
     off returns every path cleanly. The three-state, device-local preference. Whether Live
     Debug, a diagnostics screen, suits a behaviour switch. Whether the graduation criteria can be
-    met by a self-selected group of reporters.
+    met by a self-selected group of reporters. Whether the report's side-by-side reads catch the
+    plausible-but-wrong class, and whether its field list leaks anything the permission audit
+    promises to discard. Whether the two issue forms ask enough without repeating the report.
 
 **Questions.**
 - **Q1** The helper's idle window. Should rare operations (force dark) keep per-operation
@@ -590,11 +643,13 @@ consideration. Answers to Q1–Q7. A list of units to drop and of anything missi
   - Key suites: `:platform:testDebugUnitTest`, `:app:testDebugUnitTest` and `:domain:test`.
   - Glue and rule review verdicts in the commit body.
   - The commit body says what ran and what couldn't be checked on the device.
-  - For a gated unit (6, 7 and 9–12), tests cover the switch both on and off.
+  - For a gated unit (6, 7 and 9–12), tests cover the switch both on and off, and the unit adds
+    its report section with its privacy test.
 - **Device.**
   - Each unit's §19 steps run on the owner's phone on ColorOS 17.
   - For a gated unit, the §19 steps also turn the switch off at runtime and confirm that today's
-    path answers again.
+    path answers again, and copy the report to confirm the unit's section and its side-by-side
+    read.
   - The agent confirms them over adb: it reads freely, and writes settings only under the Phone
     rule.
   - The playbook-9 E2E suite runs after Units 6 and 9 and at close-out.

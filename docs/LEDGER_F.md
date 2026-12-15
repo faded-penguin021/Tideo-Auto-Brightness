@@ -80,3 +80,9 @@
   in to Units 9 and 12's public-API paths; Privileged Display is ELEVATED-only (D-149). It already
   holds Brightness scale's device switch with ⓘ help (DE-078) and the helper card reports quote.
   The preference is device-local like DE-066's, so no backup carries an opt-in to another phone.
+- DF-005: **DF-003's opt-in gets a copyable report and two GitHub issue forms, in the fast-paths
+  plan's new Unit 4b (owner, 2026-12-15).** One builder owns the report, and each gated unit adds
+  its section. Generating it reads each gated path beside its fallback, because the probe misses a
+  value that is plausible but wrong. It is clipboard-only like D-158's crash log, bounded, and
+  holds no Wi-Fi name, package, location, rule name or raw `dumpsys`. The forms, labelled
+  `experimental-works` and `experimental-broke`, give graduation a countable query.
