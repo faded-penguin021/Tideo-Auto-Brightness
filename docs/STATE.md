@@ -33,7 +33,8 @@ Every unit below runs on the owner's go-ahead.
   an adb-elevated user authorise Shizuku (#157, DE-017). Its new paths ship as an experimental
   opt-in in Live Debug, off by default and kept as a kill switch, with a copyable report and two
   issue forms (DF-003…DF-005).
-  [x] 0 plan · [ ] 1 Neon review · [ ] 2–13, none started, named in the plan. Findings: 0.
+  [x] 0 plan · [x] 1 Neon review (DF-006) · [ ] 2–13, none started; 8 dropped, 6 conditional.
+  Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision.
@@ -70,6 +71,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-16 — **The fast-paths plan after Neon's review: DE-001 already keeps the helper
+  resident, so Unit 6 waits on a memory figure, Unit 8 gives way to a reflective seam, and
+  Unit 11 keeps its stop path off the helper (DF-006).**
 - 2026-12-15 — **The fast-paths plan puts its new paths behind an experimental opt-in in Live
   Debug, off by default, graduating per path on users' reports and kept as a kill switch
   afterwards; a copyable report and two issue forms carry the reports (owner, DF-003…DF-005).**

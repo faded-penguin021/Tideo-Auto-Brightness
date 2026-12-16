@@ -17,26 +17,33 @@
     nothing by itself: no unit has started, and each still waits for the owner's go-ahead.
     Unit 2's F1 confirms it over adb (`getprop ro.build.version.sdk` prints 37).
 - **Unit 1's reviewer is Neon** (Gemini 4 Neon, `.orch/neon.sh`), replacing Astra (owner,
-  2026-11-30).
+  2026-11-30). The agent ran it on 2026-12-16 and this text carries its accepted findings; every
+  disposition, rejected ones with their reasons, is in DF-006.
+- **Ledger rows** this plan asks for go in the live volume, `docs/LEDGER_F.md` (DF-NNN).
 - **The new paths ship as an experimental opt-in, off by default** (owner, 2026-12-15, DF-003):
   see "Experimental opt-in" below. The switch lives in Live Debug and stays as a kill switch after
   graduation (owner, 2026-12-15, DF-004).
 - **Testability rule (owner, 2026-10-19).** The plan covers only what works on that phone and can
   be checked there.
-  - A unit whose device check fails is dropped and recorded, never shipped untested.
+  - A unit whose device check fails is dropped and recorded, never shipped untested. The opt-in
+    does not relax this: a gated path still passes on that phone before it ships.
   - Root-only paths stay as they are, because the owner has no root.
 
 ## Context
 
-**Why.** A brainstorm on 2026-10-19 found the main inefficiency. Every Shizuku operation starts
-a fresh helper process and kills it afterwards. `ShizukuShell.kt:86` unbinds with
-`remove = true`, which runs `ShizukuUserService.destroy()` and then `System.exit(0)`. So each
-operation pays for a new `app_process` VM. That happens in three places:
-- **Night Light writes.** On a build that ignores the Kelvin key (DC-057), every 60 s ramp tick
-  writes through Shizuku.
-- **Hand-off readout.** The 2 s `dumpsys display` loop does the same whenever Shizuku is the
-  route that answers (DD-077, `HighBrightnessUpdates.kt:66`).
-- **Wi-Fi SSID.** Each SSID resolution starts a helper too.
+**Why.** A brainstorm on 2026-10-19 found that every Shizuku operation started a fresh helper
+`app_process` VM and killed it afterwards. **DE-001 has since fixed that** (1.15.2,
+device-verified in DE-003): the `:aab_shell` helper is `daemon(false)` and stays bound while
+Tideo's process lives, released only after a throw, a timeout, a dead binder or Shizuku turning
+unusable. What remains is the work each call does, not the VM start:
+- **Hand-off readout.** Whenever Shizuku is the route that answers (DD-077), the 2 s loop
+  (`HighBrightnessUpdates.PERIOD_MS`) runs `dumpsys display` through the helper and parses its
+  text. Units 7 and 9 replace that.
+- **Foreground app.** The 2.5 s UsageStats poll (`ContextEngine.APP_POLL_INTERVAL_MS`) while app
+  rules exist. Unit 10 replaces it.
+- **Live HDR.** DB-044's toggle may need a reboot. Unit 11 fixes that.
+- The resident helper's memory is still unmeasured; Unit 4 measures it, and Unit 6 runs only if
+  that number earns it.
 
 **Verified in AOSP `android17-release` (`android-17.0.0_r1`), 2026-10-19.**
 
@@ -94,12 +101,14 @@ and the 37.1→37.2 API diff.**
   the main looper.
 
 **Decisions this plan reopens.** The owner says flagged decisions can be reopened. Each reopen
-becomes a new DD row in the unit that acts on it:
-- DC-057's per-operation binding (Unit 6);
+becomes a new ledger row in the unit that acts on it:
+- DC-057's per-operation binding: DE-001 already replaced it; Unit 6, if it runs, adds only an
+  idle release;
 - DD-077/DD-078's readout source and AAB's 2 s tick (Units 7 and 9);
 - DB-044's "migrate only to a non-hidden API" (Unit 11);
 - DC-026's conversion freeze (Unit 12 only);
-- `privilege_tiers.md`'s "never holds a runtime binder open".
+- `privilege_tiers.md`'s "the grant path never holds a runtime binder open for secure writes"
+  (Unit 11's HDR writes).
 
 **Not reopened:**
 - the Decided non-items: refresh-rate/OEM keys, manual Extra Dim, the grayscale quick action;
@@ -147,7 +156,11 @@ becomes a new DD row in the unit that acts on it:
   - A gated path runs only while the experimental opt-in is on (next section).
   - BASIC behaviour is unchanged except for the public Android 17 APIs (Units 9 and 12).
   - No new dependencies.
-- **Version.** One bump per train. The first code unit takes the next minor (1.16.0) and the next free versionCode, and adds `changelogs/<vc>.txt` (≤ 500 characters).
+- **Version.** One bump per train, never two. The first code unit bumps only if the session
+  banner (`scripts/session-facts.sh`) reports the tree's version already tagged; it then takes
+  the next minor and the next free versionCode and adds `changelogs/<vc>.txt` (≤ 500
+  characters). If the train's version is still untagged (1.17.1 / vc36 on 2026-12-16, DE-108),
+  the plan's features ride it; raising it to a minor is then the owner's choice.
 - **Shizuku lockstep.** Any change to the set of Shizuku runtime uses updates all of these in the
   same commit (DD-051: one consumer file per use):
   - AGENTS.md's claim;
@@ -155,10 +168,10 @@ becomes a new DD row in the unit that acts on it:
   - `privilege_tiers.md`;
   - `doc-facts.sh`'s `shizuku_expected`.
 - **Device steps and records.**
-  - Each unit adds its DEVICE_TEST_SCRIPT.md §19 steps (numbering from 62) and the matching
+  - Each unit adds its DEVICE_TEST_SCRIPT.md §23 steps (numbering from 79) and the matching
     `e2e/scenarios.toml` rows in the same commit.
   - New strings go through resources, and each one adds to Owner-queue item 1's Chinese backlog.
-  - Code comments cite DD rows, never this plan, and ledger rows never cite its path.
+  - Code comments cite ledger rows, never this plan, and ledger rows never cite its path.
 
 ## Experimental opt-in (owner, 2026-12-15)
 
@@ -171,22 +184,23 @@ interfaces (Units 7, 10 and 11) are where OEMs diverge most.
 **What it gates.**
 - Gated: the new paths of Units 6, 7, 9, 10, 11 and 12.
 - Not gated:
-  - Units 3, 4 and 8. They are docs, diagnostics and the build. Unit 4's helper card is what a
+  - Units 3 and 4: docs and diagnostics (Unit 8 is dropped). Unit 4's helper card is what a
     report quotes, so it shows whether the switch is on.
   - Unit 5. Each grant is an explicit tap whose result the user sees, and its authorisation step
     fixes #157.
 
 **Behaviour.**
-- Off by default. Off means today's paths exactly: no probe of a new path and no resident helper.
+- Off by default. Off means today's paths exactly: no probe of a new path, and DE-001's helper
+  binding as it is.
 - One stored preference with three states: unset, on and off. Unset follows the default, so a
   later default flip never overrides a user's explicit off. One policy owner reads it wherever a
   path is chosen (DE-049).
 - The preference is device-local, in SharedPreferences like Brightness scale's (DE-065, DE-066),
   so no profile, export or backup carries it. Restoring an opt-in onto another phone would turn it
   on for an OEM the user never tried it on.
-- Turning it off at runtime returns to today's paths within one tick. Unit 6 unbinds the helper,
-  Units 9 and 10 unregister their listeners, and Unit 7 goes back to the dumpsys readout. Each
-  unit's glue review covers its own teardown.
+- Turning it off at runtime returns to today's paths within one tick. Unit 6, if it runs, goes
+  back to DE-001's binding rules; Units 9 and 10 unregister their listeners; Unit 7 goes back to
+  the dumpsys readout without a recalibration. Each unit's glue review covers its own teardown.
 - A path that misbehaves on one OEM is never excluded by brand (D-048: OEM variance is
   documented, never branched). Either its probe learns to detect the failure, or it stays opt-in.
 
@@ -216,8 +230,8 @@ its own section in its own commit.
 - Per gated path:
   - its fingerprint verdict;
   - which path answers now, the new one or the fallback;
-  - its fallbacks since the process started, and the last failure's exception class and bounded
-    message.
+  - its fallbacks since the process started, and the last failure's exception class, never its
+    message: `permission_audit.md` promises that privileged adapters surface no error text.
 - A side-by-side read. Generating the report runs each usable gated path once beside its
   fallback and prints both, so a value that is plausible but wrong shows up. The probe misses
   exactly that class, and it is why the switch exists. Examples: Unit 7's BrightnessInfo against
@@ -249,7 +263,8 @@ added in Unit 4b:
 - The owner closes an `experimental-works` report once read; a closed one still counts.
 - Graduation is the owner's call, per path. It is not a date. Proposed criteria:
   - the switch has shipped in at least two releases;
-  - there are working reports from at least three OEMs besides OPlus;
+  - there are working reports from at least three OEMs besides OPlus, counted per path: a report
+    counts for a path only if its pasted report shows that path answering;
   - no breakage report on that path is open.
   No reports is not evidence that it works.
 - Graduating flips the default to on, and the switch stays as a kill switch (owner, 2026-12-15,
@@ -264,11 +279,12 @@ added in Unit 4b:
 - Add a STATE Changelog line.
 - Run `--guards-only`, commit, run `--guards-only` again, push. **Stop.**
 
-**1. Neon review of the plan (the owner runs it).**
-- The owner gives Neon this file, pointing it at the "Review brief for Neon" section.
-- Agent, next session: triage every finding by user-visible impact, as DD-057 did. An accepted
+**1. Neon review of the plan (done 2026-12-16, DF-006).**
+- The agent runs Neon on this file through `.orch/neon.sh` (owner, 2026-12-02), pointing it at
+  the "Review brief for Neon" section.
+- The agent triages every finding by user-visible impact, as DD-057 did. An accepted
   finding amends the plan; a rejected one gets its reason.
-- Commit the revised plan, one DD row (the findings and each disposition, naming the plan in
+- Commit the revised plan, one ledger row (the findings and each disposition, naming the plan in
   prose) and a STATE line.
 - Acceptance: every finding has a recorded disposition.
 
@@ -299,7 +315,7 @@ added in Unit 4b:
   - F7 The Night Light verdict on ColorOS 17. It decides how much Unit 6 helps Night Light.
   - F8 The owner's eye test for Unit 12: at night, does a low-brightness transition (domain
     about 2–10) show visible steps?
-- **Records.** One DD row holding the facts and each unit's gate outcome. Update `CPH2653.toml`
+- **Records.** One ledger row holding the facts and each unit's gate outcome. Update `CPH2653.toml`
   if the stored maximum changed. Drop failed units from this plan and from the STATE checklist.
 
 **3. Split `SHIZUKU_USAGE.md` (docs only; no device).**
@@ -315,14 +331,15 @@ added in Unit 4b:
   `privilege_tiers.md` and AGENTS.md's count.
 
 **4. Open the code train and measure the helper (no behaviour change).**
-- Do the version bump.
+- Do the version bump, if the Version rule says one is owed.
 - `ShizukuShell` counts binds, helper starts (`onServiceConnected`), each call's round-trip time
   in ms, and failures and timeouts, and exposes them as a StateFlow.
 - Live Debug gets a "Shizuku helper" card (`LiveDebugViewModel`, `LiveDebugScreen`).
 - Tests: the stats reducer, and `HardcodedStringCheckTest`. Glue review.
 - Device: during a Night Light ramp or a display-range calibration with Shizuku answering,
-  record helper starts against calls, and the latency. That is the baseline, recorded in a DD
-  row.
+  record helper starts against calls, and the latency. Also record the helper process's memory
+  (`dumpsys meminfo` for `:aab_shell`) at rest and during a hand-off. That is the baseline,
+  recorded in a ledger row, and the memory figure is Unit 6's gate.
 
 **4b. The opt-in switch, its report and its issue forms (no behaviour change).**
 - The experimental opt-in: its device-local three-state preference, its policy owner
@@ -330,8 +347,10 @@ added in Unit 4b:
   yet. The helper card shows its state.
 - The report builder with its base section, "Copy report" and "Report on GitHub".
 - The two issue forms and `bug_report.md`'s line.
+- Docs: the preference's file in `datastore_map.md`, beside Brightness scale's; the clipboard
+  report and the outbound repository link in `permission_audit.md`.
 - Tests: the preference's default and its explicit off, the report's privacy, bound and
-  unprobed states, and `HardcodedStringCheckTest`. Glue review.
+  unprobed states, the link's fixed URL, and `HardcodedStringCheckTest`. Glue review.
 - Device: the owner copies the report and pastes it into a note; the agent checks the device
   facts against F1 and confirms it holds none of the private fields.
 
@@ -347,9 +366,9 @@ added in Unit 4b:
     own buttons would meet the same wall.
   - The change. While Shizuku runs and Tideo is not authorised, Privileged Display also shows
     "Use Shizuku" at ELEVATED, and each one-tap button below asks for authorisation first.
-    Reusing `requestGrant` keeps its single flight and prompt timeout, and the existing string;
-    its WRITE_SECURE_SETTINGS grant is then a repeat, which the glue review confirms is harmless,
-    or the request is split out.
+    Split the authorisation prompt out of `requestGrant` into its own single-flight request with
+    the same prompt timeout and string; `requestGrant` and the three grants below call it. An
+    ELEVATED user is then never sent through a repeat WRITE_SECURE_SETTINGS grant.
   - The advice that sends users to Shizuku cannot be followed in the app today:
     `calibration_failed_no_access` and `help_handoff_calibration` ("allow root or Shizuku"),
     and `pd_night_light_needs_shizuku` ("Start Shizuku"). The review decides whether they
@@ -363,6 +382,8 @@ added in Unit 4b:
   - `pm grant <own> android.permission.DUMP`;
   - `appops set <own> GET_USAGE_STATS allow`;
   - `cmd deviceidle whitelist +<own>` / `-<own>`.
+  - Bump `ShizukuGrantGateway`'s user-service `.version(1)`, so Shizuku does not reuse a helper
+    built from the old AIDL.
 - `ShizukuGrantGateway` / `PrivilegeManager` get request methods modelled on `requestGrant`:
   single flight, with prompt and bind timeouts.
 - State is read through public calls: `checkSelfPermission(DUMP)`, `hasUsageStatsAccess()`
@@ -380,30 +401,25 @@ added in Unit 4b:
   - with Tideo stopped and exempt, `SERVICE_ON` starts the service. It's sent through the E2E
     automation scenario, or by the owner.
 
-**6. Keep the helper resident (reopens DC-057's per-operation binding).**
-- DE-001 already holds the helper bound, `daemon(false)`; this unit adds only the idle and
-  teardown rules that still earn their place, on that same binding, never a second one.
-- `ShizukuShell` keeps one binding while a feature needs it:
-  - `daemon(false)`, so the helper dies with Tideo;
-  - bind on first use;
-  - the existing `serial` Mutex keeps calls from overlapping (DD-077);
-  - after an idle window longer than the 60 s Night Light tick (Neon Q1), unbind with
-    `remove = true`. Never while a subscription from Unit 10 is active;
-  - rebind after binder death or a Shizuku restart;
+**6. Release an idle helper (conditional; gated).**
+- **Gate.** DE-001 already keeps the helper resident, so this unit saves memory and nothing else,
+  and it costs helper starts plus the risk of DE-001's rebind race. It runs only if the owner,
+  shown Unit 4's `dumpsys meminfo` figure, judges the helper's memory worth that trade.
+  Otherwise it is dropped and DE-001's lifetime stands.
+- If it runs, on DE-001's one binding, never a second:
+  - release after a long idle window, several minutes and well above the 60 s Night Light tick
+    (Neon Q1), and never while a Unit 10 subscription is active;
+  - rebind only once the released helper is gone, so a bind never joins Shizuku 13.1.5's stale
+    cached connection (DE-001);
   - release on `AmbientMonitoringService` teardown;
-  - never wait for a bind on the main thread (DC-058);
-  - keep the bind-timeout unbind (D-145) and bump the user-service version.
-- Tests, with a fake-binder connector seam: the idle timeout, death followed by rebind, serial
-  calls, timeout unbind and teardown. Glue review.
-- Docs: helper lifetime in `privilege_tiers.md` and the `SHIZUKU_USAGE.md` intro. A DD row
-  reopens DC-057.
-- Device:
-  - Unit 4's card shows about one helper start per active period;
-  - `dumpsys meminfo` records the helper's memory, which matters under Android 17's memory
-    limits;
-  - Night Light, SSID and the readout still work;
-  - with Shizuku stopped the fallbacks work;
-  - with Tideo disabled the helper process is gone.
+  - force dark keeps sharing this binding, never one of its own (Neon Q1);
+  - never wait for a bind on the main thread (DC-058); keep the timeout unbind (D-145).
+- Gated: switch off restores DE-001's rules within one tick.
+- Tests, with a fake-binder connector seam: the idle release, a call during release, death and
+  rebind, teardown, and the switch off. Glue review.
+- Docs: helper lifetime in `privilege_tiers.md` and the `SHIZUKU_USAGE.md` intro; a ledger row.
+- Device: Unit 4's memory figure falls at rest; Night Light, SSID and the readout still work;
+  with Shizuku stopped the fallbacks work.
 
 **7. Read the brightness from `BrightnessInfo` through the helper.**
 - **Gate (DE-007).** Run this unit only if F4's sunlight run shows
@@ -415,42 +431,45 @@ added in Unit 4b:
   the `ColorDisplayBinder` pattern. F3 shows the shell holds `CONTROL_DISPLAY_BRIGHTNESS`.
 - `DisplayBrightnessReader` tries the BrightnessInfo source first whenever the helper is usable.
   - The dumpsys sources stay as the fallback.
-  - Calibration records name their field, so one recalibration switches the source.
-  - `DisplayCalibrationRun`'s 150 ms polls become cheap.
+  - A calibration record keeps its dumpsys field, which the ceiling-panel corroboration needs
+    (DE-030), so the record stays readable with the switch off or the helper gone. The unit
+    states how BrightnessInfo maps onto that record's scale, and the side-by-side read checks it.
+  - `DisplayCalibrationRun` keeps its 150 ms polls (Neon Q3), which become cheap.
+- Gated: switch off returns the readout to dumpsys within one tick, with no recalibration; the
+  report's section prints BrightnessInfo beside `mScreenBrightness`.
 - Live Debug shows the max reason (thermal capping) and the window override, as diagnostics only.
   From QPR2 the slider can move the level during a window override (DE-033), so the flag no longer
   means the level is fixed.
-- This is the same fourth use in the same file, so the count stays at 4. The wording in
-  AGENTS.md, `SHIZUKU_USAGE.md` and `privilege_tiers.md` changes, so the rule review runs.
-- A DD row records the deviation: AAB's `_ReadBrightness` reads dumpsys (DD-078); this has the
+- This is the same fourth use in the same file, so the count stays at 4. AGENTS.md states only
+  the count and `doc-facts.sh` counts files, so neither changes and no rule review is owed; the
+  readout's item in `SHIZUKU_USAGE.md` and `privilege_tiers.md` changes.
+- A ledger row records the deviation: AAB's `_ReadBrightness` reads dumpsys (DD-078); this has the
   same meaning through a different mechanism.
-- Tests: reader order and fallback with fakes, calibration on the new field, and
-  `HighBrightnessUpdatesTest` unchanged. Glue review.
+- Tests: reader order and fallback with fakes, the switch on and off against one calibration
+  record, and `HighBrightnessUpdatesTest` unchanged. Glue review.
 - Device:
   - handed off outdoors, Live Debug's value equals
     `dumpsys display | grep mCachedBrightnessInfo`;
   - recalibration passes;
   - the HBM flash still fires above 255 in sunlight.
 
-**8. Compile against API 36.1.**
-- `app/` and `platform/` use `compileSdk { version = release(36) { minorApiLevel = 1 } }`.
-- Install SDK platform 36.1 wherever the build needs it (`scripts/setup-android-sdk.sh`, CI).
-- Runtime gate: `SDK_INT >= 36 && SDK_INT_FULL >= VERSION_CODES_FULL.BAKLAVA_1`.
-- All 36.1 calls sit behind seams, so Robolectric never touches them. targetSdk stays 36.
-- Acceptance:
-  - the ladder is green locally;
-  - Build and all four F-Droid compatibility stages are green at PR time (CI runs only on PRs
-    and main).
-- If F-Droid can't provide 36.1, call the two public methods reflectively behind the same gate
-  instead (Neon Q2).
-- Platforms 37 and 37.2 now exist too. Compiling against 36.1 still covers every method Units 9
-  and 12 call. Choose 37.x only if a unit needs a 37.2 member, and only once F1 shows it on the
-  phone. The QPR2 release notes give no AGP minimum, so check it before choosing 37.x.
+**8. Compile against API 36.1 — dropped (Neon Q2, DF-006).**
+- Units 9 and 12 need one constant and one method from 36.1. Unit 9 reaches them reflectively in
+  a `:platform` seam, gated on `SDK_INT >= 36` and a reflectively read `SDK_INT_FULL` at or above
+  36.1, so Robolectric never touches them. compileSdk, `scripts/setup-android-sdk.sh` and CI stay
+  as they are.
+- Why: the F-Droid build server's SDK is checked only at PR time, so a missing 36.1 platform would
+  surface after Units 9–12 are built on it. The methods are public, so reflection meets no
+  hidden-API limit.
+- Revisit only if a unit needs a 37.2 member and F1 shows 37.2 on the phone.
 
 **9. Event-driven readout (BASIC tier; deviates from AAB's 2 s tick, DD-078).**
 - While handed off, `HighBrightnessUpdates` reads on `EVENT_TYPE_DISPLAY_BRIGHTNESS` (no
-  permission). A slow safety poll (Neon Q3) and coalescing back it up, and the fixed 2 s loop
-  goes.
+  permission). A 15 s safety poll (Neon Q3; the device step may tune it within 15–30 s) and
+  coalescing back it up, and the fixed 2 s loop goes. Calibration keeps its 150 ms polls.
+- The 36.1 seam Unit 8 was to make (above) lands here.
+- Gated: switch off restores the 2 s loop within one tick; the report prints the event count
+  beside the safety poll's catches.
 - If the device step shows the event doesn't fire under OPlus's controller, trigger on the
   `SCREEN_BRIGHTNESS` observer instead, but only if F5 showed the setting tracks auto. Build
   only what fires on the phone. The setting holds at 4095 while the panel is above it (DE-007),
@@ -459,8 +478,9 @@ added in Unit 4b:
   - one read per event;
   - the safety poll;
   - nothing while not handed off;
-  - cancellation on hand-back.
-- Glue review. A DD row and a `parity_gaps.md` entry record the deviation.
+  - cancellation on hand-back;
+  - the switch on and off.
+- Glue review. A ledger row and a `parity_gaps.md` entry record the deviation.
 - Device: in a sunlight hand-off, the readout follows within about 1 s, above 4095 too, the HBM
   flash still turns on and off, and reads per minute fall against Unit 4's baseline.
 
@@ -468,12 +488,21 @@ added in Unit 4b:
 - The helper registers `ITaskStackListener` and pushes the front package through a oneway
   callback AIDL.
 - `ForegroundAppMonitor` gets a push implementation that it uses while the helper is usable.
-  - The 2.5 s UsageStats poll (`ContextEngine.kt:543`) stays as the fallback.
-  - The gates are unchanged: app rules exist, the screen is on, plus D-142 and D-163.
+  - The 2.5 s UsageStats poll (`ContextEngine.APP_POLL_INTERVAL_MS`) stays as the fallback, and
+    a switch between push and poll needs no screen cycle.
+  - The gates are unchanged: app rules exist, the screen is on, Usage Access is granted, plus
+    D-142 and D-163. Requiring Usage Access keeps the fallback available and means Shizuku never
+    becomes a new source of package identities for `permission_audit.md`.
+  - The front package matches what UsageStats' `ACTIVITY_RESUMED` would name (Neon Q6): in
+    split screen the focused task; a pinned (picture-in-picture) task never counts; keyguard and
+    SystemUI tasks keep the last known app, as `ForegroundAppMonitor` does today.
+- Gated: switch off unregisters the listener and resumes polling within one tick; the report
+  prints agree or disagree against UsageStats, never the package.
 - It's a new consumer file, so the constant goes from 4 to 5 and the three docs change. Rule
   review.
 - Tests: `ContextEngineTest` with the push source, a fall back to polling when the helper dies,
-  and stale completion (D-143). Glue review.
+  stale completion (D-143), the split-screen, PiP and keyguard cases, and the switch on and off.
+  Glue review.
 - Device:
   - an app rule switches within about 1 s of opening the app;
   - with Shizuku stopped, polling still works.
@@ -484,10 +513,18 @@ added in Unit 4b:
   update the displays at once and write the settings themselves.
 - `SecureDisplayController` routes through the helper when it's usable. Otherwise it keeps
   today's settings write, which may need a reboot.
+- Never wait on the helper from the main thread (DC-058). `DisplayTogglesCoordinator.stop()` runs
+  its writes in `runBlocking` from `onDestroy`, and a bind waiting there would hang until the
+  4 s timeout. So the helper write is launched off the main thread, as Night Light's route is on
+  `handOffScope`, and `stop()` and the panic reset keep the direct settings write.
+- Gated: switch off returns to the settings write; the report prints the stored setting beside
+  the display service's `mUserDisabledHdrTypes`, as a parsed value, never raw `dumpsys` (F4
+  confirms the field exists).
 - The UI text says which path applies (DB-044's naming rule).
 - DB-045's representability rule and the panic reset are unchanged.
-- The constant goes from 5 to 6 and the docs change. Rule review. A DD row reopens DB-044.
-- Tests: `SecureDisplayControllerTest` and `DisplayTogglesCoordinatorTest` with a fake helper.
+- The constant goes from 5 to 6 and the docs change. Rule review. A ledger row reopens DB-044.
+- Tests: `SecureDisplayControllerTest` and `DisplayTogglesCoordinatorTest` with a fake helper,
+  including a `stop()` on the main thread that never waits on a bind, and the switch on and off.
   Glue review.
 - Device: when the profile toggle applies, an HDR video stops rendering in HDR immediately; when
   it's cleared, HDR returns, with no reboot.
@@ -507,24 +544,25 @@ added in Unit 4b:
     shows 37.2 on the phone. Otherwise the percentage stays the only option.
 - The echo handling (DC-002…DC-008, DB-082) must treat sub-step echoes as self-writes.
 - The range comes from the API and is never learned (a Decided non-item).
+- Gated: switch off restores whole-step frames within one tick.
 - Glue review, and a rule review if any AGENTS.md invariant is touched.
 - Device: a night-time A/B of the same transition, and DEVICE_TEST_SCRIPT §2 step 10b re-run.
 
 **13. Close-out.**
 - The final changelog (≤ 500 characters).
-- §19 and its `e2e` rows complete.
+- §23 and its `e2e` rows complete.
 - `parity_gaps.md` deviations.
 - `datastore_map.md` for the new verdict keys.
 - `permission_audit.md`: confirm the manifest is unchanged.
-- A STATE Owner-queue item: "run §19 on `<version>`-debug".
+- A STATE Owner-queue item: "run §23 on `<version>`-debug".
 - A STATE Owner-queue item for graduation. It names the criteria, the tracking issue and the
   command that counts its reports by label:
   `gh api 'search/issues?q=repo:faded-penguin021/Tideo-Auto-Brightness+label:experimental-works&per_page=100' --jq '.items[].title'`,
-  and the same for `experimental-broke` with `+state:open`. A DD row holds the criteria, because
+  and the same for `experimental-broke` with `+state:open`. A ledger row holds the criteria, because
   this file goes next.
 - The release changelog names the switch and asks for reports.
 - The forms render on `main`, checked by the owner after the merge.
-- Delete this file. Its durable content lives in DD rows and changelog lines.
+- Delete this file. Its durable content lives in ledger rows and changelog lines.
 
 ## Review brief for Neon (Unit 1)
 
@@ -549,7 +587,7 @@ added in Unit 4b:
 2. **OPlus divergence.** Panel-unit floats (DD-083). The split app/shell scale (DC-025). OPlus's
    own auto controller. HBM running outside AOSP's HBM controller. All OxygenOS facts are priors
    until Unit 2.
-3. **Tasker parity.** Every deviation gets a DD row and a `parity_gaps.md` entry: the 2 s tick
+3. **Tasker parity.** Every deviation gets a ledger row and a `parity_gaps.md` entry: the 2 s tick
    becoming events, dumpsys becoming BrightnessInfo, polling becoming push, live HDR, and
    sub-steps beyond 0–255. Golden-tested domain math stays untouched.
 4. **Reopened decisions.** DC-057, DD-077/DD-078, DB-044, DC-026 and `privilege_tiers.md`. Check
@@ -573,7 +611,7 @@ added in Unit 4b:
    - The SDK platform in CI and in the F-Droid build, which is verified only at PR time.
    - Robolectric and 36.1.
    - Lint and NewApi with `SDK_INT_FULL`.
-   - One bump per train, shared with the jitter fix.
+   - One bump per train (the Version rule).
 9. **Evidence over theory (the owner's stance in DC-026).** Each efficiency claim is measured on
    the phone: Unit 4 against Unit 6, reads per minute in Unit 9, helper memory. A unit with no
    measurable win is dropped.
@@ -631,7 +669,7 @@ consideration. Answers to Q1–Q7. A list of units to drop and of anything missi
   them, and they would change the wizard's inputs. Revisit after Unit 2.
 - **Others:**
   - `EVENT_TYPE_DISPLAY_STATE`: no Tideo problem it solves.
-  - SSID through `IWifiManager`: Unit 6 already removes the per-call VM.
+  - SSID through `IWifiManager`: DE-001 already removed the per-call VM.
   - The public `getBrightness`: it returns the setting, not the actual level.
   - Android 17 targetSdk work: that's playbook 7.
 
@@ -646,15 +684,15 @@ consideration. Answers to Q1–Q7. A list of units to drop and of anything missi
   - For a gated unit (6, 7 and 9–12), tests cover the switch both on and off, and the unit adds
     its report section with its privacy test.
 - **Device.**
-  - Each unit's §19 steps run on the owner's phone on ColorOS 17.
-  - For a gated unit, the §19 steps also turn the switch off at runtime and confirm that today's
+  - Each unit's §23 steps run on the owner's phone on ColorOS 17.
+  - For a gated unit, the §23 steps also turn the switch off at runtime and confirm that today's
     path answers again, and copy the report to confirm the unit's section and its side-by-side
     read.
   - The agent confirms them over adb: it reads freely, and writes settings only under the Phone
     rule.
-  - The playbook-9 E2E suite runs after Units 6 and 9 and at close-out.
-- **Evidence.** Compare Unit 4's baseline with Unit 6 (helper starts, latency, memory) and with
-  Unit 9 (reads per minute). Any unit with no measurable win on the phone is reverted before the
+  - The playbook-9 E2E suite runs after Unit 6 (if it runs), after Unit 9 and at close-out.
+- **Evidence.** Compare Unit 4's baseline with Unit 6, if it runs (resting memory), with Unit 7
+  (read latency) and with Unit 9 (reads per minute). Any unit with no measurable win on the phone is reverted before the
   train closes.
 
 **Sources.**

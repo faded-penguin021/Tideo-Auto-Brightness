@@ -86,3 +86,18 @@
   value that is plausible but wrong. It is clipboard-only like D-158's crash log, bounded, and
   holds no Wi-Fi name, package, location, rule name or raw `dumpsys`. The forms, labelled
   `experimental-works` and `experimental-broke`, give graduation a countable query.
+- DF-006: **Neon's review of the fast-paths plan (2026-12-16): of 16 findings, 14 amend the plan,
+  one confirms no Decided non-item returns, and Unit 4b's renumbering is declined as churn on
+  DF-005; Unit 8 is dropped and Unit 6 made conditional.** The premise was stale: DE-001 already
+  keeps the helper resident, so Unit 6 runs only if Unit 4's `dumpsys meminfo` earns an idle
+  release, and a reflective 36.1 seam in Unit 9 replaces Unit 8, since F-Droid's SDK is checked
+  only at PR time (Q2). Also amended: the version rule defers to the session banner (1.17.1
+  untagged, DE-108); Unit 11 never waits on the helper inside `stop()`'s main-thread
+  `runBlocking` (DC-058); Unit 7 keeps the dumpsys calibration field, so switch-off needs no
+  recalibration; each gated unit names its switch-off and report section; the report keeps
+  exception classes only; Unit 5 splits authorisation out and bumps the grant service; Unit 10
+  requires Usage Access and follows Q6's split-screen, PiP and keyguard rules; steps are §23 from
+  79, and Unit 7 owes no rule review. Q3 sets a 15 s safety poll and keeps calibration's 150 ms.
+  Declined: dropping Unit 12 (Q4), already gated on F8 and the owner reopening DC-026, as Tideo
+  writes 0–255 on this phone too (DC-025); and an issue-form path checklist (Q7), since graduation
+  now counts a report only for a path its pasted report shows answering.
