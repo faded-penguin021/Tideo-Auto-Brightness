@@ -22,4 +22,5 @@ process ends, so back-to-back uses do not wait for a new one to start.
 
 **The one-time grant.** "Use Shizuku" grants Tideo the `WRITE_SECURE_SETTINGS` permission once,
 as the adb command or root would. After that, super dimming and the Privileged Display toggles
-write their settings directly, and none of them uses Shizuku.
+write their settings directly, without Shizuku; only the Night Light temperature uses above still
+go through it.
