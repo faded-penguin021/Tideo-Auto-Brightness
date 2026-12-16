@@ -34,7 +34,8 @@ Every unit below runs on the owner's go-ahead.
   opt-in in Live Debug, off by default and kept as a kill switch, with a copyable report and two
   issue forms (DF-003…DF-005).
   [x] 0 plan · [x] 1 Neon review (DF-006) · [x] 2 baseline and facts (DF-007, DF-008) ·
-  [ ] 3–13, none started; 8 dropped, 6 conditional. Findings: 0.
+  [x] 3 `SHIZUKU_USAGE.md` split · [ ] 4–13, none started; 8 dropped, 6 conditional.
+  Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision.
@@ -71,6 +72,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-16 — **Fast-paths Unit 3: `SHIZUKU_USAGE.md` is a short intro, one item per runtime
+  use and one for the grant, with the same four uses as `privilege_tiers.md` and AGENTS.md.**
 - 2026-12-16 — **Fast-paths Unit 2 on ColorOS 17: playbook 9 green on 1.17.1-debug (19 pass,
   5 skip, DF-007); the device facts drop no unit, the Night Light key is still ignored, and the
   sunlight and night facts wait in Units 7 and 12 (DF-008). The stored maximum stays 4095
