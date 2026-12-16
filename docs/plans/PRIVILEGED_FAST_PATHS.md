@@ -292,7 +292,7 @@ added in Unit 4b:
 - Outcome. Playbook 9 passed on 1.17.1-debug vc36 (DF-007), and every fact is recorded in DF-008.
   Two wait for conditions that cloudy day lacked: F4's sunlight run is now Unit 7's first step,
   and F8 stays Unit 12's gate. F5's slider-at-top read kept 4095 (DF-009), and the owner
-  recalibrated the release build the same day. F2 cannot be read without root, so Unit 9's device step is its gate. Night Light
+  recalibrated both builds the same day (DF-010). F2 cannot be read without root, so Unit 9's device step is its gate. Night Light
   re-probes passively once Tideo drives it, and F7 already shows the verdict it must reach.
 - **Baseline.**
   - The agent runs the playbook-9 E2E suite on the installed build. The owner provides its

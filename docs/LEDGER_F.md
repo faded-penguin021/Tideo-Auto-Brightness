@@ -132,3 +132,7 @@
 - DF-009: **DF-008's slider-at-top read, taken by the owner the same day: `screen_brightness`
   4095 and `mScreenBrightness` 4095.0 in manual mode, so ColorOS 17 keeps the CPH2653's stored
   maximum and `e2e/devices/CPH2653.toml` stays at 4095 (DC-025).**
+- DF-010: **The owner recalibrated the display range on ColorOS 17 in both builds (2026-12-16);
+  the debug record, read with `run-as`, is linear at about 16.06 panel units per app step (1 → 16,
+  100 → 1606, 128 → 2056), read from `mScreenBrightness` and stamped with the new fingerprint.**
+  This is the scale the fast-paths plan's Unit 7 maps BrightnessInfo onto (DD-077, DC-025).

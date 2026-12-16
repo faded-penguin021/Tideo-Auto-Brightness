@@ -74,7 +74,7 @@ Newest first; ledger rows are the durable detail.
 - 2026-12-16 — **Fast-paths Unit 2 on ColorOS 17: playbook 9 green on 1.17.1-debug (19 pass,
   5 skip, DF-007); the device facts drop no unit, the Night Light key is still ignored, and the
   sunlight and night facts wait in Units 7 and 12 (DF-008). The stored maximum stays 4095
-  (DF-009), and the owner recalibrated the release build's display range on ColorOS 17.**
+  (DF-009), and the owner recalibrated both builds' display range on ColorOS 17 (DF-010).**
 - 2026-12-16 — **The fast-paths plan after Neon's review: DE-001 already keeps the helper
   resident, so Unit 6 waits on a memory figure, Unit 8 gives way to a reflective seam, and
   Unit 11 keeps its stop path off the helper (DF-006).**
