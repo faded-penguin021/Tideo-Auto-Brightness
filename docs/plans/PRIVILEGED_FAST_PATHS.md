@@ -288,7 +288,12 @@ added in Unit 4b:
   prose) and a STATE line.
 - Acceptance: every finding has a recorded disposition.
 
-**2. ColorOS 17 baseline and device facts (the gate opens here; no code).**
+**2. ColorOS 17 baseline and device facts (done 2026-12-16, DF-007 and DF-008; no unit dropped).**
+- Outcome. Playbook 9 passed on 1.17.1-debug vc36 (DF-007), and every fact is recorded in DF-008.
+  Three wait for conditions that cloudy day lacked: F4's sunlight run is now Unit 7's first step,
+  F8 stays Unit 12's gate, and F5's slider-at-top read is an Owner-queue item with the
+  recalibration. F2 cannot be read without root, so Unit 9's device step is its gate. Night Light
+  re-probes passively once Tideo drives it, and F7 already shows the verdict it must reach.
 - **Baseline.**
   - The agent runs the playbook-9 E2E suite on the installed build. The owner provides its
     preconditions: phone unlocked, hands off the display settings.
@@ -425,7 +430,8 @@ added in Unit 4b:
 - **Gate (DE-007).** Run this unit only if F4's sunlight run shows
   `mCachedBrightnessInfo.brightness` passing 4095 together with `mScreenBrightness`. On
   OxygenOS 16 it stopped at 4095, so this source would cap the readout at 255 and the HBM flash
-  would never fire. If it still stops, drop the unit; dumpsys stays the readout's source.
+  would never fire. If it still stops, drop the unit; dumpsys stays the readout's source. Unit 2
+  ran under cloud (DF-008), so this sunlight run is the unit's first step.
 - A new helper operation returns BrightnessInfo as primitives: brightness, min, max, HBM mode,
   transition point, max reason and window override. The helper reads it by reflection, following
   the `ColorDisplayBinder` pattern. F3 shows the shell holds `CONTROL_DISPLAY_BRIGHTNESS`.
@@ -467,6 +473,7 @@ added in Unit 4b:
 - While handed off, `HighBrightnessUpdates` reads on `EVENT_TYPE_DISPLAY_BRIGHTNESS` (no
   permission). A 15 s safety poll (Neon Q3; the device step may tune it within 15–30 s) and
   coalescing back it up, and the fixed 2 s loop goes. Calibration keeps its 150 ms polls.
+- F2's flag is unreadable without root (DF-008), so the device step below is this unit's gate.
 - The 36.1 seam Unit 8 was to make (above) lands here.
 - Gated: switch off restores the 2 s loop within one tick; the report prints the event count
   beside the safety poll's catches.
@@ -518,8 +525,8 @@ added in Unit 4b:
   4 s timeout. So the helper write is launched off the main thread, as Night Light's route is on
   `handOffScope`, and `stop()` and the panic reset keep the direct settings write.
 - Gated: switch off returns to the settings write; the report prints the stored setting beside
-  the display service's `mUserDisabledHdrTypes`, as a parsed value, never raw `dumpsys` (F4
-  confirms the field exists).
+  DisplayInfo's `userDisabledHdrTypes`, as a parsed value, never raw `dumpsys` (F4: ColorOS 17
+  prints no `mUserDisabledHdrTypes` line, DF-008).
 - The UI text says which path applies (DB-044's naming rule).
 - DB-045's representability rule and the panic reset are unchanged.
 - The constant goes from 5 to 6 and the docs change. Rule review. A ledger row reopens DB-044.

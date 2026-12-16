@@ -101,3 +101,31 @@
   Declined: dropping Unit 12 (Q4), already gated on F8 and the owner reopening DC-026, as Tideo
   writes 0–255 on this phone too (DC-025); and an issue-form path checklist (Q7), since graduation
   now counts a report only for a path its pasted report shows answering.
+- DF-007: **RUNBOOK playbook 9 on 1.17.1-debug vc36 (fabdb98's tree; the owner's CPH2653 on
+  ColorOS 17, `CPH2653_17.0.1.202(EX01)`, SDK 37, 2026-12-16), the fast-paths plan's Unit 2
+  baseline: 19 pass, 5 skip by rule, 0 fail.** The debug package was gone, so the owner installed
+  it through the install guard as a first install, and its DUMP, WRITE_SECURE_SETTINGS and
+  WRITE_SETTINGS came over adb on the owner's word; an adb `SERVICE_ON` broadcast was refused as a
+  background foreground-service start and marked degraded, so the owner started the service in the
+  app. The skips were the unattended wake pair, the owner's manual mode (s02_10c), the held grant
+  (s06_16) and AOSP's daltonizer 0 (s11_32c), DE-097's set less s19_65, which passed at Log level
+  8; s02_10b passed under unsteady cloud light. The journal ended empty, and step 7 found only
+  explained churn: brightness following the light, three stores created at their defaults, and
+  the saved mode cleared by the stop and panic scenarios on a phone already in manual mode.
+- DF-008: **The fast-paths plan's Unit 2 device facts on the owner's CPH2653 under ColorOS 17
+  (2026-12-16, cloudy, indoors): no fact drops a unit, and the sunlight and night facts wait in
+  the units they gate.** F1 reads SDK 37 and `sdk_full` 37.0, so no 37.2 member exists; F2's
+  `aflags` needs root, so Unit 9's own device step decides whether the event fires; F3 shows all
+  five shell permissions granted; F6 shows the release build holding DUMP, WRITE_SECURE_SETTINGS,
+  Usage Access and the battery exemption. F4: `OplusAutomaticBrightnessController` still drives
+  auto with AOSP's HBM controller off, and BrightnessInfo equals the auto target with
+  `brightnessMax` 4095 under a 4674 range, so DD-083 and the `BrightnessConfiguration` exclusion
+  stand; HDR state is `user_disabled_hdr_formats` (empty) and
+  `are_user_disabled_hdr_formats_allowed` (1), shown in dumpsys only as DisplayInfo's
+  `userDisabledHdrTypes`. F5: in automatic mode the setting tracks the controller's target (1407,
+  384, 1166, 629 over 20 s) while `mScreenBrightness` ramps to it, mode and setting restored to 0
+  and 578; F7: two Kelvins written to `night_display_color_temperature` left the service at 3084,
+  so the key is still ignored and DC-057's binder route stays. Even Dimmer reports no data and
+  BrightnessTracker no dump section, so both exclusions stand. F4's sunlight run (Unit 7's gate),
+  F5's slider-at-top read (the display's normal maximum is still 4095) and F8's night test
+  (Unit 12's gate) wait for light the day did not give.
