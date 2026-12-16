@@ -60,13 +60,10 @@ Every unit below runs on the owner's go-ahead.
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (110 on 2026-12-14).
-2. **[2026-12-16] Two hands-on steps left from the fast-paths plan's Unit 2, for any minute at
-   the phone.** (a) Drag the system brightness slider to the very top, then run
-   `adb shell settings get system screen_brightness`: 4095 means `e2e/devices/CPH2653.toml`
-   stays; any other number replaces its `stored_max`. (b) In the Tideo you use daily, run Menu →
-   Hand-off Behavior → Calibrate display once: ColorOS 17 changed the fingerprint the old
-   calibration is keyed to (DD-077). Done when both are done and you say so. The sunlight and
-   night facts wait in Units 7 and 12 (DF-008).
+2. **[2026-12-16] One hands-on step left from the fast-paths plan's Unit 2, for any minute at
+   the phone.** In the Tideo you use daily, run Menu → Hand-off Behavior → Calibrate display
+   once: ColorOS 17 changed the fingerprint the old calibration is keyed to (DD-077). Done when
+   you say so. The sunlight and night facts wait in Units 7 and 12 (DF-008).
 
 ## Decided non-items
 
@@ -80,7 +77,8 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-16 — **Fast-paths Unit 2 on ColorOS 17: playbook 9 green on 1.17.1-debug (19 pass,
   5 skip, DF-007); the device facts drop no unit, the Night Light key is still ignored, and the
-  sunlight and night facts wait in Units 7 and 12 (DF-008).**
+  sunlight and night facts wait in Units 7 and 12 (DF-008). The stored maximum stays 4095
+  (DF-009).**
 - 2026-12-16 — **The fast-paths plan after Neon's review: DE-001 already keeps the helper
   resident, so Unit 6 waits on a memory figure, Unit 8 gives way to a reflective seam, and
   Unit 11 keeps its stop path off the helper (DF-006).**

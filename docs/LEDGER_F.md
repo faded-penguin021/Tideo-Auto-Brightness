@@ -129,3 +129,6 @@
   BrightnessTracker no dump section, so both exclusions stand. F4's sunlight run (Unit 7's gate),
   F5's slider-at-top read (the display's normal maximum is still 4095) and F8's night test
   (Unit 12's gate) wait for light the day did not give.
+- DF-009: **DF-008's slider-at-top read, taken by the owner the same day: `screen_brightness`
+  4095 and `mScreenBrightness` 4095.0 in manual mode, so ColorOS 17 keeps the CPH2653's stored
+  maximum and `e2e/devices/CPH2653.toml` stays at 4095 (DC-025).**
