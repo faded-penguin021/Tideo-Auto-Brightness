@@ -136,3 +136,7 @@
   the debug record, read with `run-as`, is linear at about 16.06 panel units per app step (1 → 16,
   100 → 1606, 128 → 2056), read from `mScreenBrightness` and stamped with the new fingerprint.**
   This is the scale the fast-paths plan's Unit 7 maps BrightnessInfo onto (DD-077, DC-025).
+- DF-011: **Each fast-paths unit now ends with a Neon review sized to the unit (owner,
+  2026-12-16): `-e low` for docs-only or small non-runtime diffs, `-e medium` by default, and
+  `-e high` for the Shizuku helper, IPC, lifecycle or concurrency, or cross-layer or large diffs.**
+  The larger tier wins at a boundary; one run may also serve as a unit's glue review.

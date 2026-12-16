@@ -72,6 +72,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-16 — **Each fast-paths unit now ends with a Neon review whose effort follows the
+  unit's size (owner, DF-011).**
 - 2026-12-16 — **Fast-paths Unit 3: `SHIZUKU_USAGE.md` is a short intro, one item per runtime
   use and one for the grant, with the same four uses as `privilege_tiers.md` and AGENTS.md.**
 - 2026-12-16 — **Fast-paths Unit 2 on ColorOS 17: playbook 9 green on 1.17.1-debug (19 pass,

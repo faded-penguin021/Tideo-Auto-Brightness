@@ -121,11 +121,23 @@ becomes a new ledger row in the unit that acts on it:
   order:
   - a STATE Changelog line;
   - `scripts/ladder.sh` green (`--guards-only` for docs-only units);
+  - the closing Neon review of the staged diff (Reviews, below); any accepted finding is fixed
+    and the ladder rerun green;
   - the commit;
   - `--guards-only` again;
   - a push to the session branch.
 - **Reviews.**
-  - Every `:platform` or runtime unit gets a blocking fresh-context glue review.
+  - **Every unit ends with a Neon review** (the `neon-review` skill, `.orch/neon.sh`), its effort
+    set by the unit's size (owner, 2026-12-16):
+    - `-e low`: a docs-only unit, or a diff under about 50 changed lines that touches no runtime
+      code;
+    - `-e medium`: the default, a code unit within one layer, with its tests;
+    - `-e high`: a unit that changes the Shizuku helper process, its binding or IPC, a lifecycle
+      or concurrency path, or both `:platform` and `:app` runtime code, or a diff over about 300
+      changed lines.
+    - The size is read from `git diff --cached --stat` before the review, and the larger tier
+      wins when a unit sits between two. The verdict is triage input; the ladder stays the gate.
+  - Where a unit owes a glue review, one Neon run at `-e medium` or higher may serve as both.
   - Any change to AGENTS.md or `scripts/guards/doc-facts.sh` gets a rule review: fresh context,
     strongest tier, no self-review fallback. If no fresh context can be spawned, the change waits
     in the Owner queue.
@@ -686,7 +698,8 @@ consideration. Answers to Q1–Q7. A list of units to drop and of anything missi
   - `scripts/ladder.sh`; `--guards-only` for the docs-only units 0, 1 and 3, and for Unit 2
     unless it changes code.
   - Key suites: `:platform:testDebugUnitTest`, `:app:testDebugUnitTest` and `:domain:test`.
-  - Glue and rule review verdicts in the commit body.
+  - The closing Neon review's effort and verdict, and any glue and rule review verdicts, in the
+    commit body.
   - The commit body says what ran and what couldn't be checked on the device.
   - For a gated unit (6, 7 and 9–12), tests cover the switch both on and off, and the unit adds
     its report section with its privacy test.
