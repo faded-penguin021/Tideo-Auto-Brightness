@@ -148,3 +148,8 @@
   1 start for 6 calls, 362 ms with the launch and about 100 ms warm; the fresh debug helper holds
   104 MB PSS unswapped, the release helper, resident 19 h, 53 MB with 48 MB swapped. No
   hand-off figure: DUMP answers the readout here, so a hand-off never calls the helper.
+- DF-013: **The fast-paths plan's Unit 6, releasing an idle Shizuku helper, is dropped (owner,
+  2026-12-17); DE-001's resident helper stands.** An idle helper sleeps in `epoll_wait`: 1.0 s of
+  CPU in 19 h on the CPH2653, with 48 of its 53 MB swapped (DF-012), so releasing it saves no
+  battery and costs a 362 ms relaunch plus DE-001's rebind race. Neon found no significant
+  objection; the helper also outliving a service stop until the process dies is accepted as is.

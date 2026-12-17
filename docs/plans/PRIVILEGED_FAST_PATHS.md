@@ -42,8 +42,8 @@ unusable. What remains is the work each call does, not the VM start:
 - **Foreground app.** The 2.5 s UsageStats poll (`ContextEngine.APP_POLL_INTERVAL_MS`) while app
   rules exist. Unit 10 replaces it.
 - **Live HDR.** DB-044's toggle may need a reboot. Unit 11 fixes that.
-- The resident helper's memory is still unmeasured; Unit 4 measures it, and Unit 6 runs only if
-  that number earns it.
+- The resident helper's memory: Unit 4 measured it (DF-012), and it did not earn Unit 6, which is
+  dropped (DF-013).
 
 **Verified in AOSP `android17-release` (`android-17.0.0_r1`), 2026-10-19.**
 
@@ -422,7 +422,7 @@ added in Unit 4b:
   - with Tideo stopped and exempt, `SERVICE_ON` starts the service. It's sent through the E2E
     automation scenario, or by the owner.
 
-**6. Release an idle helper (conditional; gated).**
+**6. Release an idle helper — dropped (owner, 2026-12-17, DF-013).**
 - **Gate.** DE-001 already keeps the helper resident, so this unit saves memory and nothing else,
   and it costs helper starts plus the risk of DE-001's rebind race. It runs only if the owner,
   shown Unit 4's `dumpsys meminfo` figure, judges the helper's memory worth that trade.

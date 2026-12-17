@@ -35,8 +35,7 @@ Every unit below runs on the owner's go-ahead.
   issue forms (DF-003…DF-005).
   [x] 0 plan · [x] 1 Neon review (DF-006) · [x] 2 baseline and facts (DF-007, DF-008) ·
   [x] 3 `SHIZUKU_USAGE.md` split · [x] 4 helper card and baseline (DF-012) ·
-  [ ] 4b–13, none started; 8 dropped, 6 conditional and waiting on the owner's call on DF-012's
-  memory figure.
+  [ ] 4b–13, none started; 6 and 8 dropped (DF-013, DF-006).
   Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
@@ -75,6 +74,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-17 — **Fast-paths Unit 6 dropped: an idle helper costs no battery and little resident
+  memory, so DE-001's resident helper stands (owner, DF-013).**
 - 2026-12-17 — **Fast-paths Unit 4: Live Debug's Shizuku helper card counts the helper's binds,
   starts, calls and call times; s23_79 drives it on the phone. Baseline: one start for six calls,
   about 100 ms a warm call, 104 MB for a fresh debug helper (DF-012).**
