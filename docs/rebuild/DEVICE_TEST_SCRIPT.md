@@ -993,7 +993,9 @@ Setup **[BASIC]**: a phone with a proximity sensor (Live Debug shows a **Proximi
 it is absent without one), service running, screen on, changing light. No other app may hold the
 sensor: in Tasker, disable every profile with a Proximity Sensor state, AAB's prof759 included
 (DE-074). `adb shell dumpsys sensorservice` lists active connections by package; the debug build's
-is `com.tideo.autobrightness.debug`.
+is `com.tideo.autobrightness.debug`. An Elliptic Labs ultrasonic sensor, as on #170's POCO, lists
+as `Elliptic Proximity`, and there step 76 also lets "Hey Google" work on the unlocked screen
+(DF-014).
 
 75. **On by default, Tideo listens.** Live Debug → **Proximity sensor**: **Use the proximity
     sensor** is on. **Expected:** `dumpsys sensorservice` shows Tideo's package on the proximity

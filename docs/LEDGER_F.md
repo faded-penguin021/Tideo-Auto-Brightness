@@ -153,3 +153,11 @@
   CPU in 19 h on the CPH2653, with 48 of its 53 MB swapped (DF-012), so releasing it saves no
   battery and costs a 362 ms relaunch plus DE-001's rebind race. Neon found no significant
   objection; the helper also outliving a service stop until the process dies is accepted as is.
+- DF-014: **#170's reporter confirmed the proximity switch on v1.17.0 (comment seen 2026-12-17): on
+  the POCO X8 Pro Max `2602BPC18G`, now HyperOS 4 `OS4.0.2.0.XPLMIXM` on Android 17, switching it
+  off releases `Elliptic Proximity`, keeps `tsl2525_als`, and "Hey Google" works on the unlocked
+  screen, across a screen off and on too.** With the switch on, its default, the fault still
+  reproduces, so the switch is the fix DE-072 chose and the default stays on. The MediaTek audio
+  HAL's logcat at the switch-off shows DE-072's mechanism: Elliptic deactivates, the HAL sets
+  `ultrasound-proximity=0`, then `AudioALSAVoiceWakeUpController` turns voice wake-up on. This
+  answers DE-098's parked question; DE-099…DE-102 stay parked.

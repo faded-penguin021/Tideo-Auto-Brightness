@@ -74,6 +74,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-17 — **#170's reporter confirmed on v1.17.0 (HyperOS 4, Android 17) that switching the
+  proximity sensor off brings "Hey Google" back; the README's Troubleshooting now says so (DF-014).**
 - 2026-12-17 — **Fast-paths Unit 6 dropped: an idle helper costs no battery and little resident
   memory, so DE-001's resident helper stands (owner, DF-013).**
 - 2026-12-17 — **Fast-paths Unit 4: Live Debug's Shizuku helper card counts the helper's binds,

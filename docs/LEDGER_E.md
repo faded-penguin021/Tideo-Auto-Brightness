@@ -916,6 +916,7 @@
   Debug's Proximity sensor card (DE-072) and `DEVICE_TEST_SCRIPT.md` §22, passed on the owner's
   phone (DE-082). Parked: whether the switch brings "Hey Google" back on the reporter's MediaTek
   POCO; reopens on a report that it does not.
+  Corrected by DF-014.
 - DE-099: **Parked at #170's close: Tideo holds the proximity sensor through a pause, where
   Tasker releases it (task567 act21 → task551 act10).** Resume re-runs only the initial brightness
   and restarts no sensor, and the panic pocket guard reads the same flag. Reopens on a report with
