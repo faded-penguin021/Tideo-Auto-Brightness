@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -74,6 +75,24 @@ class ShizukuShellTest {
         fake.usable = true
     }
 
+    @Test
+    fun stats_countBindsStartsAnswersFailuresAndTimeouts() = runBlocking<Unit> {
+        val before = ShizukuHelperMonitor.stats.value
+        assertEquals(4082, ShizukuShell.readNightDisplayTemperature(context))
+        assertEquals(4082, ShizukuShell.readNightDisplayTemperature(context))
+        fake.service.fails = true
+        assertNull(ShizukuShell.readNightDisplayTemperature(context))
+        fake.service.fails = false
+        assertNull(ShizukuShell.readNightDisplayTemperature(context), "DE-001: the rebind after a live release is lost")
+        val after = ShizukuHelperMonitor.stats.value
+        assertEquals(2, after.binds - before.binds)
+        assertEquals(1, after.starts - before.starts)
+        assertEquals(2, after.answered - before.answered)
+        assertEquals(1, after.failures - before.failures)
+        assertEquals(1, after.timeouts - before.timeouts)
+        assertNotNull(after.lastMs, "an answered call records its time")
+    }
+
     /** DE-001, as in Shizuku 13.1.5: a bind right after a `remove = true` unbind of a live helper never connects. */
     private class FakeBinding : ShizukuShell.UserServiceBinding {
         var service = FakeService()
@@ -114,7 +133,8 @@ class ShizukuShellTest {
         override fun wifiStatus(): String? = null
         override fun readForceDark(): String? = null
         override fun setForceDark(enabled: Boolean): String? = null
-        override fun readNightDisplayTemperature() = 4082
+        var fails = false
+        override fun readNightDisplayTemperature() = if (fails) error("helper threw") else 4082
         override fun setNightDisplayTemperature(kelvin: Int) = kelvin
         var lines: String? = null
         override fun displayBrightnessLines(): String? = lines

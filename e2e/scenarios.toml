@@ -632,3 +632,11 @@ reason = "the sensor must stay covered by hand while the switch is tapped"
 id = "s22_78"
 status = "manual"
 reason = "the Near half needs the sensor covered by hand; restores the owner's Tasker profiles"
+
+# §23 Privileged fast paths
+[[scenario]]
+id = "s23_79"
+status = "auto"
+effects = ["ui_nav"]
+test = "tests/test_s23_fast_paths.py::test_s23_79_helper_card_counts_tools_force_dark_reads"
+note = "reads only; SKIPs unless Shizuku runs with Tideo (Debug) authorised"

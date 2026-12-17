@@ -637,6 +637,12 @@
     <string name="debug_sensor_last_cycle">Last completed cycle</string>
     <string name="debug_sensor_last_cycle_value">%1$s · %2$d ms · %3$s</string>
     <string name="debug_sensor_pair_value" translatable="false">%1$s · %2$s</string>
+    <string name="debug_shizuku_helper_title">Shizuku helper</string>
+    <string name="debug_shizuku_helper_starts">Binds / helper starts</string>
+    <string name="debug_shizuku_helper_calls">Answered / failed / timed out</string>
+    <string name="debug_shizuku_helper_times">Call time last / mean / max</string>
+    <string name="debug_shizuku_helper_ms" translatable="false">%1$d / %2$d / %3$d ms</string>
+    <string name="debug_shizuku_helper_help">Counts since Tideo last started. Tideo runs a small helper through Shizuku for the few features that need it and keeps it running between calls; each start is one launch of it. Answered counts every reply, even one saying a command failed; failed and timed out count calls that got none. Call times cover answered calls, launch included. Nothing here changes what Tideo does.</string>
     <!-- Placeholder for a value the pipeline has not produced yet — punctuation, not translatable. -->
     <string name="debug_write_absent" translatable="false">—</string>
     <string-array name="debug_labels">

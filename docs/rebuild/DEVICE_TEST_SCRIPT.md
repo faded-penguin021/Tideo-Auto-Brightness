@@ -1012,6 +1012,20 @@ is `com.tideo.autobrightness.debug`.
     back on the proximity sensor in `dumpsys sensorservice`, and covering reads **Near**. Restore
     any Tasker profile disabled in the setup.
 
+## 23. Privileged fast paths (DF-012)
+
+E2E auto: `s23_79`.
+
+Setup **[any tier]**: Shizuku running with Tideo authorised in the Shizuku app.
+
+79. **The Shizuku helper card counts calls.** Live Debug → **Shizuku helper**: note the three
+    lines. Open Tools three times, each time waiting for its force-dark status (the read through
+    the helper), then Live Debug again. **Expected:** **Answered** rose by at least three (the
+    service may call the helper too), **failed** and **timed out** did not change, **binds** and
+    **helper starts** rose by at most one (DE-001 keeps the helper resident) and **Call time**
+    shows three numbers in ms. Until a call is answered the times read **—**. For a baseline,
+    also record `adb shell dumpsys meminfo <package>:aab_shell` TOTAL PSS.
+
 ---
 
 **On completion:** flip the affected `PARITY_CHECKLIST.md` rows to `device-verified`; record any failures

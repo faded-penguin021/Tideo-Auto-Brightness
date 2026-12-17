@@ -30,7 +30,7 @@ anchors = ["ContextEngine", "ContextMatching", "ContextOverrideResolver", "Solar
 keywords = ["ssid", "trigger"]
 
 [privilege]
-anchors = ["PrivilegeManager", "ShizukuShell", "ShizukuGrantGateway", "ShizukuUserService"]
+anchors = ["PrivilegeManager", "ShizukuShell", "ShizukuHelperMonitor", "ShizukuGrantGateway", "ShizukuUserService"]
 keywords = ["shizuku", "privilege", "privileged"]
 
 [flash]

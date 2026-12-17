@@ -66,6 +66,7 @@ import com.tideo.autobrightness.app.ui.components.fmtLux
 import com.tideo.autobrightness.app.ui.components.fmtPercent
 import com.tideo.autobrightness.app.ui.components.goldValue
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
+import com.tideo.autobrightness.platform.privilege.ShizukuHelperStats
 
 /**
  * Live Debug Info scene (S12.6b, G2R-F6): glass-box readout of runtime vars, grouped as in Tasker original.
@@ -183,6 +184,8 @@ fun LiveDebugContent(
                 Metric(stringResource(R.string.debug_last_update), relativeAgeLabel(p.lastUpdateMs), "debug_last_update")
                 Metric(stringResource(R.string.debug_last_sample), relativeAgeLabel(p.lastSampleMs), "debug_last_sample")
             }
+
+            ShizukuHelperCard(state.shizukuHelper)
 
             LightSensorCard(p.sensor, state.sensorCallbacks)
 
@@ -464,6 +467,34 @@ private fun NightLightCard(n: NightLightDebug, serviceRunning: Boolean) {
             else -> null
         }?.let { stringResource(it) }
         if (notApplied != null) DiagnosticLine("debug_night_light_not_applied") { append(notApplied) }
+    }
+}
+
+@Composable
+private fun ShizukuHelperCard(s: ShizukuHelperStats) {
+    DiagnosticCard(
+        stringResource(R.string.debug_shizuku_helper_title),
+        "shizuku_helper_card",
+        help = stringResource(R.string.debug_shizuku_helper_help),
+    ) {
+        Metric(stringResource(R.string.debug_shizuku_helper_starts), "${s.binds} / ${s.starts}", "debug_shizuku_helper_starts")
+        Metric(
+            stringResource(R.string.debug_shizuku_helper_calls),
+            "${s.answered} / ${s.failures} / ${s.timeouts}",
+            "debug_shizuku_helper_calls",
+        )
+        val last = s.lastMs
+        val mean = s.meanMs
+        val max = s.maxMs
+        Metric(
+            stringResource(R.string.debug_shizuku_helper_times),
+            if (last != null && mean != null && max != null) {
+                stringResource(R.string.debug_shizuku_helper_ms, last, mean, max)
+            } else {
+                stringResource(R.string.debug_write_absent)
+            },
+            "debug_shizuku_helper_times",
+        )
     }
 }
 

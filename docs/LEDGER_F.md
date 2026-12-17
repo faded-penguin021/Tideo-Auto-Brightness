@@ -140,3 +140,11 @@
   2026-12-16): `-e low` for docs-only or small non-runtime diffs, `-e medium` by default, and
   `-e high` for the Shizuku helper, IPC, lifecycle or concurrency, or cross-layer or large diffs.**
   The larger tier wins at a boundary; one run may also serve as a unit's glue review.
+- DF-012: **The fast-paths plan's Unit 4: Live Debug's Shizuku helper card counts binds,
+  helper starts, answered, failed and timed-out calls and answered-call times since the process
+  started, kept in `ShizukuHelperMonitor` so a reader never counts as a Shizuku use.** Answered
+  means the helper replied, even to say a command failed; an outer cancellation counts nothing.
+  Baseline on the CPH2653 (ColorOS 17, 2026-12-17, s23_79's Tools force-dark reads): 1 bind and
+  1 start for 6 calls, 362 ms with the launch and about 100 ms warm; the fresh debug helper holds
+  104 MB PSS unswapped, the release helper, resident 19 h, 53 MB with 48 MB swapped. No
+  hand-off figure: DUMP answers the readout here, so a hand-off never calls the helper.

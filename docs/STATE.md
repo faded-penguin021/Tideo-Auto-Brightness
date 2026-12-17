@@ -34,7 +34,9 @@ Every unit below runs on the owner's go-ahead.
   opt-in in Live Debug, off by default and kept as a kill switch, with a copyable report and two
   issue forms (DF-003…DF-005).
   [x] 0 plan · [x] 1 Neon review (DF-006) · [x] 2 baseline and facts (DF-007, DF-008) ·
-  [x] 3 `SHIZUKU_USAGE.md` split · [ ] 4–13, none started; 8 dropped, 6 conditional.
+  [x] 3 `SHIZUKU_USAGE.md` split · [x] 4 helper card and baseline (DF-012) ·
+  [ ] 4b–13, none started; 8 dropped, 6 conditional and waiting on the owner's call on DF-012's
+  memory figure.
   Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
@@ -60,7 +62,8 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (110 on 2026-12-14).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (115 on 2026-12-17;
+   the five newest, Live Debug's Shizuku helper card, are not on #143 yet).
 
 ## Decided non-items
 
@@ -72,6 +75,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-17 — **Fast-paths Unit 4: Live Debug's Shizuku helper card counts the helper's binds,
+  starts, calls and call times; s23_79 drives it on the phone. Baseline: one start for six calls,
+  about 100 ms a warm call, 104 MB for a fresh debug helper (DF-012).**
 - 2026-12-16 — **Each fast-paths unit now ends with a Neon review whose effort follows the
   unit's size (owner, DF-011).**
 - 2026-12-16 — **Fast-paths Unit 3: `SHIZUKU_USAGE.md` is a short intro, one item per runtime

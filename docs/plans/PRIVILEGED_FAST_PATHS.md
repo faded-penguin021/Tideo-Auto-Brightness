@@ -347,7 +347,11 @@ added in Unit 4b:
 - Acceptance: `--guards-only` green, and the commit body states that the four items match
   `privilege_tiers.md` and AGENTS.md's count.
 
-**4. Open the code train and measure the helper (no behaviour change).**
+**4. Open the code train and measure the helper (done 2026-12-17, DF-012; no bump, 1.17.1 untagged).**
+- Outcome. The card's counts live in `ShizukuHelperMonitor`, so Live Debug is no fifth Shizuku use
+  for `doc-facts.sh`. The device step is s23_79, read-only: Tools' force-dark read stands in for a
+  Night Light ramp, which this phone's debug build had no verdict or setting to drive. No hand-off
+  figure: DUMP answers the readout on this phone, so a hand-off never calls the helper.
 - Do the version bump, if the Version rule says one is owed.
 - `ShizukuShell` counts binds, helper starts (`onServiceConnected`), each call's round-trip time
   in ms, and failures and timeouts, and exposes them as a StateFlow.

@@ -20,6 +20,8 @@ import com.tideo.autobrightness.app.storage.flashPrefsDataStore
 import com.tideo.autobrightness.app.storage.settingsDataStore
 import com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
+import com.tideo.autobrightness.platform.privilege.ShizukuHelperStats
+import com.tideo.autobrightness.platform.privilege.ShizukuHelperMonitor
 import com.tideo.autobrightness.platform.privilege.Tier
 import com.tideo.autobrightness.platform.sensor.hasProximitySensor
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +56,7 @@ data class LiveDebugUiState(
     val calibrating: Boolean = false,
     val hasProximitySensor: Boolean = false,
     val proximityEnabled: Boolean = true,
+    val shizukuHelper: ShizukuHelperStats = ShizukuHelperStats(),
 )
 
 data class NightLightDebug(
@@ -104,7 +107,7 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
     val state: StateFlow<LiveDebugUiState> = combine(
         combine(LiveRuntimeState.pipeline, LiveRuntimeState.sensorCallbacks.state, ::Pair),
         combine(LiveRuntimeState.activeContext, LiveRuntimeState.serviceRunning, ::Pair),
-        combine(LiveRuntimeState.nightLightRampKelvin, privilegeManager.tierFlow(), ::Pair),
+        combine(LiveRuntimeState.nightLightRampKelvin, privilegeManager.tierFlow(), ShizukuHelperMonitor.stats, ::Triple),
         settingsFlow,
         combine(
             globalToasts,
@@ -112,7 +115,7 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             combine(useDeviceScale, LiveRuntimeState.calibrating, controlPrefs.proximityEnabled, ::Triple),
             ::Triple,
         ),
-    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings,
+    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier, helper), settings,
         (global, visibility, local) ->
         val (deviceScale, calibrating, proximity) = local
         LiveDebugUiState(
@@ -139,8 +142,9 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             calibrating = calibrating,
             hasProximitySensor = hasProximity,
             proximityEnabled = proximity,
+            shizukuHelper = helper,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveDebugUiState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveDebugUiState(shizukuHelper = ShizukuHelperMonitor.stats.value))
 
     fun setDebugLevel(level: Int) {
         viewModelScope.launch {

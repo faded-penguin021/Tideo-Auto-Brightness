@@ -79,21 +79,27 @@ object ShizukuShell {
             release(appContext)
             return null
         }
-        return withTimeoutOrNull(timeoutMs) {
+        val startNs = System.nanoTime()
+        val attempt = withTimeoutOrNull(timeoutMs) {
             val current = held?.takeIf { it.service.asBinder().isBinderAlive }
                 ?: run { release(appContext); connect(appContext) }
-                ?: return@withTimeoutOrNull null
+                ?: return@withTimeoutOrNull Attempt<T>(null, ShizukuHelperStats::onFailure)
             held = current
             var answered = false
             try {
                 val out = onWorker { operation(current.service) }
                 answered = out.isSuccess
-                out.getOrNull()
+                val ms = (System.nanoTime() - startNs) / 1_000_000L
+                Attempt(out.getOrNull(), if (answered) { stats -> stats.onAnswer(ms) } else ShizukuHelperStats::onFailure)
             } finally {
                 if (!answered) release(appContext)
             }
         }
+        ShizukuHelperMonitor.record(attempt?.record ?: ShizukuHelperStats::onTimeout)
+        return attempt?.value
     }
+
+    private class Attempt<T>(val value: T?, val record: (ShizukuHelperStats) -> ShizukuHelperStats)
 
     private fun release(appContext: Context) {
         val released = held ?: return
@@ -104,6 +110,7 @@ object ShizukuShell {
     private suspend fun connect(appContext: Context): Held? = suspendCancellableCoroutine { cont ->
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                if (binder != null) ShizukuHelperMonitor.record(ShizukuHelperStats::onStart)
                 if (binder != null && cont.isActive) cont.resume(Held(this, IShizukuUserService.Stub.asInterface(binder)))
             }
 
@@ -112,6 +119,7 @@ object ShizukuShell {
         // D-145: a bind that never connects would otherwise stay registered forever.
         cont.invokeOnCancellation { runCatching { binding.unbind(appContext, connection) } }
         try {
+            ShizukuHelperMonitor.record(ShizukuHelperStats::onBind)
             binding.bind(appContext, connection)
         } catch (_: Throwable) {
             runCatching { binding.unbind(appContext, connection) }
