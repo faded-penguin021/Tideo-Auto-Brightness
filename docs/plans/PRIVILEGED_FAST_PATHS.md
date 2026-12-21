@@ -365,7 +365,8 @@ added in Unit 4b:
 **4b. The opt-in switch, its report and its issue forms (no behaviour change; done 2026-12-21, DF-015).**
 - Outcome. "Report on GitHub" asks "It works" or "Something got worse" and opens that form. While
   no path is gated, the ⓘ text (`experimental_help`) and the report's last line say so: **the first
-  gated unit replaces both.** The device step is §23 step 80, the owner's.
+  gated unit replaces both.** The device step, §23 step 80, passed on
+  2026-12-21; only the forms' rendering waits for `main`.
 - The experimental opt-in: its device-local three-state preference, its policy owner
   (registered in `codemap/features.toml`), and its switch and ⓘ in Live Debug. It gates nothing
   yet. The helper card shows its state.
