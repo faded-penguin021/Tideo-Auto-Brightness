@@ -35,7 +35,8 @@ Every unit below runs on the owner's go-ahead.
   issue forms (DF-003…DF-005).
   [x] 0 plan · [x] 1 Neon review (DF-006) · [x] 2 baseline and facts (DF-007, DF-008) ·
   [x] 3 `SHIZUKU_USAGE.md` split · [x] 4 helper card and baseline (DF-012) ·
-  [ ] 4b–13, none started; 6 and 8 dropped (DF-013, DF-006).
+  [x] 4b opt-in switch, report and issue forms (DF-015) ·
+  [ ] 5, 7, 9–13, none started; 6 and 8 dropped (DF-013, DF-006).
   Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
@@ -61,8 +62,16 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (115 on 2026-12-17;
-   the five newest, Live Debug's Shizuku helper card, are not on #143 yet).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (124 on 2026-12-21;
+   the fourteen newest, Live Debug's Shizuku helper and experimental cards, are not on #143 yet).
+2. **[2026-12-21] Create the GitHub labels `experimental-works` and `experimental-broke` before
+   this branch reaches `main`.** The two new issue forms use them, and GitHub silently drops a
+   label that does not exist, so reports would go uncounted (DF-015). Settles it:
+   `gh label list -L 100 | grep -c experimental-` prints 2 (0 on 2026-12-21).
+3. **[2026-12-21] Check the experimental switch and its report on the phone:** install a debug
+   build of this branch and follow `DEVICE_TEST_SCRIPT.md` §23 step 80. It works if the switch
+   survives a restart and the pasted report names your phone and Tideo's version, with no Wi-Fi,
+   app, location or rule name (DF-015). Only you can settle it.
 
 ## Decided non-items
 
@@ -74,6 +83,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-21 — **Fast-paths Unit 4b: Live Debug's experimental switch (off by default, no path uses
+  it yet), "Copy report" and two GitHub issue forms (DF-015). §23 step 80 is the owner's.**
 - 2026-12-17 — **#170's reporter confirmed on v1.17.0 (HyperOS 4, Android 17) that switching the
   proximity sensor off brings "Hey Google" back; the README's Troubleshooting now says so (DF-014).**
 - 2026-12-17 — **Fast-paths Unit 6 dropped: an idle helper costs no battery and little resident

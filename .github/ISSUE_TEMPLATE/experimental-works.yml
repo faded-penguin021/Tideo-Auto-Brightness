@@ -1,0 +1,25 @@
+name: Experimental fast paths work
+description: The experimental fast paths switch (Menu → Live Debug Info) works on your phone
+title: "[Experimental] Works: "
+labels: ["experimental-works"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Working reports decide when a path stops being experimental.
+        In Tideo, open **Menu → Live Debug Info → Experimental fast paths** and tap **Copy report** with the switch still on.
+  - type: textarea
+    id: used-for
+    attributes:
+      label: What did you use it for?
+      description: For example outdoors in sunlight, with app rules, or just everyday use, and for how long.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: The copied report
+      description: It names your phone and Tideo's version. It holds no Wi-Fi name, app name, location or rule name.
+      render: text
+    validations:
+      required: true

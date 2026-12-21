@@ -640,3 +640,8 @@ status = "auto"
 effects = ["ui_nav"]
 test = "tests/test_s23_fast_paths.py::test_s23_79_helper_card_counts_tools_force_dark_reads"
 note = "reads only; SKIPs unless Shizuku runs with Tideo (Debug) authorised"
+
+[[scenario]]
+id = "s23_80"
+status = "manual"
+reason = "the owner pastes the copied report and judges its contents; the GitHub link leaves the app for the browser"

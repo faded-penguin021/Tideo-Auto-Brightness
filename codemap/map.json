@@ -467,8 +467,78 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/settings/ContextRuleStoreTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/settings/DataStoreSchemaVersionTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/settings/ProfileApplierTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/context/ContextOverrideResolverTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/context/SolarTimeTokensTest.kt"
+        ]
+      }
+    },
+    "experimental-paths": {
+      "declared": [
+        {
+          "anchor": "ExperimentalIssueForm",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.state.ExperimentalIssueForm"
+        },
+        {
+          "anchor": "ExperimentalReport",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.state.ExperimentalReport"
+        },
+        {
+          "anchor": "ExperimentalPaths",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefs.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.experimental.ExperimentalPaths"
+        },
+        {
+          "anchor": "ExperimentalPathsPrefs",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefs.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.experimental.ExperimentalPathsPrefs"
+        }
+      ],
+      "derived": {
+        "consumers": [
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalPaths"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalPaths",
+              "ExperimentalPathsPrefs",
+              "ExperimentalReport"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/LiveDebugViewModel.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalIssueForm",
+              "ExperimentalPaths"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/LiveDebugScreen.kt"
+          }
+        ],
+        "owners": [
+          "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefs.kt"
+        ],
+        "tests": [
+          "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ExperimentalPathsCardTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefsTest.kt"
         ]
       }
     },
@@ -1109,6 +1179,15 @@
             "ambiguous": [],
             "anchors": [
               "PrivilegeManager",
+              "ShizukuGrantGateway",
+              "ShizukuHelperMonitor"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "PrivilegeManager",
               "ShizukuHelperMonitor"
             ],
             "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/LiveDebugViewModel.kt"
@@ -1200,6 +1279,7 @@
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuUserService.kt"
         ],
         "tests": [
+          "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManagerTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuShellTest.kt"
         ]

@@ -54,6 +54,7 @@ class LiveDebugHelpTest {
         Triple("flash_visibility_card", "help_flash_visibility_card", "it never reads screen content"),
         Triple("brightness_scale_card", "help_brightness_scale_card", "This phone says it uses 0–4095"),
         Triple("switch_proximityEnabled", "help_switch_proximityEnabled", "'Hey Google'"),
+        Triple("switch_experimentalPaths", "help_switch_experimentalPaths", "turn this off first"),
     )
 
     private fun styleOf(text: String): TextStyle {

@@ -1020,13 +1020,21 @@ E2E auto: `s23_79`.
 
 Setup **[any tier]**: Shizuku running with Tideo authorised in the Shizuku app.
 
-79. **The Shizuku helper card counts calls.** Live Debug → **Shizuku helper**: note the three
-    lines. Open Tools three times, each time waiting for its force-dark status (the read through
+79. **The Shizuku helper card counts calls.** Live Debug → **Shizuku helper**: note the first
+    three lines. Open Tools three times, each time waiting for its force-dark status (the read through
     the helper), then Live Debug again. **Expected:** **Answered** rose by at least three (the
     service may call the helper too), **failed** and **timed out** did not change, **binds** and
     **helper starts** rose by at most one (DE-001 keeps the helper resident) and **Call time**
     shows three numbers in ms. Until a call is answered the times read **—**. For a baseline,
     also record `adb shell dumpsys meminfo <package>:aab_shell` TOTAL PSS.
+80. **The experimental switch and its report (DF-015).** Live Debug → **Experimental fast paths**:
+    the switch is off, and the helper card reads **Off (default)**. Turn it on, force-stop and
+    reopen Tideo: still on; turn it off: the helper card reads **Off**. Tap **Copy report** and
+    paste it into a note. **Expected:** the device lines match `getprop` (`ro.product.model`,
+    `ro.build.display.id`, `ro.build.version.sdk_full`), the tier and Shizuku line are right, the
+    switch reads **off**, and there is no Wi-Fi name, app name, location or rule name. **Report on
+    GitHub** offers two choices; each opens the browser at this repository (the forms themselves
+    render only once they are on `main`).
 
 ---
 

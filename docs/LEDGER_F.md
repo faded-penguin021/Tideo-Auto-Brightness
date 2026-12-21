@@ -67,7 +67,7 @@
   fixtures' linked `bash.exe` found no DLL beside the link; a chmod retry and `tool_dir`'s exec shims
   fix them, no assertion changed; each suite was rerun green on the host. A checkout made earlier
   keeps CRLF until re-checked-out.
-- DF-003: **The Shizuku and Android 17 fast-paths plan ships its new paths behind one
+- DF-003 [cited]: **The Shizuku and Android 17 fast-paths plan ships its new paths behind one
   experimental opt-in, off by default (owner, 2026-12-15).** The owner judged OEM breakage likely:
   the testability rule checks one phone, and the per-fingerprint probe catches a path that throws, not
   one that returns a wrong value (DE-007's 4095 cap). The switch gates Units 6, 7 and 9–12, sits
@@ -75,12 +75,12 @@
   flip leaves an explicit off alone. Graduation is per path and evidence-based. Whether the switch
   is removed after graduation is the plan's Q7; the recommendation is to keep it as a kill switch.
   Amended by DF-004.
-- DF-004: **DF-003's opt-in switch moves to Live Debug and stays as a kill switch after
+- DF-004 [cited]: **DF-003's opt-in switch moves to Live Debug and stays as a kill switch after
   graduation (owner, 2026-12-15).** Live Debug is reached from every tier, so BASIC users can opt
   in to Units 9 and 12's public-API paths; Privileged Display is ELEVATED-only (D-149). It already
   holds Brightness scale's device switch with ⓘ help (DE-078) and the helper card reports quote.
   The preference is device-local like DE-066's, so no backup carries an opt-in to another phone.
-- DF-005: **DF-003's opt-in gets a copyable report and two GitHub issue forms, in the fast-paths
+- DF-005 [cited]: **DF-003's opt-in gets a copyable report and two GitHub issue forms, in the fast-paths
   plan's new Unit 4b (owner, 2026-12-15).** One builder owns the report, and each gated unit adds
   its section. Generating it reads each gated path beside its fallback, because the probe misses a
   value that is plausible but wrong. It is clipboard-only like D-158's crash log, bounded, and
@@ -161,3 +161,9 @@
   HAL's logcat at the switch-off shows DE-072's mechanism: Elliptic deactivates, the HAL sets
   `ultrasound-proximity=0`, then `AudioALSAVoiceWakeUpController` turns voice wake-up on. This
   answers DE-098's parked question; DE-099…DE-102 stay parked.
+- DF-015: **The fast-paths plan's Unit 4b: Live Debug carries the experimental switch, its copyable
+  report and the two issue forms; nothing is gated yet.** `ExperimentalPathsPrefs` in `:platform` is
+  the one policy owner: an absent key is unset and follows the default, so a later default flip
+  leaves an explicit off alone. "Report on GitHub" asks which of the two forms to open, since a user
+  whose problem went away has the switch off when reporting. GitHub drops a form's label if the
+  repository lacks it, so both labels must exist before the forms reach `main`.

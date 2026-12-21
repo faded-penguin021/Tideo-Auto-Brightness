@@ -3,6 +3,7 @@ package com.tideo.autobrightness.platform.privilege
 import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.IBinder
 import rikka.shizuku.Shizuku
@@ -51,15 +52,12 @@ object ShizukuGrantGateway {
         false
     }
 
-    /** Whether the Shizuku manager app is installed (regardless of whether its service is running). */
-    fun isInstalled(context: Context): Boolean = try {
-        context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
-    } catch (_: Throwable) {
-        false
-    }
+    fun isInstalled(context: Context): Boolean = managerPackage(context) != null
+
+    fun installedVersion(context: Context): String? = managerPackage(context)?.versionName
+
+    private fun managerPackage(context: Context): PackageInfo? =
+        runCatching { context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0) }.getOrNull()
 
     /** Collapse the binder ping + install check into the three-state [ShizukuAvailability]. */
     fun availability(context: Context): ShizukuAvailability = when {

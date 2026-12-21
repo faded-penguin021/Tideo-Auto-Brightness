@@ -1,0 +1,34 @@
+name: Experimental fast paths broke something
+description: Something got worse with the experimental fast paths switch (Menu → Live Debug Info) on
+title: "[Experimental] Broke: "
+labels: ["experimental-broke"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In Tideo, open **Menu → Live Debug Info → Experimental fast paths**. Turn the switch off first and see whether that fixes it, then tap **Copy report**.
+  - type: textarea
+    id: got-worse
+    attributes:
+      label: What got worse?
+      description: What you saw, what you expected, and when it happens.
+    validations:
+      required: true
+  - type: dropdown
+    id: switch-off-fixes
+    attributes:
+      label: Does turning the switch off fix it?
+      options:
+        - "Yes"
+        - "No"
+        - Not tried
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: The copied report
+      description: It names your phone and Tideo's version. It holds no Wi-Fi name, app name, location or rule name.
+      render: text
+    validations:
+      required: true

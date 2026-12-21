@@ -643,6 +643,17 @@
     <string name="debug_shizuku_helper_times">Call time last / mean / max</string>
     <string name="debug_shizuku_helper_ms" translatable="false">%1$d / %2$d / %3$d ms</string>
     <string name="debug_shizuku_helper_help">Counts since Tideo last started. Tideo runs a small helper through Shizuku for the few features that need it and keeps it running between calls; each start is one launch of it. Answered counts every reply, even one saying a command failed; failed and timed out count calls that got none. Call times cover answered calls, launch included. Nothing here changes what Tideo does.</string>
+    <!-- Live Debug: the experimental fast paths switch and its report (DF-003 to DF-005). -->
+    <string name="experimental_title">Experimental fast paths</string>
+    <string name="experimental_switch">Use experimental fast paths</string>
+    <string name="experimental_help">Lets Tideo try newer, faster ways to read the screen and the app in front. They are experimental and were tested on few phones; where one does not work, Tideo goes back to the usual way by itself. The faster helper paths need Shizuku, the rest work without it. This version has none yet, so the switch changes nothing for now. Later, please report what works as well as what breaks. If something gets worse, turn this off first; if that fixes it, copy the report and file it.</string>
+    <!-- %1$s is On or Off. -->
+    <string name="experimental_state_default">%1$s (default)</string>
+    <string name="experimental_copy_report">Copy report</string>
+    <string name="toast_experimental_report_copied">Report copied to clipboard</string>
+    <string name="experimental_report_github">Report on GitHub</string>
+    <string name="experimental_report_works">It works</string>
+    <string name="experimental_report_broke">Something got worse</string>
     <!-- Placeholder for a value the pipeline has not produced yet — punctuation, not translatable. -->
     <string name="debug_write_absent" translatable="false">—</string>
     <string-array name="debug_labels">

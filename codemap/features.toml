@@ -42,6 +42,10 @@ keywords = ["flash", "toast"]
 anchors = ["BrightnessScalePrefs", "AndroidScreenBrightnessController"]
 keywords = ["scale"]
 
+[experimental-paths]
+anchors = ["ExperimentalPathsPrefs", "ExperimentalPaths", "ExperimentalReport", "ExperimentalIssueForm"]
+keywords = ["experimental"]
+
 [proximity]
 anchors = ["SwitchedProximitySource", "ProximityTracker", "ProximitySensorSource",
            "AndroidProximitySensorSource", "hasProximitySensor"]

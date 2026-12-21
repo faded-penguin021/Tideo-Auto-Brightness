@@ -27,17 +27,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -50,6 +54,7 @@ import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.runtime.SensorCallback
 import com.tideo.autobrightness.app.runtime.SensorCallbacks
 import com.tideo.autobrightness.app.runtime.SensorDiagnostics
+import com.tideo.autobrightness.app.state.ExperimentalIssueForm
 import com.tideo.autobrightness.app.state.GlobalFlashStatus
 import com.tideo.autobrightness.app.state.LiveDebugUiState
 import com.tideo.autobrightness.app.state.LiveDebugViewModel
@@ -66,7 +71,10 @@ import com.tideo.autobrightness.app.ui.components.fmtLux
 import com.tideo.autobrightness.app.ui.components.fmtPercent
 import com.tideo.autobrightness.app.ui.components.goldValue
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
+import com.tideo.autobrightness.app.ui.components.rememberToaster
+import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
 import com.tideo.autobrightness.platform.privilege.ShizukuHelperStats
+import kotlinx.coroutines.launch
 
 /**
  * Live Debug Info scene (S12.6b, G2R-F6): glass-box readout of runtime vars, grouped as in Tasker original.
@@ -76,6 +84,9 @@ import com.tideo.autobrightness.platform.privilege.ShizukuHelperStats
 fun LiveDebugScreen(navController: NavHostController, vm: LiveDebugViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val toast = rememberToaster()
+    val scope = rememberCoroutineScope()
 
     // Re-poll AccessibilityService enablement on resume (toggled in system Settings, G2R-F50).
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -106,6 +117,16 @@ fun LiveDebugScreen(navController: NavHostController, vm: LiveDebugViewModel = v
         onSetFlashVisibility = vm::setFlashVisibility,
         onSetUseDeviceScale = vm::setUseDeviceScale,
         onSetProximityEnabled = vm::setProximityEnabled,
+        onSetExperimentalPaths = vm::setExperimentalPaths,
+        onCopyExperimentalReport = {
+            scope.launch {
+                clipboard.setText(AnnotatedString(vm.experimentalReport()))
+                toast(R.string.toast_experimental_report_copied)
+            }
+        },
+        onReportOnGitHub = { form ->
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(form.url))) }
+        },
         onBack = { navController.popBackStack() },
     )
 }
@@ -122,6 +143,9 @@ fun LiveDebugContent(
     onSetFlashVisibility: (FlashVisibility) -> Unit = {},
     onSetUseDeviceScale: (Boolean) -> Unit = {},
     onSetProximityEnabled: (Boolean) -> Unit = {},
+    onSetExperimentalPaths: (Boolean) -> Unit = {},
+    onCopyExperimentalReport: () -> Unit = {},
+    onReportOnGitHub: (ExperimentalIssueForm) -> Unit = {},
 ) {
     val p = state.pipeline
     Scaffold(topBar = { AabTopBar(title = stringResource(R.string.title_live_debug), onBack = onBack) }) { padding ->
@@ -185,7 +209,14 @@ fun LiveDebugContent(
                 Metric(stringResource(R.string.debug_last_sample), relativeAgeLabel(p.lastSampleMs), "debug_last_sample")
             }
 
-            ShizukuHelperCard(state.shizukuHelper)
+            ShizukuHelperCard(state.shizukuHelper, state.experimental)
+
+            ExperimentalPathsCard(
+                state.experimental.enabled,
+                onSetExperimentalPaths,
+                onCopyExperimentalReport,
+                onReportOnGitHub,
+            )
 
             LightSensorCard(p.sensor, state.sensorCallbacks)
 
@@ -216,7 +247,6 @@ fun LiveDebugContent(
 
 /**
  * Global %AAB_PanicSensitivity slider (D-116): 0=pass-through, higher=longer/harder shake required.
- * Writes directly to DataStore (global pref, not profile/draft).
  */
 @Composable
 private fun PanicSensitivityCard(
@@ -471,7 +501,52 @@ private fun NightLightCard(n: NightLightDebug, serviceRunning: Boolean) {
 }
 
 @Composable
-private fun ShizukuHelperCard(s: ShizukuHelperStats) {
+private fun ExperimentalPathsCard(
+    enabled: Boolean,
+    onSet: (Boolean) -> Unit,
+    onCopyReport: () -> Unit,
+    onReport: (ExperimentalIssueForm) -> Unit,
+) {
+    var choosing by remember { mutableStateOf(false) }
+    fun report(form: ExperimentalIssueForm) {
+        choosing = false
+        onReport(form)
+    }
+    DiagnosticCard(stringResource(R.string.experimental_title), "experimental_paths_card") {
+        SwitchSettingRow(
+            label = stringResource(R.string.experimental_switch),
+            checked = enabled,
+            onCheckedChange = onSet,
+            help = R.string.experimental_help,
+            testTag = "switch_experimentalPaths",
+        )
+        OutlinedButton(
+            onClick = onCopyReport,
+            modifier = Modifier.fillMaxWidth().testTag("experimental_copy_report"),
+        ) { Text(stringResource(R.string.experimental_copy_report)) }
+        Box {
+            OutlinedButton(
+                onClick = { choosing = true },
+                modifier = Modifier.fillMaxWidth().testTag("experimental_report_github"),
+            ) { Text(stringResource(R.string.experimental_report_github)) }
+            DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.experimental_report_works)) },
+                    onClick = { report(ExperimentalIssueForm.WORKS) },
+                    modifier = Modifier.testTag("experimental_report_works"),
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.experimental_report_broke)) },
+                    onClick = { report(ExperimentalIssueForm.BROKE) },
+                    modifier = Modifier.testTag("experimental_report_broke"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShizukuHelperCard(s: ShizukuHelperStats, experimental: ExperimentalPaths) {
     DiagnosticCard(
         stringResource(R.string.debug_shizuku_helper_title),
         "shizuku_helper_card",
@@ -494,6 +569,12 @@ private fun ShizukuHelperCard(s: ShizukuHelperStats) {
                 stringResource(R.string.debug_write_absent)
             },
             "debug_shizuku_helper_times",
+        )
+        val onOff = stringResource(if (experimental.enabled) R.string.debug_night_light_on else R.string.debug_night_light_off)
+        Metric(
+            stringResource(R.string.experimental_title),
+            if (experimental.choice == null) stringResource(R.string.experimental_state_default, onOff) else onOff,
+            "debug_experimental_paths",
         )
     }
 }

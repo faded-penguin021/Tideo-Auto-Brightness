@@ -362,7 +362,10 @@ added in Unit 4b:
   (`dumpsys meminfo` for `:aab_shell`) at rest and during a hand-off. That is the baseline,
   recorded in a ledger row, and the memory figure is Unit 6's gate.
 
-**4b. The opt-in switch, its report and its issue forms (no behaviour change).**
+**4b. The opt-in switch, its report and its issue forms (no behaviour change; done 2026-12-21, DF-015).**
+- Outcome. "Report on GitHub" asks "It works" or "Something got worse" and opens that form. While
+  no path is gated, the ⓘ text (`experimental_help`) and the report's last line say so: **the first
+  gated unit replaces both.** The device step is §23 step 80, the owner's.
 - The experimental opt-in: its device-local three-state preference, its policy owner
   (registered in `codemap/features.toml`), and its switch and ⓘ in Live Debug. It gates nothing
   yet. The helper card shows its state.
@@ -376,6 +379,14 @@ added in Unit 4b:
   facts against F1 and confirms it holds none of the private fields.
 
 **5. One-tap Shizuku grants and battery-optimization exemption.**
+- **Notes from reading the code (2026-12-21, no code written; proposals, not decisions).**
+  - The battery exemption button has no home above. Proposed: Tools' automation card
+    (`AutomationControlCard`), since the exemption is what makes `SERVICE_ON` reliable.
+  - `ShizukuGrantGateway` has no test seam; `ShizukuShell.binding` is the pattern to copy. The
+    three grants and the WRITE_SECURE_SETTINGS one can share a single request path over the
+    split-out authorisation, with the single-flight latch and both timeouts kept.
+  - The result-to-message mapping exists twice (`OnboardingScreen`, `DisplayTogglesViewModel`);
+    new buttons share one instead of adding more copies.
 - **Authorisation first, for an adb-elevated user too** (added 2026-10-31 from issue #157,
   DE-017; owner: "the Shizuku stuff belongs to the privileged paths plan").
   - The gap. Tideo asks Shizuku for authorisation only from onboarding's elevated step and
