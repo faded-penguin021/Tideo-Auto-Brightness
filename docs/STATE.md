@@ -64,10 +64,6 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (124 on 2026-12-21;
    the fourteen newest, Live Debug's Shizuku helper and experimental cards, are not on #143 yet).
-2. **[2026-12-21] Create the GitHub labels `experimental-works` and `experimental-broke` before
-   this branch reaches `main`.** The two new issue forms use them, and GitHub silently drops a
-   label that does not exist, so reports would go uncounted (DF-015). Settles it:
-   `gh label list -L 100 | grep -c experimental-` prints 2 (0 on 2026-12-21).
 
 ## Decided non-items
 
@@ -82,7 +78,8 @@ Newest first; ledger rows are the durable detail.
 - 2026-12-21 — **Fast-paths Unit 4b: Live Debug's experimental switch (off by default, no path uses
   it yet), "Copy report" and two GitHub issue forms (DF-015). §23 step 80 passed on the CPH2653 the same
   day (owner): the report's device lines match `getprop` and it holds no private name. The issue
-  links open blank issues until the forms are on `main`.**
+  links open blank issues until the forms are on `main`. The forms' two labels were created on
+  GitHub the same day (owner's go-ahead).**
 - 2026-12-17 — **#170's reporter confirmed on v1.17.0 (HyperOS 4, Android 17) that switching the
   proximity sensor off brings "Hey Google" back; the README's Troubleshooting now says so (DF-014).**
 - 2026-12-17 — **Fast-paths Unit 6 dropped: an idle helper costs no battery and little resident
