@@ -45,10 +45,12 @@ import com.tideo.autobrightness.app.settings.AabSettings
 import com.tideo.autobrightness.app.settings.validate
 import com.tideo.autobrightness.app.state.DisplayTogglesViewModel
 import com.tideo.autobrightness.app.state.DraftSettingsViewModel
+import com.tideo.autobrightness.app.state.GrantMessage
 import com.tideo.autobrightness.app.state.PreservedDisplayField
 import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
 import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.DraftApplyBar
+import com.tideo.autobrightness.app.ui.components.GrantMessageText
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SettingsColumn
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
@@ -106,6 +108,7 @@ fun PrivilegedDisplayScreen(
             toast(R.string.pd_adb_copied)
         },
         onRequestShizuku = vm::requestShizukuGrant,
+        onAuthorizeShizuku = vm::requestShizukuAuthorization,
         onTryRoot = vm::tryRootGrant,
         draft = draft,
         draftDirty = dirty,
@@ -128,6 +131,7 @@ fun PrivilegedDisplayContent(
     onBack: () -> Unit,
     onCopyAdb: () -> Unit = {},
     onRequestShizuku: () -> Unit = {},
+    onAuthorizeShizuku: () -> Unit = {},
     onTryRoot: () -> Unit = {},
     draft: AabSettings = AabSettings(),
     draftDirty: Boolean = false,
@@ -154,6 +158,7 @@ fun PrivilegedDisplayContent(
             if (state.tier != Tier.ELEVATED) {
                 GrantChannelsCard(state, onCopyAdb, onRequestShizuku, onTryRoot)
             } else {
+                if (state.offersShizukuAuthorization) AuthorizeShizukuCard(state.authorizationMessage,onAuthorizeShizuku)
                 if (state.writeFailed) {
                     Text(
                         stringResource(R.string.pd_write_error),
@@ -340,7 +345,11 @@ private fun GrantChannelsCard(
                 Text(stringResource(R.string.onboarding_copy_command))
             }
             if (state.shizukuAvailability == ShizukuAvailability.RUNNING) {
-                OutlinedButton(onClick = onRequestShizuku, modifier = Modifier.testTag("pd_grant_shizuku")) {
+                OutlinedButton(
+                    onClick = onRequestShizuku,
+                    enabled = state.grantMessage?.isPending != true,
+                    modifier = Modifier.testTag("pd_grant_shizuku"),
+                ) {
                     Text(stringResource(R.string.onboarding_use_shizuku))
                 }
             }
@@ -348,14 +357,23 @@ private fun GrantChannelsCard(
                 Text(stringResource(R.string.onboarding_try_root))
             }
         }
-        state.grantMessageRes?.let { messageRes ->
-            val message = if (messageRes == R.string.pd_grant_shizuku_failed) {
-                stringResource(messageRes, state.grantFailureReason.orEmpty())
-            } else {
-                stringResource(messageRes)
-            }
-            Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+        GrantMessageText(state.grantMessage)
+    }
+}
+
+@Composable
+private fun AuthorizeShizukuCard(message: GrantMessage?, onAuthorize: () -> Unit) {
+    AabCard(modifier = Modifier.testTag("pd_authorize_card")) {
+        Text(stringResource(R.string.pd_authorize_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.pd_authorize_body), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(
+            onClick = onAuthorize,
+            enabled = message?.isPending != true,
+            modifier = Modifier.testTag("pd_authorize_shizuku"),
+        ) {
+            Text(stringResource(R.string.onboarding_use_shizuku))
         }
+        GrantMessageText(message)
     }
 }
 

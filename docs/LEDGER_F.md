@@ -174,3 +174,11 @@
   three of those rules, the triggers cover multi-unit work and any actual change, and the rule
   review hunts a relocation that repeals. The fixes came after that one pass and were not
   re-reviewed.
+- DF-017 [cited]: **The fast-paths plan's Unit 5: four one-tap Shizuku grants share one request path,
+  and an adb-elevated user is now offered Shizuku's authorisation (#157, DE-017).** Success is
+  reported only once Android's own state agrees, since a command's exit status is not proof of the change.
+  Shizuku 13.1.5 caches one client connection per tag, or per class name when untagged (read from
+  its bytecode), so the untagged grant helper shared `ShizukuShell`'s: harmless before ELEVATED,
+  but later a grant would join and end the resident helper's connection. The grant helper now takes
+  a fresh tag per request, which also avoids DE-001's rebind race; on the CPH2653,
+  exempting and undoing back to back took about 0.5 s a tap (owner, 2026-12-22).

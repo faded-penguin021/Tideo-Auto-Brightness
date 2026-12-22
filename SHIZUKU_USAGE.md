@@ -1,6 +1,6 @@
 **Four runtime uses of Shizuku.** Tideo never needs Shizuku: every use below is optional, and
 Tideo works without it. Beyond the one-time grant, Shizuku is used at runtime in exactly four
-places, each through Shizuku's privileged process:
+places, each through Shizuku's privileged process, and only once you allow Tideo in Shizuku:
 
 - **No-Location Wi-Fi SSID.** It runs `cmd wifi status`, so Wi-Fi-based context rules can read
   the SSID *without* the Location permission.
@@ -23,4 +23,13 @@ process ends, so back-to-back uses do not wait for a new one to start.
 **The one-time grant.** "Use Shizuku" grants Tideo the `WRITE_SECURE_SETTINGS` permission once,
 as the adb command or root would. After that, super dimming and the Privileged Display toggles
 write their settings directly, without Shizuku; only the Night Light temperature uses above still
-go through it.
+go through it. If you granted that permission over adb or root instead, **Privileged Display** shows
+"Use Shizuku" while Shizuku runs, and there it only asks you to allow Tideo in Shizuku.
+
+**Other one-tap changes.** While Shizuku runs, three more controls each make one lasting change to
+Tideo itself, asking you to allow Tideo in Shizuku first if you have not:
+
+- **Grant with Shizuku**, in the Wi-Fi name help, grants the DUMP permission.
+- **Allow with Shizuku**, in Setup, turns on usage access for per-app rules.
+- **Exempt Tideo**, the switch in Tools → Battery optimization, lets automation apps start Tideo
+  in the background; switching it off takes that back.

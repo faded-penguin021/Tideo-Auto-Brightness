@@ -9,7 +9,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,13 +50,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.DisposableEffect
 import androidx.navigation.NavHostController
 import com.tideo.autobrightness.app.AppModule
 import com.tideo.autobrightness.app.navigation.completeOnboarding
-import com.tideo.autobrightness.platform.context.hasUsageStatsAccess
+import com.tideo.autobrightness.app.state.GrantMessage
+import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
+import com.tideo.autobrightness.app.state.ShizukuGrantsViewModel
+import com.tideo.autobrightness.app.state.toGrantMessage
+import com.tideo.autobrightness.app.ui.components.GrantMessageText
+import com.tideo.autobrightness.app.ui.components.ShizukuGrantAction
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
-import com.tideo.autobrightness.platform.privilege.ShizukuGrantGateway
+import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import com.tideo.autobrightness.platform.privilege.Tier
 import kotlinx.coroutines.flow.first
 
@@ -72,14 +78,15 @@ data class OnboardingUiState(
     val locationGranted: Boolean = false,
     // Sideloaded installs may hit Android's "Restricted setting" block (G2R-F33).
     val sideloaded: Boolean = false,
-    @StringRes val elevatedMessageRes: Int? = null,
-    val elevatedFailureReason: String? = null,
+    val elevatedMessage: GrantMessage? = null,
     val adbCommand: String = "",
+    val grants: ShizukuGrantsUiState = ShizukuGrantsUiState(),
 )
 
 /** Privilege onboarding (task563 gates, D-024): POST_NOTIFICATIONS → WRITE_SETTINGS → ELEVATED → usage access. */
 @Composable
-fun OnboardingScreen(navController: NavHostController) {
+fun OnboardingScreen(navController: NavHostController, grantsVm: ShizukuGrantsViewModel = viewModel()) {
+    val grants by grantsVm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val appModule = remember { AppModule(context.applicationContext) }
     val privilegeManager = remember { appModule.privilegeManager }
@@ -103,9 +110,9 @@ fun OnboardingScreen(navController: NavHostController) {
             canWrite = Settings.System.canWrite(context),
             tier = privilegeManager.currentTier(),
             shizukuAvailability = privilegeManager.shizukuAvailability(),
-            usageAccessGranted = hasUsageAccess(context),
             locationGranted = hasLocationPermission(context),
         )
+        grantsVm.refresh()
     }
 
     // Determine whether the usage-access step is relevant (any rule targets specific apps).
@@ -148,7 +155,8 @@ fun OnboardingScreen(navController: NavHostController) {
     ) { reprobe() }
 
     OnboardingContent(
-        state = ui,
+        state = ui.copy(grants = grants, usageAccessGranted = ShizukuGrant.USAGE_ACCESS in grants.inEffect),
+        onRequestGrant = grantsVm::request,
         onRequestNotifications = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -170,20 +178,16 @@ fun OnboardingScreen(navController: NavHostController) {
         },
         onCopyAdb = { clipboard.setText(AnnotatedString(ui.adbCommand)) },
         onRequestShizuku = {
-            ui = ui.copy(elevatedMessageRes = R.string.pd_grant_requesting, elevatedFailureReason = null)
-            privilegeManager.requestShizukuGrant { result ->
-                ui = ui.copy(
-                    elevatedMessageRes = result.toMessageRes(),
-                    elevatedFailureReason = (result as? ShizukuGrantGateway.Result.Failed)?.reason,
-                )
+            ui = ui.copy(elevatedMessage = GrantMessage(R.string.pd_grant_requesting))
+            privilegeManager.requestShizukuGrant(ShizukuGrant.WRITE_SECURE_SETTINGS) { result ->
+                ui = ui.copy(elevatedMessage = result.toGrantMessage())
                 reprobe() // Reads refreshed tier on success
             }
         },
         onTryRoot = {
             val ok = privilegeManager.tryGrantViaRoot()
             ui = ui.copy(
-                elevatedMessageRes = if (ok) R.string.pd_grant_root_ok else R.string.pd_grant_root_failed,
-                elevatedFailureReason = null,
+                elevatedMessage = GrantMessage(if (ok) R.string.pd_grant_root_ok else R.string.pd_grant_root_failed),
             )
             reprobe()
         },
@@ -205,6 +209,7 @@ fun OnboardingContent(
     onTryRoot: () -> Unit,
     onRequestUsageAccess: () -> Unit,
     onDone: () -> Unit,
+    onRequestGrant: (ShizukuGrant) -> Unit = {},
 ) {
     Scaffold(
         topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.onboarding_title)) }) },
@@ -261,7 +266,11 @@ fun OnboardingContent(
                 actionLabel = stringResource(R.string.onboarding_usage_action),
                 onAction = onRequestUsageAccess,
                 testTag = "step_usage_access",
-            )
+            ) {
+                ShizukuGrantAction(
+                    state.grants, ShizukuGrant.USAGE_ACCESS, R.string.shizuku_allow_action, "allow_usage_shizuku", onRequestGrant,
+                )
+            }
             Button(
                 onClick = onDone,
                 modifier = Modifier.fillMaxWidth().testTag("onboarding_done"),
@@ -337,6 +346,7 @@ private fun StepCard(
     actionLabel: String,
     onAction: () -> Unit,
     testTag: String,
+    otherAction: @Composable () -> Unit = {},
 ) {
     Card(modifier = Modifier.testTag(testTag)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -346,6 +356,7 @@ private fun StepCard(
                 Text(stringResource(R.string.onboarding_granted), color = MaterialTheme.colorScheme.tertiary)
             } else {
                 Button(onClick = onAction) { Text(actionLabel) }
+                otherAction()
             }
         }
     }
@@ -384,7 +395,11 @@ private fun ElevatedStepCard(
                         Text(stringResource(R.string.onboarding_copy_command))
                     }
                     if (state.shizukuAvailability == ShizukuAvailability.RUNNING) {
-                        OutlinedButton(onClick = onRequestShizuku, modifier = Modifier.testTag("grant_shizuku")) {
+                        OutlinedButton(
+                            onClick = onRequestShizuku,
+                            enabled = state.elevatedMessage?.isPending != true,
+                            modifier = Modifier.testTag("grant_shizuku"),
+                        ) {
                             Text(stringResource(R.string.onboarding_use_shizuku))
                         }
                     }
@@ -393,34 +408,15 @@ private fun ElevatedStepCard(
                     }
                 }
             }
-            state.elevatedMessageRes?.let { messageRes ->
-                val message = if (messageRes == R.string.pd_grant_shizuku_failed) {
-                    stringResource(messageRes, state.elevatedFailureReason.orEmpty())
-                } else {
-                    stringResource(messageRes)
-                }
-                Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-            }
+            GrantMessageText(state.elevatedMessage)
         }
     }
-}
-
-@StringRes
-private fun ShizukuGrantGateway.Result.toMessageRes(): Int = when (this) {
-    ShizukuGrantGateway.Result.Success -> R.string.pd_grant_shizuku_ok
-    ShizukuGrantGateway.Result.Unavailable -> R.string.pd_grant_shizuku_unavailable
-    ShizukuGrantGateway.Result.PermissionDenied -> R.string.pd_grant_shizuku_denied
-    is ShizukuGrantGateway.Result.Failed -> R.string.pd_grant_shizuku_failed
 }
 
 private fun notificationsGranted(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
     return context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
         PackageManager.PERMISSION_GRANTED
-}
-
-private fun hasUsageAccess(context: Context): Boolean {
-    return hasUsageStatsAccess(context)
 }
 
 private fun hasLocationPermission(context: Context): Boolean =

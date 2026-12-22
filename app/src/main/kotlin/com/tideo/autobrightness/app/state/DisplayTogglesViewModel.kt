@@ -1,7 +1,6 @@
 package com.tideo.autobrightness.app.state
 
 import android.app.Application
-import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tideo.autobrightness.R
@@ -15,7 +14,7 @@ import com.tideo.autobrightness.platform.display.NightLightKelvinRange
 import com.tideo.autobrightness.platform.display.SecureDisplayController
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
-import com.tideo.autobrightness.platform.privilege.ShizukuGrantGateway
+import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import com.tideo.autobrightness.platform.privilege.Tier
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -42,15 +41,22 @@ data class PrivilegedDisplayUiState(
     val stayAwakePreferenceCustom: Boolean = false,
     val adbCommand: String = "",
     val shizukuAvailability: ShizukuAvailability = ShizukuAvailability.NOT_INSTALLED,
-    @StringRes val grantMessageRes: Int? = null,
-    val grantFailureReason: String? = null,
+    val grantMessage: GrantMessage? = null,
+    val authorizationMessage: GrantMessage? = null,
     val writeFailed: Boolean = false,
-    val nightLightNeedsShizuku: Boolean = false,
+    val nightLightKeyIgnored: Boolean = false,
     val shizukuUsable: Boolean = false,
     val rootAvailable: Boolean = false,
 ) {
     val extendedRouteAvailable: Boolean
         get() = shizukuUsable || rootAvailable
+
+    val nightLightNeedsShizuku: Boolean
+        get() = nightLightKeyIgnored && !extendedRouteAvailable
+
+    /** DE-017: elevated over adb or root, so the grant card, which also authorises, never showed. */
+    val offersShizukuAuthorization: Boolean
+        get() = tier == Tier.ELEVATED && shizukuAvailability == ShizukuAvailability.RUNNING && !shizukuUsable
 }
 
 /** DB-078: preserved fields whose control stays visible, so an overwrite has something to show. */
@@ -97,21 +103,13 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
     private var deviceRequestGeneration = 0L
     private var deviceOperationTail: Job? = null
 
-    @Volatile private var keyIgnored = false
-
-    private fun PrivilegedDisplayUiState.withShizukuNeed() =
-        copy(nightLightNeedsShizuku = keyIgnored && shizukuAvailability != ShizukuAvailability.RUNNING)
-
     init {
         // Live tier: in-app Shizuku/root grant flips screen from grant card to toggles without leaving.
         viewModelScope.launch {
             privilegeManager.tierFlow().collect { tier -> _state.update { it.copy(tier = tier) } }
         }
         viewModelScope.launch {
-            keyNotHonoured.collect { ignored ->
-                keyIgnored = ignored
-                _state.update { it.withShizukuNeed() }
-            }
+            keyNotHonoured.collect { ignored -> _state.update { it.copy(nightLightKeyIgnored = ignored) } }
         }
         refresh()
         // DD-050: root once per screen open, and only where Shizuku cannot already carry the range.
@@ -131,7 +129,7 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             it.copy(
                 shizukuAvailability = privilegeManager.shizukuAvailability(),
                 shizukuUsable = privilegeManager.shizukuUsable(),
-            ).withShizukuNeed()
+            )
         }
         scheduleDeviceOperation { generation ->
             deviceLock.withLock {
@@ -205,7 +203,7 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
                     if (switchNightLight && !settings.nightLightEnabled) add(display.setNightLight(false))
                     settings.nightLightTemperature?.let {
                         val extended = settings.extendedNightLightEnabled
-                        if (device == null || extended || keyIgnored ||
+                        if (device == null || extended || _state.value.nightLightKeyIgnored ||
                             device.temperatureK != display.nightLightRange(extended).clamp(it)
                         ) {
                             add(temperatureRoute.writeClamped(it, extended).map { })
@@ -299,16 +297,18 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
     }
 
     fun requestShizukuGrant() {
-        _state.update { it.copy(grantMessageRes = R.string.pd_grant_requesting, grantFailureReason = null) }
-        privilegeManager.requestShizukuGrant { result ->
-            _state.update {
-                it.copy(
-                    grantMessageRes = result.toMessageRes(),
-                    grantFailureReason = (result as? ShizukuGrantGateway.Result.Failed)?.reason,
-                    shizukuAvailability = privilegeManager.shizukuAvailability(),
-                )
-            }
-            if (result is ShizukuGrantGateway.Result.Success) refresh()
+        _state.update { it.copy(grantMessage = GrantMessage(R.string.pd_grant_requesting)) }
+        privilegeManager.requestShizukuGrant(ShizukuGrant.WRITE_SECURE_SETTINGS) { result ->
+            _state.update { it.copy(grantMessage = result.toGrantMessage()) }
+            refresh()
+        }
+    }
+
+    fun requestShizukuAuthorization() {
+        _state.update { it.copy(authorizationMessage = GrantMessage(R.string.pd_grant_requesting)) }
+        privilegeManager.requestShizukuAuthorization { result ->
+            _state.update { it.copy(authorizationMessage = result.toFailureMessage()) }
+            refresh()
         }
     }
 
@@ -317,20 +317,11 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             val granted = privilegeManager.tryGrantViaRoot()
             _state.update {
                 it.copy(
-                    grantMessageRes = if (granted) R.string.pd_grant_root_ok else R.string.pd_grant_root_failed,
-                    grantFailureReason = null,
+                    grantMessage = GrantMessage(if (granted) R.string.pd_grant_root_ok else R.string.pd_grant_root_failed),
                     rootAvailable = it.rootAvailable || granted,
                 )
             }
             if (granted) refresh()
         }
-    }
-
-    @StringRes
-    private fun ShizukuGrantGateway.Result.toMessageRes(): Int = when (this) {
-        ShizukuGrantGateway.Result.Success -> R.string.pd_grant_shizuku_ok
-        ShizukuGrantGateway.Result.Unavailable -> R.string.pd_grant_shizuku_unavailable
-        ShizukuGrantGateway.Result.PermissionDenied -> R.string.pd_grant_shizuku_denied
-        is ShizukuGrantGateway.Result.Failed -> R.string.pd_grant_shizuku_failed
     }
 }

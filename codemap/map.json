@@ -1102,6 +1102,20 @@
     "privilege": {
       "declared": [
         {
+          "anchor": "ShizukuGrantsViewModel",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/state/ShizukuGrantsViewModel.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.state.ShizukuGrantsViewModel"
+        },
+        {
+          "anchor": "ShizukuGrantAction",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/ShizukuGrantAction.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.ui.components.ShizukuGrantAction"
+        },
+        {
           "anchor": "PrivilegeManager",
           "files": [
             "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManager.kt"
@@ -1163,8 +1177,7 @@
           {
             "ambiguous": [],
             "anchors": [
-              "PrivilegeManager",
-              "ShizukuGrantGateway"
+              "PrivilegeManager"
             ],
             "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/DisplayTogglesViewModel.kt"
           },
@@ -1202,9 +1215,33 @@
           {
             "ambiguous": [],
             "anchors": [
+              "PrivilegeManager",
               "ShizukuGrantGateway"
             ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/ShizukuGrantsViewModel.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ShizukuGrantAction",
+              "ShizukuGrantsViewModel"
+            ],
             "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/onboarding/OnboardingScreen.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ShizukuGrantAction",
+              "ShizukuGrantsViewModel"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/ProfilesContextsScreen.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ShizukuGrantsViewModel"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/ToolsScreen.kt"
           },
           {
             "ambiguous": [],
@@ -1272,6 +1309,8 @@
           }
         ],
         "owners": [
+          "app/src/main/kotlin/com/tideo/autobrightness/app/state/ShizukuGrantsViewModel.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/ShizukuGrantAction.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManager.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGateway.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHelperStats.kt",
@@ -1280,7 +1319,9 @@
         ],
         "tests": [
           "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ShizukuGrantsUiTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManagerTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGatewayTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuShellTest.kt"
         ]
       }

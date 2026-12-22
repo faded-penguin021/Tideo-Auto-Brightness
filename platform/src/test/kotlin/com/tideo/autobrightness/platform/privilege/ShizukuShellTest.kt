@@ -130,6 +130,9 @@ class ShizukuShellTest {
         override fun pingBinder(): Boolean = error("DE-004: a blocking IPC outside the cancellable worker")
         override fun destroy() = Unit
         override fun grantWriteSecureSettings() = false
+        override fun grantDump() = false
+        override fun allowUsageAccess() = false
+        override fun setBatteryExemption(exempt: Boolean) = false
         override fun wifiStatus(): String? = null
         override fun readForceDark(): String? = null
         override fun setForceDark(enabled: Boolean): String? = null

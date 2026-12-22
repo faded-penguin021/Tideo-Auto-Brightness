@@ -36,7 +36,8 @@ Every unit below runs on the owner's go-ahead.
   [x] 0 plan · [x] 1 Neon review (DF-006) · [x] 2 baseline and facts (DF-007, DF-008) ·
   [x] 3 `SHIZUKU_USAGE.md` split · [x] 4 helper card and baseline (DF-012) ·
   [x] 4b opt-in switch, report and issue forms (DF-015) ·
-  [ ] 5, 7, 9–13, none started; 6 and 8 dropped (DF-013, DF-006).
+  [ ] 5 one-tap grants: code done, §23 steps 82 and 84 owed on the phone (DF-017) ·
+  [ ] 7, 9–13, none started; 6 and 8 dropped (DF-013, DF-006).
   Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
@@ -62,8 +63,9 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (124 on 2026-12-21;
-   the fourteen newest, Live Debug's Shizuku helper and experimental cards, are not on #143 yet).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (132 on 2026-12-22;
+   the 22 newest, Live Debug's Shizuku helper and experimental cards and the one-tap Shizuku
+   grants, are not on #143 yet).
 
 ## Decided non-items
 
@@ -75,6 +77,10 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-22 — **Fast-paths Unit 5: one tap through Shizuku grants DUMP, usage access or a
+  battery-optimization exemption (with an undo), and Privileged Display offers Shizuku's
+  authorisation to an adb-elevated user (#157, DF-017). Comment budgets raised by 2 app lines and
+  1 platform line (owner). §23 steps 81 and 83 passed on the CPH2653 the same day (owner).**
 - 2026-12-22 — **`docs/PROTOCOLS.md` is now read by section, on triggers AGENTS.md lists, instead
   of whole at every start (owner's patch, Neon rule review, DF-016).**
 - 2026-12-21 — **Fast-paths Unit 4b: Live Debug's experimental switch (off by default, no path uses

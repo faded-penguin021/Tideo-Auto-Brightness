@@ -17,8 +17,17 @@ class ShizukuUserService(private val context: Context) : IShizukuUserService.Stu
     }
 
     // DB-005: DISCARD_OUTPUT (not 0); prevent output from being treated as failure.
-    override fun grantWriteSecureSettings(): Boolean =
-        run(arrayOf("pm", "grant", context.packageName, WRITE_SECURE_SETTINGS), DISCARD_OUTPUT) != null
+    override fun grantWriteSecureSettings(): Boolean = apply(ShizukuGrant.WRITE_SECURE_SETTINGS)
+
+    override fun grantDump(): Boolean = apply(ShizukuGrant.DUMP)
+
+    override fun allowUsageAccess(): Boolean = apply(ShizukuGrant.USAGE_ACCESS)
+
+    override fun setBatteryExemption(exempt: Boolean): Boolean =
+        apply(if (exempt) ShizukuGrant.BATTERY_EXEMPTION else ShizukuGrant.BATTERY_EXEMPTION_OFF)
+
+    private fun apply(grant: ShizukuGrant): Boolean =
+        run(grantArgv(grant, context.packageName), DISCARD_OUTPUT) != null
 
     override fun wifiStatus(): String? = run(arrayOf("cmd", "wifi", "status"), WIFI_OUTPUT_LIMIT)
 
@@ -91,15 +100,23 @@ class ShizukuUserService(private val context: Context) : IShizukuUserService.Stu
         fun text(): String = bytes.toByteArray().toString(Charsets.UTF_8)
     }
 
-    private companion object {
-        const val WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
-        const val FORCE_DARK_PROP = "debug.hwui.force_dark"
-        const val COMMAND_TIMEOUT_SECONDS = 10L
-        const val REAP_TIMEOUT_SECONDS = 2L
-        const val REAP_TIMEOUT_MS = REAP_TIMEOUT_SECONDS * 1000
-        const val DISCARD_OUTPUT = -1
-        const val WIFI_OUTPUT_LIMIT = 64 * 1024
-        const val PROP_OUTPUT_LIMIT = 128
-        const val STDERR_LIMIT = 4 * 1024
+    internal companion object {
+        private const val FORCE_DARK_PROP = "debug.hwui.force_dark"
+        private const val COMMAND_TIMEOUT_SECONDS = 10L
+        private const val REAP_TIMEOUT_SECONDS = 2L
+        private const val REAP_TIMEOUT_MS = REAP_TIMEOUT_SECONDS * 1000
+        private const val DISCARD_OUTPUT = -1
+        private const val WIFI_OUTPUT_LIMIT = 64 * 1024
+        private const val PROP_OUTPUT_LIMIT = 128
+        private const val STDERR_LIMIT = 4 * 1024
+
+        fun grantArgv(grant: ShizukuGrant, packageName: String): Array<String> = when (grant) {
+            ShizukuGrant.WRITE_SECURE_SETTINGS ->
+                arrayOf("pm", "grant", packageName, "android.permission.WRITE_SECURE_SETTINGS")
+            ShizukuGrant.DUMP -> arrayOf("pm", "grant", packageName, "android.permission.DUMP")
+            ShizukuGrant.USAGE_ACCESS -> arrayOf("appops", "set", packageName, "GET_USAGE_STATS", "allow")
+            ShizukuGrant.BATTERY_EXEMPTION -> arrayOf("cmd", "deviceidle", "whitelist", "+$packageName")
+            ShizukuGrant.BATTERY_EXEMPTION_OFF -> arrayOf("cmd", "deviceidle", "whitelist", "-$packageName")
+        }
     }
 }

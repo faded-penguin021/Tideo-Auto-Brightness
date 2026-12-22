@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -63,13 +64,16 @@ import com.tideo.autobrightness.app.settings.SavedProfile
 import com.tideo.autobrightness.app.state.AppEntry
 import com.tideo.autobrightness.app.state.ContextsViewModel
 import com.tideo.autobrightness.app.state.SettingsViewModel
+import com.tideo.autobrightness.app.state.ShizukuGrantsViewModel
 import com.tideo.autobrightness.app.ui.components.EmptyState
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
+import com.tideo.autobrightness.app.ui.components.ShizukuGrantAction
 import com.tideo.autobrightness.app.ui.components.rememberToaster
 import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.platform.context.LocationResult
 import com.tideo.autobrightness.platform.context.SsidResult
+import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import kotlinx.coroutines.launch
 
 /** D-070: unified Profiles & Contexts screen (S12.9f IA merge). Profiles UI above Context rules editor; no backend changes. */
@@ -79,7 +83,13 @@ fun ProfilesContextsScreen(
     navController: NavHostController,
     settingsVm: SettingsViewModel = viewModel(),
     contextsVm: ContextsViewModel = viewModel(),
+    grantsVm: ShizukuGrantsViewModel = viewModel(),
 ) {
+    val grants by grantsVm.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(grantsVm) {
+        grantsVm.refresh()
+        onPauseOrDispose {}
+    }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val toast = rememberToaster()
@@ -290,7 +300,10 @@ fun ProfilesContextsScreen(
             onDismissRequest = { ssidHelp = null },
             title = { Text(stringResource(R.string.ssid_help_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.rowGap)) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.rowGap),
+                ) {
                     Text(lead)
                     Text(stringResource(R.string.ssid_help_options))
                     Surface(
@@ -303,6 +316,12 @@ fun ProfilesContextsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(Dimens.rowGap).testTag("ssid_dump_command"),
                         )
+                    }
+                    ShizukuGrantAction(
+                        grants, ShizukuGrant.DUMP, R.string.shizuku_grant_action, "grant_dump_shizuku", grantsVm::request,
+                    )
+                    if (ShizukuGrant.DUMP in grants.inEffect) {
+                        Text(stringResource(R.string.onboarding_granted), color = MaterialTheme.colorScheme.tertiary)
                     }
                     Text(
                         stringResource(R.string.ssid_help_dump_security),

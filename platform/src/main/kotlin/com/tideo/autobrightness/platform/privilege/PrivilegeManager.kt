@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.PowerManager
 import android.provider.Settings
+import com.tideo.autobrightness.platform.context.hasUsageStatsAccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,8 +29,12 @@ interface PrivilegeManager {
     fun shizukuUsable(): Boolean = false
     /** Three-state Shizuku readiness: RUNNING (one-tap grant), INSTALLED_NOT_RUNNING (start app), NOT_INSTALLED (hide). */
     fun shizukuAvailability(): ShizukuAvailability
-    /** Run Shizuku grant flow; report outcome via [onResult], refresh tier on success. */
-    fun requestShizukuGrant(onResult: (ShizukuGrantGateway.Result) -> Unit)
+    /** Have the user authorise Tideo in Shizuku, granting nothing else (DE-017). */
+    fun requestShizukuAuthorization(onResult: (ShizukuGrantGateway.Result) -> Unit)
+    /** Authorise if needed, apply [grant], refresh the tier; Success only once [isInEffect] agrees. */
+    fun requestShizukuGrant(grant: ShizukuGrant, onResult: (ShizukuGrantGateway.Result) -> Unit)
+    /** Whether Android reports [grant] as in effect now, whoever made the change. */
+    fun isInEffect(grant: ShizukuGrant): Boolean
     /** Intent for the BASIC grant: system "Modify system settings" screen for this app. */
     fun writeSettingsIntent(): Intent
 }
@@ -37,9 +43,7 @@ class AndroidPrivilegeManager(private val context: Context) : PrivilegeManager {
     private val _tierFlow = MutableStateFlow(detectTier())
 
     private fun detectTier(): Tier {
-        val elevated = context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) ==
-                PackageManager.PERMISSION_GRANTED
-        if (elevated) return Tier.ELEVATED
+        if (holds(Manifest.permission.WRITE_SECURE_SETTINGS)) return Tier.ELEVATED
         if (Settings.System.canWrite(context)) return Tier.BASIC
         return Tier.NONE
     }
@@ -94,13 +98,31 @@ class AndroidPrivilegeManager(private val context: Context) : PrivilegeManager {
 
     override fun shizukuUsable(): Boolean = ShizukuGrantGateway.isUsable()
 
-    // S11 (D-032): Shizuku grant via bound user service.
-    override fun requestShizukuGrant(onResult: (ShizukuGrantGateway.Result) -> Unit) {
-        ShizukuGrantGateway.requestGrant(context) { result ->
-            if (result is ShizukuGrantGateway.Result.Success) refresh()
-            onResult(result)
+    override fun requestShizukuAuthorization(onResult: (ShizukuGrantGateway.Result) -> Unit) =
+        ShizukuGrantGateway.requestAuthorization(onResult)
+
+    // S11 (D-032): Shizuku grant via bound user service. DF-017: a command's exit 0 is not proof.
+    override fun requestShizukuGrant(grant: ShizukuGrant, onResult: (ShizukuGrantGateway.Result) -> Unit) {
+        ShizukuGrantGateway.requestGrant(context, grant) { result ->
+            refresh()
+            val ineffective = result is ShizukuGrantGateway.Result.Success && !isInEffect(grant)
+            onResult(if (ineffective) ShizukuGrantGateway.Result.Failed("Android did not apply the change") else result)
         }
     }
+
+    override fun isInEffect(grant: ShizukuGrant): Boolean = when (grant) {
+        ShizukuGrant.WRITE_SECURE_SETTINGS -> holds(Manifest.permission.WRITE_SECURE_SETTINGS)
+        ShizukuGrant.DUMP -> holds(Manifest.permission.DUMP)
+        ShizukuGrant.USAGE_ACCESS -> hasUsageStatsAccess(context)
+        ShizukuGrant.BATTERY_EXEMPTION -> isBatteryExempt()
+        ShizukuGrant.BATTERY_EXEMPTION_OFF -> !isBatteryExempt()
+    }
+
+    private fun holds(permission: String): Boolean =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun isBatteryExempt(): Boolean =
+        context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
 
     private companion object {
         const val ROOT_TIMEOUT_SECONDS = 15L

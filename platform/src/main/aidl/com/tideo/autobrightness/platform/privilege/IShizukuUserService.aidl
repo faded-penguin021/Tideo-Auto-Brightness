@@ -26,4 +26,11 @@ interface IShizukuUserService {
 
     // DD-077: only the brightness lines of `dumpsys display`, never the whole dump.
     String displayBrightnessLines() = 7;
+
+    // DF-017: one-tap grants, for the constructing Context's package only, like transaction 1.
+    boolean grantDump() = 8;
+
+    boolean allowUsageAccess() = 9;
+
+    boolean setBatteryExemption(boolean exempt) = 10;
 }

@@ -236,7 +236,7 @@
   which, and no limit is raised without it. The review backed D1 (a), 0–255 for the app-facing
   setting, as Tideo's supported contract and Android's documented range rather than proof that
   every OEM build conforms.
-- DE-017: **The POCO F4 reporter filed the HyperOS scale report as issue #157 (2026-10-31, relayed
+- DE-017 [cited]: **The POCO F4 reporter filed the HyperOS scale report as issue #157 (2026-10-31, relayed
   by the owner); it confirms DE-014 and adds four facts.** At 0 lx in manual mode its dump shows
   `mCachedBrightnessInfo.brightnessMax=0.49975574`, equal to `hbmTransitionPoint` and to
   `mHbmData`'s transition with HBM from 6001 lx, the cap DE-005's Pixel shows at 0.63, while the

@@ -98,7 +98,7 @@
     <string name="ssid_help_options">You can skip the Location requirement if the app can read the name directly:\n\n•  Shizuku or root — the app runs \"cmd wifi status\" (works with root too).\n•  Otherwise, grant DUMP over ADB and the app reads \"dumpsys wifi\":</string>
     <string name="ssid_help_copy_dump">Copy ADB command</string>
     <string name="ssid_help_copied">ADB command copied</string>
-    <string name="ssid_help_dump_security">DUMP is a broad system-diagnostics permission you grant manually over ADB. Tideo uses it only for the read-only “dumpsys wifi” and “dumpsys display” commands and never stores their output, only the brightness numbers a display calibration measures. You can revoke it over ADB at any time; uninstalling also revokes it.</string>
+    <string name="ssid_help_dump_security">DUMP is a broad system-diagnostics permission that only you can grant, over ADB or with Shizuku. Tideo uses it only for the read-only “dumpsys wifi” and “dumpsys display” commands and never stores their output, only the brightness numbers a display calibration measures. You can revoke it over ADB at any time; uninstalling also revokes it.</string>
     <string name="ssid_help_regex_caveat">If your SSID contains \"SSID\", this will cause problems. Sorry, not sorry.</string>
     <string name="rule_priority_over_max">Above the 1–100 range — this will be saved as 100.</string>
     <!-- D-114: Tasker-style confirmations for destructive profile/rule actions. -->
@@ -427,6 +427,10 @@
     <string name="toast_force_dark_pending">Saved — will apply once Shizuku or root is available</string>
     <string name="toast_force_dark_unreachable_off">Saved — no privileged shell, the property stays as-is until reboot</string>
     <string name="toast_force_dark_failed">Could not write the property</string>
+    <string name="tools_battery_header">Battery optimization</string>
+    <string name="tools_battery_toggle_label">Exempt Tideo</string>
+    <string name="help_tools_battery">Lets Android start Tideo in the background when it is not running. Turn it on if an automation app starts Tideo with SERVICE_ON.</string>
+    <string name="tools_battery_needs_shizuku">Changing this here needs Shizuku running. Android\'s own battery settings for Tideo work too.</string>
     <string name="tools_automation_show_actions">Show actions</string>
     <string name="tools_automation_actions_title">Automation actions</string>
     <string name="tools_automation_actions_body">Send these broadcast actions (all under com.tideo.autobrightness.control):\n\n• SERVICE_ON / SERVICE_OFF / SERVICE_TOGGLE — start, stop, or flip the service\n• PAUSE / RESUME — hold or release automatic control\n• REAPPLY — recompute brightness now\n• PANIC — reset (same as the notification Reset)\n• LOAD_PROFILE — load a saved profile; pass its name in a string extra called \"name\"\n• CONTEXTS_RESUME — clear a manually loaded profile and hand control back to context rules\n\nExample (adb):\nadb shell am broadcast -a com.tideo.autobrightness.control.LOAD_PROFILE --es name \"Night\" -n com.tideo.autobrightness/.app.control.ControlReceiver\n\nDebug builds use the com.tideo.autobrightness.debug package in the -n component.\n\nFor SERVICE_ON to work reliably when Tideo isn\'t already running, exempt it from battery optimization — Android may otherwise block the service from starting in the background.</string>
@@ -759,7 +763,7 @@
     <string name="help_zone_2_end">Sets the lux level where \'indoor light\' ends and \'bright outdoor light\' begins. Affects the transition when going outside.</string>
     <string name="help_handoff_enabled">Above the hand-off lux, Tideo stops writing brightness and turns on Android\'s Adaptive Brightness, so the phone\'s own sunlight boost can go brighter than any app can set. Tideo keeps measuring light, treats no brightness change as an override meanwhile, and takes control back when it gets darker.</string>
     <string name="help_handoff_lux">Smoothed lux above which Android takes over. It must sit where your curve gives at least 90 percent of max brightness: a lower value is raised to that point while the curve needs it, and your own value returns if the curve changes back.</string>
-    <string name="help_handoff_calibration">Steps the screen through 13 brightness levels for a few seconds and reads, through \"dumpsys display\", where the panel lands for each. Tideo can then show the brightness Android sets while it is in control, including values above 255 when the phone\'s High Brightness Mode boosts it in sunlight. Needs the DUMP permission granted over ADB, root, or Shizuku. Calibrate again after a system update.</string>
+    <string name="help_handoff_calibration">Steps the screen through 13 brightness levels for a few seconds and reads, through \"dumpsys display\", where the panel lands for each. Tideo can then show the brightness Android sets while it is in control, including values above 255 when the phone\'s High Brightness Mode boosts it in sunlight. Needs the DUMP permission, root, or Shizuku (allowed in Setup or Privileged Display). Calibrate again after a system update.</string>
     <string name="help_handoff_hysteresis">Tideo takes control back once smoothed lux falls below this share of the hand-off lux. A lower level waits for more darkness and avoids flipping back and forth near the threshold; 100 hands back as soon as lux drops below the hand-off lux.</string>
     <string name="help_dimming_strength">Controls the maximum super dimming strength. Value shows what happens without circadian effects.</string>
     <string name="help_dim_spread">Controls how wide the scale shifts over the day. Only active when circadian scaling is enabled!</string>
@@ -830,7 +834,7 @@
     <string name="handoff_calibration_note_failed">The last calibration failed.</string>
     <string name="handoff_calibration_note_needed">The system was updated since the last calibration. Calibrate again.</string>
     <string name="handoff_calibration_note_uncalibrated">Not calibrated: while Android is in control, Tideo shows Android\'s brightness setting, which stops at 255.</string>
-    <string name="calibration_failed_no_access">Tideo has no way to read the display\'s brightness. Grant it the DUMP permission over ADB, or allow root or Shizuku access, then retry.</string>
+    <string name="calibration_failed_no_access">Tideo has no way to read the display\'s brightness. Grant it the DUMP permission over ADB, allow Shizuku in Setup or Privileged Display, or allow root, then retry.</string>
     <string name="calibration_failed_no_reading">Tideo could not read the display\'s brightness. Retry the calibration.</string>
     <string name="calibration_failed_reading_lost">Brightness readings stopped partway through the calibration. Retry.</string>
     <string name="calibration_failed_adaptive">Calibration needs manual brightness. Turn Adaptive Brightness off, then retry.</string>
@@ -867,6 +871,10 @@
     <string name="pd_write_error">The last change could not be written — the WRITE_SECURE_SETTINGS grant may have been revoked. Re-grant elevated access and try again.</string>
     <string name="pd_grant_title">Elevated access required</string>
     <string name="pd_grant_body">These display toggles write secure system settings, which needs the one-time WRITE_SECURE_SETTINGS grant (the same grant super dimming uses). Choose any one channel below.</string>
+    <string name="pd_authorize_title">Shizuku is running</string>
+    <string name="pd_authorize_body">Tideo already has elevated access, but you have not allowed it to use Shizuku. If you allow it, Tideo can read the Wi-Fi name without Location, read the brightness Android chose, set the Night Light temperature on phones that ignore the setting, and force dark mode.</string>
+    <string name="shizuku_grant_action">Grant with Shizuku</string>
+    <string name="shizuku_allow_action">Allow with Shizuku</string>
     <string name="pd_grant_requesting">Requesting Shizuku grant…</string>
     <string name="pd_grant_shizuku_ok">Granted via Shizuku ✓</string>
     <string name="pd_grant_shizuku_unavailable">Shizuku is not running.</string>
@@ -884,7 +892,7 @@
     <string name="pd_night_light_circadian">Follow circadian scaling</string>
     <string name="pd_night_light_circadian_help">While the service runs, the temperature follows your circadian curve — warmest at night, relaxing to the weakest filter (%1$d K) in daylight. The slider above sets the night-time temperature (device default %2$d K when unset). Manual temperature changes are overridden while this is on. Uses the same sun schedule and steepness as circadian scaling (Circadian screen).</string>
     <string name="pd_night_light_schedule_caveat">A Night Light schedule is set in system settings — the system may flip this switch back on its own.</string>
-    <string name="pd_night_light_needs_shizuku">This device ignores the temperature setting unless it is applied through its display service. Start Shizuku (or grant root) for the temperature and circadian ramp to take effect.</string>
+    <string name="pd_night_light_needs_shizuku">This device ignores the temperature setting unless it is applied through its display service. Start Shizuku and allow Tideo in it (or grant root) for the temperature and circadian ramp to take effect.</string>
     <string name="pd_night_light_extended">Go beyond temperature limits</string>
     <string name="pd_night_light_extended_help">Unlocks lower and higher temperatures (down to %1$d K and up to %2$d K) through the display service, using Shizuku or root. While it is on, circadian tracking starts from %2$d K, so Night Light fades in more gently.</string>
     <string name="pd_section_color">Color</string>

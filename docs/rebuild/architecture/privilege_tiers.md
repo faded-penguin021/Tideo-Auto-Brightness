@@ -35,16 +35,33 @@ inside the privileged process, never in the app's own.
    `adb shell pm grant <pkg> android.permission.WRITE_SECURE_SETTINGS`. Requires no companion app and is
    shown regardless of Shizuku state. Tests assert it is always present.
 2. **Shizuku** (`ShizukuGrantGateway`). Three-state readiness (`ShizukuAvailability`, S12.9b):
-   - `RUNNING` → one-tap "Use Shizuku": bind the user service (with `withTimeoutOrNull(BIND_TIMEOUT_MS)`,
-     so no indefinite hang — D-069), request the Shizuku permission, then the bound user service execs
-     `pm grant`. No Java reflection (owner caution); AIDL `IShizukuUserService`.
+   - `RUNNING` → one-tap "Use Shizuku": request the Shizuku permission, then bind a short-lived user
+     service that execs `pm grant`; both steps are time-bounded (D-069, DB-005). No Java reflection
+     (owner caution); AIDL `IShizukuUserService`.
    - `INSTALLED_NOT_RUNNING` → "start Shizuku" prompt (PackageManager finds `moe.shizuku.privileged.api`).
    - `NOT_INSTALLED` → Shizuku path hidden; ADB still offered.
 3. **Root** (`tryGrantViaRoot()`). `su -c "pm grant …"`; returns success only if the tier actually rises
    to ELEVATED afterward. Best-effort, swallows failure.
 
-On any successful grant, `refresh()` runs before the result callback so the new tier is visible
-immediately.
+After any Shizuku grant request, `refresh()` runs before the result callback so the new tier is
+visible immediately.
+
+## Other one-tap Shizuku grants (DF-017)
+
+The same gateway and helper apply three more changes, to Tideo's own package only. Each asks for
+Shizuku's authorisation first if it is missing, shows only while Shizuku runs, and reports success
+only once Android's own state agrees (`PrivilegeManager.isInEffect`):
+
+| Change | Command | Where |
+|---|---|---|
+| `DUMP` | `pm grant <pkg> android.permission.DUMP` | Contexts' Wi-Fi name help, beside the adb command |
+| Usage access | `appops set <pkg> GET_USAGE_STATS allow` | Setup's usage-access step, beside the system screen |
+| Battery exemption, and its undo | `cmd deviceidle whitelist +<pkg>` / `-<pkg>` | Tools → Battery optimization, one switch |
+
+**Authorisation alone.** A user elevated over adb or root never meets the grant card, so while Shizuku
+runs and Tideo is not authorised, Privileged Display also shows "Use Shizuku" at ELEVATED. It only
+asks for the authorisation and grants nothing (DE-017). These are grants, not runtime uses, so the
+count of four is unchanged.
 
 ## Provenance / invariants
 

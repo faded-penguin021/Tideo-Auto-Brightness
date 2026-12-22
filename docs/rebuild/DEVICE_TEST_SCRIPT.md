@@ -1036,6 +1036,29 @@ Setup **[any tier]**: Shizuku running with Tideo authorised in the Shizuku app.
     GitHub** offers two choices; each opens the browser at this repository (the forms themselves
     render only once they are on `main`).
 
+Steps 81–84 (DF-017) use the debug build; `<package>` is `com.tideo.autobrightness.debug`,
+which must hold WRITE_SECURE_SETTINGS.
+
+81. **Shizuku is offered at ELEVATED (DE-017).** In the Shizuku app, remove Tideo's
+    authorisation, then open Privileged Display. **Expected:** a **Shizuku is running** card above
+    the toggles. Tap **Use Shizuku** and allow it: the card goes away. Open Tools, then Live Debug:
+    **Shizuku helper** counts an answered call. **Fail:** the card stays, or no call is counted.
+82. **DUMP in one tap.** `adb shell pm revoke <package> android.permission.DUMP`, remove Tideo's
+    authorisation again and switch Location off, staying on Wi-Fi. In a Wi-Fi rule tap **Use
+    current Wi-Fi**, then
+    **Grant with Shizuku** and allow it. **Expected:** **Granted ✓**, and
+    `adb shell dumpsys package <package> | grep DUMP` shows `granted=true`.
+83. **Usage access in one tap.** With usage access off, Setup → **Allow with Shizuku**.
+    **Expected:** the step reads **Granted ✓** and
+    `adb shell cmd appops get <package> GET_USAGE_STATS` prints `allow`.
+84. **Battery exemption, straight back, and what it is for.** Open Tools and wait for its
+    force-dark status, so the resident helper is up. Under **Battery optimization** switch the
+    exemption on, off and on again. **Expected:** each lands within a few seconds and
+    `adb shell dumpsys deviceidle whitelist | grep <package>` follows it. Leave Tools, open it again,
+    then Live Debug: the helper card's **failed** and **timed out** did not rise. Then, with
+    **Allow external control** on and Tideo stopped, `SERVICE_ON` starts the service. Switch the
+    exemption off afterwards.
+
 ---
 
 **On completion:** flip the affected `PARITY_CHECKLIST.md` rows to `device-verified`; record any failures

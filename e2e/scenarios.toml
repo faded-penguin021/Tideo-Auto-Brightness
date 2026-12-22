@@ -645,3 +645,23 @@ note = "reads only; SKIPs unless Shizuku runs with Tideo (Debug) authorised"
 id = "s23_80"
 status = "manual"
 reason = "the owner pastes the copied report and judges its contents; the GitHub link leaves the app for the browser"
+
+[[scenario]]
+id = "s23_81"
+status = "manual"
+reason = "the authorisation is removed in the Shizuku app and given back on Shizuku's own prompt"
+
+[[scenario]]
+id = "s23_82"
+status = "manual"
+reason = "needs a revoked permission, Location off and Shizuku's own prompt"
+
+[[scenario]]
+id = "s23_83"
+status = "manual"
+reason = "changes an app-op the suite does not journal"
+
+[[scenario]]
+id = "s23_84"
+status = "manual"
+reason = "changes the device-idle allowlist, which the suite does not journal"

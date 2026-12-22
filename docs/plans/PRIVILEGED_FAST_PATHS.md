@@ -379,15 +379,12 @@ added in Unit 4b:
 - Device: the owner copies the report and pastes it into a note; the agent checks the device
   facts against F1 and confirms it holds none of the private fields.
 
-**5. One-tap Shizuku grants and battery-optimization exemption.**
-- **Notes from reading the code (2026-12-21, no code written; proposals, not decisions).**
-  - The battery exemption button has no home above. Proposed: Tools' automation card
-    (`AutomationControlCard`), since the exemption is what makes `SERVICE_ON` reliable.
-  - `ShizukuGrantGateway` has no test seam; `ShizukuShell.binding` is the pattern to copy. The
-    three grants and the WRITE_SECURE_SETTINGS one can share a single request path over the
-    split-out authorisation, with the single-flight latch and both timeouts kept.
-  - The result-to-message mapping exists twice (`OnboardingScreen`, `DisplayTogglesViewModel`);
-    new buttons share one instead of adding more copies.
+**5. One-tap Shizuku grants and battery-optimization exemption (code done 2026-12-22, DF-017; §23
+steps 81 and 83 passed that day, 82 and 84 are still owed).**
+- Outcome. The battery exemption is one switch on its own Tools card (owner, 2026-12-22). All four grants share
+  one request path in `ShizukuGrantGateway`, behind a test seam, and success is reported only once
+  Android's own state agrees. Beyond the text below, the grant helper takes its own tag, because
+  untagged it shares `:aab_shell`'s connection (DF-017).
 - **Authorisation first, for an adb-elevated user too** (added 2026-10-31 from issue #157,
   DE-017; owner: "the Shizuku stuff belongs to the privileged paths plan").
   - The gap. Tideo asks Shizuku for authorisation only from onboarding's elevated step and
