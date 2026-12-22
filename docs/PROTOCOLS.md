@@ -9,7 +9,9 @@ not reach it.
 -->
 
 The task-specific half — the module map, the change-type playbooks, CI triage — is in
-`docs/RUNBOOK.md`. This file is the half no task is exempt from.
+`docs/RUNBOOK.md`. This file is the half no task is exempt from. All of it binds, read or not;
+`AGENTS.md` → **Session protocol** 4 says which sections to read at the start and which on a
+trigger.
 
 ## Session discipline (BINDING for every maintenance session — D-161)
 
@@ -35,7 +37,9 @@ any moment (rate limit, window end, compaction).
    did not happen — fetch the reference it names and re-run, or report that it did not run. The
    commit body cannot disclose that check (discipline 8); report it where the session reports its
    outcome. Never start a second unit on top of an uncommitted first — an interrupted session
-   must lose at most the unit in flight.
+   must lose at most the unit in flight. Where a plan's `docs/STATE.md` line carries an automated
+   runner's finished mark, the session's first commit retires that plan (item 5), unless the owner
+   confined the session to other work.
 4. **You are the last reviewer.** The glue-review protocol (below) is mandatory at every model
    tier — and the rule-review protocol for harness legislation (DA-005); there is no stronger
    pass behind you. Delegate the pass itself to a fresh-context subagent where the harness
@@ -179,7 +183,8 @@ any moment (rate limit, window end, compaction).
 
    **Testing a queue item, and the final message (AMH 9.2.0, folded here from the STATE
    preamble).** A session's **final chat message restates the Owner queue** so the owner sees
-   pending items without opening STATE — **each item tested first, never copied forward.** Run the
+   pending items without opening STATE — **each item tested first, never copied forward** — and
+   repeats beside it each live plan's findings count from its STATE line (item 5). Run the
    command an item carries and read its OUTPUT against the resolution the item states, never its
    exit status: a check written to detect the unresolved condition exits 0 exactly when the item
    is still open. An item the output shows resolved is done in this session — delete it and record
@@ -239,8 +244,8 @@ any moment (rate limit, window end, compaction).
    pass reports; estimated by reading; or reported by someone else, naming who. A past tense is
    a measurement claim: "it came out longer" asserts that an attempt was built. A measurement
    nobody can replay reads as an estimate. A ledger row outlives every session branch, so it
-   carries the number and the command themselves and names no branch, as item 5 rules for a
-   plan's path. Where a pass is owed its reviewer replays what it can (item 10); elsewhere the
+   carries the number and the command themselves and names no branch; nor does any row cite a
+   plan's path, in backticks, as a link or as a bare filename (item 5). Where a pass is owed its reviewer replays what it can (item 10); elsewhere the
    reader is the only check. Prose-only, and it must stay so — nothing in the artifacts tells
    an estimate from a measurement, and a required "measured:" field would be filled either
    way; the sentence stays a disclosure because nothing consumes it.
@@ -365,7 +370,9 @@ and it hunts RULE bug classes, each from this repo's history:
 - **citation validity** — the citation guard deliberately does not scan docs (`CITATION_SCAN_PATHS` in `amh.conf`, which today covers `app domain platform .github scripts`), so D-row cites in rule
   prose are checked HERE: the row exists and actually says what the rule claims;
 - **agent-agnosticism regression** — the rule silently assumes one agent's machinery,
-  filenames, or env vars (D-176).
+  filenames, or env vars (D-176);
+- **relocation that repeals** — a live rule moved to where the sessions it binds are not sent to
+  read it (**Working-memory compression**, "Relocating a live rule", binds any such move).
 
 A unit set to change legislation owes the pass even when it ends without a diff (Session
 discipline 10).
@@ -476,8 +483,10 @@ here rather than assumed: the preamble this section replaced was ~1,050 bytes of
 ceiling.
 
 **Relocating a live rule is legislation, not tidying — and the destination decides whether it is
-repeal.** This file is read by every session and every playbook routes into it, so a rule here still
-reaches the session that needs it. The ledger and `docs/history/` do not: they are retrieval
+repeal.** Every session is routed into this file, by `AGENTS.md` → **Session protocol** 4 and by the
+playbooks, so a rule here still reaches the session that needs it, provided its section is read at
+the start or on a trigger that session meets; a rule no trigger covers goes in **Session
+discipline**, outside item 5. The ledger and `docs/history/` do not: they are retrieval
 storage nobody reads whole, and a live rule there binds nothing. This repository has **no**
 documentation-navigation guard, so the pointer left behind in `docs/STATE.md` is prose only —
 said plainly rather than implying a check we do not have; `doc-facts.sh` is an anchor guard and

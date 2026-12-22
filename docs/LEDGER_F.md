@@ -167,3 +167,10 @@
   leaves an explicit off alone. "Report on GitHub" asks which of the two forms to open, since a user
   whose problem went away has the switch off when reporting. GitHub drops a form's label if the
   repository lacks it, so both labels must exist before the forms reach `main`.
+- DF-016: **`docs/PROTOCOLS.md` is read by section: Session discipline except item 5 at every start,
+  the rest on the triggers in AGENTS.md's Session protocol 4 (owner's patch).** Neon's rule review
+  found the two AGENTS.md trims lossless, but item 5 held four rules that also bind sessions doing
+  no plan work, and "a unit set to change" missed unplanned edits. So items 3, 7 and 11 now state
+  three of those rules, the triggers cover multi-unit work and any actual change, and the rule
+  review hunts a relocation that repeals. The fixes came after that one pass and were not
+  re-reviewed.

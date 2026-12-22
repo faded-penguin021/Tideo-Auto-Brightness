@@ -75,6 +75,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-22 — **`docs/PROTOCOLS.md` is now read by section, on triggers AGENTS.md lists, instead
+  of whole at every start (owner's patch, Neon rule review, DF-016).**
 - 2026-12-21 — **Fast-paths Unit 4b: Live Debug's experimental switch (off by default, no path uses
   it yet), "Copy report" and two GitHub issue forms (DF-015). §23 step 80 passed on the CPH2653 the same
   day (owner): the report's device lines match `getprop` and it holds no private name. The issue
