@@ -4,13 +4,22 @@ import android.Manifest
 import android.app.Application
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.state.DisplayTogglesViewModel
@@ -35,6 +44,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -179,6 +189,22 @@ class ShizukuGrantsUiTest {
             ),
         )
         compose.onNodeWithTag("battery_exempt").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun batteryOutcome_isWhollyVisible_atTheEndOfThePage() {
+        var grants by mutableStateOf(running)
+        show { ToolsContent(onBack = {}, onRunWizard = { _, _ -> null }, onApplyWizard = {}, grants = grants) }
+        repeat(6) { compose.onRoot().performTouchInput { swipeUp() } }
+        compose.onNodeWithTag("battery_exempt").assertIsDisplayed()
+        grants = running.copy(
+            requested = ShizukuGrant.BATTERY_EXEMPTION, message = GrantMessage(R.string.pd_grant_requesting),
+        )
+        val text = ApplicationProvider.getApplicationContext<Application>().getString(R.string.pd_grant_requesting)
+        val message = compose.onNodeWithText(text).getUnclippedBoundsInRoot()
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        assertTrue(message.bottom <= screen.bottom, "message ends at ${message.bottom}, screen at ${screen.bottom}")
     }
 
     private fun displayVm(

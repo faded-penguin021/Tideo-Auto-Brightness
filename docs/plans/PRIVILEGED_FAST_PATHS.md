@@ -379,8 +379,8 @@ added in Unit 4b:
 - Device: the owner copies the report and pastes it into a note; the agent checks the device
   facts against F1 and confirms it holds none of the private fields.
 
-**5. One-tap Shizuku grants and battery-optimization exemption (code done 2026-12-22, DF-017; §23
-steps 81 and 83 passed that day, 82 and 84 are still owed).**
+**5. One-tap Shizuku grants and battery-optimization exemption (done 2026-12-22, DF-017; §23 steps
+81–84 passed on the CPH2653 that day).**
 - Outcome. The battery exemption is one switch on its own Tools card (owner, 2026-12-22). All four grants share
   one request path in `ShizukuGrantGateway`, behind a test seam, and success is reported only once
   Android's own state agrees. Beyond the text below, the grant helper takes its own tag, because

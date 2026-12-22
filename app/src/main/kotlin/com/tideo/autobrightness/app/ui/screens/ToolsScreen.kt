@@ -350,9 +350,9 @@ fun ToolsContent(
 
             DiagnosticsCard(latestCrashLog)
 
-            AutomationControlCard(externalControlEnabled, onSetExternalControlEnabled)
-
             BatteryOptimizationCard(grants, onRequestGrant)
+
+            AutomationControlCard(externalControlEnabled, onSetExternalControlEnabled)
         }
     }
 }
