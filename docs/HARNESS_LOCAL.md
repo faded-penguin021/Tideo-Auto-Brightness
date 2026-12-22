@@ -209,8 +209,9 @@ session while drifting against every upstream release.
   managed policy, `~/.codex`), or other in-tree keys that could switch hooks off or starve them,
   such as a Codex `[features]` flag or a Claude `env`.
 
-`scripts/tests/local-guards.sh` is their fixture suite — 170 cases, run by `scripts/verify.sh`.
-Nothing upstream knows these guards exist, so without it their failure paths never execute. Its
+`scripts/tests/local-guards.sh` is their fixture suite — 173 cases, run by `scripts/verify.sh`.
+Nothing upstream knows these guards exist, so without it their failure paths never execute. Three
+of its cases cover `verify.sh` itself, whose background rung could lose a verdict (DF-018). Its
 negative cases are the point: each was checked by mutating the guard it covers and confirming
 exactly one case turns red.
 
@@ -305,8 +306,8 @@ it); this paragraph moved here from there (DE-056).
 ladder forwards nothing to Gradle, so the `--no-daemon --no-configuration-cache` pair that used
 to sit on the CI command line now lives in `scripts/verify.sh`, which adds it when `CI` is set
 (DA-017: CI's single invocation only ever pays the config-cache *store* cost). `verify.sh` runs
-both fixture suites as its first rungs, so `build.yml` runs them separately only after a failed
-ladder, to tell a red guard from a regressed one (DD-067).
+both fixture suites, the shipped one in the background beside Gradle (DF-018), so `build.yml` runs
+them separately only after a failed ladder, to tell a red guard from a regressed one (DD-067).
 The `ci.yml` that `amh-init` installs was deleted: `build.yml` already runs the ladder and
 carries this repo's JDK/SDK/cache setup.
 

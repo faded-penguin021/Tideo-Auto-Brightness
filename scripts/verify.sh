@@ -21,11 +21,18 @@ bad() {
 	FAILS=$((FAILS + 1))
 }
 
-# The two fixture suites first: seconds of pure shell, and both are load-bearing for the
-# guards that already ran above us. A broken guard should fail before a 90-second Gradle run,
-# not after it.
-step "shipped guard fixture suite (scripts/test-ladder-guards.sh)"
-bash scripts/test-ladder-guards.sh || bad "scripts/test-ladder-guards.sh"
+# DF-018: the shipped suite takes minutes and shares no state with the rungs below, so it runs
+# beside them and is collected at the end. `nice` is best effort: it need not yield to a Gradle
+# daemon, which runs in a session of its own.
+SUITE_LOG=$(mktemp) || { printf '     FAIL no scratch file for the shipped suite\n'; exit 1; }
+step "shipped guard fixture suite: started in the background, reported last"
+nice -n 19 bash scripts/test-ladder-guards.sh >"$SUITE_LOG" 2>&1 &
+SUITE_PID=$!
+# Cut short: stop the suite and show how far it got. gradlew's JVM absorbs a Ctrl-C, so without
+# the INT trap this script would go on to wait for the suite.
+trap 'kill "$SUITE_PID" 2>/dev/null; cat "$SUITE_LOG"; rm -f "$SUITE_LOG"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 step "repo-local guard fixture suite (scripts/tests/local-guards.sh)"
 if [ -f scripts/tests/local-guards.sh ]; then
@@ -65,6 +72,13 @@ step "domain + platform + app tests, lint (hard gate, both Android modules), deb
 ./gradlew -PwarningsAsErrors=true :domain:test :platform:test :app:testDebugUnitTest \
 	:platform:lintDebug :app:lintDebug :app:assembleDebug \
 	${GRADLE_ARGS[@]+"${GRADLE_ARGS[@]}"} || bad "Gradle verification set"
+
+step "shipped guard fixture suite (scripts/test-ladder-guards.sh)"
+wait "$SUITE_PID"
+SUITE_RC=$?
+trap 'rm -f "$SUITE_LOG"' EXIT
+cat "$SUITE_LOG"
+[ "$SUITE_RC" = 0 ] || bad "scripts/test-ladder-guards.sh"
 
 if [ "$FAILS" -gt 0 ]; then
 	printf '\n   verification set: %d failure(s)\n' "$FAILS"

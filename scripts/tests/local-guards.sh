@@ -1649,6 +1649,31 @@ OUT=$( (cd "$SANDBOX/cm-nopython" && PATH=$SANDBOX/cm-nopath bash scripts/guards
 RC=$?
 expect_fail "no python3 on PATH fails and names it" "python3 is not on PATH"
 
+# verify.sh runs the shipped suite in the background beside Gradle (DF-018), so its verdict and its
+# log have to be collected by hand; a lost one would leave the ladder green. Stubs stand in for
+# every rung.
+verify_tree() { # <sandbox-subdir> <shipped-suite body> <gradlew body>
+	local d=$SANDBOX/$1
+	mkdir -p "$d/scripts/tests/codemap"
+	cp "$ROOT/scripts/verify.sh" "$d/scripts/verify.sh"
+	printf '#!/usr/bin/env bash\n%s\n' "$2" >"$d/scripts/test-ladder-guards.sh"
+	printf '#!/usr/bin/env bash\nexit 0\n' >"$d/scripts/tests/local-guards.sh"
+	printf 'import unittest\nclass T(unittest.TestCase):\n    def test_ok(self): pass\n' \
+		>"$d/scripts/tests/codemap/test_stub.py"
+	printf '#!/usr/bin/env bash\n%s\n' "$3" >"$d/gradlew"
+	chmod +x "$d/gradlew"
+	OUT=$( (cd "$d" && bash scripts/verify.sh 2>&1) )
+	RC=$?
+}
+# Each stub passes only if the other starts while it is still running, so neither order alone does.
+meet='touch "$0.started"; for _ in $(seq 300); do [ -e "$other.started" ] && exit 0; sleep 0.1; done; exit 1'
+verify_tree vf-overlap "other=./gradlew; $meet" "other=scripts/test-ladder-guards.sh; $meet"
+expect_pass "verify.sh runs the shipped suite beside Gradle, and is green when both are"
+verify_tree vf-suite-red 'echo "planted suite failure"; exit 1' 'exit 0'
+expect_rc "a red shipped suite turns verify.sh red and shows its log" 1 "planted suite failure"
+verify_tree vf-gradle-red 'exit 0' 'exit 1'
+expect_rc "a red Gradle set turns verify.sh red" 1 "FAIL Gradle verification set"
+
 # Every guard AND this suite must be executable. python-edit.sh needs it because the ladder runs
 # it with bash but the PreToolUse hook does not; this suite needs it because .claude/settings.json
 # pre-allows the bare `scripts/tests/local-guards.sh` spelling, while verify.sh runs it through

@@ -182,3 +182,10 @@
   but later a grant would join and end the resident helper's connection. The grant helper now takes
   a fresh tag per request, which also avoids DE-001's rebind race; on the CPH2653,
   exempting and undoing back to back took about 0.5 s a tap (owner, 2026-12-22).
+- DF-018 [cited]: **`verify.sh` runs the shipped fixture suite in the background beside Gradle and
+  reports it last (owner, 2026-12-22).** The suite had grown to 181–295 s in the last 10 CI builds
+  (timestamps in their logs), against 16–354 s for Gradle. Measured on a 4-core cloud container with
+  every task rerun: Gradle 126 s and suite 275 s alone, 297 s overlapped, Gradle itself 124 s; with
+  Gradle cached there is little to gain. CI and the laptop are unmeasured; its QEMU tests have timed
+  out under load and `nice` may not shield a Gradle daemon, so a new timeout there points here first.
+  Three `local-guards.sh` cases hold the overlap and both verdicts.

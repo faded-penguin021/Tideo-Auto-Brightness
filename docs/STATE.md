@@ -77,6 +77,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-22 — **The ladder runs the shipped guard fixture suite beside Gradle: 297 s instead of
+  401 s for the two when every Gradle task reruns on a cloud container; CI and the laptop are
+  unmeasured (owner, DF-018).**
 - 2026-12-22 — **Fast-paths Unit 5: one tap through Shizuku grants DUMP, usage access or a
   battery-optimization exemption (with an undo), and Privileged Display offers Shizuku's
   authorisation to an adb-elevated user (#157, DF-017). Comment budgets raised by 2 app lines and
