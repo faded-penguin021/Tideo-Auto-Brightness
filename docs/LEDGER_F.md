@@ -194,3 +194,10 @@
   brightness, reading settings or running adb, which the suite relies on, so it could replace
   only part of `ui.py` and the journal and recovery would stay. Worth another look only for UI-only
   flows on a disposable emulator.
+- DF-020: **`ScreenRenderTest` draws whole screens to PNG on the JVM, with no emulator and no new
+  dependency (owner, 2026-12-23).** DF-017's battery card passed every semantics test while being the
+  only Tools card without a description, which one render showed at once. It uses Robolectric's native
+  graphics and draws the root view into a bitmap, because Compose's `captureToImage()` timed out here
+  waiting for a frame. A render shows no card shadow, dialog, menu, system bar, `WebView` page or
+  widget, nothing below the height its case sets, and the debug build's blue (DD-052). It is for
+  looking at: nothing compares it with a stored image, and its one assertion only catches a blank picture.

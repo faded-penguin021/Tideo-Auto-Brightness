@@ -463,6 +463,11 @@ private fun AutomationControlCard(enabled: Boolean, onSetEnabled: (Boolean) -> U
 private fun BatteryOptimizationCard(grants: ShizukuGrantsUiState, onRequestGrant: (ShizukuGrant) -> Unit) {
     AabCard(Modifier.testTag("battery_card")) {
         SectionHeader(stringResource(R.string.tools_battery_header), divider = true)
+        Text(
+            stringResource(R.string.tools_battery_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         SwitchSettingRow(
             label = stringResource(R.string.tools_battery_toggle_label),
             checked = ShizukuGrant.BATTERY_EXEMPTION in grants.inEffect,

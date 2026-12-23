@@ -428,8 +428,9 @@
     <string name="toast_force_dark_unreachable_off">Saved — no privileged shell, the property stays as-is until reboot</string>
     <string name="toast_force_dark_failed">Could not write the property</string>
     <string name="tools_battery_header">Battery optimization</string>
+    <string name="tools_battery_desc">Exempt Tideo from battery optimization, so Android lets it start in the background when it is not running. Written through Shizuku.</string>
     <string name="tools_battery_toggle_label">Exempt Tideo</string>
-    <string name="help_tools_battery">Lets Android start Tideo in the background when it is not running. Turn it on if an automation app starts Tideo with SERVICE_ON.</string>
+    <string name="help_tools_battery">Turn it on if an automation app such as Tasker or MacroDroid starts Tideo with SERVICE_ON.</string>
     <string name="tools_battery_needs_shizuku">Changing this here needs Shizuku running. Android\'s own battery settings for Tideo work too.</string>
     <string name="tools_automation_show_actions">Show actions</string>
     <string name="tools_automation_actions_title">Automation actions</string>

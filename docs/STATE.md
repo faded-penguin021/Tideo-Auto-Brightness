@@ -63,9 +63,9 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (132 on 2026-12-22;
-   the 22 newest, Live Debug's Shizuku helper and experimental cards and the one-tap Shizuku
-   grants, are not on #143 yet).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (133 on 2026-12-23;
+   the 23 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku
+   grants and the battery card's description, are not on #143 yet).
 
 ## Decided non-items
 
@@ -77,6 +77,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-23 — **UI changes are now rendered to PNG and looked at before they are done
+  (`ScreenRenderTest`, runbook "Design coherence"); the first render showed Tools' battery card
+  lacked the description its neighbours have, now added (owner, DF-020).**
 - 2026-12-23 — **Maestro considered for the phone E2E suite and not adopted (owner, DF-019).**
 - 2026-12-22 — **The ladder runs the shipped guard fixture suite beside Gradle: 297 s instead of
   401 s for the two when every Gradle task reruns on a cloud container; CI and the laptop are

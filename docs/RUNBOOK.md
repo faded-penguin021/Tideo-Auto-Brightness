@@ -99,6 +99,15 @@ Each: *when · read first · code to touch · parity obligations · acceptance �
 > `*Container` role), NOT `AabCard`; derived/live numerics use the gold `KeyValueRow` (B4); new strings
 > go through `stringResource` (`HardcodedStringCheckTest` ratchet); use `Dimens.*` tokens, not raw `dp`.
 > When in doubt, mirror the nearest existing component (e.g. the dashboard `StaleBanner`/`OverrideCard`).
+>
+> **Render a changed Compose screen and look at it before calling the change done (owner, 2026-12-23;
+> DF-020; prose-only).** This adds to the ladder and never replaces it: semantics tests cannot see a
+> layout. In `app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenRenderTest.kt`, have a case for
+> the screen in light and in dark, and each changed state in at least one of them, tall enough that the
+> last card's bottom edge shows. Run `./gradlew :app:testDebugUnitTest --tests '*ScreenRenderTest' --rerun`,
+> open the PNGs in `app/build/ui-renders/` and compare the changed part with its neighbours. The commit
+> body names the renders looked at, or says you cannot view images. What DF-020 says a render does not
+> show stays with the owner's phone.
 
 ### 1. Tasker profile added / changed / removed (a trigger context or pipeline gate)
 - **Read first:** `extraction/profiles.md` (+ `contexts_spec.md` for context watchers); the

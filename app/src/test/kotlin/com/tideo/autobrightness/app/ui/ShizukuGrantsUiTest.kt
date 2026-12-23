@@ -109,6 +109,13 @@ class ShizukuGrantsUiTest {
     }
 
     @Test
+    fun tools_batteryCard_describesItselfLikeItsNeighbours() {
+        showTools(running)
+        val text = ApplicationProvider.getApplicationContext<Application>().getString(R.string.tools_battery_desc)
+        compose.onNodeWithText(text).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun tools_switchUndoesTheExemption() {
         showTools(running.copy(inEffect = setOf(ShizukuGrant.BATTERY_EXEMPTION)))
         compose.onNodeWithTag("battery_exempt").performScrollTo().assertIsOn().performClick()
