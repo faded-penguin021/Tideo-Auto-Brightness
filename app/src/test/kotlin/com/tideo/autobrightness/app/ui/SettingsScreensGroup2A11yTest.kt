@@ -82,6 +82,16 @@ class SettingsScreensGroup2A11yTest {
     }
 
     @Test
+    fun tools_wizardHeaderIsAHeading() {
+        compose.setContent {
+            MaterialTheme {
+                ToolsContent(onBack = {}, onRunWizard = { _, _ -> null }, onApplyWizard = {})
+            }
+        }
+        compose.assertHeadingExists("Curve suggestion wizard")
+    }
+
+    @Test
     fun tools_wizardTauSliderIsLabeled() {
         compose.setContent {
             MaterialTheme {

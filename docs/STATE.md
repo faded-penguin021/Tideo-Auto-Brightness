@@ -79,7 +79,8 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-23 — **UI changes are now rendered to PNG and looked at before they are done
   (`ScreenRenderTest`, runbook "Design coherence"); the first render showed Tools' battery card
-  lacked the description its neighbours have, now added (owner, DF-020).**
+  lacked the description its neighbours have, now added, and that the wizard card had its own
+  header and button style, now the shared ones (owner, DF-020).**
 - 2026-12-23 — **Maestro considered for the phone E2E suite and not adopted (owner, DF-019).**
 - 2026-12-22 — **The ladder runs the shipped guard fixture suite beside Gradle: 297 s instead of
   401 s for the two when every Gradle task reruns on a cloud container; CI and the laptop are

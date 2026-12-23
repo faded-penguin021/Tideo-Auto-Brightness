@@ -549,10 +549,11 @@ private fun WizardCard(
     val context = LocalContext.current
 
     AabCard(Modifier.testTag("wizard_card")) {
-            Text(stringResource(R.string.tools_wizard_title), style = MaterialTheme.typography.titleMedium)
+            SectionHeader(stringResource(R.string.tools_wizard_title), divider = true)
             Text(
                 stringResource(R.string.tools_wizard_desc),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(stringResource(R.string.tools_recorded_points, recorded.size), style = MaterialTheme.typography.bodyMedium)
             // τ (inertia) control: lower = follow my points, higher = stay near the current curve.
@@ -591,7 +592,7 @@ private fun WizardCard(
                         }
                     }
                 },
-                modifier = Modifier.testTag("run_wizard"),
+                modifier = Modifier.fillMaxWidth().testTag("run_wizard"),
             ) { Text(stringResource(R.string.tools_run_wizard)) }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
