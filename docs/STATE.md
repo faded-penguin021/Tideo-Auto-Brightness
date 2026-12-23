@@ -42,8 +42,9 @@ Every unit below runs on the owner's go-ahead.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision. Units 11–16 come from the 2026-12-23 render audit;
-  11 (chart labels) and 13 (hidden grant button, chips) wait on no decision and can run first.
-  [x] 0 plan · [ ] 1 Neon review · [ ] 2–16, none started, named in the plan.
+  13 (hidden grant button, chips) waits on no decision.
+  [x] 0 plan · [ ] 1 Neon review · [x] 11 chart labels (DF-021) ·
+  [ ] 2–10, 12–16, none started, named in the plan.
   Findings: 18 (16 proposed, 2 parked).
 
 ## Owner queue
@@ -79,6 +80,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-23 — **Redesign Unit 11: chart marker labels no longer overlap, stick out of the plot or
+  sit on their own line; "Now" gets its own row (R1, DF-021).**
 - 2026-12-23 — **Every screen but Tools rendered and audited (owner): 18 findings, four decisions and
   six proposed units added to the redesign plan, amended after an Opus review. `ScreenRenderTest` now
   covers those screens in both themes, except the live Profiles screen and the User Guide.**

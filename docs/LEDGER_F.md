@@ -201,3 +201,9 @@
   waiting for a frame. A render shows no card shadow, dialog, menu, system bar, `WebView` page or
   widget, nothing below the height its case sets, and the debug build's blue (DD-052). It is for
   looking at: nothing compares it with a stored image, and its one assertion only catches a blank picture.
+- DF-021 [cited]: **Chart marker labels are placed in x order by a pure function, amending D-104's
+  stagger.** D-104 compared a label only with the one before it in the list, so "Now", always last,
+  was drawn over the sun-event labels, and its rotation pivot left half of each label above the plot.
+  Now each label sits right of its own line, or left of it at the plot's right edge, in the first row
+  clear of the labels already placed and of horizontal lines, and is drawn after the curves. A
+  neighbour's vertical line can still cross a label, since it runs the full height of every row.

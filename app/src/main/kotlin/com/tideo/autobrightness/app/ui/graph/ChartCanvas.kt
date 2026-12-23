@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -232,24 +233,8 @@ fun ChartCanvas(
                 }
             }
 
-            // D-104: stagger overlapping vertical marker labels to rows.
-            var lastLabelPx = Float.NEGATIVE_INFINITY
-            var labelRow = 0
             markers.forEach { m ->
-                m.x?.let {
-                    val mx = toPxX(it)
-                    drawLine(m.color, Offset(mx, plotTop), Offset(mx, plotBottom), 2f)
-                    m.label?.let { lbl ->
-                        val t = measurer.measure(lbl, TextStyle(color = m.color, fontSize = 8.sp))
-                        // Bump to next row if text footprint overlaps previous.
-                        labelRow = if (abs(mx - lastLabelPx) < t.size.height + 4f) labelRow + 1 else 0
-                        lastLabelPx = mx
-                        val dy = labelRow * (t.size.width + 4f)
-                        rotate(degrees = -90f, pivot = Offset(mx + 4f, plotTop + t.size.width / 2f + 2f + dy)) {
-                            drawText(t, topLeft = Offset(mx + 4f, plotTop + 2f + dy))
-                        }
-                    }
-                }
+                m.x?.let { drawLine(m.color, Offset(toPxX(it), plotTop), Offset(toPxX(it), plotBottom), 2f) }
                 m.y?.let { drawLine(m.color, Offset(plotLeft, toPxY(it)), Offset(plotRight, toPxY(it)), 2f) }
             }
 
@@ -275,6 +260,21 @@ fun ChartCanvas(
                 val c = Offset(toPxX(p.x), toPxY(p.y))
                 drawCircle(scatter.color, radius = scatter.radiusPx, center = c)
                 drawCircle(Color.White, radius = scatter.radiusPx, center = c, style = Stroke(width = 2f))
+            }
+
+            val markerLabels = markers.mapNotNull { m ->
+                if (m.x == null || m.label == null) return@mapNotNull null
+                toPxX(m.x) to measurer.measure(m.label, TextStyle(color = m.color, fontSize = 8.sp))
+            }
+            val labelBounds = placeMarkerLabels(
+                markerLabels.map { (lineX, text) -> MarkerLabel(lineX, text.size.width.toFloat(), text.size.height.toFloat()) },
+                horizontalLines = markers.mapNotNull { m -> m.y?.let(::toPxY) },
+                plot = Rect(plotLeft, plotTop, plotRight, plotBottom),
+            )
+            markerLabels.zip(labelBounds) { (_, text), bounds ->
+                rotate(degrees = -90f, pivot = bounds.center) {
+                    drawText(text, topLeft = bounds.center - Offset(text.size.width / 2f, text.size.height / 2f))
+                }
             }
 
             val sx = scrubPx
@@ -486,6 +486,29 @@ internal fun seriesValueAt(points: List<Offset>, x: Float): Float? {
         }
     }
     return null
+}
+
+internal data class MarkerLabel(val lineX: Float, val length: Float, val thickness: Float)
+
+/** D-104, DF-021: bounds of each upright label beside its line, in the first free row, in the order given. */
+internal fun placeMarkerLabels(labels: List<MarkerLabel>, horizontalLines: List<Float>, plot: Rect): List<Rect> {
+    val gap = 4f
+    val placed = mutableMapOf<Int, Rect>()
+    labels.indices.sortedBy { labels[it].lineX }.forEach { i ->
+        val label = labels[i]
+        val rightOfLine = label.lineX + gap
+        val left = if (rightOfLine + label.thickness <= plot.right) rightOfLine else label.lineX - gap - label.thickness
+        val topRow = plot.top + 2f
+        val rows = (listOf(topRow) + placed.values.map { it.bottom + gap } + horizontalLines.map { it + gap })
+            .filter { it >= topRow }
+            .sorted()
+            .map { top -> Rect(left, top, left + label.thickness, top + label.length) }
+        val free = rows.filter { row -> row.bottom <= plot.bottom && placed.values.none(row::overlaps) }
+        placed[i] = free.firstOrNull { row -> horizontalLines.none { it in row.top..row.bottom } }
+            ?: free.firstOrNull()
+            ?: rows.first()
+    }
+    return labels.indices.map(placed::getValue)
 }
 
 internal fun nearestIndex(points: List<Offset>, target: Offset, maxDist: Float): Int {

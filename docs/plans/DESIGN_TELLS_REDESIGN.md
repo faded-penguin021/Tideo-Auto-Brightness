@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Spec only. No code has changed.** The owner asked for this plan on 2026-11-16. That request
+- **Spec, plus the units marked done below.** The owner asked for this plan on 2026-11-16. That request
   authorised **Unit 0 only**: committing this file on the session branch `ccr-51963cf9-268nmr`.
   Every later unit needs the owner's separate go-ahead.
 - **Owner guidance (2026-11-16).**
@@ -342,7 +342,7 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 - The five strings per D7; Chinese per D8; Owner queue item 1 names the keys.
 - Acceptance: full ladder green (the string tests run there).
 
-**11. Chart labels (R1; waits on no decision).**
+**11. Chart labels (R1; waits on no decision). Done 2026-12-23 (DF-021).**
 - First move today's label placement, unchanged, out of the draw loop into a pure function that takes
   every labelled marker's position and measured size, so a test can fail on it. Keep it generic
   (D-104).

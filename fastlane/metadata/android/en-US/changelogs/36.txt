@@ -3,4 +3,5 @@ New in Live Debug Info:
 - a switch for experimental fast paths, off by default, with a report you can copy; no path uses it yet
 
 Fixes:
+- chart labels such as "Now" and "Sunrise" no longer overlap
 - built with Gradle 8.14.4, which fixes two security advisories in the build tool
