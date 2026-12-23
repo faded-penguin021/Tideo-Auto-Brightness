@@ -189,3 +189,8 @@
   Gradle cached there is little to gain. CI and the laptop are unmeasured; its QEMU tests have timed
   out under load and `nice` may not shield a Gradle daemon, so a new timeout there points here first.
   Three `local-guards.sh` cases hold the overlap and both verdicts.
+- DF-019: **Maestro is not adopted; the phone E2E suite stays on uiautomator2 + adbutils (owner,
+  2026-12-23), extending DD-015.** Its docs (CLI 2.14.0, read, not run) show no command for
+  brightness, reading settings or running adb, which the suite relies on, so it could replace
+  only part of `ui.py` and the journal and recovery would stay. Worth another look only for UI-only
+  flows on a disposable emulator.

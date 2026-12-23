@@ -77,6 +77,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-23 — **Maestro considered for the phone E2E suite and not adopted (owner, DF-019).**
 - 2026-12-22 — **The ladder runs the shipped guard fixture suite beside Gradle: 297 s instead of
   401 s for the two when every Gradle task reruns on a cloud container; CI and the laptop are
   unmeasured (owner, DF-018).**
