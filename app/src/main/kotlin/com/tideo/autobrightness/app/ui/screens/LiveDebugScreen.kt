@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -72,6 +73,7 @@ import com.tideo.autobrightness.app.ui.components.fmtPercent
 import com.tideo.autobrightness.app.ui.components.goldValue
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
 import com.tideo.autobrightness.app.ui.components.rememberToaster
+import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
 import com.tideo.autobrightness.platform.privilege.ShizukuHelperStats
 import kotlinx.coroutines.launch
@@ -307,16 +309,7 @@ private fun FlashesCard(
     ) {
         Column(Modifier.selectableGroup()) {
             FLASH_OPTIONS.forEach { (state, label, tag) ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(selected = visibility == state, role = Role.RadioButton) { onSelect(state) }
-                        .testTag(tag),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = visibility == state, onClick = null)
-                    Text(stringResource(label), modifier = Modifier.padding(start = 8.dp))
-                }
+                RadioOptionRow(stringResource(label), selected = visibility == state, testTag = tag) { onSelect(state) }
             }
         }
         HelperText(
@@ -348,6 +341,27 @@ private fun FlashesCard(
         ) {
             Text(stringResource(if (status != GlobalFlashStatus.OFF) R.string.livedebug_flash_open_settings else R.string.livedebug_flash_enable_settings))
         }
+    }
+}
+
+@Composable
+private fun RadioOptionRow(
+    label: String,
+    selected: Boolean,
+    testTag: String,
+    enabled: Boolean = true,
+    onSelect: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.touchTarget)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
+            .testTag(testTag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
+        Text(label, modifier = Modifier.padding(start = 8.dp))
     }
 }
 
@@ -397,18 +411,7 @@ private fun BrightnessScaleCard(
                 Triple(false, stringResource(R.string.brightness_scale_standard), "brightness_scale_standard"),
                 Triple(true, stringResource(R.string.brightness_scale_device, deviceMaximum), "brightness_scale_device"),
             ).forEach { (device, label, tag) ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(selected = useDevice == device, enabled = enabled, role = Role.RadioButton) {
-                            onSelect(device)
-                        }
-                        .testTag(tag),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = useDevice == device, onClick = null, enabled = enabled)
-                    Text(label, modifier = Modifier.padding(start = 8.dp))
-                }
+                RadioOptionRow(label, selected = useDevice == device, testTag = tag, enabled = enabled) { onSelect(device) }
             }
         }
     }

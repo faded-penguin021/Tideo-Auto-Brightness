@@ -19,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -181,10 +180,10 @@ fun DayPicker(selected: Set<Int>, onToggle: (Int) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         DAY_LABELS.forEachIndexed { index, label ->
             val day = index + 1
-            FilterChip(
+            SelectableChip(
                 selected = day in selected,
                 onClick = { onToggle(day) },
-                label = { Text(label) },
+                label = label,
                 modifier = Modifier.testTag("day_$day"),
             )
         }

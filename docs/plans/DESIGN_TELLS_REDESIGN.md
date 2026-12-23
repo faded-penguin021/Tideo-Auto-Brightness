@@ -120,7 +120,8 @@ so what breaks only there is parked (R16).
 
 None of R16 and R17 is a fork: neither is irreversible, versioned or a change of process, and leaving
 them changes nothing the user sees today. R3, R4, R6, R14 and R15 wait on the owner's D11–D14; the
-other findings change only layout, drawing or missing translations. 16 are proposed, 2 parked.
+other findings change only layout, drawing or missing translations. R1, R2, R7, R11, R18 and R12's
+switch are fixed; 11 findings, the rest of R12 among them, are proposed and 2 parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -363,7 +364,8 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
   the release values.
 - Acceptance: full ladder green; the dark renders differ only in the R5 and R6 surfaces.
 
-**13. Buttons, chips and touch targets (R2, R7, R11, R18, R12's switch; waits on no decision).**
+**13. Buttons, chips and touch targets (R2, R7, R11, R18, R12's switch; waits on no decision). Done
+2026-12-23 (DF-022).**
 - R2 first: the grant buttons wrap as a `FlowRow` on both screens. Test at 360 dp, seen failing: every
   button is displayed inside the card.
 - Selected chips take the `primary` fill in both themes, like a switch that is on.

@@ -65,7 +65,8 @@ fun SettingsColumn(
             .fillMaxSize()
             .padding(padding)
             .padding(horizontal = Dimens.screenPaddingHorizontal)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(top = Dimens.screenPaddingVertical),
         verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
     ) {
         content()

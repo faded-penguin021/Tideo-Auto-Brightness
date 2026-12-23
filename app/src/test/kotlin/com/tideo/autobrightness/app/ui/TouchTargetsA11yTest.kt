@@ -12,14 +12,17 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.height
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.state.AppEntry
 import com.tideo.autobrightness.app.state.DashboardUiState
+import com.tideo.autobrightness.app.state.LiveDebugUiState
 import com.tideo.autobrightness.app.ui.components.AppPickerList
 import com.tideo.autobrightness.app.ui.components.BrightnessInstrument
 import com.tideo.autobrightness.app.ui.components.ChartPager
@@ -38,8 +41,10 @@ import com.tideo.autobrightness.app.ui.components.TimeField
 import com.tideo.autobrightness.app.ui.components.TimeTokenRow
 import com.tideo.autobrightness.app.ui.components.TriggerSection
 import com.tideo.autobrightness.app.ui.components.UsageAccessPromptCard
+import com.tideo.autobrightness.app.ui.screens.LiveDebugContent
 import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.app.ui.theme.TideoTheme
+import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -109,6 +114,18 @@ class TouchTargetsA11yTest {
     fun sharedComponentsMeetTheTouchTargetFloor() {
         renderComponents()
         compose.assertInteractiveNodesMeetTouchFloor()
+    }
+
+    @Test
+    fun liveDebugRadioRowsMeetTheTouchTargetFloorWithoutOverlap() {
+        compose.setContent {
+            TideoTheme { LiveDebugContent(LiveDebugUiState(scaleOfferedMaximum = 4095), onSelectDebug = {}, onBack = {}) }
+        }
+        val violations = listOf(
+            "flash_visibility_everywhere", "flash_visibility_inside", "flash_visibility_off",
+            "brightness_scale_standard", "brightness_scale_device",
+        ).filter { compose.onNodeWithTag(it).getUnclippedBoundsInRoot().height < Dimens.touchTarget }
+        assertEquals(emptyList(), violations)
     }
 
     @Test

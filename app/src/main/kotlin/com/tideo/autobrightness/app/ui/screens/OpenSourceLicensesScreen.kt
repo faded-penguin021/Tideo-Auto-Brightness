@@ -2,6 +2,7 @@ package com.tideo.autobrightness.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -50,6 +51,7 @@ fun OpenSourceLicensesContent(groups: List<LicenseGroup>?, onBack: () -> Unit) {
                 .padding(padding)
                 .padding(horizontal = Dimens.screenPaddingHorizontal)
                 .testTag("oss_list"),
+            contentPadding = PaddingValues(top = Dimens.screenPaddingVertical),
             verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
         ) {
             item {

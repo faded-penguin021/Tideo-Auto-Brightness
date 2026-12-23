@@ -207,3 +207,10 @@
   Now each label sits right of its own line, or left of it at the plot's right edge, in the first row
   clear of the labels already placed and of horizontal lines, and is drawn after the curves. A
   neighbour's vertical line can still cross a label, since it runs the full height of every row.
+- DF-022 [cited]: **Selected chips take the `primary` fill through one shared `SelectableChip`, and the
+  redesign plan's other layout defects are fixed with it.** Material fills a selected chip with
+  `secondaryContainer`, which in this app's dark scheme is a grey 1.22:1 from the page, so the
+  unselected, outlined chips looked chosen. In the same unit "Try root", measured 0 and 2.5 dp wide at
+  360 dp beside a running Shizuku, wraps to its own line, and Live Debug's radio rows are 48 dp.
+  `touchBoundsInRoot` had hidden those rows' 24 dp, since Compose widens it to the minimum target even
+  where neighbours overlap, so a stacked list is checked on its layout height.

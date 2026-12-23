@@ -1,8 +1,6 @@
 package com.tideo.autobrightness.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.tideo.autobrightness.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,6 +55,7 @@ import com.tideo.autobrightness.app.ui.components.EmptyState
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SettingsColumn
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
+import com.tideo.autobrightness.app.ui.components.SwitchSettingRow
 import com.tideo.autobrightness.app.ui.components.SolarOffsetField
 import com.tideo.autobrightness.app.ui.components.TimeField
 import com.tideo.autobrightness.app.ui.components.TimeTokenRow
@@ -475,21 +473,12 @@ internal fun RuleEditor(
             }
 
             TriggerSection(stringResource(R.string.contexts_trigger_battery), batteryEnabled, { batteryEnabled = it }, "battery") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    // D-156: name the switch; sibling Text doesn't announce to TalkBack.
-                    val onlyPluggedInLabel = stringResource(R.string.contexts_only_plugged_in)
-                    Switch(
-                        checked = charging,
-                        onCheckedChange = { charging = it },
-                        modifier = Modifier.testTag("rule_charging")
-                            .semantics { contentDescription = onlyPluggedInLabel },
-                    )
-                    Text(onlyPluggedInLabel, style = MaterialTheme.typography.bodyMedium)
-                }
+                SwitchSettingRow(
+                    label = stringResource(R.string.contexts_only_plugged_in),
+                    checked = charging,
+                    onCheckedChange = { charging = it },
+                    testTag = "rule_charging",
+                )
                 Text(stringResource(R.string.contexts_battery_pct), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(

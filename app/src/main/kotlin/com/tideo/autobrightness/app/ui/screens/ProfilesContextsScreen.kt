@@ -502,7 +502,7 @@ private fun LoadManageDialog(
 /** D-111: full-screen modal host for context-rules editor (too tall for AlertDialog). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ContextsModal(onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun ContextsModal(onClose: () -> Unit, content: @Composable () -> Unit) {
     // D-118: edge-to-edge; bottom handled by trailing Spacer (D-098)
     Dialog(
         onDismissRequest = onClose,
@@ -523,7 +523,8 @@ private fun ContextsModal(onClose: () -> Unit, content: @Composable () -> Unit) 
                         .weight(1f)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Dimens.screenPaddingHorizontal),
+                        .padding(horizontal = Dimens.screenPaddingHorizontal)
+                        .padding(top = Dimens.screenPaddingVertical),
                     verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
                 ) {
                     content()

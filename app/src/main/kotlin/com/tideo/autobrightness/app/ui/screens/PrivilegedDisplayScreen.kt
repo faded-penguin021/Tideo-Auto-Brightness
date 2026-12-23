@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +51,7 @@ import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.DraftApplyBar
 import com.tideo.autobrightness.app.ui.components.GrantMessageText
 import com.tideo.autobrightness.app.ui.components.SectionHeader
+import com.tideo.autobrightness.app.ui.components.SelectableChip
 import com.tideo.autobrightness.app.ui.components.SettingsColumn
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
 import com.tideo.autobrightness.app.ui.components.SwitchSettingRow
@@ -320,6 +320,7 @@ fun PrivilegedDisplayContent(
 }
 
 /** Below-ELEVATED guard card: all three grant channels, mirroring Onboarding's ElevatedStepCard. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GrantChannelsCard(
     state: PrivilegedDisplayUiState,
@@ -340,8 +341,8 @@ private fun GrantChannelsCard(
                 modifier = Modifier.testTag("pd_shizuku_start_prompt"),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.rowGap)) {
-            OutlinedButton(onClick = onCopyAdb, modifier = Modifier.testTag("pd_copy_adb")) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.rowGap)) {
+            OutlinedButton(onClick = onCopyAdb,modifier = Modifier.testTag("pd_copy_adb")) {
                 Text(stringResource(R.string.onboarding_copy_command))
             }
             if (state.shizukuAvailability == ShizukuAvailability.RUNNING) {
@@ -457,10 +458,10 @@ private fun DaltonizerPicker(
         Text(stringResource(R.string.pd_daltonizer_label), style = MaterialTheme.typography.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.space2)) {
             DaltonizerMode.entries.forEach { mode ->
-                FilterChip(
+                SelectableChip(
                     selected = selected == mode,
                     onClick = { onSelect(mode) },
-                    label = { Text(stringResource(mode.labelRes())) },
+                    label = stringResource(mode.labelRes()),
                     modifier = Modifier.testTag("daltonizer_${mode.name.lowercase()}"),
                 )
             }
