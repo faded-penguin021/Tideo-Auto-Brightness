@@ -14,6 +14,10 @@
     `docs/screenshots/`.
 - **Unit 1's reviewer is Neon** (Gemini 4 Neon, `.orch/neon.sh`), replacing Astra (owner,
   2026-11-30).
+- **Extended on 2026-12-23** with a render audit of every screen but Tools, which the owner asked
+  for: findings R1–R18, decisions D11–D14 and proposed Units 11–16, amended the same day after a
+  fresh-context Opus review. **Units 11 and 13 are plain bug fixes that wait on no decision,
+  so they can run first**, on the owner's go-ahead. The rest run 1–8, 12, 14, 15, 16, then 9 and 10.
 - No unit opens a PR, replies on an issue, tags or releases.
 
 ## Context
@@ -33,8 +37,8 @@ tell. The patterns below arrived with the S13c' polish pass (2026-06-20,
 
 **The screenshots predate the code.** They show a text "‹ Back" button, while every scaffold now
 draws an `ArrowBack` icon (`SettingsControls.kt:311`, `SettingsScaffold.kt:46`,
-`AppShell.kt:47`). `circadian.png` draws "Compression taper" under "Taper midpoint: 190"; whether
-the current build still overlaps is unknown (Unit 7 asks).
+`AppShell.kt:47`). `circadian.png` draws "Compression taper" under "Taper midpoint: 190"; the
+current build does not (rendered 2026-12-23 at font scales 1, 1.3 and 2).
 
 ## The test: slop or good design
 
@@ -67,13 +71,63 @@ means keep it, or fix how it does its job.
 - **Hairline edges on cards** (5% white). They separate `#383838` cards from the `#333333`
   ground, where a shadow barely shows. Hairline plus shadow is an opt-in Impeccable rule only, and
   the shadow does give depth in light theme, so both stay.
-- **Gold data values** (m3_audit B4, owner-forwarded): emphasis on what the user reads.
+- **Gold data values** (m3_audit B4, owner-forwarded): emphasis on what the user reads. D11 changes
+  their shade in light theme only.
 - **The ⓘ help on every field**: per-setting help is the point of a tuning app.
 - **`tween`-only motion** (`AabMotion.kt`), **12–16 dp corners**, **Plex Sans and Plex Mono**
   (no source flags Plex; the faces named as overused are Inter, Geist, Space Grotesk and
   Instrument Serif), and the Tasker palette.
 - **Em dashes** in the strings (68 of 744). A writing tell, but one that costs the reader nothing;
   only those inside a string rewritten for T4 change.
+
+## Render audit (2026-12-23)
+
+**What was rendered.** 16 screens in light and dark at 411 dp, then again in Chinese, at 360 dp with
+font scales 1 and 1.3, and at 360 dp with font scale 2. `ScreenRenderTest` holds the 411 dp cases, the
+360 dp grant card and the chart in R1; for the other sizes, change a case's qualifiers and call
+`RuntimeEnvironment.setFontScale`. The live Profiles & Contexts screen, its dialogs and the date picker
+were rendered once from a scratch test, so it has no kept case beyond its rule cards and rule editor.
+Not seen: the User Guide's page (read as HTML), the time picker, the save-profile dialog (its render
+never went idle), shadows and the real teal, since tests draw the debug blue. Contrast ratios are
+computed from the release hex values in `Color.kt`.
+
+T1–T5 all show on the renders as the table above describes them.
+
+**Owner verdicts (2026-12-23).** Dark-mode contrast is fine as it is, so nothing below changes a dark
+text colour. Gold text on light surfaces is not readable enough (R3). Font scale 2 at 360 dp is rare,
+so what breaks only there is parked (R16).
+
+| # | Finding | Where | Goes to |
+|---|---|---|---|
+| R1 | **"Now" is drawn over the sun-event labels.** Three causes. The overlap check compares a label only with the one before it in the list, and "Now" is last, so it is checked against Dusk alone. The rotation pivot is not the label's centre, so half of each label sticks out above the plot and long ones drift left: "Sunrise" ends up beside Dawn's line. The row offset uses the label's own length, not that of the label it must clear. Short labels are also crossed by their own line, and the curve is painted over the labels. Estimated at latitude 40–52° and 411 dp, "Now" touches a label for about a fifth of the day. Every chart with a labelled marker shares the code. | `ChartCanvas.kt`, the D-104 stagger | Unit 11 |
+| R2 | **At 360 dp and normal text size, "Try root" is not visible** while Shizuku runs: the row gives it no width, and the card grows a tall empty area. At 411 dp it wraps to two or three lines; at font scale 1.3, "Use Shizuku" breaks inside a word. | `OnboardingScreen.kt:393`, `PrivilegedDisplayScreen.kt:343` | Unit 13 |
+| R3 | **Gold and light-teal text fail on light surfaces.** Gold is 1.63:1 on white and 1.27:1 on the live-readout cards; the lighter teal is 2.8–3.0:1, and 2.3:1 on the onboarding cards. The gold covers every live value, the active profile and rule, the Night Light warning, the Sunrise and Sunset buttons and the changed rows in the settings list. | `AabGold` and `secondary` as text; `tertiary` as text | D11, Unit 12 |
+| R4 | **In light theme the unused part of every slider is bright gold**, louder than the chosen part, because Material draws it in `secondaryContainer`, which is gold in light and grey in dark. "Reset to auto" and "Save" turn solid gold for the same reason, and outshine the primary buttons. | `Theme.kt:46,67` | D12, Unit 12 |
+| R5 | **Sliders with 50–110 steps draw a dot per step**, which merge into a stripe along the track. The dots carry no information at that density. Panic Sensitivity's 11 positions are countable and keep theirs. | `IntSliderSettingField` | Unit 12 |
+| R6 | **Some surfaces are Material's default purple-grey**, not the app's neutrals: the onboarding cards, `ErrorBanner`, dialogs, menus and the off state of switches. The colour schemes never set the `surfaceContainer*` roles. | `Theme.kt`; raw `Card`s in `OnboardingScreen.kt` | D12, Unit 12 |
+| R7 | **The first row touches the top bar.** Hand-off's opening text, the Curve legend, the first card on Privileged Display, About and Licenses, and the context rules' opening text have no gap above them. | `SettingsColumn`; the licenses list; `ContextsModal` (`ProfilesContextsScreen.kt:505`), which has its own column | Unit 13 |
+| R8 | **A section's rule floats between its title and its content**, because `SectionHeader` emits the title and the rule as two children and the card's spacing falls between them. | `SettingsControls.kt:52` | Unit 16 |
+| R9 | **Neighbouring cards indent differently:** a `GraphSettingsGroup` pads 12 dp and an `AabCard` 16 dp, so Circadian's and Reactivity's fields do not line up. | `GraphScaffold.kt:124` | Unit 16 |
+| R10 | **Two screens centre their title** (Dashboard, Live Debug), and so does onboarding; every other screen with a back arrow left-aligns it. | `AabTopBar` | Unit 16 |
+| R11 | **Live Debug's radio rows are 24 dp tall**, against the app's own 48 dp floor (D-156), and they sit directly against each other. `TouchTargetsA11yTest` does not cover them. | `LiveDebugScreen.kt:313,403` | Unit 13 |
+| R12 | **The rule editor is one flat list**, against m3_audit §2.5, and "Only while plugged in" is the app's one switch to the left of its label. The list matters little: a trigger's fields sit right under its own switch and only show while it is on. | `TriggerSection`; `RuleEditor` | The switch: Unit 13. The list: Unit 16 |
+| R13 | **English and raw values in the Chinese app.** The Sunrise and Sunset buttons, the day names, every part of a rule's summary ("1 app(s)", "plugged in", "on battery", "near …", "Always active"), the settings list's "device default", the User Guide's "Tip:" and "Warning:". In both languages the stored `SUNRISE` shows in the From button and the summary, and the settings list shows `true`, `false` and the raw colour-correction mode. The literal check misses them because they are built outside `Text(...)`. | `TriggerEditors.kt:53,129,138,253`; `UserGuideScreen.kt:156,161`; `SettingsDisplay.kt` | Unit 14 |
+| R14 | **Privileged Display hides Apply and drops edits.** Its Apply bar scrolls away at the foot of the page, where the other draft screens pin it, and going back discards unapplied changes without the question those screens ask. | `PrivilegedDisplayScreen.kt` | D13, Unit 15 |
+| R15 | **"Reset settings to defaults" and "Restore factory profiles" act at once**, among harmless buttons of the same weight. The first replaces the current settings; the second overwrites any built-in profile the user changed. Deleting or overwriting one profile does ask (D-114). | `ProfilesContextsScreen.kt:261` | D14, Unit 15 |
+| R16 | **Only at font scale 2:** two-line top-bar titles and the Menu tagline are cut off, axis titles overlap the ticks, legends and "Circadian" break mid-word, two-line field labels run into the control above, the sunrise times are cut, and the Dashboard status disappears. | fixed heights in `AabTopBar`, `AabMenuBanner`, `ChartCanvas` | Parked: reopens on a user's report. Unit 6 keeps the status visible there anyway. |
+| R17 | **Repeated words:** "Disable HDR (experimental)" under "Experimental", a "Night Light" switch under "Night Light", "Not calibrated" twice on the calibration card. | string resources | Parked: reopens when a unit edits one of these strings. |
+| R18 | **In dark theme a selected chip looks disabled and an unselected one looks selected.** With Monday to Friday chosen, those days are a faint grey fill (1.22:1 on the page) without an outline or a tick, while Sunday and Saturday stand out by their outline. The colour-correction chips do the same. This is a state cue, not the text contrast the owner found fine. | `TriggerEditors.kt:184`, `PrivilegedDisplayScreen.kt:460` | Unit 13 |
+
+None of R16 and R17 is a fork: neither is irreversible, versioned or a change of process, and leaving
+them changes nothing the user sees today. R3, R4, R6, R14 and R15 wait on the owner's D11–D14; the
+other findings change only layout, drawing or missing translations. 16 are proposed, 2 parked.
+
+**Looked at and kept.**
+- **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
+  Tasker's graph and an owner decline (`DECIDED_NON_ITEMS.md`, DE-046).
+- **The User Guide's striped callouts** look like T1 but follow Tasker's guide (D-085), and a tip's
+  and a warning's stripe say which is which.
+- **The circadian charts' UTC axis** is Tasker's frame (D-065).
 
 ## Label rules (i18n and accessibility)
 
@@ -154,15 +208,39 @@ Each has options and a recommendation. The owner decides after Unit 1.
   where it is a removable adjective, with the owner checking the result. **Recommend (a):** (b)
   turns whole Chinese paragraphs into English, and (c) is translation without a native reader.
   Owner queue item 1 names the five keys.
-- **D9. Version.** This tree's 1.15.3 is already tagged, so the first code unit carries the train's
-  one bump. (a) Patch `1.15.4` / vc34: no behaviour or capability changes. (b) Minor `1.16.0` /
-  vc34. **Recommend (a)**, under playbook 6's semver rule, unless the train also carries another
-  plan's feature unit.
+- **D9. Version.** The session banner says whether the tree's version is already tagged. If it is not,
+  this train adds no bump; if it is, the first code unit carries the one bump. (a) Patch: no
+  behaviour or capability changes. (b) Minor. **Recommend (a)**, under playbook 6's semver rule,
+  unless the train also carries another plan's feature unit or Unit 15.
 - **D10. How the rule is held.** (a) m3_audit §7 (the test, the Keep list, the label rules) plus a
   pointer in RUNBOOK's design-coherence block, prose only, mirrored in the Claude Design system's
   README. (b) Also a `scripts/guards/` check. **Recommend (a):** a grep could catch `.uppercase()`
   on a `Text` but not the judgement the test asks for, and a partial guard would claim more than
   it holds.
+- **D11. Gold and light teal as text in light theme (R3).** The palette is frozen, so this is the
+  owner's. (a) In light theme only, the `secondary` role becomes a dark amber (`#7A5900`: 6.45:1 on
+  white, 5.02:1 on the live-readout cards) with white `onSecondary`, and `tertiary` becomes the
+  normal teal (5.17:1 on white). Text drawn with a raw `AabGold` moves to the role. Dark theme, the
+  gold banners, the Menu icon and the gold chart lines stay (m3_audit §2.4). "Shown in gold" in
+  `settings_diff_changed` still holds in dark and is near enough in light, so it stays. (b) Leave
+  light theme as it is. **Recommend (a).** The User Guide already does this with `#8A6500`, which
+  reaches only 4.14:1 on the live-readout cards.
+- **D12. Light `secondaryContainer`, and the purple-grey surfaces (R4, R6).** (a) Light
+  `secondaryContainer` becomes the existing `#DCE5E1`, as dark already uses its own neutral, and the
+  `surfaceContainer*` roles take the app's own neutrals: in light `Lowest` and `Low` `#FFFFFF`,
+  plain and `High` `#F6F8F7`, `Highest` `#DCE5E1`; in dark `#333333`, `#383838`, and `#404040` from
+  plain up. Teal text on `#DCE5E1` is 4.02:1, so dialogs, which use `High`, must not take it. "Reset
+  to auto" and "Save" lose their gold fill in light. (b) Change only the slider track and the
+  onboarding cards. **Recommend (a):** no new hue, and it covers dialogs, menus and switches too. It
+  needs R18's chip fix first, or selected chips fade in light as they do in dark.
+- **D13. Privileged Display's Apply bar (R14).** (a) Pin `DraftApplyBar` as the bottom bar, only where
+  it shows today (ELEVATED), and ask before back discards **the user's own edits**. Not
+  `DraftSettingsScaffold` as it is: it has no slot for the ⓘ, always draws the bar, and asks whenever
+  the draft differs from the profile, which the device read-back causes without any edit (DB-039).
+  (b) Pin the bar without the question. (c) Leave it. **Recommend (a).** It changes behaviour, and
+  `PrivilegedDisplayScreenTest` scrolls to Apply, so that pre-existing test must change.
+- **D14. Confirming the two resets (R15).** (a) Both go through the existing `ConfirmDialog`. (b)
+  Leave them. **Recommend (a)**, extending D-114.
 
 **Out of scope, with reasons.**
 - The README, the banner and `docs/screenshots/` (owner).
@@ -176,17 +254,21 @@ Each has options and a recommendation. The owner decides after Unit 1.
 
 ## Constraints every unit keeps
 
-- **Look stays.** No recolour (RUNBOOK design-coherence block); `MaterialTheme.colorScheme.*` and
-  `Dimens.*` only.
+- **Look stays.** No recolour (RUNBOOK design-coherence block) beyond what the owner approves in D11
+  and D12; `MaterialTheme.colorScheme.*` and `Dimens.*` only.
 - **Test contracts stay.** Every `testTag` m3_audit §6 and the screen tests pin. The uppercase
   assertions in `ComponentLibraryTest` and `ComponentsA11yTest` change as sanctioned casing-only
   edits, named in the commit body.
-- **No runtime, domain, `ChartCanvas`, golden, gradle or manifest change.** So no glue review is
-  owed; the rule-review protocol applies to Unit 3 only.
+- **No runtime, domain, golden, gradle or manifest change**, and `ChartCanvas` only in Unit 11, which
+  D-104 allows for generic engine fixes. So no glue review is owed for runtime code; the rule-review
+  protocol applies to Unit 3 only. A unit that changes a pre-existing test beyond the casing edits
+  above owes the fresh-context pass (PROTOCOLS Session discipline 12).
 - **Codemap first.** `python3 scripts/codemap.py impact <file>` before editing each Kotlin file.
 - **i18n.** New text through `stringResource`; `HardcodedStringCheckTest` stays green.
-- **Evidence.** There is no emulator. Robolectric proves structure, tags and semantics; the
-  Claude Design canvas shows intent; the owner's phone (Unit 10) shows the real look.
+- **Evidence.** There is no emulator. Robolectric proves structure, tags and semantics;
+  `ScreenRenderTest` shows the layout, before and after, and each code unit looks at the screens it
+  touches (DF-020); the Claude Design canvas shows intent; the owner's phone (Unit 10) shows the
+  real look.
 - **Overlap.** The light-refactor plan's Unit 2 touches `BrightnessInstrument` labels. Whichever
   lands second rebases on the first; neither changes the other's meaning.
 
@@ -202,10 +284,10 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 
 **1. Neon review of the plan, at `-e high` (the owner runs it).**
 - The owner gives Neon this file, pointing it at "Review brief for Neon" below. The review
-  covers every decision, D1–D10, the verdicts in the test table and the implicit decisions the
-  brief lists.
+  covers every decision, D1–D14, the verdicts in the test table, findings R1–R18 and the implicit
+  decisions the brief lists.
 - Agent, next session: triage every finding by user-visible impact. An accepted finding amends
-  the plan; a rejected one gets its reason. The owner then decides D1–D10.
+  the plan; a rejected one gets its reason. The owner then decides D1–D14.
 - Commit the revised plan, one ledger row in the live volume (the findings, each disposition and
   the owner's decisions, naming the plan in prose) and a STATE line.
 - Acceptance: every finding has a recorded disposition and every decision an answer.
@@ -223,8 +305,10 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 **3. Design rules first (docs; rule review).**
 - `design/m3_audit.md`: add §7 with the test, the Keep list and the label rules; mark B2's teal
   edge and §6's accent edge and tracked-mono captions as superseded by §7; record that B4's gold
-  values and the hairline stand.
-- RUNBOOK design-coherence block: one sentence pointing at m3_audit §7. That block is in
+  values and the hairline stand. If the owner approves D11 or D12, change §1's "Color is fixed" and the
+  §2.4 role table to match, or Unit 12 breaks a rule this unit just wrote.
+- RUNBOOK design-coherence block: one sentence pointing at m3_audit §7, and "frozen" qualified by any
+  approved D11 or D12. That block is in
   `RULE_FILES`, so the rule-review protocol runs (fresh context, strongest tier, verdict in the
   commit body), and the layer is named: prose only (D10).
 - Acceptance: the review's findings triaged; `--guards-only` green.
@@ -244,22 +328,72 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 - Acceptance: full ladder green.
 
 **6. The status.**
-- The status per D4. Tests: `dashboard_status` found in every state, its text announced, its colour
-  per state.
+- The status per D4. The label beside it gives way first, so the status keeps its width at font scale
+  2, where today it disappears (R16). Tests: `dashboard_status` found in every state, its text
+  announced, its colour per state.
 - Acceptance: full ladder green.
 
 **7. Headers.**
 - `GraphSettingsGroup` per D5 on Circadian, Reactivity and Super Dimming; the two single-item
   headings per D6, with label rule 5 for `dashboard_quick_actions`.
-- Ask the owner whether the current build still draws "Compression taper" under the taper slider's
-  label. If yes, fix it here as a playbook-4 bug with a test where Robolectric can see it.
 - Acceptance: full ladder green.
 
 **8. Copy.**
 - The five strings per D7; Chinese per D8; Owner queue item 1 names the keys.
 - Acceptance: full ladder green (the string tests run there).
 
-**9. Claude Design catch-up.**
+**11. Chart labels (R1; waits on no decision).**
+- First move today's label placement, unchanged, out of the draw loop into a pure function that takes
+  every labelled marker's position and measured size, so a test can fail on it. Keep it generic
+  (D-104).
+- Then fix it: place the labels in x order. Each upright label sits just right of its own line, or
+  left of it at the plot's right edge, in the first row where it touches no label already placed and,
+  where such a row exists, no other marker's line. All stay inside the plot. Labels are drawn after the
+  curves.
+- Test, seen failing on today's placement: "Now" between Dawn and Sunrise, on Noon, and beside Sunset;
+  no two labels overlap, none is crossed by its own line, none leaves the plot.
+- Acceptance: that test and the full ladder green. The `circadian-chart-now` render illustrates it; its
+  events move with the clock, so it is not the proof.
+
+**12. Light theme and surfaces (R3–R6, per D11 and D12).**
+- After Unit 13, whose chip fix D12 needs. The light roles of D11, with raw `AabGold` text sites moved
+  to `secondary`; the scheme roles of D12; onboarding's raw `Card`s become `AabCard`s; no dots on `IntSliderSettingField`, whose
+  `steps` stay for TalkBack.
+- Test: the text colours reach 4.5:1 on each surface they are used on in light theme, computed from
+  the release values.
+- Acceptance: full ladder green; the dark renders differ only in the R5 and R6 surfaces.
+
+**13. Buttons, chips and touch targets (R2, R7, R11, R18, R12's switch; waits on no decision).**
+- R2 first: the grant buttons wrap as a `FlowRow` on both screens. Test at 360 dp, seen failing: every
+  button is displayed inside the card.
+- Selected chips take the `primary` fill in both themes, like a switch that is on.
+- Then the gap under the top bar, in `ContextsModal` too; 48 dp radio rows, added to
+  `TouchTargetsA11yTest`; "Only while plugged in" as a normal switch row.
+- Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
+
+**14. Untranslated text (R13).**
+- Reuse what exists: `circadian_event_labels` already has 日出 and 日落, and
+  `DayOfWeek.getDisplayName` gives the day names, with the week still starting on Sunday. The rest get
+  string resources, their keys added to Owner queue item 1. A stored token or boolean is translated
+  where it is shown and never where it is saved.
+- `ContextsLocationRoundTripTest` calls `summary()` without resources; if that call must change, the
+  test owes the fresh-context pass.
+- Acceptance: full ladder green; in Chinese the rule editor and rule cards show Sunrise, Sunset and
+  the day names translated, and no raw token in either language.
+
+**15. Apply bar and confirmations (R14, R15, per D13 and D14).**
+- Runs only for the options the owner approves. Tests: with a device value that differs from the
+  profile and no edit, back leaves without asking; with an edit, it asks. The changed
+  `PrivilegedDisplayScreenTest` gets the fresh-context pass, and the phone suite's Apply step is
+  checked against the pinned bar.
+- Acceptance: full ladder green.
+
+**16. Consistency (R8–R10, R12's list; optional).**
+- One `SectionHeader` child, 16 dp in `GraphSettingsGroup`, left-aligned titles, a card per trigger in
+  the rule editor. Few users would notice these, so the owner may decline the unit or any part.
+- Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
+
+**9. Claude Design catch-up (after every unit above that runs).**
 - Update the Tideo design system's components and README to the code as shipped, and add an
   "after" note to the canvas wherever the code differs from the mockup, with the reason.
 - Acceptance: the system's README and m3_audit §7 say the same.
@@ -267,16 +401,18 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 **10. Device check and close-out.**
 - Owner queue item: install the debug build and check the Dashboard, Menu, Curve, Circadian,
   Reactivity, Super Dimming and Live Debug screens in dark and light theme, in English and
-  Chinese, at the largest font size, and with TalkBack on the Dashboard. It passes when the
-  Remove and Fix verdicts all hold, every Keep item is unchanged, nothing overlaps or clips, and
-  TalkBack reads each label as written.
+  Chinese, at the largest font size, and with TalkBack on the Dashboard; plus, at normal size, every
+  other screen Units 11–16 touched, with the reset and discard questions of Unit 15. It passes when the
+  Remove and Fix verdicts all hold, the R findings of the units that ran are gone, every Keep item is
+  unchanged but for D11's light shade, nothing overlaps or clips beyond the parked R16, and TalkBack
+  reads each label as written.
 - Once it passes: one ledger row for the redesign, a STATE Changelog line, the Active work item
   removed, and this file deleted. Code comments cite the ledger row, never this file.
 
 ## Review brief for Neon (Unit 1)
 
 **Scope.**
-- In scope: the test and each verdict in its table, the Keep list, D1–D10, the label rules, the
+- In scope: the test and each verdict in its table, the Keep list, R1–R18, D1–D14, the label rules, the
   Claude Design units, the implicit decisions below, the unit order, the evidence strategy, and
   the fit with AGENTS.md, RUNBOOK and PROTOCOLS (design-coherence block, playbooks 4–6, rule review).
   Check that each cited file and line says what the table claims.

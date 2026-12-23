@@ -252,6 +252,7 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/ContextSolarTimesTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/settings/ExperimentPrefsStoreTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/state/CircadianExtrasViewModelTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenRenderTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreensA11yTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/circadian/NightLightTemperatureRampTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/circadian/SolarInvariantTest.kt",
@@ -1095,7 +1096,8 @@
           "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceNotices.kt"
         ],
         "tests": [
-          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/OpenSourceNoticesTest.kt"
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/OpenSourceNoticesTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenRenderTest.kt"
         ]
       }
     },
