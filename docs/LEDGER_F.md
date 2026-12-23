@@ -214,3 +214,10 @@
   360 dp beside a running Shizuku, wraps to its own line, and Live Debug's radio rows are 48 dp.
   `touchBoundsInRoot` had hidden those rows' 24 dp, since Compose widens it to the minimum target even
   where neighbours overlap, so a stacked list is checked on its layout height.
+- DF-023 [cited]: **Privileged Display pins its Apply bar like the other draft screens, and back asks
+  only about the user's own edits (owner, 2026-12-23).** The bar was the last row of the scroll and
+  back dropped edits silently. `dirty` cannot decide the question: the device read-back (DB-039) or a
+  profile a context rule loads makes the draft differ with no edit made. So the view model keeps the
+  draft from before the first unapplied edit and compares the display fields with it, which also makes
+  an edit undone by hand no reason to ask. `DraftSettingsScaffold` serves this screen too, and takes a
+  system back only when it has something to ask.

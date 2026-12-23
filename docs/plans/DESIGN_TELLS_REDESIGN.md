@@ -117,11 +117,14 @@ so what breaks only there is parked (R16).
 | R16 | **Only at font scale 2:** two-line top-bar titles and the Menu tagline are cut off, axis titles overlap the ticks, legends and "Circadian" break mid-word, two-line field labels run into the control above, the sunrise times are cut, and the Dashboard status disappears. | fixed heights in `AabTopBar`, `AabMenuBanner`, `ChartCanvas` | Parked: reopens on a user's report. Unit 6 keeps the status visible there anyway. |
 | R17 | **Repeated words:** "Disable HDR (experimental)" under "Experimental", a "Night Light" switch under "Night Light", "Not calibrated" twice on the calibration card. | string resources | Parked: reopens when a unit edits one of these strings. |
 | R18 | **In dark theme a selected chip looks disabled and an unselected one looks selected.** With Monday to Friday chosen, those days are a faint grey fill (1.22:1 on the page) without an outline or a tick, while Sunday and Saturday stand out by their outline. The colour-correction chips do the same. This is a state cue, not the text contrast the owner found fine. | `TriggerEditors.kt:184`, `PrivilegedDisplayScreen.kt:460` | Unit 13 |
+| R19 | **When the phone and the profile disagree, Privileged Display can undo a switch flip, or drop an edit without asking.** The read-back takes a draft equal to the profile, or to the last draft it produced, as "no edit" and writes the device's value over it. Measured on Robolectric by the Unit 15 reviewer, 2026-12-23, and older than that unit: (a) device ON, profile OFF: flipping it OFF never holds; (b) after an Apply, flipping another switch back bounces once, since Apply and Discard keep the last read-back; (c) with the service on, the same flip holds, but is lost on leaving the app and returning, against device step 39a. Likely fix: decide "no edit" from the edit DF-023 tracks, and forget the last read-back on Apply and Discard. | `readBackDraft`, `lastReadBack` | Proposed: its own fix, not in a unit yet |
+| R20 | **Discard does nothing when only the phone differs from the profile:** the read-back puts the same values straight back, so both buttons stay enabled. Older than Unit 15, but the pinned bar makes it easier to meet. | `DraftSettingsViewModel.discard`, the DB-034 read-back | Proposed, with R19 |
 
-None of R16 and R17 is a fork: neither is irreversible, versioned or a change of process, and leaving
-them changes nothing the user sees today. R3, R4, R6, R14 and R15 wait on the owner's D11–D14; the
-other findings change only layout, drawing or missing translations. R1, R2, R7, R11, R18 and R12's
-switch are fixed; 11 findings, the rest of R12 among them, are proposed and 2 parked.
+None of R16, R17, R19 and R20 is a fork: none is irreversible, versioned or a change of process, and
+leaving R16 and R17 changes nothing the user sees today. R3, R4, R6 and R15 wait on the owner's D11,
+D12 and D14; the other findings change only layout, drawing or missing translations, except R19 and
+R20, which restore what DB-034 and device step 39a already promise. R1, R2, R7, R11, R14, R18 and R12's
+switch are fixed; 12 findings, the rest of R12 among them, are proposed and 2 parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -234,7 +237,7 @@ Each has options and a recommendation. The owner decides after Unit 1.
   to auto" and "Save" lose their gold fill in light. (b) Change only the slider track and the
   onboarding cards. **Recommend (a):** no new hue, and it covers dialogs, menus and switches too. It
   needs R18's chip fix first, or selected chips fade in light as they do in dark.
-- **D13. Privileged Display's Apply bar (R14).** (a) Pin `DraftApplyBar` as the bottom bar, only where
+- **D13. Privileged Display's Apply bar (R14). Decided: (a) (owner, 2026-12-23).** (a) Pin `DraftApplyBar` as the bottom bar, only where
   it shows today (ELEVATED), and ask before back discards **the user's own edits**. Not
   `DraftSettingsScaffold` as it is: it has no slot for the ⓘ, always draws the bar, and asks whenever
   the draft differs from the profile, which the device read-back causes without any edit (DB-039).
@@ -383,7 +386,8 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 - Acceptance: full ladder green; in Chinese the rule editor and rule cards show Sunrise, Sunset and
   the day names translated, and no raw token in either language.
 
-**15. Apply bar and confirmations (R14, R15, per D13 and D14).**
+**15. Apply bar and confirmations (R14, R15, per D13 and D14). R14 done 2026-12-23 (DF-023); R15 waits
+on D14.**
 - Runs only for the options the owner approves. Tests: with a device value that differs from the
   profile and no edit, back leaves without asking; with an edit, it asks. The changed
   `PrivilegedDisplayScreenTest` gets the fresh-context pass, and the phone suite's Apply step is

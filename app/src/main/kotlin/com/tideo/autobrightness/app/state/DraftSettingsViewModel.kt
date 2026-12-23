@@ -49,6 +49,9 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
 
     private val seeded = MutableStateFlow(false)
 
+    // DF-023: the draft before the user's first unapplied edit; `dirty` also counts device values and loaded profiles.
+    private val editedFrom = MutableStateFlow<AabSettings?>(null)
+
     init {
         viewModelScope.launch {
             app.settingsDataStore.data.collect { c ->
@@ -56,6 +59,7 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
                     // D-125: curve-suggestion preview applies to seed so values ride epoch 0→1.
                     val preview = CurveSuggestionPreview.consume()
                     _draft.value = preview?.invoke(c) ?: c
+                    editedFrom.value = null
                     seeded.value = true
                     _epoch.update { it + 1 }
                 } else {
@@ -79,6 +83,10 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
     val dirty: StateFlow<Boolean> = combine(_draft, committed, seeded) { d, c, s -> s && d != c }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val displayEdited: StateFlow<Boolean> = combine(dirty, _draft, editedFrom) { dirty, draft, from ->
+        dirty && from != null && !draft.displayFieldsEqual(from)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     val errors: StateFlow<List<FieldError>> = _draft
         .map { SettingsValidator.validate(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -101,7 +109,10 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
 
     fun refreshTier() = privilegeManager.refresh()
 
-    fun edit(transform: (AabSettings) -> AabSettings) = _draft.update(transform)
+    fun edit(transform: (AabSettings) -> AabSettings) {
+        editedFrom.compareAndSet(null, _draft.value)
+        _draft.update(transform)
+    }
 
     // DB-040: the draft this read-back last produced, so a user edit of a display field is
     // distinguishable from our own write. Main-thread only (the screen's LaunchedEffect).
@@ -119,7 +130,7 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
         val committedNow = committed.value
         _draft.update { current ->
             readBackDraft(current, committedNow, lastReadBack, snapshot)
-                ?.also { lastReadBack = it }
+                ?.also { lastReadBack = it; editedFrom.value = null }
                 ?: current
         }
     }
@@ -139,6 +150,7 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
         val toCommit = fix.settings.validate()
         // D-164: snap draft to validated copy so Apply is a fixed point; epoch rebinds fields.
         _draft.value = toCommit
+        editedFrom.value = null
         _epoch.update { it + 1 }
         if (fix.raisedTo != null) _maxBrightnessRaised.tryEmit(toCommit.maxBrightness)
         // DB-008: announce clamp only if value moved.
@@ -161,6 +173,7 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
 
     fun discard() {
         _draft.value = committed.value
+        editedFrom.value = null
         _epoch.update { it + 1 }
     }
 }

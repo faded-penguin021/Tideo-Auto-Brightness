@@ -44,8 +44,9 @@ Every unit below runs on the owner's go-ahead.
   Neon `-e high` review of every decision. Units 11–16 come from the 2026-12-23 render audit.
   [x] 0 plan · [ ] 1 Neon review, next · [x] 11 chart labels (DF-021) ·
   [x] 13 buttons, chips, touch targets (DF-022) ·
-  [ ] 2–10, 12, 14–16, none started, named in the plan.
-  Findings: 18 (5 fixed, 11 proposed, 2 parked).
+  [ ] 15 Privileged Display's Apply bar done (DF-023), the reset confirmations wait on D14 ·
+  [ ] 2–10, 12, 14, 16, none started, named in the plan.
+  Findings: 20 (6 fixed, 12 proposed, 2 parked); R19, a switch that will not hold, is the one to fix first.
 
 ## Owner queue
 
@@ -80,6 +81,10 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-23 — **Redesign Unit 15, first half: Privileged Display's Discard/Apply bar is pinned to the
+  bottom like the other settings screens, and back asks before dropping your own edits (R14, owner's
+  D13, DF-023). Units 11 and 13 passed the owner's phone check the same day, and an Opus review of all
+  three found no defect in them, but an older read-back bug (R19, R20).**
 - 2026-12-23 — **Redesign Unit 13: "Try root" is visible on narrow phones, selected chips are filled
   in the primary colour, Live Debug's radio rows are 48 dp, the first row clears the top bar, and
   "Only while plugged in" is a normal switch row (R2, R7, R11, R12, R18, DF-022).**

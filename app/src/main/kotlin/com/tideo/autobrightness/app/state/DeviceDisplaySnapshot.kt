@@ -51,7 +51,7 @@ fun AabSettings.withDeviceSnapshot(snapshot: DeviceDisplaySnapshot): AabSettings
  * that `DraftSettingsViewModel`'s collector rewrites from DataStore whenever the service, a context
  * rule or the QS tile moves them. Whole-object equality reads those writes as a user edit.
  */
-private fun AabSettings.displayFieldsEqual(other: AabSettings): Boolean =
+internal fun AabSettings.displayFieldsEqual(other: AabSettings): Boolean =
     nightLightEnabled == other.nightLightEnabled &&
         nightLightTemperature == other.nightLightTemperature &&
         nightLightCircadianEnabled == other.nightLightCircadianEnabled &&

@@ -6,4 +6,5 @@ Fixes:
 - chart labels such as "Now" and "Sunrise" no longer overlap
 - the "Try root" button shows on narrow screens
 - selected days and colour modes stand out in dark theme
+- Privileged Display pins Apply, asks before dropping edits
 - built with Gradle 8.14.4, which fixes two security advisories in the build tool

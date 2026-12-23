@@ -48,12 +48,11 @@ import com.tideo.autobrightness.app.state.GrantMessage
 import com.tideo.autobrightness.app.state.PreservedDisplayField
 import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
 import com.tideo.autobrightness.app.ui.components.AabCard
-import com.tideo.autobrightness.app.ui.components.DraftApplyBar
+import com.tideo.autobrightness.app.ui.components.DraftSettingsScaffold
 import com.tideo.autobrightness.app.ui.components.GrantMessageText
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SelectableChip
 import com.tideo.autobrightness.app.ui.components.SettingsColumn
-import com.tideo.autobrightness.app.ui.components.SettingsScaffold
 import com.tideo.autobrightness.app.ui.components.SwitchSettingRow
 import com.tideo.autobrightness.app.ui.components.rememberToaster
 import com.tideo.autobrightness.app.ui.theme.Dimens
@@ -77,6 +76,7 @@ fun PrivilegedDisplayScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val draft by draftVm.draft.collectAsStateWithLifecycle()
     val dirty by draftVm.dirty.collectAsStateWithLifecycle()
+    val edited by draftVm.displayEdited.collectAsStateWithLifecycle()
     val committed by draftVm.committed.collectAsStateWithLifecycle()
     val deviceSnapshot by vm.deviceSnapshot.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
@@ -112,6 +112,7 @@ fun PrivilegedDisplayScreen(
         onTryRoot = vm::tryRootGrant,
         draft = draft,
         draftDirty = dirty,
+        draftEdited = edited,
         onEditDraft = draftVm::edit,
         onApplyDraft = {
             // D-152: service off → write directly; service on → reapply via coordinator. DB-048:
@@ -135,6 +136,7 @@ fun PrivilegedDisplayContent(
     onTryRoot: () -> Unit = {},
     draft: AabSettings = AabSettings(),
     draftDirty: Boolean = false,
+    draftEdited: Boolean = false,
     onEditDraft: ((AabSettings) -> AabSettings) -> Unit = {},
     onApplyDraft: () -> Unit = {},
     onDiscardDraft: () -> Unit = {},
@@ -142,9 +144,15 @@ fun PrivilegedDisplayContent(
 ) {
     // AOSP-keys / OEM-variance note behind ⓘ in top bar (always reachable).
     var showInfo by remember { mutableStateOf(false) }
-    SettingsScaffold(
+    val elevated = state.tier == Tier.ELEVATED
+    DraftSettingsScaffold(
         title = stringResource(R.string.title_privileged_display),
-        onBack = onBack,
+        dirty = draftDirty,
+        onApply = onApplyDraft,
+        onDiscard = onDiscardDraft,
+        onNavigateBack = onBack,
+        askBeforeBack = elevated && draftEdited,
+        showApplyBar = elevated,
         actions = {
             IconButton(
                 onClick = { showInfo = true },
@@ -155,7 +163,7 @@ fun PrivilegedDisplayContent(
         },
     ) { padding ->
         SettingsColumn(padding) {
-            if (state.tier != Tier.ELEVATED) {
+            if (!elevated) {
                 GrantChannelsCard(state, onCopyAdb, onRequestShizuku, onTryRoot)
             } else {
                 if (state.offersShizukuAuthorization) AuthorizeShizukuCard(state.authorizationMessage,onAuthorizeShizuku)
@@ -290,8 +298,6 @@ fun PrivilegedDisplayContent(
                         )
                     }
                 }
-
-                DraftApplyBar(dirty = draftDirty, onApply = onApplyDraft, onDiscard = onDiscardDraft)
             }
             Spacer(Modifier.height(Dimens.sectionSpacing))
         }
@@ -342,7 +348,7 @@ private fun GrantChannelsCard(
             )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.rowGap)) {
-            OutlinedButton(onClick = onCopyAdb,modifier = Modifier.testTag("pd_copy_adb")) {
+            OutlinedButton(onClick = onCopyAdb, modifier = Modifier.testTag("pd_copy_adb")) {
                 Text(stringResource(R.string.onboarding_copy_command))
             }
             if (state.shizukuAvailability == ShizukuAvailability.RUNNING) {

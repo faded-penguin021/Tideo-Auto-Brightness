@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -308,11 +309,14 @@ fun DraftSettingsScaffold(
     onNavigateBack: () -> Unit,
     criticalError: Boolean = false,
     onReset: (() -> Unit)? = null,
+    askBeforeBack: Boolean = dirty,
+    showApplyBar: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var showConfirm by remember { mutableStateOf(false) }
-    val attemptBack: () -> Unit = { if (dirty) showConfirm = true else onNavigateBack() }
-    BackHandler(enabled = true) { attemptBack() }
+    val attemptBack: () -> Unit = { if (askBeforeBack) showConfirm = true else onNavigateBack() }
+    BackHandler(enabled = askBeforeBack) { attemptBack() }
 
     // D-159: Scaffold-level imePadding() shrinks scaffold above keyboard; sticky bar sits just over it (no dead zone).
     Scaffold(
@@ -332,10 +336,11 @@ fun DraftSettingsScaffold(
                             Text(stringResource(R.string.action_reset))
                         }
                     }
+                    actions()
                 },
             )
         },
-        bottomBar = { DraftApplyBar(dirty, onApply, onDiscard, criticalError) },
+        bottomBar = { if (showApplyBar) DraftApplyBar(dirty, onApply, onDiscard, criticalError) },
         content = content,
     )
 

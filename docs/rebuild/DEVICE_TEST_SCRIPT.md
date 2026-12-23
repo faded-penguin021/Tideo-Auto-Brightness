@@ -629,13 +629,15 @@ Apply writes the device directly (`applyNow`). Debug builds need their own grant
     the first read-back makes the draft differ from the profile, and the original gate refused every
     change after that, so the feature worked exactly once per screen entry. Now change a toggle
     WITHOUT applying, background the app and return.
-    **Expected:** your uncommitted edit survives — a read-back never overwrites a dirty draft.
+    **Expected:** your uncommitted edit survives — a read-back never overwrites a dirty draft. Press
+    back: "Discard changes?" appears (DF-023). Discard, flip only the tile and reopen the screen:
+    Apply is available, yet back leaves without asking.
     Finally enable **Follow circadian scaling** + Apply, service ON, and reopen the screen.
     **Expected:** the temperature slider still shows YOUR value, not the ramp's current Kelvin (the
     ticker owns that key while tracking is on; reading it back would freeze one sample).
 39b. **Apply does not undo itself, on either path (DB-047/DB-048).** Service **ON**: open Privileged
     Display, flip Night Light (or inversion), **Apply**. **Expected:** the toggle stays where you put
-    it and the Apply bar goes away. A toggle that flips back a moment later — with Apply becoming
+    it and Apply greys out to "Applied". A toggle that flips back a moment later — with Apply becoming
     available again — is the read-back rollback: with the service on, the screen does not write the
     device itself, so a pre-Apply snapshot that stayed mergeable replayed over your change. Repeat
     with the service **OFF** (the direct-write path) to cover both halves.
