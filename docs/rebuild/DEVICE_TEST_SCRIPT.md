@@ -666,7 +666,8 @@ Apply writes the device directly (`applyNow`). Debug builds need their own grant
     instead** (DB-078) and panic reset still replace the mask outright, so an unexpected `15` is
     worth blaming on an Apply or a panic before the coordinator.
 39e. **A switch goes back to the profile's value and reaches the phone (DF-024).** Service **ON**,
-    Night Light off in the profile and applied. Turn Night Light on from the system tile and reopen
+    Night Light off in the profile and applied. Turn Night Light on from the system tile, or with
+    `adb shell settings put secure night_display_activated 1` where the phone has none, and reopen
     Privileged Display, which shows it on. Switch it off there. **Expected:** it stays off, also after
     leaving the app and returning, and Apply and Discard are both available. Tap **Apply**.
     **Expected:** the screen loses its tint, and the switch is still off after leaving the app and
