@@ -121,7 +121,9 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = LIGHT) fun privilegedDisplay_light() = screen("privileged-display-light") { PrivilegedDisplay(Tier.ELEVATED) }
     @Test @Config(qualifiers = DARK) fun privilegedDisplay_dark() = screen("privileged-display-dark") { PrivilegedDisplay(Tier.ELEVATED) }
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun privilegedDisplay_phone() =
-        screen("privileged-display-phone") { PrivilegedDisplay(Tier.ELEVATED, dirty = true) }
+        screen("privileged-display-phone") { PrivilegedDisplay(Tier.ELEVATED, edited = true) }
+    @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi") fun privilegedDisplay_onlyTheDeviceDiffers() =
+        screen("privileged-display-device-differs") { PrivilegedDisplay(Tier.ELEVATED, dirty = true) }
     @Test @Config(qualifiers = NARROW) fun privilegedDisplay_grantNarrow() = screen("privileged-display-grant-360dp") { PrivilegedDisplay(Tier.BASIC) }
     @Test @Config(qualifiers = LIGHT) fun liveDebug_light() = screen("live-debug-light") { LiveDebug() }
     @Test @Config(qualifiers = DARK) fun liveDebug_dark() = screen("live-debug-dark") { LiveDebug() }
@@ -206,14 +208,14 @@ class ScreenRenderTest {
     )
 
     @Composable
-    private fun PrivilegedDisplay(tier: Tier, dirty: Boolean = false) = PrivilegedDisplayContent(
+    private fun PrivilegedDisplay(tier: Tier, dirty: Boolean = false, edited: Boolean = false) = PrivilegedDisplayContent(
         PrivilegedDisplayUiState(
             tier = tier, nightLightAvailable = true, alwaysOnDisplayAvailable = true, hdrAvailable = true,
             daltonizerPreferenceCustom = true, stayAwakePreferenceCustom = true,
             shizukuAvailability = ShizukuAvailability.RUNNING, adbCommand = ADB_COMMAND,
             nightLightAutoMode = NightLightAutoMode.TWILIGHT,
         ),
-        onBack = {}, draftDirty = dirty,
+        onBack = {}, draftDirty = dirty, draftEdited = edited,
     )
 
     @Composable

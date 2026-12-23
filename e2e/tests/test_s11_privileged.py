@@ -27,7 +27,7 @@ def _apply(run) -> None:
 @pytest.mark.scenario("s11_32a")
 def test_s11_32a_stay_awake_writes_the_whole_mask(run):
     require_elevated(run)
-    # From a stored ON, flipping the switch after mask 0 lands on the profile again: no Apply.
+    # Before DF-024 a flip back to a stored ON offered no Apply; the row has only run from OFF.
     if run.pref(STAY) == "true":
         pytest.skip("needs the profile's stay-awake OFF (Privileged Display); it is ON")
     if run.running():

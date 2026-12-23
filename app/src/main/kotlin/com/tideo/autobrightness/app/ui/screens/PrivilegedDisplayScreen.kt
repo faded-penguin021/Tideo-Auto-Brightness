@@ -47,6 +47,7 @@ import com.tideo.autobrightness.app.state.DraftSettingsViewModel
 import com.tideo.autobrightness.app.state.GrantMessage
 import com.tideo.autobrightness.app.state.PreservedDisplayField
 import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
+import com.tideo.autobrightness.app.state.withDeviceSnapshot
 import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.DraftSettingsScaffold
 import com.tideo.autobrightness.app.ui.components.GrantMessageText
@@ -86,7 +87,7 @@ fun PrivilegedDisplayScreen(
     // everything the decision reads — the snapshot alone missed the gate RE-OPENING (Discard, or the
     // post-seed epoch), which left the screen stale exactly as the original `dirty` gate did.
     val epoch by draftVm.epoch.collectAsStateWithLifecycle()
-    LaunchedEffect(deviceSnapshot, draft, committed, epoch) {
+    LaunchedEffect(deviceSnapshot, draft, epoch) {
         deviceSnapshot?.let { draftVm.mergeDeviceReadBack(it) }
     }
 
@@ -113,6 +114,8 @@ fun PrivilegedDisplayScreen(
         draft = draft,
         draftDirty = dirty,
         draftEdited = edited,
+        // DF-024: the read-back follows a Discard, so it changes nothing while only the device differs.
+        draftDiscardable = edited || draft != (deviceSnapshot?.let(committed::withDeviceSnapshot) ?: committed),
         onEditDraft = draftVm::edit,
         onApplyDraft = {
             // D-152: service off → write directly; service on → reapply via coordinator. DB-048:
@@ -137,6 +140,7 @@ fun PrivilegedDisplayContent(
     draft: AabSettings = AabSettings(),
     draftDirty: Boolean = false,
     draftEdited: Boolean = false,
+    draftDiscardable: Boolean = draftEdited,
     onEditDraft: ((AabSettings) -> AabSettings) -> Unit = {},
     onApplyDraft: () -> Unit = {},
     onDiscardDraft: () -> Unit = {},
@@ -147,11 +151,12 @@ fun PrivilegedDisplayContent(
     val elevated = state.tier == Tier.ELEVATED
     DraftSettingsScaffold(
         title = stringResource(R.string.title_privileged_display),
-        dirty = draftDirty,
+        dirty = draftDirty || draftEdited,
         onApply = onApplyDraft,
         onDiscard = onDiscardDraft,
         onNavigateBack = onBack,
-        askBeforeBack = elevated && draftEdited,
+        edited = elevated && draftEdited,
+        discardable = draftDiscardable,
         showApplyBar = elevated,
         actions = {
             IconButton(

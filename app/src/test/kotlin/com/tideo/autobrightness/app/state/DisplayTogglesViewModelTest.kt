@@ -300,6 +300,83 @@ class DisplayTogglesViewModelTest {
     }
 
     @Test
+    fun applyDraft_withTheServiceRunning_writesAFieldPutBackToTheProfilesValue_DF024() {
+        grantElevated()
+        val resolver = app.contentResolver
+        Settings.Secure.putInt(resolver, "night_display_activated", 1)
+        val vm = vm()
+
+        vm.applyDraft(AabSettings(inversionEnabled = true), AabSettings(serviceEnabled = true))
+
+        assertEquals(
+            0,
+            Settings.Secure.getInt(resolver, "night_display_activated", -999),
+            "the profile already says OFF, so the coordinator sees no change to write",
+        )
+        assertEquals(
+            -999,
+            Settings.Secure.getInt(resolver, "accessibility_display_inversion_enabled", -999),
+            "the profile moves on this one, so the coordinator owns the write",
+        )
+        assertNull(vm.deviceSnapshot.value, "a read now could race the coordinator's write (DB-048)")
+    }
+
+    @Test
+    fun applyDraft_withTheServiceRunning_leavesAnUnseenDeviceChangeAlone_DF024() {
+        grantElevated()
+        val resolver = app.contentResolver
+        val vm = vm()
+        Settings.Secure.putInt(resolver, "night_display_activated", 1) // the tile, with the screen still open
+
+        vm.applyDraft(AabSettings(inversionEnabled = true), AabSettings(serviceEnabled = true))
+
+        assertEquals(1, Settings.Secure.getInt(resolver, "night_display_activated", -999))
+    }
+
+    @Test
+    fun applyDraft_withTheServiceRunning_twiceWithoutAReadBack_writesNothingItself_DF024() {
+        grantElevated()
+        val resolver = app.contentResolver
+        val vm = vm()
+        val running = AabSettings(serviceEnabled = true)
+        vm.applyDraft(AabSettings(inversionEnabled = true), running)
+        Settings.Global.putInt(resolver, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 7)
+
+        vm.applyDraft(AabSettings(nightLightEnabled = true), running)
+
+        assertEquals(7, Settings.Global.getInt(resolver, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, -999))
+        assertEquals(-999, Settings.Secure.getInt(resolver, "night_display_activated", -999))
+    }
+
+    @Test
+    fun applyDraft_withTheServiceRunning_preservesAnUnrepresentableColourMode_DF024() {
+        grantElevated()
+        val resolver = app.contentResolver
+        Settings.Secure.putInt(resolver, "accessibility_display_daltonizer", 42)
+        Settings.Secure.putInt(resolver, "accessibility_display_daltonizer_enabled", 1)
+
+        vm().applyDraft(AabSettings(inversionEnabled = true), AabSettings(serviceEnabled = true))
+
+        assertEquals(42, Settings.Secure.getInt(resolver, "accessibility_display_daltonizer", -999))
+        assertEquals(1, Settings.Secure.getInt(resolver, "accessibility_display_daltonizer_enabled", -999))
+    }
+
+    @Test
+    fun applyDraft_withTheServiceRunning_surfacesAFailedDirectWrite_DF024() {
+        grantElevated()
+        Settings.Secure.putInt(app.contentResolver, "night_display_activated", 1)
+        val vm = vm { real ->
+            object : SecureDisplayController by real {
+                override fun setNightLight(on: Boolean): Result<Unit> = Result.failure(SecurityException())
+            }
+        }
+
+        vm.applyDraft(AabSettings(), AabSettings(serviceEnabled = true))
+
+        assertTrue(vm.state.value.writeFailed)
+    }
+
+    @Test
     fun applyDraft_withTheServiceStopped_stillWritesTheDeviceDirectly() {
         // The other half of the same branch: D-152's direct path must not be lost to the fix above.
         grantElevated()

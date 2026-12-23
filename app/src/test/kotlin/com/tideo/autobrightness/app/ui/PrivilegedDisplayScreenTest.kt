@@ -2,6 +2,7 @@ package com.tideo.autobrightness.app.ui
 
 import android.Manifest
 import android.app.Application
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.material3.MaterialTheme
@@ -10,9 +11,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -357,12 +363,16 @@ class PrivilegedDisplayScreenTest {
         assertTrue(leaving.left)
     }
 
-    @Test
-    fun theRealScreen_asksAboutAnEditMadeOnIt_DF023() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
+    private val app = ApplicationProvider.getApplicationContext<Application>()
+
+    private fun store(settings: AabSettings) {
+        val write = CoroutineScope(Dispatchers.IO).async { app.settingsDataStore.updateData { settings } }
+        compose.waitUntil(5_000) { write.isCompleted }
+    }
+
+    private fun openTheRealScreen(settings: AabSettings = AabSettings()): NavHostController {
         shadowOf(app).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
-        val reset = CoroutineScope(Dispatchers.IO).async { app.settingsDataStore.updateData { AabSettings() } }
-        compose.waitUntil(5_000) { reset.isCompleted }
+        store(settings)
         lateinit var nav: NavHostController
         compose.setContent {
             nav = rememberNavController()
@@ -374,6 +384,59 @@ class PrivilegedDisplayScreenTest {
             }
         }
         compose.runOnUiThread { nav.navigate("pd") }
+        return nav
+    }
+
+    @Test
+    fun theRealScreen_discardLoadsAProfileThatCameInUnderIt_DF024() {
+        openTheRealScreen()
+        compose.onNodeWithTag("discard_settings").assertIsNotEnabled()
+
+        store(AabSettings(nightLightCircadianEnabled = true)) // a context rule, say; no device key moves
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag("discard_settings") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("discard_settings").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("apply_settings").assertIsNotEnabled() // the draft is the loaded profile now
+        compose.onNodeWithTag("discard_settings").assertIsNotEnabled()
+    }
+
+    @Test
+    fun theRealScreen_switchesOffWhatOnlyTheDeviceHasOn_serviceOn_DF024() = switchOffWhatOnlyTheDeviceHasOn(true)
+
+    @Test
+    fun theRealScreen_switchesOffWhatOnlyTheDeviceHasOn_serviceOff_DF024() = switchOffWhatOnlyTheDeviceHasOn(false)
+
+    private fun switchOffWhatOnlyTheDeviceHasOn(serviceEnabled: Boolean) {
+        val inversion = "accessibility_display_inversion_enabled"
+        Settings.Secure.putInt(app.contentResolver, inversion, 1)
+        openTheRealScreen(AabSettings(serviceEnabled = serviceEnabled))
+        val switch = compose.onNodeWithTag("switch_inversion")
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag("switch_inversion") and isOn()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("apply_settings").assertIsEnabled()
+        compose.onNodeWithTag("discard_settings").assertIsNotEnabled()
+
+        switch.performScrollTo().performClick()
+        compose.waitForIdle()
+        switch.assertIsOff()
+        compose.onNodeWithTag("discard_settings").assertIsEnabled().performClick()
+        compose.waitForIdle()
+        switch.assertIsOn()
+
+        switch.performClick()
+        compose.onNodeWithTag("apply_settings").assertIsEnabled().performClick()
+        compose.waitUntil(5_000) { Settings.Secure.getInt(app.contentResolver, inversion, -1) == 0 }
+        compose.waitForIdle()
+        switch.assertIsOff()
+        compose.onNodeWithTag("apply_settings").assertIsNotEnabled()
+    }
+
+    @Test
+    fun theRealScreen_asksAboutAnEditMadeOnIt_DF023() {
+        val nav = openTheRealScreen()
         compose.onNodeWithTag("switch_inversion").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("apply_settings") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
 

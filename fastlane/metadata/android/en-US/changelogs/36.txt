@@ -1,10 +1,10 @@
 New in Live Debug Info:
 - a Shizuku helper card with its call counts and times
-- a switch for experimental fast paths, off by default, with a report you can copy; no path uses it yet
+- a switch for experimental fast paths, off by default, with a copyable report; no path uses it yet
 
 Fixes:
 - chart labels such as "Now" and "Sunrise" no longer overlap
 - the "Try root" button shows on narrow screens
 - selected days and colour modes stand out in dark theme
-- Privileged Display pins Apply, asks before dropping edits
-- built with Gradle 8.14.4, which fixes two security advisories in the build tool
+- Privileged Display pins Apply, asks before dropping edits, and no longer flips a switch back
+- built with Gradle 8.14.4 for two security fixes

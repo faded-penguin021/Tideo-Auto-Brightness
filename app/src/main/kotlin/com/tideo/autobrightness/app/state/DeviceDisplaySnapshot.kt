@@ -51,7 +51,7 @@ fun AabSettings.withDeviceSnapshot(snapshot: DeviceDisplaySnapshot): AabSettings
  * that `DraftSettingsViewModel`'s collector rewrites from DataStore whenever the service, a context
  * rule or the QS tile moves them. Whole-object equality reads those writes as a user edit.
  */
-internal fun AabSettings.displayFieldsEqual(other: AabSettings): Boolean =
+private fun AabSettings.displayFieldsEqual(other: AabSettings): Boolean =
     nightLightEnabled == other.nightLightEnabled &&
         nightLightTemperature == other.nightLightTemperature &&
         nightLightCircadianEnabled == other.nightLightCircadianEnabled &&
@@ -62,21 +62,39 @@ internal fun AabSettings.displayFieldsEqual(other: AabSettings): Boolean =
         stayAwakeChargingEnabled == other.stayAwakeChargingEnabled &&
         hdrForceSdrEnabled == other.hdrForceSdrEnabled
 
+/** DF-023: whether the user holds an unapplied display edit; [from] is the draft before the first one. */
+internal fun AabSettings.displayEditedSince(from: AabSettings?): Boolean =
+    from != null && !displayFieldsEqual(from)
+
 /**
- * DB-039/DB-040: the draft to show for [snapshot], or null to leave it alone. Gating on "draft
- * differs from the profile" cannot work — the read-back's own write makes it differ, so the guard
- * fires once and refuses every later device change. What must block a re-merge is a USER edit of a
- * display field, which is [lastMerged]: the draft this returned last time. Matching the profile
- * covers the first read-back and a Discard.
+ * DB-039/DF-024: the draft to show for [snapshot], or null to leave it alone. Only a USER edit of a
+ * display field blocks it: a draft can equal the profile, or an earlier read-back, and be an edit.
  */
-fun readBackDraft(
-    draft: AabSettings,
-    committed: AabSettings,
-    lastMerged: AabSettings?,
-    snapshot: DeviceDisplaySnapshot,
-): AabSettings? {
-    val untouched = draft.displayFieldsEqual(committed) ||
-        (lastMerged != null && draft.displayFieldsEqual(lastMerged))
-    if (!untouched) return null
-    return draft.withDeviceSnapshot(snapshot).takeIf { it != draft }
-}
+fun readBackDraft(draft: AabSettings, editedFrom: AabSettings?, snapshot: DeviceDisplaySnapshot): AabSettings? =
+    if (draft.displayEditedSince(editedFrom)) null else draft.withDeviceSnapshot(snapshot).takeIf { it != draft }
+
+/** DF-024: this read-back with every field the profile moves on taken as written: the coordinator's to write. */
+internal fun DeviceDisplaySnapshot.withProfileMoves(settings: AabSettings, committed: AabSettings) = copy(
+    nightLight = if (settings.nightLightEnabled != committed.nightLightEnabled) settings.nightLightEnabled else nightLight,
+    daltonizer = if (settings.daltonizerMode != committed.daltonizerMode) settings.daltonizerPick() else daltonizer,
+    inversion = if (settings.inversionEnabled != committed.inversionEnabled) settings.inversionEnabled else inversion,
+    alwaysOn = if (settings.alwaysOnDisplayEnabled != committed.alwaysOnDisplayEnabled) {
+        settings.alwaysOnDisplayEnabled
+    } else {
+        alwaysOn
+    },
+    stayAwake = if (settings.stayAwakeChargingEnabled != committed.stayAwakeChargingEnabled) {
+        settings.stayAwakeChargingEnabled
+    } else {
+        stayAwake
+    },
+    hdrForceSdr = if (settings.hdrForceSdrEnabled != committed.hdrForceSdrEnabled) {
+        settings.hdrForceSdrEnabled
+    } else {
+        hdrForceSdr
+    },
+)
+
+/** Fallback for un-validated input, as `DisplayToggleState.of` does on the coordinator side. */
+internal fun AabSettings.daltonizerPick(): DaltonizerMode =
+    DaltonizerMode.entries.firstOrNull { it.name == daltonizerMode } ?: DaltonizerMode.OFF

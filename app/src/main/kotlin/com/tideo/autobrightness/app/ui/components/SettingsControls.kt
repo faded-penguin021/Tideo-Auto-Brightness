@@ -260,6 +260,7 @@ fun DraftApplyBar(
     onApply: () -> Unit,
     onDiscard: () -> Unit,
     criticalError: Boolean = false,
+    discardable: Boolean = dirty,
 ) {
     val toast = rememberToaster()
     Surface(tonalElevation = 3.dp) {
@@ -285,7 +286,7 @@ fun DraftApplyBar(
             ) {
                 OutlinedButton(
                     onClick = onDiscard,
-                    enabled = dirty,
+                    enabled = discardable,
                     modifier = Modifier.weight(1f).testTag("discard_settings"),
                 ) { Text(stringResource(R.string.action_discard)) }
                 Button(
@@ -309,14 +310,15 @@ fun DraftSettingsScaffold(
     onNavigateBack: () -> Unit,
     criticalError: Boolean = false,
     onReset: (() -> Unit)? = null,
-    askBeforeBack: Boolean = dirty,
+    edited: Boolean = dirty,
+    discardable: Boolean = dirty,
     showApplyBar: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var showConfirm by remember { mutableStateOf(false) }
-    val attemptBack: () -> Unit = { if (askBeforeBack) showConfirm = true else onNavigateBack() }
-    BackHandler(enabled = askBeforeBack) { attemptBack() }
+    val attemptBack: () -> Unit = { if (edited) showConfirm = true else onNavigateBack() }
+    BackHandler(enabled = edited) { attemptBack() }
 
     // D-159: Scaffold-level imePadding() shrinks scaffold above keyboard; sticky bar sits just over it (no dead zone).
     Scaffold(
@@ -340,7 +342,7 @@ fun DraftSettingsScaffold(
                 },
             )
         },
-        bottomBar = { if (showApplyBar) DraftApplyBar(dirty, onApply, onDiscard, criticalError) },
+        bottomBar = { if (showApplyBar) DraftApplyBar(dirty, onApply, onDiscard, criticalError, discardable) },
         content = content,
     )
 

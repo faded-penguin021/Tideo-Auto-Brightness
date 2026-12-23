@@ -221,3 +221,11 @@
   draft from before the first unapplied edit and compares the display fields with it, which also makes
   an edit undone by hand no reason to ask. `DraftSettingsScaffold` serves this screen too, and takes a
   system back only when it has something to ask.
+- DF-024 [cited]: **An edit is known by what it started from, never by comparing the draft with the
+  profile.** DB-039's gate took a draft equal to the profile, or to its last read-back, as untouched,
+  so a switch the phone has on and the profile off could not be switched off. The read-back now yields
+  only to DF-023's tracked edit, Apply is offered for one, and Discard only where it changes the draft.
+  With the service on, the coordinator writes only what the profile moves on, so Apply itself writes a
+  switch or colour mode put back to the profile's value. Two limits there: a Kelvin dragged back to the
+  profile's value does not reach the phone, and a Night Light written this way is not restored when the
+  service stops (DD-059).

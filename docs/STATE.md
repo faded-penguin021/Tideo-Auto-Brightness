@@ -46,7 +46,7 @@ Every unit below runs on the owner's go-ahead.
   [x] 13 buttons, chips, touch targets (DF-022) ·
   [ ] 15 Privileged Display's Apply bar done (DF-023), the reset confirmations wait on D14 ·
   [ ] 2–10, 12, 14, 16, none started, named in the plan.
-  Findings: 20 (6 fixed, 12 proposed, 2 parked); R19, a switch that will not hold, is the one to fix first.
+  Findings: 20 (8 fixed, 10 proposed, 2 parked).
 
 ## Owner queue
 
@@ -81,6 +81,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-23 — **Privileged Display keeps a switch you flip back to the profile's value, Apply sends
+  it to the phone with the service on too, and Discard is greyed out when only the phone differs
+  (R19, R20, owner's go-ahead, DF-024). Steps 39a and 39e wait for the owner's phone.**
 - 2026-12-23 — **Redesign Unit 15, first half: Privileged Display's Discard/Apply bar is pinned to the
   bottom like the other settings screens, and back asks before dropping your own edits (R14, owner's
   D13, DF-023). Units 11 and 13 passed the owner's phone check the same day, and an Opus review of all

@@ -599,6 +599,7 @@
   differs from the profile"; only the first may block a re-merge, so the policy now compares against
   the draft it last produced. The gate had no test at any level — the suites covered the snapshot
   and the merge on either side. `[cited]`: `readBackDraft`.
+  Corrected by DF-024.
 
 - DB-040 [cited]: **Fixing a state machine from the outside gets it wrong twice.** DB-039 moved the
   read-back's gate off `dirty` but left three holes review found: whole-object equality read the

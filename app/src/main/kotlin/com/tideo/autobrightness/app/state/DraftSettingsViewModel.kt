@@ -83,9 +83,9 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
     val dirty: StateFlow<Boolean> = combine(_draft, committed, seeded) { d, c, s -> s && d != c }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    val displayEdited: StateFlow<Boolean> = combine(dirty, _draft, editedFrom) { dirty, draft, from ->
-        dirty && from != null && !draft.displayFieldsEqual(from)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    // DF-024: not a subset of `dirty`: an edit back to the profile's value still differs from the device.
+    val displayEdited: StateFlow<Boolean> = combine(_draft, editedFrom, seeded) { d, from, s -> s && d.displayEditedSince(from) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val errors: StateFlow<List<FieldError>> = _draft
         .map { SettingsValidator.validate(it) }
@@ -114,10 +114,6 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
         _draft.update(transform)
     }
 
-    // DB-040: the draft this read-back last produced, so a user edit of a display field is
-    // distinguishable from our own write. Main-thread only (the screen's LaunchedEffect).
-    private var lastReadBack: AabSettings? = null
-
     /**
      * DB-039/DB-040: merge a Privileged Display device read-back into the draft, atomically.
      * Refused before the seed — until epoch 1 the draft is `AabSettings()` defaults, and merging
@@ -127,11 +123,8 @@ class DraftSettingsViewModel(application: Application) : AndroidViewModel(applic
      */
     fun mergeDeviceReadBack(snapshot: DeviceDisplaySnapshot) {
         if (!seeded.value) return
-        val committedNow = committed.value
         _draft.update { current ->
-            readBackDraft(current, committedNow, lastReadBack, snapshot)
-                ?.also { lastReadBack = it; editedFrom.value = null }
-                ?: current
+            readBackDraft(current, editedFrom.value, snapshot)?.also { editedFrom.value = null } ?: current
         }
     }
 

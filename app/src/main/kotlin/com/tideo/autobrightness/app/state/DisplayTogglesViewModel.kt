@@ -8,7 +8,6 @@ import com.tideo.autobrightness.app.AppModule
 import com.tideo.autobrightness.app.runtime.NightLightTemperatureRoute
 import com.tideo.autobrightness.app.settings.AabSettings
 import com.tideo.autobrightness.platform.display.AndroidSecureDisplayController
-import com.tideo.autobrightness.platform.display.DaltonizerMode
 import com.tideo.autobrightness.platform.display.NightLightAutoMode
 import com.tideo.autobrightness.platform.display.NightLightKelvinRange
 import com.tideo.autobrightness.platform.display.SecureDisplayController
@@ -65,7 +64,7 @@ enum class PreservedDisplayField { DALTONIZER, STAY_AWAKE }
 /**
  * Privileged Display screen driver (D-149/D-152): grant card, tier, device facts.
  * The screen's Apply enters at [applyDraft]: [applyNow] writes directly when the service is OFF;
- * with it ON, Apply flows through the coordinator and only the read-back is invalidated (DB-048).
+ * with it ON, the coordinator writes what the profile moves on and this the rest (DB-048, DF-024).
  */
 class DisplayTogglesViewModel @JvmOverloads constructor(
     application: Application,
@@ -168,16 +167,16 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
      * being mergeable before the draft epoch advances — otherwise DB-047's rollback simply moves to
      * the service-ON path. The coordinator path re-reads on the next ON_RESUME, not here: a read
      * scheduled now would race the coordinator's own write and republish the same stale truth.
+     * DF-024: a field put back to the profile's value, which the coordinator skips, is written here.
      */
     fun applyDraft(settings: AabSettings, committed: AabSettings) {
-        if (committed.serviceEnabled) invalidateDeviceSnapshot() else applyNow(settings, committed)
-    }
-
-    /** DB-048: drop the snapshot and suppress any in-flight operation still holding an older one. */
-    private fun invalidateDeviceSnapshot() {
-        synchronized(deviceScheduleLock) {
-            deviceRequestGeneration++
-            _deviceSnapshot.value = null
+        if (!committed.serviceEnabled) return applyNow(settings, committed)
+        val shown = _deviceSnapshot.value?.withProfileMoves(settings, committed)
+        scheduleDeviceOperation(invalidateSnapshot = true) { generation ->
+            if (shown != null) deviceLock.withLock {
+                val failed = writeDiffLocked(settings.copy(nightLightTemperature = null), shown, committed.daltonizerMode)
+                publishIfCurrent(generation) { _state.update { it.copy(writeFailed = failed) } }
+            }
         }
     }
 
@@ -189,50 +188,59 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
         val unpickedDaltonizer = _deviceSnapshot.value?.daltonizer?.name ?: committed.daltonizerMode
         scheduleDeviceOperation(invalidateSnapshot = true) { generation ->
             deviceLock.withLock {
-                val device = readSnapshotLocked()
-                val daltonizerPick = settings.daltonizerPick()
-                val deviceDaltonizer = device?.daltonizer
-                val writeDaltonizer = when {
-                    device == null -> true
-                    deviceDaltonizer != null -> deviceDaltonizer != daltonizerPick
-                    else -> settings.daltonizerMode != unpickedDaltonizer
-                }
-                val switchNightLight = device == null ||
-                    (device.nightLight != null && device.nightLight != settings.nightLightEnabled)
-                val results = buildList {
-                    if (switchNightLight && !settings.nightLightEnabled) add(display.setNightLight(false))
-                    settings.nightLightTemperature?.let {
-                        val extended = settings.extendedNightLightEnabled
-                        if (device == null || extended || _state.value.nightLightKeyIgnored ||
-                            device.temperatureK != display.nightLightRange(extended).clamp(it)
-                        ) {
-                            add(temperatureRoute.writeClamped(it, extended).map { })
-                        }
-                    }
-                    if (switchNightLight && settings.nightLightEnabled) add(display.setNightLight(true)) // DD-091
-                    if (writeDaltonizer) add(display.setDaltonizer(daltonizerPick))
-                    if (device == null || device.inversion != settings.inversionEnabled) {
-                        add(display.setInversion(settings.inversionEnabled))
-                    }
-                    if (device == null || (device.alwaysOn != null && device.alwaysOn != settings.alwaysOnDisplayEnabled)) {
-                        add(display.setAlwaysOnDisplay(settings.alwaysOnDisplayEnabled))
-                    }
-                    if (device == null ||
-                        (device.stayAwake != null && device.stayAwake != settings.stayAwakeChargingEnabled)
-                    ) {
-                        add(display.setStayAwakePlugged(settings.stayAwakeChargingEnabled))
-                    }
-                    if (display.hdrForceSdrAvailable &&
-                        (device == null || (device.hdrForceSdr != null && device.hdrForceSdr != settings.hdrForceSdrEnabled))
-                    ) {
-                        add(display.setHdrForceSdr(settings.hdrForceSdrEnabled))
-                    }
-                }
+                val failed = writeDiffLocked(settings, readSnapshotLocked(), unpickedDaltonizer)
                 // DB-047: publish the post-write device truth; retaining the pre-Apply snapshot
                 // makes the draft merge immediately undo the visible toggle.
-                publish(generation, readSnapshotLocked(), results.any { r -> r.isFailure })
+                publish(generation, readSnapshotLocked(), failed)
             }
         }
+    }
+
+    /** Writes each field of [settings] that differs from [device], all of them when null; true if one failed. */
+    private suspend fun writeDiffLocked(
+        settings: AabSettings,
+        device: DeviceDisplaySnapshot?,
+        unpickedDaltonizer: String,
+    ): Boolean {
+        val daltonizerPick = settings.daltonizerPick()
+        val deviceDaltonizer = device?.daltonizer
+        val writeDaltonizer = when {
+            device == null -> true
+            deviceDaltonizer != null -> deviceDaltonizer != daltonizerPick
+            else -> settings.daltonizerMode != unpickedDaltonizer
+        }
+        val switchNightLight = device == null ||
+            (device.nightLight != null && device.nightLight != settings.nightLightEnabled)
+        val results = buildList {
+            if (switchNightLight && !settings.nightLightEnabled) add(display.setNightLight(false))
+            settings.nightLightTemperature?.let {
+                val extended = settings.extendedNightLightEnabled
+                if (device == null || extended || _state.value.nightLightKeyIgnored ||
+                    device.temperatureK != display.nightLightRange(extended).clamp(it)
+                ) {
+                    add(temperatureRoute.writeClamped(it, extended).map { })
+                }
+            }
+            if (switchNightLight && settings.nightLightEnabled) add(display.setNightLight(true)) // DD-091
+            if (writeDaltonizer) add(display.setDaltonizer(daltonizerPick))
+            if (device == null || device.inversion != settings.inversionEnabled) {
+                add(display.setInversion(settings.inversionEnabled))
+            }
+            if (device == null || (device.alwaysOn != null && device.alwaysOn != settings.alwaysOnDisplayEnabled)) {
+                add(display.setAlwaysOnDisplay(settings.alwaysOnDisplayEnabled))
+            }
+            if (device == null ||
+                (device.stayAwake != null && device.stayAwake != settings.stayAwakeChargingEnabled)
+            ) {
+                add(display.setStayAwakePlugged(settings.stayAwakeChargingEnabled))
+            }
+            if (display.hdrForceSdrAvailable &&
+                (device == null || (device.hdrForceSdr != null && device.hdrForceSdr != settings.hdrForceSdrEnabled))
+            ) {
+                add(display.setHdrForceSdr(settings.hdrForceSdrEnabled))
+            }
+        }
+        return results.any { it.isFailure }
     }
 
     /** DB-078: overwrite ONE preserved field with what its control shows; Apply cannot reach it. */
@@ -270,10 +278,6 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             _deviceSnapshot.value = snapshot
         }
     }
-
-    /** Fallback for un-validated input, as `DisplayToggleState.of` does on the coordinator side. */
-    private fun AabSettings.daltonizerPick(): DaltonizerMode =
-        DaltonizerMode.entries.firstOrNull { it.name == daltonizerMode } ?: DaltonizerMode.OFF
 
     private fun scheduleDeviceOperation(
         invalidateSnapshot: Boolean = false,

@@ -272,6 +272,49 @@ class DraftSettingsViewModelTest {
     }
 
     @Test
+    fun readBack_keepsAnEditBackToTheProfilesValue_DF024() {
+        setBaseline(AabSettings(nightLightEnabled = false))
+        val vm = seededVm()
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+
+        vm.edit { it.copy(nightLightEnabled = false) }
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+        idle()
+        assertFalse(vm.draft.value.nightLightEnabled, "the user switched it off")
+        assertTrue(vm.displayEdited.value, "the device still has it on, so there is an edit to apply or lose")
+    }
+
+    @Test
+    fun readBack_keepsAnEditBackToAnEarlierReadBack_afterApply_DF024() {
+        setBaseline(AabSettings())
+        val vm = seededVm()
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+        vm.edit { it.copy(inversionEnabled = true) }
+        vm.apply()
+        awaitCommitted { it.inversionEnabled }
+        awaitVm(vm) { !it.dirty.value }
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true, inversion = true))
+
+        vm.edit { it.copy(inversionEnabled = false) }
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true, inversion = true))
+        assertFalse(vm.draft.value.inversionEnabled, "the draft equals the read-back from before the Apply")
+    }
+
+    @Test
+    fun readBack_afterAnEditUndoneByHand_leavesNoEditBehind_DF024() {
+        setBaseline(AabSettings())
+        val vm = seededVm()
+        vm.edit { it.copy(inversionEnabled = true) }
+        vm.edit { it.copy(inversionEnabled = false) }
+
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+        idle()
+        assertFalse(vm.displayEdited.value, "only the device moved")
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = false))
+        assertFalse(vm.draft.value.nightLightEnabled, "the screen still follows the device")
+    }
+
+    @Test
     fun edit_marksDirty_thenDiscardReverts() {
         setBaseline(AabSettings(minBrightness = 10))
         val vm = seededVm()

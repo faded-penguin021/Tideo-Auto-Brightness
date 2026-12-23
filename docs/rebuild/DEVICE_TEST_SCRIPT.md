@@ -631,15 +631,15 @@ Apply writes the device directly (`applyNow`). Debug builds need their own grant
     WITHOUT applying, background the app and return.
     **Expected:** your uncommitted edit survives — a read-back never overwrites a dirty draft. Press
     back: "Discard changes?" appears (DF-023). Discard, flip only the tile and reopen the screen:
-    Apply is available, yet back leaves without asking.
+    Apply is available, Discard is greyed out (DF-024), and back leaves without asking.
     Finally enable **Follow circadian scaling** + Apply, service ON, and reopen the screen.
     **Expected:** the temperature slider still shows YOUR value, not the ramp's current Kelvin (the
     ticker owns that key while tracking is on; reading it back would freeze one sample).
 39b. **Apply does not undo itself, on either path (DB-047/DB-048).** Service **ON**: open Privileged
     Display, flip Night Light (or inversion), **Apply**. **Expected:** the toggle stays where you put
     it and Apply greys out to "Applied". A toggle that flips back a moment later — with Apply becoming
-    available again — is the read-back rollback: with the service on, the screen does not write the
-    device itself, so a pre-Apply snapshot that stayed mergeable replayed over your change. Repeat
+    available again — is the read-back rollback: with the service on, the service writes the device a
+    moment later, so a pre-Apply snapshot that stayed mergeable replayed over your change. Repeat
     with the service **OFF** (the direct-write path) to cover both halves.
 39c. **Apply writes only what differs (DB-068).** Service OFF. Leave Night Light ON in system
     Settings *and* in the app, then change only stay-awake and Apply. **Expected:** Night Light does
@@ -665,6 +665,12 @@ Apply writes the device directly (`applyNow`). Debug builds need their own grant
     correct, and what must not happen is `7` → `15`. Untouched on purpose: **Use Tideo's setting
     instead** (DB-078) and panic reset still replace the mask outright, so an unexpected `15` is
     worth blaming on an Apply or a panic before the coordinator.
+39e. **A switch goes back to the profile's value and reaches the phone (DF-024).** Service **ON**,
+    Night Light off in the profile and applied. Turn Night Light on from the system tile and reopen
+    Privileged Display, which shows it on. Switch it off there. **Expected:** it stays off, also after
+    leaving the app and returning, and Apply and Discard are both available. Tap **Apply**.
+    **Expected:** the screen loses its tint, and the switch is still off after leaving the app and
+    returning. Repeat with the service **OFF**.
 
 ## 12. Accessibility — TalkBack & touch targets (D-156)
 

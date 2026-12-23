@@ -396,6 +396,11 @@ id = "s11_39d"
 status = "manual"
 reason = "needs a profile swap"
 
+[[scenario]]
+id = "s11_39e"
+status = "manual"
+reason = "needs a stored profile that differs from the device"
+
 # §12 Accessibility
 [[scenario]]
 id = "s12_40"
