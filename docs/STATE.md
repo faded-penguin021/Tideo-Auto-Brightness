@@ -83,7 +83,8 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-23 — **Privileged Display keeps a switch you flip back to the profile's value, Apply sends
   it to the phone with the service on too, and Discard is greyed out when only the phone differs
-  (R19, R20, owner's go-ahead, DF-024). Steps 39a and 39e wait for the owner's phone.**
+  (R19, R20, owner's go-ahead, DF-024). Two limits with the service on are parked (DF-025). Steps 39a
+  and 39e wait for the owner's phone.**
 - 2026-12-23 — **Redesign Unit 15, first half: Privileged Display's Discard/Apply bar is pinned to the
   bottom like the other settings screens, and back asks before dropping your own edits (R14, owner's
   D13, DF-023). Units 11 and 13 passed the owner's phone check the same day, and an Opus review of all

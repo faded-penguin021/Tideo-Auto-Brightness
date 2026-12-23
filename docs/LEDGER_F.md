@@ -229,3 +229,10 @@
   switch or colour mode put back to the profile's value. Two limits there: a Kelvin dragged back to the
   profile's value does not reach the phone, and a Night Light written this way is not restored when the
   service stops (DD-059).
+  Corrected by DF-025.
+- DF-025: **Privileged Display's Apply keeps two limits while the service runs, both found by reading and
+  left as they are.** A Night Light temperature put back to the profile's value is saved but not written
+  to the phone. A Night Light switch put back to the profile's value is written without recording what
+  Tideo found, so a service stop leaves it as Apply set it, unless an earlier write in that run had
+  already recorded it (DD-059). Both need the phone to have been changed outside Tideo first. Reopens on
+  a user's report of either.
