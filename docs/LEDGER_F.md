@@ -236,3 +236,8 @@
   Tideo found, so a service stop leaves it as Apply set it, unless an earlier write in that run had
   already recorded it (DD-059). Both need the phone to have been changed outside Tideo first. Reopens on
   a user's report of either.
+  Corrected by DF-026.
+- DF-026: **DF-025's limits need the phone and the profile to disagree, which an outside change is only
+  one way to reach.** With the profile's Night Light on, elevated access granted while the service runs
+  leaves the phone's off, since the coordinator had already counted it as applied. The two limits and
+  the reopening condition stand.
