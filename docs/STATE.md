@@ -37,7 +37,9 @@ Every unit below runs on the owner's go-ahead.
   [x] 3 `SHIZUKU_USAGE.md` split · [x] 4 helper card and baseline (DF-012) ·
   [x] 4b opt-in switch, report and issue forms (DF-015) ·
   [x] 5 one-tap grants (DF-017) ·
-  [ ] 7, 9–13, none started; 6 and 8 dropped (DF-013, DF-006).
+  [ ] 10 pushed foreground app, code done, §23 steps 85–86 wait for the phone (DF-027) ·
+  [ ] 7 and 9 deferred until direct sun (owner, DF-028) · [ ] 11–13, none started;
+  6 and 8 dropped (DF-013, DF-006).
   Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
@@ -81,6 +83,10 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-23 — **Fast-paths Unit 10: with the experimental switch on, the Shizuku helper tells Tideo
+  which app is in front, so app rules react at once; polling stays the default and the fallback
+  (DF-027). The phone check, §23 steps 85–86, is still owed. Units 7 and 9 wait for direct sun
+  (owner, DF-028).**
 - 2026-12-23 — **Privileged Display keeps a switch you flip back to the profile's value, Apply sends
   it to the phone with the service on too, and Discard is greyed out when only the phone differs
   (R19, R20, owner's go-ahead, DF-024). Two limits with the service on are parked (DF-025, DF-026). Step 39e

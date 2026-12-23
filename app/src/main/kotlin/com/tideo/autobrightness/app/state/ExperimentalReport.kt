@@ -4,6 +4,11 @@ package com.tideo.autobrightness.app.state
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
+import com.tideo.autobrightness.platform.context.AndroidForegroundAppMonitor
+import com.tideo.autobrightness.platform.context.ForegroundAppSource
+import com.tideo.autobrightness.platform.context.ForegroundPushMonitor
+import com.tideo.autobrightness.platform.context.ForegroundPushStats
+import com.tideo.autobrightness.platform.context.ForegroundPushVerdict
 import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
@@ -27,6 +32,7 @@ data class ExperimentalReport(
     val shizukuAuthorised: Boolean,
     val paths: ExperimentalPaths,
     val helper: ShizukuHelperStats,
+    val frontApp: FrontAppReport = FrontAppReport(),
 ) {
     fun render(): String = listOf(
         "Tideo experimental paths report",
@@ -41,7 +47,10 @@ data class ExperimentalReport(
         "Helper binds / starts: ${helper.binds} / ${helper.starts}",
         "Helper answered / failed / timed out: ${helper.answered} / ${helper.failures} / ${helper.timeouts}",
         "Helper call time last / mean / max: ${timesLine()}",
-        "Experimental paths in this version: none",
+        "Front app, on this build: ${frontApp.verdict}",
+        "Front app, answering now: ${frontApp.answering()}",
+        "Front app, fallbacks: ${frontApp.stats.fallbacks} (last: ${frontApp.stats.lastFailure ?: "none"})",
+        "Front app, helper against UsageStats: ${frontApp.comparison()}",
     ).joinToString("\n").take(MAX_CHARS)
 
     private fun shizukuLine(): String = when (shizuku) {
@@ -81,6 +90,7 @@ data class ExperimentalReport(
                 shizukuAuthorised = privilege.shizukuUsable(),
                 paths = paths,
                 helper = ShizukuHelperMonitor.stats.value,
+                frontApp = FrontAppReport.collect(context),
             )
         }
 
@@ -89,6 +99,35 @@ data class ExperimentalReport(
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return null
             val major = Build.getMajorSdkVersion(Build.VERSION.SDK_INT_FULL)
             return "$major.${Build.getMinorSdkVersion(Build.VERSION.SDK_INT_FULL)}"
+        }
+    }
+}
+
+data class FrontAppReport(
+    val verdict: String = "not tried",
+    val stats: ForegroundPushStats = ForegroundPushStats(),
+    val agrees: Boolean? = null,
+) {
+    fun answering(): String = when (stats.source) {
+        ForegroundAppSource.PUSHED -> "the helper"
+        ForegroundAppSource.POLLED -> "UsageStats polling"
+        null -> "nothing (no app rule, or the service is off)"
+    }
+
+    fun comparison(): String = when (agrees) {
+        true -> "agree"
+        false -> "disagree"
+        null -> "not compared"
+    }
+
+    companion object {
+        fun collect(context: Context): FrontAppReport {
+            val verdict = ForegroundPushVerdict(context)
+            return FrontAppReport(
+                verdict = verdict.unsupported()?.let { "unsupported ($it)" } ?: if (verdict.works()) "works" else "not tried",
+                stats = ForegroundPushMonitor.stats.value,
+                agrees = AndroidForegroundAppMonitor(context).pushAgreesWithUsageStats(),
+            )
         }
     }
 }

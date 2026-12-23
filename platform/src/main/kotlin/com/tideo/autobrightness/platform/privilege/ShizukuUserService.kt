@@ -45,6 +45,12 @@ class ShizukuUserService(private val context: Context) : IShizukuUserService.Stu
 
     override fun setNightDisplayTemperature(kelvin: Int): Int = ColorDisplayBinder.setKelvin(kelvin) ?: -1
 
+    private val taskWatcher by lazy { ForegroundTaskWatcher.forSystem(context) }
+
+    override fun watchForegroundApp(callback: IForegroundAppCallback): String = taskWatcher.watch(callback)
+
+    override fun unwatchForegroundApp(callback: IForegroundAppCallback) = taskWatcher.unwatch(callback)
+
     private fun run(argv: Array<String>, stdoutLimit: Int): String? = try {
         val process = Runtime.getRuntime().exec(argv)
         process.outputStream.close()

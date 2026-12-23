@@ -3,6 +3,8 @@
 // `pm grant WRITE_SECURE_SETTINGS` the adb instruction documents (D-016/D-024 grant channel only).
 package com.tideo.autobrightness.platform.privilege;
 
+import com.tideo.autobrightness.platform.privilege.IForegroundAppCallback;
+
 interface IShizukuUserService {
     // Special transaction id Shizuku invokes when it tears the user service down.
     void destroy() = 16777114;
@@ -33,4 +35,9 @@ interface IShizukuUserService {
     boolean allowUsageAccess() = 9;
 
     boolean setBatteryExemption(boolean exempt) = 10;
+
+    // DF-027: empty once the callback is registered, else the failure's exception class name.
+    String watchForegroundApp(IForegroundAppCallback callback) = 11;
+
+    oneway void unwatchForegroundApp(IForegroundAppCallback callback) = 12;
 }

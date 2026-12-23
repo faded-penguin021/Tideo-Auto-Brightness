@@ -1067,6 +1067,18 @@ which must hold WRITE_SECURE_SETTINGS.
     then Live Debug: the helper card's **failed** and **timed out** did not rise. Then, with
     **Allow external control** on and Tideo stopped, `SERVICE_ON` starts the service. Switch the
     exemption off afterwards.
+85. **An app rule reacts at once (DF-027).** The service on, usage access granted and Shizuku
+    running, make a rule for one app with an obvious profile. With **Experimental fast paths** off, open the app from
+    the home screen a few times: the profile follows within 2.5 s. Turn the switch on and repeat.
+    **Expected:** it follows within about 1 s, both into and out of the app, also from a
+    notification, from Recents, and when that app takes the focus in split screen; a
+    picture-in-picture window and the notification shade never change it. **Copy report**
+    reads **works**, **the helper**, **agree**, and names no app. Lock and unlock inside the app:
+    the profile holds.
+86. **The fallback.** Still with step 85's rule and the switch on, stop Shizuku: the rule still
+    works, at the old pace, and the report reads **UsageStats polling** once the helper has gone. Start
+    Shizuku: within about 30 s the report reads **the helper** after the next app change. Turn the switch
+    off: the next report reads **UsageStats polling**, with no screen cycle. Remove the rule.
 
 ---
 

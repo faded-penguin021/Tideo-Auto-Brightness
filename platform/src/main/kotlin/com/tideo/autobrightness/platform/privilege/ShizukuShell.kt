@@ -15,7 +15,7 @@ import rikka.shizuku.Shizuku
 import kotlin.concurrent.thread
 import kotlin.coroutines.resume
 
-/** Privileged operations via Shizuku (S12.7d, G2R-F41). Wi-Fi status, force-dark, Night Light Kelvin or display brightness only; null on failure. */
+/** Privileged operations via Shizuku (S12.7d, G2R-F41). Wi-Fi status, force-dark, Night Light Kelvin, display brightness or the front app only; null on failure. */
 object ShizukuShell {
     private const val BIND_TIMEOUT_MS = 4_000L
 
@@ -31,7 +31,7 @@ object ShizukuShell {
 
     // DE-001: one binding, held while it answers and released on any failure; calls never overlap.
     private val serial = Mutex()
-    private var held: Held? = null
+    @Volatile private var held: Held? = null
 
     enum class ReadOperation { WIFI_STATUS, FORCE_DARK, DISPLAY_BRIGHTNESS }
 
@@ -63,6 +63,20 @@ object ShizukuShell {
 
     suspend fun setNightDisplayTemperature(context: Context, kelvin: Int): Int? = call(context) {
         it.setNightDisplayTemperature(kelvin).takeIf { result -> result > 0 }
+    }
+
+    fun isUsable(): Boolean = binding.isUsable()
+
+    suspend fun watchForegroundApp(context: Context, callback: IForegroundAppCallback, death: IBinder.DeathRecipient): String? =
+        call(context) {
+            it.asBinder().linkToDeath(death, 0)
+            it.watchForegroundApp(callback)
+        }
+
+    fun unwatchForegroundApp(callback: IForegroundAppCallback, death: IBinder.DeathRecipient) {
+        val service = held?.service ?: return
+        runCatching { service.asBinder().unlinkToDeath(death, 0) }
+        runCatching { service.unwatchForegroundApp(callback) }
     }
 
     private fun timeoutFor(operation: ReadOperation): Long =
@@ -153,6 +167,6 @@ object ShizukuShell {
             .processNameSuffix("aab_shell")
             .debuggable(false)
             .daemon(false)
-            .version(5)
+            .version(6)
     }
 }

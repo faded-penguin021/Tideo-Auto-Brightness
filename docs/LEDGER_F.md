@@ -241,3 +241,14 @@
   one way to reach.** With the profile's Night Light on, elevated access granted while the service runs
   leaves the phone's off, since the coordinator had already counted it as applied. The two limits and
   the reopening condition stand.
+- DF-027 [cited]: **The fast-paths plan's Unit 10: with the experimental switch on, the Shizuku helper
+  pushes the app in front, the fifth runtime use of Shizuku; UsageStats polling stays the default and
+  the fallback.** The helper registers a hidden task-stack listener whose transaction codes differ by
+  Android build, so any event only prompts a fresh look at the front task through the public
+  `getRunningTasks`, which the shell may read in full. Usage Access stays required and is checked on
+  every push, so Shizuku is never a new source of app names. A dead helper means polling at once and a
+  retry after 30 s, clear of DE-001's rebind race; a missing interface is remembered per build.
+- DF-028: **The fast-paths plan's Units 7 and 9 wait for direct sun (owner, 2026-12-23).** Both are
+  gated on a hand-off with `mScreenBrightness` above 4095 (DE-007), which neither the weather nor a
+  flashlight gave. They reopen when a hand-off on the CPH2653 shows that in `dumpsys display`; Unit 13,
+  the close-out, waits for them, and Units 10 to 12 do not.

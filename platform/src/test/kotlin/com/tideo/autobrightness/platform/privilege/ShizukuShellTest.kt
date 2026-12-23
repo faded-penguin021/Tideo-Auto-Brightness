@@ -141,5 +141,7 @@ class ShizukuShellTest {
         override fun setNightDisplayTemperature(kelvin: Int) = kelvin
         var lines: String? = null
         override fun displayBrightnessLines(): String? = lines
+        override fun watchForegroundApp(callback: IForegroundAppCallback) = ""
+        override fun unwatchForegroundApp(callback: IForegroundAppCallback) = Unit
     }
 }

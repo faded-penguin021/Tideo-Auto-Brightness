@@ -268,6 +268,24 @@ class ContextEngineTest {
     }
 
     @Test
+    fun aSinglePushedApp_insideTheCooldown_stillApplies_withNoLaterPoll() = runTest {
+        val src = FakeSignalSource()
+        val (engine, scope) = engine(listOf(videoStreamingRule), src, clock = { testScheduler.currentTime })
+        engine.start(scope)
+        runCurrent()
+
+        advanceTimeBy(100)
+        src.app = "com.netflix.mediaclient"
+        src.appFlow.emit("com.netflix.mediaclient")
+        runCurrent()
+        assertNull(engine.activeContext.value, "refused inside APP_CHANGED's cooldown from the t=0 evaluation")
+        advanceTimeBy(500)
+        runCurrent()
+        assertEquals("Cinema", engine.activeContext.value)
+        scope.cancel()
+    }
+
+    @Test
     fun appMatch_swapsEntireProfileAndFiresOnChanged() = runTest {
         var changes = 0
         val src = FakeSignalSource(app = "com.netflix.mediaclient")

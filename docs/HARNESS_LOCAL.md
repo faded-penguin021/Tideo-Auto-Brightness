@@ -240,7 +240,7 @@ for exactly this shape of rule. The escape hatch is not a warning, it is the con
 guard's own header — raising one is visible in the diff and trips the rule-review tripwire, which
 is the reviewable version of the same flexibility.
 `doc-facts.sh` is the interesting one, and it is the only guard here that uses both tiers. Its
-drift anchors are deliberate approximations and *can* fire on a true claim (a fifth file naming
+drift anchors are deliberate approximations and *can* fire on a true claim (an extra file naming
 `ShizukuShell` without being a runtime dependency site, per that guard's own header). They stay
 fail-closed anyway, because reconciling the prose against the code is the work the anchor exists
 to force. Its one **warn** branch is the `AMH_PROSE_VERSION` split (DC-031), dormant while the keys

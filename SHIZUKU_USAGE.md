@@ -1,5 +1,5 @@
-**Four runtime uses of Shizuku.** Tideo never needs Shizuku: every use below is optional, and
-Tideo works without it. Beyond the one-time grant, Shizuku is used at runtime in exactly four
+**Five runtime uses of Shizuku.** Tideo never needs Shizuku: every use below is optional, and
+Tideo works without it. Beyond the one-time grant, Shizuku is used at runtime in exactly five
 places, each through Shizuku's privileged process, and only once you allow Tideo in Shizuku:
 
 - **No-Location Wi-Fi SSID.** It runs `cmd wifi status`, so Wi-Fi-based context rules can read
@@ -16,6 +16,11 @@ places, each through Shizuku's privileged process, and only once you allow Tideo
   above 255 when High Brightness Mode boosts it. Tideo first tries the DUMP permission, then root,
   then Shizuku, and keeps using whichever answered while it keeps answering. Only the brightness
   lines leave Shizuku's process.
+- **The app in front (experimental, off by default).** With **Live Debug → Experimental fast
+  paths** on, an app rule and usage access, Android tells the helper when the app in front
+  changes, and the helper passes Tideo that app's package name and nothing else. App rules then
+  react at once instead of at the next check, up to 2.5 seconds later. Without Shizuku, or if this
+  fails, Tideo goes back to checking through usage access.
 
 Once one of these has used Shizuku, its small helper process stays running until Tideo's own
 process ends, so back-to-back uses do not wait for a new one to start.

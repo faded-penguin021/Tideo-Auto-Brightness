@@ -452,6 +452,8 @@ added in Unit 4b:
   with Shizuku stopped the fallbacks work.
 
 **7. Read the brightness from `BrightnessInfo` through the helper.**
+- **Deferred until direct sun (owner, 2026-12-23, DF-028).** It reopens when a hand-off on the phone
+  shows `mScreenBrightness` above 4095. Units 10–12 go ahead without it.
 - **Gate (DE-007).** Run this unit only if F4's sunlight run shows
   `mCachedBrightnessInfo.brightness` passing 4095 together with `mScreenBrightness`. On
   OxygenOS 16 it stopped at 4095, so this source would cap the readout at 255 and the HBM flash
@@ -495,6 +497,8 @@ added in Unit 4b:
 - Revisit only if a unit needs a 37.2 member and F1 shows 37.2 on the phone.
 
 **9. Event-driven readout (BASIC tier; deviates from AAB's 2 s tick, DD-078).**
+- **Deferred with Unit 7 (owner, 2026-12-23, DF-028):** its device step is its gate and needs the
+  same sunlight hand-off.
 - While handed off, `HighBrightnessUpdates` reads on `EVENT_TYPE_DISPLAY_BRIGHTNESS` (no
   permission). A 15 s safety poll (Neon Q3; the device step may tune it within 15–30 s) and
   coalescing back it up, and the fixed 2 s loop goes. Calibration keeps its 150 ms polls.
@@ -516,7 +520,8 @@ added in Unit 4b:
 - Device: in a sunlight hand-off, the readout follows within about 1 s, above 4095 too, the HBM
   flash still turns on and off, and reads per minute fall against Unit 4's baseline.
 
-**10. Push-based foreground app (fifth runtime use).**
+**10. Push-based foreground app (fifth runtime use; code done 2026-12-23, DF-027, §23 steps 85–86
+wait for the phone).**
 - The helper registers `ITaskStackListener` and pushes the front package through a oneway
   callback AIDL.
 - `ForegroundAppMonitor` gets a push implementation that it uses while the helper is usable.

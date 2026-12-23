@@ -2,6 +2,11 @@
 package com.tideo.autobrightness.platform.experimental
 
 import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 
 data class ExperimentalPaths(val choice: Boolean? = null) {
     val enabled: Boolean get() = choice ?: ENABLED_BY_DEFAULT
@@ -22,6 +27,13 @@ class ExperimentalPathsPrefs(context: Context) {
         prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
         return read()
     }
+
+    fun changes(): Flow<ExperimentalPaths> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> trySend(read()) }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(read())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate()
 
     internal companion object {
         const val PREFS_NAME = "experimental_paths"

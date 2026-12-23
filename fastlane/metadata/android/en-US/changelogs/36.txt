@@ -1,6 +1,6 @@
 New in Live Debug Info:
 - a Shizuku helper card with its call counts and times
-- a switch for experimental fast paths, off by default, with a copyable report; no path uses it yet
+- an experimental switch, off by default: app rules react at once through Shizuku
 
 Fixes:
 - chart labels such as "Now" and "Sunrise" no longer overlap

@@ -204,7 +204,7 @@ references; `:platform` holds Android adapters behind small interfaces; `:app` h
 UI, DataStore and the foreground-service runtime (RUNBOOK "Where logic lives"). **BASIC** runs the
 core pipeline on `WRITE_SETTINGS`; **ELEVATED** adds super dimming and the Privileged Display
 toggles on `WRITE_SECURE_SETTINGS`, granted once over adb, Shizuku or root. Beyond granting,
-Shizuku is an optional runtime dependency in exactly four places, each described in
+Shizuku is an optional runtime dependency in exactly five places, each described in
 `docs/rebuild/architecture/privilege_tiers.md`; the count is anchored in
 `scripts/guards/doc-facts.sh`, so a change updates the claim, its restatements and the constant.
 

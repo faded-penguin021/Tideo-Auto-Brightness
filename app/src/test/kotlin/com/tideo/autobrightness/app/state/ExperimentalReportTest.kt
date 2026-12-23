@@ -15,6 +15,8 @@ import com.tideo.autobrightness.app.settings.ContextOverrideConfig
 import com.tideo.autobrightness.app.settings.ContextRule
 import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.storage.contextRulesDataStore
+import com.tideo.autobrightness.platform.context.ForegroundPushStats
+import com.tideo.autobrightness.platform.context.ForegroundPushVerdict
 import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
 import com.tideo.autobrightness.platform.privilege.ShizukuGrantGateway
@@ -74,6 +76,22 @@ class ExperimentalReportTest {
     }
 
     @Test
+    fun theFrontAppSection_namesThePath_theFallbacks_andAgreement_neverThePackage() {
+        val untried = sample.render().lines()
+        assertContains(untried, "Front app, on this build: not tried")
+        assertContains(untried, "Front app, answering now: nothing (no app rule, or the service is off)")
+        assertContains(untried, "Front app, fallbacks: 0 (last: none)")
+        assertContains(untried, "Front app, helper against UsageStats: not compared")
+        val pushed = ForegroundPushStats().onFallback("SecurityException").onPushed("org.example.reader")
+        val report = sample.copy(frontApp = FrontAppReport("works", pushed, agrees = false)).render()
+        assertContains(report, "Front app, on this build: works")
+        assertContains(report, "Front app, answering now: the helper")
+        assertContains(report, "Front app, fallbacks: 1 (last: SecurityException)")
+        assertContains(report, "Front app, helper against UsageStats: disagree")
+        assertFalse("org.example.reader" in report, report)
+    }
+
+    @Test
     fun theSwitch_readsUnsetOnOrOff() {
         fun switchIn(choice: Boolean?) =
             sample.copy(paths = ExperimentalPaths(choice)).render().lines().single { it.startsWith("Experimental switch: ") }
@@ -124,6 +142,13 @@ class ExperimentalReportTest {
         assertTrue(lines.any { it.startsWith("Android SDK: ${Build.VERSION.SDK_INT} ") })
         assertContains(lines, "Tier: ELEVATED")
         assertContains(lines, "Shizuku: 13.6.0, not running")
+    }
+
+    @Test
+    fun collectedReport_carriesTheFrontAppVerdictOfThisBuild() = runBlocking {
+        ForegroundPushVerdict(app).markUnsupported("NoSuchMethodException")
+        val report = LiveDebugViewModel(app).experimentalReport()
+        assertContains(report, "Front app, on this build: unsupported (NoSuchMethodException)")
     }
 
     @Test

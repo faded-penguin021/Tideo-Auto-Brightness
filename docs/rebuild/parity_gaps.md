@@ -224,3 +224,10 @@ AAB's Flash action always draws over every app and has no switch. Tideo keeps th
 **On**, and adds **Off (outside Tideo)** and **Off (everywhere)** in Live Debug → Flashes; the
 owner waived AAB-first for it on #161. The state gates every flash in `AabFlash`, confirmations
 included, while the manual override keeps its heads-up notification.
+
+### dev-05 — the foreground app can be pushed instead of polled (DF-027, 1.17.1)
+
+Tasker's prof762 fires on its own App Changed event. Tideo polls UsageStats every 2.5 s, and with
+the experimental switch on, Shizuku running and Usage Access granted, its helper pushes each change
+instead, which is closer to Tasker. Two differences from the poll: SystemUI never counts as the app in
+front, and nothing re-evaluates while the app stays the same. Off by default.

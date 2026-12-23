@@ -150,17 +150,17 @@ shizuku_tree() { # <dir> <consumer-count>
 	done
 }
 
-shizuku_tree df-ok 4
+shizuku_tree df-ok 5
 run_guard df-ok doc-facts
-expect_pass "exactly four ShizukuShell consumers passes"
+expect_pass "exactly five ShizukuShell consumers passes"
 
-shizuku_tree df-five 5
-run_guard df-five doc-facts
-expect_fail "a fifth consumer fails — the docs claim exactly four" "doc-fact drift"
+shizuku_tree df-six 6
+run_guard df-six doc-facts
+expect_fail "a sixth consumer fails — the docs claim exactly five" "doc-fact drift"
 
-shizuku_tree df-three 3
-run_guard df-three doc-facts
-expect_fail "dropping to three consumers fails too — drift is bidirectional" "doc-fact drift"
+shizuku_tree df-four 4
+run_guard df-four doc-facts
+expect_fail "dropping to four consumers fails too — drift is bidirectional" "doc-fact drift"
 
 # The definition file itself must never be counted as a consumer, or removing the last real
 # consumer would still read as one site.
@@ -170,18 +170,18 @@ expect_fail "the definition file alone is zero consumers, not one" "0 file(s)"
 
 # Sub-item citation form (DB-022). The bare-suffixed spelling resolves to no ledger row under
 # the whole-word matcher, so the shipped citation rung cannot see it — only this guard can.
-shizuku_tree df-cite-ok 4
+shizuku_tree df-cite-ok 5
 printf '// parity note, see D-042(c) and D-010(a)/(b)\n' >"$SANDBOX/df-cite-ok/app/src/main/Cite.kt"
 run_guard df-cite-ok doc-facts
 expect_pass "parenthesised sub-item citations pass"
 
-shizuku_tree df-cite-bad 4
+shizuku_tree df-cite-bad 5
 printf '// parity note, see D-042c\n' >"$SANDBOX/df-cite-bad/app/src/main/Cite.kt"
 run_guard df-cite-bad doc-facts
 expect_fail "a bare-suffixed sub-item citation fails" "Cite.kt"
 
 # The exclusions must hold, or the guard fires on the synthetic ids its own sibling suites use.
-shizuku_tree df-cite-excluded 4
+shizuku_tree df-cite-excluded 5
 mkdir -p "$SANDBOX/df-cite-excluded/scripts/tests"
 printf '// fixture id D-999z\n' >"$SANDBOX/df-cite-excluded/scripts/tests/fixtures.sh"
 printf '// fixture id D-998y\n' >"$SANDBOX/df-cite-excluded/scripts/test-ladder-guards.sh"
@@ -189,14 +189,14 @@ run_guard df-cite-excluded doc-facts
 expect_pass "synthetic ids in the excluded fixture paths are not citations"
 
 # Version pair (DB-019). amh.conf is the authority; the constitution must state the same number.
-shizuku_tree df-ver-drift 4
+shizuku_tree df-ver-drift 5
 printf 'AMH_VERSION=4.2.0\n' >"$SANDBOX/df-ver-drift/amh.conf"
 run_guard df-ver-drift doc-facts
 expect_fail "a constitution version behind amh.conf fails" "records AMH 4.1.0 but amh.conf sets AMH_VERSION=4.2.0"
 
 # The absent-version case is the one that actually happened (DB-019): amh.conf said 3.0.0 and
 # the constitution named no version at all, so nothing could be compared.
-shizuku_tree df-ver-absent 4
+shizuku_tree df-ver-absent 5
 printf '`AMH_VERSION` in `amh.conf` is the authority on which release.\n' >"$SANDBOX/df-ver-absent/AGENTS.md"
 run_guard df-ver-absent doc-facts
 expect_fail "a constitution stating no version fails rather than passing vacuously" "states no"
@@ -205,7 +205,7 @@ expect_fail "a constitution stating no version fails rather than passing vacuous
 # rules the tree actually follows; a split upgrade makes them differ. Every branch is fixtured
 # because the TIER is the design: warn keeps an owner-directed split legal, fail is what stops the
 # disclosure being dropped while the debt stands, and silence is what must happen once it is paid.
-shizuku_tree df-prose-warn 4
+shizuku_tree df-prose-warn 5
 printf 'AMH_VERSION=4.1.0\nAMH_PROSE_VERSION=3.0.0\n' >"$SANDBOX/df-prose-warn/amh.conf"
 printf 'This constitution records **AMH 4.1.0**; the binding prose is AMH 3.0.0.\n' \
 	>"$SANDBOX/df-prose-warn/AGENTS.md"
@@ -223,21 +223,21 @@ esac
 # because AMH_VERSION has already advanced past the notes nobody applied.
 expect_rc "the warning names the prose version as the changelog starting point" 2 "forward from 3.0.0"
 
-shizuku_tree df-prose-undisclosed 4
+shizuku_tree df-prose-undisclosed 5
 printf 'AMH_VERSION=4.1.0\nAMH_PROSE_VERSION=3.0.0\n' >"$SANDBOX/df-prose-undisclosed/amh.conf"
 run_guard df-prose-undisclosed doc-facts
 expect_rc "keys differing WITHOUT the disclosure FAILS, not warns" 1 "carries no \"binding prose is AMH 3.0.0\" disclosure"
 
 # A disclosure naming the WRONG version is not a disclosure. Without this case the guard could be
 # satisfied by any stale paragraph left over from an earlier split.
-shizuku_tree df-prose-stale 4
+shizuku_tree df-prose-stale 5
 printf 'AMH_VERSION=4.1.0\nAMH_PROSE_VERSION=3.0.0\n' >"$SANDBOX/df-prose-stale/amh.conf"
 printf 'This constitution records **AMH 4.1.0**; the binding prose is AMH 2.0.0.\n' \
 	>"$SANDBOX/df-prose-stale/AGENTS.md"
 run_guard df-prose-stale doc-facts
 expect_rc "a disclosure naming a DIFFERENT prose version does not satisfy the requirement" 1 "carries no"
 
-shizuku_tree df-prose-equal 4
+shizuku_tree df-prose-equal 5
 printf 'AMH_VERSION=4.1.0\nAMH_PROSE_VERSION=4.1.0\n' >"$SANDBOX/df-prose-equal/amh.conf"
 run_guard df-prose-equal doc-facts
 expect_pass "keys EQUAL passes silently — nothing owed, no disclosure required"
@@ -247,7 +247,7 @@ case $OUT in
 esac
 
 # Absent is the stock state, and every adopter without a split upgrade is in it.
-shizuku_tree df-prose-absent 4
+shizuku_tree df-prose-absent 5
 run_guard df-prose-absent doc-facts
 expect_pass "AMH_PROSE_VERSION absent entirely passes — the key is ours and optional"
 
@@ -258,12 +258,12 @@ agents_pad() { # <dir> <total bytes>
 	have=$(wc -c <"$f" | tr -d ' ')
 	head -c "$(($2 - have))" /dev/zero | tr '\0' 'x' >>"$f"
 }
-shizuku_tree df-size-cap 4
+shizuku_tree df-size-cap 5
 agents_pad df-size-cap 24000
 run_guard df-size-cap doc-facts
 expect_pass "AGENTS.md at exactly 24,000 bytes passes — the cap is inclusive"
 
-shizuku_tree df-size-over 4
+shizuku_tree df-size-over 5
 agents_pad df-size-over 24001
 run_guard df-size-over doc-facts
 expect_fail "AGENTS.md one byte over 24,000 fails" "AGENTS.md is 24001 bytes"

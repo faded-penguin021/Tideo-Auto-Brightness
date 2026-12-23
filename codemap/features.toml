@@ -26,7 +26,8 @@ keywords = ["dimming"]
 [contexts]
 anchors = ["ContextEngine", "ContextMatching", "ContextOverrideResolver", "SolarTimeTokens",
            "ContextSolarTimes", "ContextRuleStore", "ContextOverrideConfig", "ContextSignalTokens",
-           "ContextBaselineStore", "ProfileApplier", "WifiInfoReader"]
+           "ContextBaselineStore", "ProfileApplier", "WifiInfoReader", "ForegroundAppMonitor",
+           "ForegroundAppPush", "ForegroundTaskWatcher"]
 keywords = ["ssid", "trigger"]
 
 [privilege]

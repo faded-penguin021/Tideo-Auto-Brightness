@@ -19,10 +19,12 @@ schema-drifted file in one never takes down the others. They are declared in
 | 10 | `displayPrefsDataStore` | `display_prefs.preferences_pb` | Preferences | device display facts: the Night Light verdict (`night_light_key_not_honoured`, DD-048), the Night Light anchor and prior (`night_light_anchor_k`, `night_light_prior_on`, `night_light_prior_k`, DC-056, DD-059), and the display calibration (`display_calibration` as `level:raw,…` or `error`, `display_calibration_field`, `display_calibration_build`, DD-077) | n/a (schema-less) | — (Preferences) | Facts about this device and OS build, never part of a profile, so profile apply/import/reset cannot touch them; the verdict and the calibration are stamped with `Build.FINGERPRINT` and lapse after an OS update. |
 | 11 | `flashPrefsDataStore` | `flash_prefs.preferences_pb` | Preferences | `flash_visibility` (Live Debug → Flashes) | n/a (schema-less) | — (Preferences) | **DE-062**: device-local, like `control_prefs`, so no profile, export, import or context baseline carries it. |
 
-Three SharedPreferences files sit outside DataStore, because `:platform` has no DataStore. Two are
+Four SharedPreferences files sit outside DataStore, because `:platform` has no DataStore.
+`experimental_verdicts` (`foreground_push`, stamped with `Build.FINGERPRINT`, DF-027) records whether
+an experimental path works on this OS build, and never leaves the phone. Two are
 device-local choices made in Live Debug, never in a profile or export: `brightness_scale`
 (`use_device_maximum`, DE-065) and `experimental_paths` (`enabled`; an absent key is "unset" and
-follows the default, DF-003, DF-004). The third: `:platform`'s brightness controller keeps D-134's saved pre-service
+follows the default, DF-003, DF-004). The last: `:platform`'s brightness controller keeps D-134's saved pre-service
 brightness mode (`saved_brightness_mode`) and the bright-light hand-off marker (`handed_off`) in the
 SharedPreferences file `screen_brightness_controller`, written together in one `commit()` so both
 survive process death (DD-073). It is read at service start to reconcile a hand-off.
@@ -97,6 +99,7 @@ enter backup. DataStore files resolve under the `file` domain at `datastore/<nam
 | Power draw (`power_draw.preferences_pb`) | **No** | **No** | Device-specific measurements must not be applied to different hardware. |
 | External-control gate and device switches (`control_prefs.preferences_pb`) | **No** | **No** | Consent is device-local and defaults off after restore/transfer; a migrated install must explicitly re-enable its exported control surface. The proximity switch returns to on, its default, since the sensor clash it avoids is one phone's (DE-072). |
 | Display facts (`display_prefs.preferences_pb`) | **No** | **No** | The Night Light verdict and the display calibration describe one panel and one OS build; another device must probe and calibrate its own. |
+| Experimental verdicts (`shared_prefs/experimental_verdicts.xml`) | **No** | **No** | They describe one OS build; another phone must probe its own (DF-027). |
 | Live Debug device choices (`shared_prefs/brightness_scale.xml`, `shared_prefs/experimental_paths.xml`) | **No** | **No** | The brightness scale describes one phone (DE-065), and an opt-in restored elsewhere would switch on a phone the user never tried it on (DF-004). |
 | Brightness-mode state (`shared_prefs/screen_brightness_controller.xml`) | **No** | **No** | The saved pre-service mode and the hand-off marker describe this device's live mode; restored elsewhere they would restore or reclaim a mode that was never saved there. |
 | Crash files (`crash/`) | **No** | **No** | Sensitive diagnostics are local-only and irrelevant on a replacement/restored install. |

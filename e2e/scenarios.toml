@@ -670,3 +670,13 @@ reason = "changes an app-op the suite does not journal"
 id = "s23_84"
 status = "manual"
 reason = "changes the device-idle allowlist, which the suite does not journal"
+
+[[scenario]]
+id = "s23_85"
+status = "manual"
+reason = "needs a context rule for a third-party app, split screen and picture-in-picture"
+
+[[scenario]]
+id = "s23_86"
+status = "manual"
+reason = "Shizuku is stopped and started in its own app"
