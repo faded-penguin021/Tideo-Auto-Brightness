@@ -1078,7 +1078,9 @@ which must hold WRITE_SECURE_SETTINGS.
 86. **The fallback.** Still with step 85's rule and the switch on, stop Shizuku: the rule still
     works, at the old pace, and the report reads **UsageStats polling** once the helper has gone. Start
     Shizuku: within about 30 s the report reads **the helper** after the next app change. Turn the switch
-    off: the next report reads **UsageStats polling**, with no screen cycle. Remove the rule.
+    off: the next report reads **UsageStats polling**, with no screen cycle. Revoking Tideo's access
+    in Shizuku is a different case: Shizuku force-stops Tideo, service included (seen on ColorOS 17,
+    2026-12-23). Reopen Tideo and start the service: the rule works at the old pace. Remove the rule.
 
 ---
 

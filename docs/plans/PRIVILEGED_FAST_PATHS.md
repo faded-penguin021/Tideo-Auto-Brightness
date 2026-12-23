@@ -520,8 +520,8 @@ added in Unit 4b:
 - Device: in a sunlight hand-off, the readout follows within about 1 s, above 4095 too, the HBM
   flash still turns on and off, and reads per minute fall against Unit 4's baseline.
 
-**10. Push-based foreground app (fifth runtime use; code done 2026-12-23, DF-027, §23 steps 85–86
-wait for the phone).**
+**10. Push-based foreground app (fifth runtime use; done 2026-12-23, DF-027; §23 steps 85–86 passed
+on the phone, split screen and picture-in-picture included; polling after a revoke not tried).**
 - The helper registers `ITaskStackListener` and pushes the front package through a oneway
   callback AIDL.
 - `ForegroundAppMonitor` gets a push implementation that it uses while the helper is usable.
