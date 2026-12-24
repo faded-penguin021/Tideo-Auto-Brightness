@@ -584,6 +584,21 @@ class DisplayTogglesViewModelTest {
     }
 
     @Test
+    fun whetherHdrAppliesLive_isReReadOnEveryRefresh() {
+        grantElevated()
+        var live = false
+        val vm = vm(wrap = { real ->
+            object : SecureDisplayController by real {
+                override val hdrAppliesLive get() = live
+            }
+        })
+        assertFalse(vm.state.value.hdrAppliesLive)
+        live = true
+        vm.refresh()
+        assertTrue(vm.state.value.hdrAppliesLive)
+    }
+
+    @Test
     fun directApply_rechecksHdrAfterAnExternalChange_andPreservesTheNewCustomRow() {
         grantElevated()
         Settings.Global.putInt(app.contentResolver, "are_user_disabled_hdr_formats_allowed", 1)

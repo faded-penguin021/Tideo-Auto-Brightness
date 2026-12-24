@@ -38,7 +38,9 @@ Every unit below runs on the owner's go-ahead.
   [x] 4b opt-in switch, report and issue forms (DF-015) ·
   [x] 5 one-tap grants (DF-017) ·
   [x] 10 pushed foreground app (DF-027) ·
-  [ ] 7 and 9 deferred until direct sun (owner, DF-028) · [ ] 11–13, none started;
+  [x] 11 live "Disable HDR" (DF-029), §23 steps 87–88 owed on the phone ·
+  [ ] 7 and 9 deferred until direct sun (owner, DF-028) · [ ] 12 waits on the owner's night
+  test (DF-008) · [ ] 13 close-out;
   6 and 8 dropped (DF-013, DF-006).
   Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
@@ -69,9 +71,9 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (133 on 2026-12-23;
-   the 23 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku
-   grants and the battery card's description, are not on #143 yet).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (134 on 2026-12-24;
+   the 24 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku
+   grants, the battery card's description and the live HDR help, are not on #143 yet).
 
 ## Decided non-items
 
@@ -83,6 +85,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-24 — **Fast-paths Unit 11: with the experimental switch on and Shizuku running, "Disable HDR"
+  applies at once instead of after a reboot; the settings write stays, as the fallback (DF-029).** Its ladder
+  failed twice on a test clean-up that timed out, now fixed (DF-030).
 - 2026-12-23 — **Fast-paths Unit 10: with the experimental switch on, the Shizuku helper tells Tideo
   which app is in front, so app rules react at once; polling stays the default and the fallback
   (DF-027). §23 steps 85–86 passed on the owner's phone the same day, split screen and

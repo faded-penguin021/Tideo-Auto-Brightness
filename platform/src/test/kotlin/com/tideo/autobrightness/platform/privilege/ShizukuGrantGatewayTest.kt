@@ -269,6 +269,7 @@ class ShizukuGrantGatewayTest {
         override fun setForceDark(enabled: Boolean): String? = null
         override fun readNightDisplayTemperature() = -1
         override fun setNightDisplayTemperature(kelvin: Int) = -1
+        override fun setHdrDisabled(disabled: Boolean) = ""
         override fun displayBrightnessLines(): String? = null
         override fun watchForegroundApp(callback: IForegroundAppCallback) = ""
         override fun unwatchForegroundApp(callback: IForegroundAppCallback) = Unit

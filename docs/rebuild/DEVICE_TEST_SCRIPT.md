@@ -484,7 +484,8 @@ Apply writes the device directly (`applyNow`). Debug builds need their own grant
       `user_disabled_hdr_formats=1,2,3,4` and
       `are_user_disabled_hdr_formats_allowed=0`; off → allowed returns `1` and formats clears.
       This writes stored preferences, not Android's Force-SDR service API. Either direction may
-      require a reboot, and HDR/display-mode changes may briefly blank the screen (DB-044).
+      require a reboot, and HDR/display-mode changes may briefly blank the screen (DB-044); steps
+      87–88 cover the experimental path that needs none.
 32a. **Stay awake writes AOSP's whole mask, and says so when the device holds another
     (DB-065/DB-068/DB-070/DB-077/DB-078).** Start from OFF or this proves nothing — Apply skips a
     write the device does not need: `adb shell settings put global stay_on_while_plugged_in 0`,
@@ -1081,6 +1082,16 @@ which must hold WRITE_SECURE_SETTINGS.
     off: the next report reads **UsageStats polling**, with no screen cycle. Revoking Tideo's access
     in Shizuku is a different case: Shizuku force-stops Tideo, service included (seen on ColorOS 17,
     2026-12-23). Reopen Tideo and start the service: the rule works at the old pace. Remove the rule.
+87. **Disable HDR applies at once (DF-029).** Shizuku running, **Experimental fast paths** on, the service
+    off, an HDR video playing in another app. In Privileged Display switch **Disable HDR** on and Apply, then
+    return to the video. **Expected:** it no longer shows in HDR, without a reboot (the screen may blank
+    briefly), and `adb shell dumpsys display | grep -o 'userDisabledHdrTypes[^,}]*'` lists the types. Switch it off and
+    Apply: HDR is back. **Copy report** reads **works**, **the helper** and **agree** both times.
+    Repeat both ways with the service on, then with **Disable HDR** on, use the panic reset: HDR is back.
+88. **The HDR fallback.** With the switch off, or Shizuku stopped, change **Disable HDR**: the ⓘ text says a
+    reboot may be needed, the two settings of step 32 change, the video does not, and the report reads
+    **the stored setting alone** and **disagree**. Turn the switch and Shizuku back on, then flip the control
+    on and off again: the display and the settings agree.
 
 ---
 

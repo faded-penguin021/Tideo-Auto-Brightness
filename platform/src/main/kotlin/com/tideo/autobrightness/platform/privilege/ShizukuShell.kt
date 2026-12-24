@@ -15,7 +15,7 @@ import rikka.shizuku.Shizuku
 import kotlin.concurrent.thread
 import kotlin.coroutines.resume
 
-/** Privileged operations via Shizuku (S12.7d, G2R-F41). Wi-Fi status, force-dark, Night Light Kelvin, display brightness or the front app only; null on failure. */
+/** Privileged operations via Shizuku (S12.7d, G2R-F41). Wi-Fi status, force-dark, Night Light Kelvin, display brightness, the front app or HDR formats only; null on failure. */
 object ShizukuShell {
     private const val BIND_TIMEOUT_MS = 4_000L
 
@@ -64,6 +64,8 @@ object ShizukuShell {
     suspend fun setNightDisplayTemperature(context: Context, kelvin: Int): Int? = call(context) {
         it.setNightDisplayTemperature(kelvin).takeIf { result -> result > 0 }
     }
+
+    suspend fun setHdrDisabled(context: Context, disabled: Boolean): String? = call(context) { it.setHdrDisabled(disabled) }
 
     fun isUsable(): Boolean = binding.isUsable()
 
@@ -167,6 +169,6 @@ object ShizukuShell {
             .processNameSuffix("aab_shell")
             .debuggable(false)
             .daemon(false)
-            .version(6)
+            .version(7)
     }
 }

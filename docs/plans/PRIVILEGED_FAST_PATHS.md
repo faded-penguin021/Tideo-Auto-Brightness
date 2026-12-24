@@ -544,7 +544,11 @@ on the phone, split screen and picture-in-picture included; polling after a revo
   - an app rule switches within about 1 s of opening the app;
   - with Shizuku stopped, polling still works.
 
-**11. "Disable HDR" applies live (reopens DB-044; sixth runtime use).**
+**11. "Disable HDR" applies live (reopens DB-044; sixth runtime use; done 2026-12-24, DF-029; §23
+steps 87–88 owed on the phone).**
+- Outcome. The direct settings write always runs first and the helper is asked after, instead of one or the
+  other: AOSP's service writes nothing when its memory already matches. The stop path and the panic reset
+  therefore also ask the helper, without waiting.
 - A helper operation calls `setUserDisabledHdrTypes` and `setAreUserDisabledHdrTypesAllowed`.
   Both are hidden (`@hide`; the first is also `@TestApi`) and need `WRITE_SECURE_SETTINGS`. They
   update the displays at once and write the settings themselves.

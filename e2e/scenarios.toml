@@ -680,3 +680,13 @@ reason = "needs a context rule for a third-party app, split screen and picture-i
 id = "s23_86"
 status = "manual"
 reason = "Shizuku is stopped and started in its own app"
+
+[[scenario]]
+id = "s23_87"
+status = "manual"
+reason = "needs an HDR video and an eye on whether it shows in HDR"
+
+[[scenario]]
+id = "s23_88"
+status = "manual"
+reason = "needs an HDR video, and Shizuku is stopped in its own app"

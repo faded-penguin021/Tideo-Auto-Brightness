@@ -8,7 +8,6 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
-import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy
 
 internal class ForegroundTaskWatcher(
@@ -32,16 +31,12 @@ internal class ForegroundTaskWatcher(
     }
 
     @Synchronized
-    fun watch(newCallback: IForegroundAppCallback): String = try {
+    fun watch(newCallback: IForegroundAppCallback): String = failureName {
         frontPackage()
         if (callback == null) register(events)
         callback = newCallback
         reported = null
         handler.post(report)
-        ""
-    } catch (e: Throwable) {
-        val cause = (e as? InvocationTargetException)?.targetException ?: e
-        cause.javaClass.name.substringAfterLast('.')
     }
 
     @Synchronized

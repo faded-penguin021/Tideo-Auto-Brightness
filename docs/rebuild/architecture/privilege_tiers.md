@@ -22,21 +22,27 @@ Detection is a first-hit probe (`AndroidPrivilegeManager.detectTier`), highest-f
 `WRITE_SECURE_SETTINGS` is `signature|privileged` and cannot be requested at runtime; it must be
 *granted* through one of three channels. **For elevation, Shizuku is only a grant channel — the
 grant path never holds a runtime binder open for secure writes** (after the grant, super dimming
-and the Privileged Display toggles go through `Settings.Secure`/`Global` directly). Shizuku's five
+and the Privileged Display toggles go through `Settings.Secure`/`Global` directly). Shizuku's six
 genuine runtime uses (no-Location Wi-Fi SSID via `cmd wifi status`; global force-dark via
 `debug.hwui.force_dark`, D-172; Night Light Kelvin via the `color_display` binder on a build
 observed to ignore the key, DC-057, while a profile's 686–7308 K extended range is on, and after an
 out-of-range write until one lands through it, DD-048/DD-051; the hand-off brightness readout and
 display calibration via `dumpsys display`, first tried after the DUMP grant and root and reused while it answers, DD-077; the foreground app pushed from a task-stack listener, behind the
-experimental switch, DF-027) are separate optional features, not part of the elevation
-path (the count is anchored in AGENTS.md "Architecture" and `scripts/guards/doc-facts.sh`). The third and
-the fifth reflect on a hidden interface, and do so inside the privileged process, never in the app's own.
+experimental switch, DF-027; "Disable HDR" handed to the display service, behind the same switch, DF-029) are separate optional features, not part of the elevation
+path (the count is anchored in AGENTS.md "Architecture" and `scripts/guards/doc-facts.sh`). The third, the
+fifth and the sixth reflect on a hidden interface, and do so inside the privileged process, never in the app's own.
 
 **The foreground-app push (DF-027).** `ForegroundTaskWatcher` runs in the helper: any task-stack event
 makes it look up the task in front, and it calls back only when the package changed, never for SystemUI.
 It listens only while Tideo is subscribed, and Tideo subscribes only with the switch on, an app rule, the
 screen on and Usage Access granted. If the helper dies, UsageStats polling resumes at once and the push is
 retried after 30 s; a build that lacks the interface is remembered by fingerprint and not asked again.
+
+**Live "Disable HDR" (DF-029).** `AndroidSecureDisplayController` always writes the two HDR settings
+directly, then asks `ShizukuHdrLivePath`, which calls `setUserDisabledHdrTypes` and
+`setAreUserDisabledHdrTypesAllowed` from the helper. The request returns at once and runs in one
+process-wide queue where only the newest counts. Any failure leaves the stored setting for the next reboot; a
+build that lacks the interface is remembered by fingerprint and not asked again.
 
 1. **ADB (always offered, the invariant).** `adbGrantInstruction()` returns
    `adb shell pm grant <pkg> android.permission.WRITE_SECURE_SETTINGS`. Requires no companion app and is
@@ -68,7 +74,7 @@ only once Android's own state agrees (`PrivilegeManager.isInEffect`):
 **Authorisation alone.** A user elevated over adb or root never meets the grant card, so while Shizuku
 runs and Tideo is not authorised, Privileged Display also shows "Use Shizuku" at ELEVATED. It only
 asks for the authorisation and grants nothing (DE-017). These are grants, not runtime uses, so the
-count of five does not include them.
+count of six does not include them.
 
 ## Provenance / invariants
 

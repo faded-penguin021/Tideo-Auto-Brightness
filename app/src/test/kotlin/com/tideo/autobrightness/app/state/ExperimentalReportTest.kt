@@ -17,6 +17,8 @@ import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.storage.contextRulesDataStore
 import com.tideo.autobrightness.platform.context.ForegroundPushStats
 import com.tideo.autobrightness.platform.context.ForegroundPushVerdict
+import com.tideo.autobrightness.platform.display.HdrAppliedBy
+import com.tideo.autobrightness.platform.display.HdrLiveStats
 import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
 import com.tideo.autobrightness.platform.privilege.ShizukuGrantGateway
@@ -89,6 +91,24 @@ class ExperimentalReportTest {
         assertContains(report, "Front app, fallbacks: 1 (last: SecurityException)")
         assertContains(report, "Front app, helper against UsageStats: disagree")
         assertFalse("org.example.reader" in report, report)
+    }
+
+    @Test
+    fun theHdrSection_namesThePath_theFallbacks_andAgreement() {
+        val untried = sample.render().lines()
+        assertContains(untried, "Disable HDR, on this build: not tried")
+        assertContains(untried, "Disable HDR, last change applied by: nothing (no change since Tideo started)")
+        assertContains(untried, "Disable HDR, fallbacks: 0 (last: none)")
+        assertContains(untried, "Disable HDR, stored setting against the display: not compared")
+        val failed = HdrLiveStats().onFallback("SecurityException")
+        val report = sample.copy(hdr = HdrReport("unsupported (SecurityException)", failed, agrees = false)).render().lines()
+        assertContains(report, "Disable HDR, on this build: unsupported (SecurityException)")
+        assertContains(report, "Disable HDR, last change applied by: the stored setting alone")
+        assertContains(report, "Disable HDR, fallbacks: 1 (last: SecurityException)")
+        assertContains(report, "Disable HDR, stored setting against the display: disagree")
+        val live = sample.copy(hdr = HdrReport("works", HdrLiveStats(HdrAppliedBy.HELPER), agrees = true)).render().lines()
+        assertContains(live, "Disable HDR, last change applied by: the helper")
+        assertContains(live, "Disable HDR, stored setting against the display: agree")
     }
 
     @Test

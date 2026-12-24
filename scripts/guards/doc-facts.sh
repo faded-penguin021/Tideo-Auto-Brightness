@@ -22,11 +22,11 @@ cd "$ROOT" || exit 1
 fails=0
 
 # Fact (drift incident d66de4c): the constitution's "Shizuku is a genuine optional runtime
-# dependency in exactly five places" (two until DC-057, three until DD-077, four until DF-027), restated in SHIZUKU_USAGE.md (README.md,
+# dependency in exactly six places" (two until DC-057, three until DD-077, four until DF-027, five until DF-029), restated in SHIZUKU_USAGE.md (README.md,
 # the d66de4c drift site, now points there) and
 # docs/rebuild/architecture/privilege_tiers.md — the three sites d66de4c left disagreeing.
 # Consumer files referencing ShizukuShell, excluding its own definition.
-shizuku_expected=5
+shizuku_expected=6
 shizuku_sites=$(grep -rl 'ShizukuShell' platform/src/main app/src/main 2>/dev/null |
 	grep -cv '/ShizukuShell\.kt$')
 if [ "${shizuku_sites:-0}" != "$shizuku_expected" ]; then

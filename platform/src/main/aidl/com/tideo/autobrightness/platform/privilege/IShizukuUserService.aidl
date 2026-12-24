@@ -40,4 +40,7 @@ interface IShizukuUserService {
     String watchForegroundApp(IForegroundAppCallback callback) = 11;
 
     oneway void unwatchForegroundApp(IForegroundAppCallback callback) = 12;
+
+    // DF-029: empty once the display service took it, else the failure's exception class name.
+    String setHdrDisabled(boolean disabled) = 13;
 }

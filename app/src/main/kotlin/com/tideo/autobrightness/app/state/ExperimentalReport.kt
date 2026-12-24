@@ -9,7 +9,14 @@ import com.tideo.autobrightness.platform.context.ForegroundAppSource
 import com.tideo.autobrightness.platform.context.ForegroundPushMonitor
 import com.tideo.autobrightness.platform.context.ForegroundPushStats
 import com.tideo.autobrightness.platform.context.ForegroundPushVerdict
+import com.tideo.autobrightness.platform.display.AndroidSecureDisplayController
+import com.tideo.autobrightness.platform.display.HdrAppliedBy
+import com.tideo.autobrightness.platform.display.HdrLiveMonitor
+import com.tideo.autobrightness.platform.display.HdrLiveStats
+import com.tideo.autobrightness.platform.display.HdrLiveVerdict
+import com.tideo.autobrightness.platform.display.displayReportsHdrOff
 import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
+import com.tideo.autobrightness.platform.experimental.ExperimentalVerdict
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
 import com.tideo.autobrightness.platform.privilege.ShizukuGrantGateway
@@ -33,6 +40,7 @@ data class ExperimentalReport(
     val paths: ExperimentalPaths,
     val helper: ShizukuHelperStats,
     val frontApp: FrontAppReport = FrontAppReport(),
+    val hdr: HdrReport = HdrReport(),
 ) {
     fun render(): String = listOf(
         "Tideo experimental paths report",
@@ -50,7 +58,11 @@ data class ExperimentalReport(
         "Front app, on this build: ${frontApp.verdict}",
         "Front app, answering now: ${frontApp.answering()}",
         "Front app, fallbacks: ${frontApp.stats.fallbacks} (last: ${frontApp.stats.lastFailure ?: "none"})",
-        "Front app, helper against UsageStats: ${frontApp.comparison()}",
+        "Front app, helper against UsageStats: ${agreement(frontApp.agrees)}",
+        "Disable HDR, on this build: ${hdr.verdict}",
+        "Disable HDR, last change applied by: ${hdr.appliedBy()}",
+        "Disable HDR, fallbacks: ${hdr.stats.fallbacks} (last: ${hdr.stats.lastFailure ?: "none"})",
+        "Disable HDR, stored setting against the display: ${agreement(hdr.agrees)}",
     ).joinToString("\n").take(MAX_CHARS)
 
     private fun shizukuLine(): String = when (shizuku) {
@@ -91,6 +103,7 @@ data class ExperimentalReport(
                 paths = paths,
                 helper = ShizukuHelperMonitor.stats.value,
                 frontApp = FrontAppReport.collect(context),
+                hdr = HdrReport.collect(context, privilege),
             )
         }
 
@@ -114,22 +127,46 @@ data class FrontAppReport(
         null -> "nothing (no app rule, or the service is off)"
     }
 
-    fun comparison(): String = when (agrees) {
-        true -> "agree"
-        false -> "disagree"
-        null -> "not compared"
+    companion object {
+        fun collect(context: Context) = FrontAppReport(
+            verdict = ForegroundPushVerdict(context).words(),
+            stats = ForegroundPushMonitor.stats.value,
+            agrees = AndroidForegroundAppMonitor(context).pushAgreesWithUsageStats(),
+        )
+    }
+}
+
+data class HdrReport(
+    val verdict: String = "not tried",
+    val stats: HdrLiveStats = HdrLiveStats(),
+    val agrees: Boolean? = null,
+) {
+    fun appliedBy(): String = when (stats.appliedBy) {
+        HdrAppliedBy.HELPER -> "the helper"
+        HdrAppliedBy.SETTINGS -> "the stored setting alone"
+        null -> "nothing (no change since Tideo started)"
     }
 
     companion object {
-        fun collect(context: Context): FrontAppReport {
-            val verdict = ForegroundPushVerdict(context)
-            return FrontAppReport(
-                verdict = verdict.unsupported()?.let { "unsupported ($it)" } ?: if (verdict.works()) "works" else "not tried",
-                stats = ForegroundPushMonitor.stats.value,
-                agrees = AndroidForegroundAppMonitor(context).pushAgreesWithUsageStats(),
+        fun collect(context: Context, privilege: PrivilegeManager): HdrReport {
+            val stored = AndroidSecureDisplayController(context, privilege).readHdrForceSdr()
+            val shown = displayReportsHdrOff(context)
+            return HdrReport(
+                verdict = HdrLiveVerdict(context).words(),
+                stats = HdrLiveMonitor.stats.value,
+                agrees = if (stored == null || shown == null) null else stored == shown,
             )
         }
     }
+}
+
+private fun ExperimentalVerdict.words(): String =
+    unsupported()?.let { "unsupported ($it)" } ?: if (works()) "works" else "not tried"
+
+private fun agreement(agrees: Boolean?): String = when (agrees) {
+    true -> "agree"
+    false -> "disagree"
+    null -> "not compared"
 }
 
 enum class ExperimentalIssueForm(val url: String) {

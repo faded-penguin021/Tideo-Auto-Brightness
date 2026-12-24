@@ -45,6 +45,8 @@ class ShizukuUserService(private val context: Context) : IShizukuUserService.Stu
 
     override fun setNightDisplayTemperature(kelvin: Int): Int = ColorDisplayBinder.setKelvin(kelvin) ?: -1
 
+    override fun setHdrDisabled(disabled: Boolean): String = HdrFormatsBinder.setDisabled(disabled)
+
     private val taskWatcher by lazy { ForegroundTaskWatcher.forSystem(context) }
 
     override fun watchForegroundApp(callback: IForegroundAppCallback): String = taskWatcher.watch(callback)

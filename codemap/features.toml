@@ -45,8 +45,13 @@ anchors = ["BrightnessScalePrefs", "AndroidScreenBrightnessController"]
 keywords = ["scale"]
 
 [experimental-paths]
-anchors = ["ExperimentalPathsPrefs", "ExperimentalPaths", "ExperimentalReport", "ExperimentalIssueForm"]
+anchors = ["ExperimentalPathsPrefs", "ExperimentalPaths", "ExperimentalVerdict", "ExperimentalReport", "ExperimentalIssueForm"]
 keywords = ["experimental"]
+
+[hdr]
+anchors = ["SecureDisplayController", "DisplayTogglesCoordinator", "HdrLivePath", "ShizukuHdrLivePath",
+           "HdrFormatsBinder", "HdrReport"]
+keywords = ["hdr"]
 
 [proximity]
 anchors = ["SwitchedProximitySource", "ProximityTracker", "ProximitySensorSource",

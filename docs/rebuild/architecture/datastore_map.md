@@ -20,7 +20,7 @@ schema-drifted file in one never takes down the others. They are declared in
 | 11 | `flashPrefsDataStore` | `flash_prefs.preferences_pb` | Preferences | `flash_visibility` (Live Debug → Flashes) | n/a (schema-less) | — (Preferences) | **DE-062**: device-local, like `control_prefs`, so no profile, export, import or context baseline carries it. |
 
 Four SharedPreferences files sit outside DataStore, because `:platform` has no DataStore.
-`experimental_verdicts` (`foreground_push`, stamped with `Build.FINGERPRINT`, DF-027) records whether
+`experimental_verdicts` (`foreground_push`, DF-027, and `hdr_live`, DF-029, stamped with `Build.FINGERPRINT`) records whether
 an experimental path works on this OS build, and never leaves the phone. Two are
 device-local choices made in Live Debug, never in a profile or export: `brightness_scale`
 (`use_device_maximum`, DE-065) and `experimental_paths` (`enabled`; an absent key is "unset" and

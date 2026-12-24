@@ -36,6 +36,7 @@ data class PrivilegedDisplayUiState(
     val alwaysOnDisplayAvailable: Boolean = false,
     val hdrAvailable: Boolean = false,
     val hdrPreferenceCustom: Boolean = false,
+    val hdrAppliesLive: Boolean = false,
     val daltonizerPreferenceCustom: Boolean = false,
     val stayAwakePreferenceCustom: Boolean = false,
     val adbCommand: String = "",
@@ -134,11 +135,13 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             deviceLock.withLock {
                 val snapshot = readSnapshotLocked()
                 val nightLightAutoMode = display.readNightLightAutoMode()
+                val hdrAppliesLive = display.hdrAppliesLive
                 publish(generation, snapshot, writeFailed = false) {
                     it.copy(
                         nightLightAutoMode = nightLightAutoMode,
                         nightLightAvailable = display.nightLightAvailable,
                         alwaysOnDisplayAvailable = display.alwaysOnDisplayAvailable,
+                        hdrAppliesLive = hdrAppliesLive,
                     )
                 }
             }

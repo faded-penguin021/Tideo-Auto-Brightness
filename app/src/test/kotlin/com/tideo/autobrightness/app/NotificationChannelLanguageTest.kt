@@ -2,6 +2,7 @@ package com.tideo.autobrightness.app
 
 import android.app.NotificationManager
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.core.content.ContextCompat
@@ -25,6 +26,7 @@ class NotificationChannelLanguageTest {
     @Config(sdk = [31, 32])
     fun appCompatLanguageChange_renamesChannels() {
         val app = ApplicationProvider.getApplicationContext<Context>()
+        loadRobolectricNativeRuntime()
         val worker = Executors.newSingleThreadExecutor()
         WorkManager.initialize(app, Configuration.Builder()
             .setExecutor(worker)
@@ -101,4 +103,6 @@ class NotificationChannelLanguageTest {
             app.deleteFile("androidx.appcompat.app.AppCompatDelegate.application_locales_record_file")
         }
     }
+
+    private fun loadRobolectricNativeRuntime() = SQLiteDatabase.create(null).close()
 }

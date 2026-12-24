@@ -640,6 +640,7 @@
   HDR/display-mode transition may briefly blank the screen. This is correctness/expectation risk,
   not evidence of Night Light's observed catastrophic failure. Migrate if a safe, non-hidden live
   DisplayManager API becomes available.
+  Amended by DF-029.
 
 - DB-045 [cited]: **A Boolean editor must not normalize a state it cannot represent.** HDR read-back
   treated any enforced nonblank format list as “all HDR disabled”; direct Apply could then broaden a

@@ -1,6 +1,6 @@
 New in Live Debug Info:
 - a Shizuku helper card with its call counts and times
-- an experimental switch, off by default: app rules react at once through Shizuku
+- an experimental switch, off by default: with Shizuku, app rules and Disable HDR act at once
 
 Fixes:
 - chart labels such as "Now" and "Sunrise" no longer overlap

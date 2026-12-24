@@ -139,6 +139,7 @@ class ShizukuShellTest {
         var fails = false
         override fun readNightDisplayTemperature() = if (fails) error("helper threw") else 4082
         override fun setNightDisplayTemperature(kelvin: Int) = kelvin
+        override fun setHdrDisabled(disabled: Boolean) = ""
         var lines: String? = null
         override fun displayBrightnessLines(): String? = lines
         override fun watchForegroundApp(callback: IForegroundAppCallback) = ""

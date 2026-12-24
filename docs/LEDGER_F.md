@@ -252,3 +252,16 @@
   gated on a hand-off with `mScreenBrightness` above 4095 (DE-007), which neither the weather nor a
   flashlight gave. They reopen when a hand-off on the CPH2653 shows that in `dumpsys display`; Unit 13,
   the close-out, waits for them, and Units 10 to 12 do not.
+- DF-029 [cited]: **The fast-paths plan's Unit 11 reopens DB-044: with the experimental switch on, the Shizuku
+  helper also hands "Disable HDR" to Android's display service, so it applies without a reboot; the
+  sixth runtime use of Shizuku.** The settings are still written directly first and the helper is asked
+  after, because the service returns early, writing nothing, when its memory already matches. Nothing
+  waits for the helper (DC-058), so a service stop and the panic reset undo HDR live too, and of several
+  queued changes only the last runs. A helper call that a newer change overtook writes the old value over
+  the newer one, so the newer request stores its own again. Clearing after the switch was turned off, or without Shizuku, waits for a reboot as before.
+- DF-030: **`NotificationChannelLanguageTest` failed two full ladders on 2026-12-24 in its own clean-up: the
+  WorkManager worker had not stopped 10 s after `shutdown()`.** That worker made the first SQLite use for the
+  simulated Android version, which unpacks Robolectric's native runtime and fonts. An instrumented copy, run
+  with `:app:testDebugUnitTest --tests` beside `AabFlashTest`, `AppModuleTest`, `AabApplicationTest` and
+  `ControlReceiverTest` under qemu, saw it end 16 s after shutdown, and within 18 ms once the test opened and
+  closed an in-memory database before starting WorkManager. Assertions and the 10 s limit are unchanged.

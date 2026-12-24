@@ -3,6 +3,7 @@ package com.tideo.autobrightness.platform.context
 import android.content.Context
 import android.os.Build
 import android.os.IBinder
+import com.tideo.autobrightness.platform.experimental.ExperimentalVerdict
 import com.tideo.autobrightness.platform.privilege.IForegroundAppCallback
 import com.tideo.autobrightness.platform.privilege.ShizukuShell
 import kotlinx.coroutines.NonCancellable
@@ -44,7 +45,7 @@ class ShizukuForegroundAppPush(context: Context) : ForegroundAppPush {
                 ForegroundPushMonitor.record { it.copy(source = ForegroundAppSource.PUSHED) }
                 awaitClose()
             } else {
-                if (failure in ForegroundPushVerdict.PERMANENT) verdict.markUnsupported(failure.orEmpty())
+                if (failure in ExperimentalVerdict.PERMANENT) verdict.markUnsupported(failure.orEmpty())
                 if (close()) ForegroundPushMonitor.record { it.onFallback(failure ?: "NoAnswer") }
             }
         } finally {
@@ -53,36 +54,8 @@ class ShizukuForegroundAppPush(context: Context) : ForegroundAppPush {
     }.conflate()
 }
 
-class ForegroundPushVerdict(context: Context, build: String = Build.FINGERPRINT) {
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    private val prefix = "$PROBE_VERSION|$build|"
-
-    private fun outcome(): String? =
-        prefs.getString(KEY, null)?.takeIf { it.startsWith(prefix) }?.removePrefix(prefix)
-
-    fun unsupported(): String? = outcome()?.takeIf { it != WORKS }
-
-    fun works(): Boolean = outcome() == WORKS
-
-    fun markWorks() = store(WORKS)
-
-    fun markUnsupported(exception: String) = store(exception)
-
-    private fun store(outcome: String) {
-        if (outcome() != outcome) prefs.edit().putString(KEY, prefix + outcome).apply()
-    }
-
-    companion object {
-        val PERMANENT = setOf(
-            "ClassNotFoundException", "NoSuchMethodException", "NoSuchMethodError", "AbstractMethodError",
-            "SecurityException", "IllegalArgumentException",
-        )
-        private const val PROBE_VERSION = 1
-        private const val WORKS = "works"
-        private const val KEY = "foreground_push"
-        internal const val PREFS_NAME = "experimental_verdicts"
-    }
-}
+class ForegroundPushVerdict(context: Context, build: String = Build.FINGERPRINT) :
+    ExperimentalVerdict(context, "foreground_push", build)
 
 enum class ForegroundAppSource { PUSHED, POLLED }
 

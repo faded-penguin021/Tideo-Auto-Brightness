@@ -230,6 +230,21 @@ class PrivilegedDisplayScreenTest {
     }
 
     @Test
+    fun hdrHelp_saysWhetherTheChangeAppliesAtOnce() {
+        val state = mutableStateOf(elevated.copy(hdrAvailable = true))
+        compose.setContent {
+            MaterialTheme { PrivilegedDisplayContent(state = state.value, onBack = {}) }
+        }
+        fun help() = compose.onNodeWithTag("helptext_switch_hdrForceSdr")
+            .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
+        compose.onNodeWithTag("help_switch_hdrForceSdr").performScrollTo().performClick()
+        assertTrue("may require a reboot" in help(), help())
+        state.value = state.value.copy(hdrAppliesLive = true)
+        compose.waitForIdle()
+        assertTrue("applies the change at once" in help(), help())
+    }
+
+    @Test
     fun elevated_circadianTrackingSwitch_editsTheDraft_D154() {
         val draft = setDraftContent()
         compose.onNodeWithTag("switch_nightLightCircadian").performScrollTo().performClick()

@@ -1,5 +1,5 @@
-**Five runtime uses of Shizuku.** Tideo never needs Shizuku: every use below is optional, and
-Tideo works without it. Beyond the one-time grant, Shizuku is used at runtime in exactly five
+**Six runtime uses of Shizuku.** Tideo never needs Shizuku: every use below is optional, and
+Tideo works without it. Beyond the one-time grant, Shizuku is used at runtime in exactly six
 places, each through Shizuku's privileged process, and only once you allow Tideo in Shizuku:
 
 - **No-Location Wi-Fi SSID.** It runs `cmd wifi status`, so Wi-Fi-based context rules can read
@@ -21,14 +21,17 @@ places, each through Shizuku's privileged process, and only once you allow Tideo
   changes, and the helper passes Tideo that app's package name and nothing else. App rules then
   react at once instead of at the next check, up to 2.5 seconds later. Without Shizuku, or if this
   fails, Tideo goes back to checking through usage access.
+- **Disable HDR at once (experimental, off by default).** With the same switch on, changing
+  **Disable HDR** also tells Android's display service, so it takes effect without a reboot. Tideo
+  still stores the setting itself first; without Shizuku, or if this fails, a reboot applies it.
 
 Once one of these has used Shizuku, its small helper process stays running until Tideo's own
 process ends, so back-to-back uses do not wait for a new one to start.
 
 **The one-time grant.** "Use Shizuku" grants Tideo the `WRITE_SECURE_SETTINGS` permission once,
 as the adb command or root would. After that, super dimming and the Privileged Display toggles
-write their settings directly, without Shizuku; only the Night Light temperature uses above still
-go through it. If you granted that permission over adb or root instead, **Privileged Display** shows
+write their settings directly, without Shizuku; only the Night Light temperature and Disable HDR
+uses above also go through it. If you granted that permission over adb or root instead, **Privileged Display** shows
 "Use Shizuku" while Shizuku runs, and there it only asks you to allow Tideo in Shizuku.
 
 **Other one-tap changes.** While Shizuku runs, three more controls each make one lasting change to

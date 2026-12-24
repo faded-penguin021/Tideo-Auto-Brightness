@@ -290,7 +290,8 @@ fun PrivilegedDisplayContent(
                         SwitchSettingRow(
                             stringResource(R.string.pd_hdr_force_sdr), draft.hdrForceSdrEnabled,
                             { on -> onEditDraft { it.copy(hdrForceSdrEnabled = on) } },
-                            help = R.string.pd_hdr_help, testTag = "switch_hdrForceSdr",
+                            help = if (state.hdrAppliesLive) R.string.pd_hdr_help_live else R.string.pd_hdr_help,
+                            testTag = "switch_hdrForceSdr",
                         )
                     }
                 } else if (state.hdrPreferenceCustom) {
