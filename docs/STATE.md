@@ -88,9 +88,8 @@ Newest first; ledger rows are the durable detail.
 - 2026-12-24 — **Fast-paths Unit 11: with the experimental switch on and Shizuku running, "Disable HDR"
   applies at once instead of after a reboot; the settings write stays, as the fallback (DF-029).** Its ladder
   failed twice on a test clean-up that timed out, now fixed (DF-030). §23 step 87 passed on the
-  owner's phone the same day with an HDR web photo, service on and off, panic reset included. For step 88,
-  the photo did not change with the experimental switch off, and the copied reports read as expected with it
-  off and back on; the ⓘ texts were not reported.
+  owner's phone the same day with an HDR web photo, service on and off, panic reset included, and
+  so did step 88, by turning the experimental switch off; stopping Shizuku instead was not tried.
 - 2026-12-23 — **Fast-paths Unit 10: with the experimental switch on, the Shizuku helper tells Tideo
   which app is in front, so app rules react at once; polling stays the default and the fallback
   (DF-027). §23 steps 85–86 passed on the owner's phone the same day, split screen and
