@@ -545,7 +545,7 @@ on the phone, split screen and picture-in-picture included; polling after a revo
   - with Shizuku stopped, polling still works.
 
 **11. "Disable HDR" applies live (reopens DB-044; sixth runtime use; done 2026-12-24, DF-029; §23
-steps 87–88 owed on the phone).**
+step 87 passed on the phone, and step 88's photo and reports did too; its ⓘ texts were not reported).**
 - Outcome. The direct settings write always runs first and the helper is asked after, instead of one or the
   other: AOSP's service writes nothing when its memory already matches. The stop path and the panic reset
   therefore also ask the helper, without waiting.

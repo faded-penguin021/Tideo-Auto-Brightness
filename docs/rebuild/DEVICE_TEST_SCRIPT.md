@@ -1083,8 +1083,10 @@ which must hold WRITE_SECURE_SETTINGS.
     in Shizuku is a different case: Shizuku force-stops Tideo, service included (seen on ColorOS 17,
     2026-12-23). Reopen Tideo and start the service: the rule works at the old pace. Remove the rule.
 87. **Disable HDR applies at once (DF-029).** Shizuku running, **Experimental fast paths** on, the service
-    off, an HDR video playing in another app. In Privileged Display switch **Disable HDR** on and Apply, then
-    return to the video. **Expected:** it no longer shows in HDR, without a reboot (the screen may blank
+    off, an HDR video playing in another app, or the first side-by-side photo on
+    `https://gregbenzphotography.com/hdr/` in the browser (with HDR one side has brighter, more vivid
+    lights; without it both sides look the same; the difference is hard to see at full brightness, so lower it a little). In Privileged Display switch **Disable HDR** on and Apply, then
+    return to it. **Expected:** it no longer shows in HDR, without a reboot (the screen may blank
     briefly), and `adb shell dumpsys display | grep -o 'userDisabledHdrTypes[^,}]*'` lists the types. Switch it off and
     Apply: HDR is back. **Copy report** reads **works**, **the helper** and **agree** both times.
     Repeat both ways with the service on, then with **Disable HDR** on, use the panic reset: HDR is back.
