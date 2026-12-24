@@ -1082,7 +1082,8 @@ which must hold WRITE_SECURE_SETTINGS.
     off: the next report reads **UsageStats polling**, with no screen cycle. Revoking Tideo's access
     in Shizuku is a different case: Shizuku force-stops Tideo, service included (seen on ColorOS 17,
     2026-12-23). Reopen Tideo and start the service: the rule works at the old pace. Remove the rule.
-87. **Disable HDR applies at once (DF-029).** Shizuku running, **Experimental fast paths** on, the service
+87. **Disable HDR applies at once (DF-029).** Battery saver off (with it on, ColorOS 17 shows no HDR whatever
+    the switch says; owner, 2026-12-24), Shizuku running, **Experimental fast paths** on, the service
     off, an HDR video playing in another app, or the first side-by-side photo on
     `https://gregbenzphotography.com/hdr/` in the browser (with HDR one side has brighter, more vivid
     lights; without it both sides look the same; the difference is hard to see at full brightness, so lower it a little). In Privileged Display switch **Disable HDR** on and Apply, then

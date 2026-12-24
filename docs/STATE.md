@@ -90,6 +90,7 @@ Newest first; ledger rows are the durable detail.
   failed twice on a test clean-up that timed out, now fixed (DF-030). §23 step 87 passed on the
   owner's phone the same day with an HDR web photo, service on and off, panic reset included, and
   so did step 88, by turning the experimental switch off; stopping Shizuku instead was not tried.
+  Battery saver turns HDR off on that phone by itself, so step 87 now asks for it off.
 - 2026-12-23 — **Fast-paths Unit 10: with the experimental switch on, the Shizuku helper tells Tideo
   which app is in front, so app rules react at once; polling stays the default and the fallback
   (DF-027). §23 steps 85–86 passed on the owner's phone the same day, split screen and
