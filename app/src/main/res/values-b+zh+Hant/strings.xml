@@ -80,8 +80,8 @@
     <string name="ssid_help_options">如果應用程式可以直接讀取名稱，您可以略過位置要求：\n\n•  Shizuku 或 root — 應用程式執行「cmd wifi status」（root 也可運作）。\n•  否則，透過 ADB 授予 DUMP，應用程式會讀取「dumpsys wifi」：</string>
     <string name="ssid_help_copy_dump">複製 ADB 指令</string>
     <string name="ssid_help_copied">ADB 指令已複製</string>
-    <string name="ssid_help_dump_security">DUMP 是您透過 ADB 手動授予的廣泛系統診斷權限。Tideo 只將它用於唯讀的「dumpsys wifi」與「dumpsys display」指令，且絕不儲存其輸出，只儲存顯示器校準測得的亮度數值。您可以隨時透過 ADB 撤銷它；解除安裝也會撤銷它。</string>
-    <string name="ssid_help_regex_caveat">如果您的 SSID 包含「SSID」，這將會造成問題。抱歉，沒得商量。</string>
+    <string name="ssid_help_dump_security">DUMP 是只能由您授予的廣泛系統診斷權限，可透過 ADB 或 Shizuku 授予。Tideo 只將它用於唯讀的「dumpsys wifi」與「dumpsys display」指令，且絕不儲存其輸出，只儲存顯示器校準測得的亮度數值。您可以隨時透過 ADB 撤銷它；解除安裝也會撤銷它。</string>
+    <string name="ssid_help_regex_caveat">如果您的 SSID 包含「SSID」，這將會造成問題。抱歉啦，但就是這樣。</string>
     <string name="rule_priority_over_max">超出 1–100 範圍 — 將儲存為 100。</string>
     <string name="confirm_delete">刪除</string>
     <string name="confirm_overwrite">覆寫</string>
@@ -171,7 +171,7 @@
     <string name="guide_welcome_title">歡迎</string>
     <string name="guide_welcome_body">本專案是您手機內建自動亮度的完整替代品。其目標是提供更流暢、更聰明且可完全自訂的體驗，依您想要的方式適應光線。</string>
     <string name="guide_s1_title">1. 入門：初始設定</string>
-    <string name="guide_s1_body">• **授予權限：**首次啟動時，Tideo 會引導您授予通知與寫入設定權限（應用程式運作所必需）。\n• **啟用服務：**切換儀表板上的主開關。常駐通知會確認 Tideo 正在運作，並停用 Android 的原生自動亮度。\n• **設定界限：**選單 → 其他。調整最低與最高亮度 — 螢幕永遠不會比這更暗／更亮。\n[TIP] 對於 OLED 螢幕，將最低亮度設為小數值（5 或 10）而非 0，以避免「黑色壓縮」。</string>
+    <string name="guide_s1_body">• **授予權限：**首次啟動時，Tideo 會引導您授予通知與寫入設定權限（應用程式運作所必需）。\n• **啟用服務：**切換儀表板上的主開關。常駐通知會確認 Tideo 正在運作，並停用 Android 的原生自動亮度。\n• **設定界限：**選單 → 其他。調整最低與最高亮度 — 螢幕永遠不會比這更暗／更亮。\n[TIP] 對於 OLED 螢幕，將最低亮度設為小數值（5 或 10）而非 0，以避免「黑階壓縮」。</string>
     <string name="guide_s2_title">2. 瀏覽介面</string>
     <string name="guide_s2_body">所有設定都可從選單進入。**曲線與亮度**塑造核心曲線；**反應性**調整感應器行為；**其他**包含主要限制與動畫；**晝夜節律**依一天中的時間縮放亮度；**超級調暗**處理超低亮度與 PWM 閃爍；**設定檔與情境**管理設定與自動切換。\n[TIP] 您的秘密武器：點按任何設定標籤旁的 ⓘ 圖示，即可查看詳細說明。</string>
     <string name="guide_s3_title">3. 調整您的亮度曲線</string>
@@ -183,13 +183,13 @@
     <string name="guide_s6_title">6. 自動切換設定檔（情境）</string>
     <string name="guide_s6_body">規則將觸發條件與設定檔配對；相符的觸發條件會自動載入它。\n• **觸發條件：**應用程式、時間與日期（支援 SUNRISE/SUNSET）、電池、位置（地理圍欄）與 Wi-Fi。\n• **衝突：**優先順序（1–100）較高者勝出；同分時以觸發條件較多者（較具體）勝出。\n• **暫停：**手動載入設定檔會暫停情境引擎；可從設定檔畫面繼續，或將螢幕關閉再開啟。\n[TIP] 位置規則耗電 — 盡可能優先使用 Wi-Fi 規則而非地理圍欄。</string>
     <string name="guide_s7_title">7. 進階功能</string>
-    <string name="guide_s7_body">• **動態縮放（晝夜節律）：**依相對於日出／日落的一天時間調整整條曲線。\n• **超級調暗與 PWM 敏感模式：**透過進階存取或螢幕濾鏡覆蓋層，暗於 Android 的最低值；PWM 敏感模式將硬體亮度固定在無閃爍的下限，並以軟體覆蓋層進一步調暗。\n[WARN] 將 PWM 門檻設為能消除閃爍的**最低**值。太高會讓像素在以覆蓋層調暗時保持高功率，加速螢幕老化／烙印。\n• **手動覆寫：**調整滑桿會暫停 Tideo 並發出通知；點按「繼續」。\n• **緊急按鈕：**將裝置上下顛倒垂直搖晃即可重設、停止自動化並強制最高亮度。S.O.S. 振動會確認 — 無論重設如何觸發：手勢、通知的「重設」按鈕，或外部 PANIC 指令。\n• **快速設定圖塊：**暫停／繼續或切換服務。\n• **強制深色（工具，Shizuku/root）：**強制沒有自己深色主題的應用程式以深色呈現。全域且手動設計 — Android 只在應用程式啟動時讀取設定，因此依應用程式或情境規則切換在技術上不可能（總是切換太晚）；切換後請完全重新開啟應用程式。</string>
+    <string name="guide_s7_body">• **動態縮放（晝夜節律）：**依相對於日出／日落的一天時間調整整條曲線。\n• **超級調暗與 PWM 敏感模式：**透過進階存取或螢幕濾鏡覆蓋層，暗於 Android 的最低值；PWM 敏感模式將硬體亮度固定在無閃爍的下限，並以軟體覆蓋層進一步調暗。\n[WARN] 將 PWM 門檻設為能消除閃爍的**最低**值。太高會讓像素在以覆蓋層調暗時保持高功率，加速螢幕老化／烙印。\n• **手動覆寫：**調整滑桿會暫停 Tideo 並發出通知；點按「繼續」。\n• **緊急按鈕：**將裝置上下顛倒垂直搖晃即可重設、停止自動化並強制最高亮度。S.O.S. 振動會確認 — 無論重設如何觸發：手勢、通知的「重設」按鈕，或外部 PANIC 指令。\n• **快速設定圖塊：**暫停／繼續或切換服務。\n• **強制深色（工具，Shizuku/root）：**強制沒有自己深色主題的應用程式以深色呈現。全域生效且需手動切換 — Android 只在應用程式啟動時讀取設定，因此依應用程式或情境規則切換在技術上不可能（總是切換太晚）；切換後請完全重新開啟應用程式。</string>
     <string name="guide_s8_title">8. 套用前先視覺化</string>
     <string name="guide_s8_body">• **亮度圖表：**青色線 = 您的曲線，藍點 = 手動覆寫點，金色線 = 參考。\n• **反應性圖表：**穩定性曲線與觸發更新所需的光線變化。\n• **其他圖表：**晝夜節律與超級調暗視覺化隨時間與亮度的行為。\n• **功耗校準（工具）：**實驗性工具，逐步經過各亮度等級並測量電流以建立功率曲線。</string>
     <string name="guide_s9_title">9. 儲存您的工作</string>
     <string name="guide_s9_body">• **套用：**立即使變更生效，但不寫入磁碟 — 載入設定檔或重新啟動應用程式時遺失。\n• **儲存（設定檔畫面）：**將目前設定寫入所選設定檔 — 唯一能讓變更永久保存的方式。\n• **重設：**將目前分頁還原為預設值。\n[TIP] 編輯多個分頁後，儲存到您的使用中設定檔；如果使用情境引擎，請覆寫相關設定檔，否則規則觸發時您的變更將被取代。</string>
     <string name="guide_s10_title">10. 強烈陽光（交接）</string>
-    <string name="guide_s10_body">許多手機在直射陽光下會將螢幕增亮超過正常最大值，但僅在 Android 自己的自適應亮度下。\n• **交接（選單 → 交接行為）：**在您選擇的照度以上，Tideo 停止寫入亮度並開啟 Android 的自適應亮度；訊息會告知此事，儀表板、通知、小工具與圖塊在此期間顯示「Android」，此時的亮度變更不是覆寫。\n• **校準顯示器（同一畫面）：**讓螢幕經過 13 個等級，以了解您面板的尺度。之後儀表板、小工具與即時除錯會顯示 Android 接管時選擇的亮度，超過 255 的數字表示高亮度模式已開啟。它需要透過 ADB 授予的 DUMP 權限、root 或 Shizuku；系統更新後請重新校準。\n• **取回控制：**光線降至交回等級以下後，Tideo 關閉自適應亮度、告知此事，並再次遵循其曲線。\n• **依設定檔：**每個設定檔保留自己的交接設定，因此情境規則可以只在戶外開啟它。\n[TIP] 交接照度必須位於您的曲線已達到最高亮度 90% 之處；卡片會顯示最低有效值，並在您的值較低時使用它。\n• **停用：**關閉 Tideo 會還原它啟動前您原有的亮度模式。</string>
+    <string name="guide_s10_body">許多手機在直射陽光下會將螢幕增亮超過正常最大值，但僅在 Android 自己的自適應亮度下。\n• **交接（選單 → 交接行為）：**在您選擇的照度以上，Tideo 將亮度交給 Android 且不寫入任何值；訊息會告知此事，儀表板、通知、小工具與圖塊在此期間顯示「Android」，此時的亮度變更不是覆寫。\n• **校準顯示器（同一畫面）：**讓螢幕經過 13 個等級，以了解您面板的尺度。之後儀表板、小工具與即時除錯會顯示 Android 接管時選擇的亮度，超過 255 的數字表示高亮度模式已開啟。它需要透過 ADB 授予的 DUMP 權限、root，或 Shizuku（在設定或特權顯示中允許）；系統更新後請重新校準。\n• **取回控制：**光線降至交回等級以下後，Tideo 關閉自適應亮度、告知此事，並再次遵循其曲線。\n• **依設定檔：**每個設定檔保留自己的交接設定，因此情境規則可以只在戶外開啟它。\n[TIP] 交接照度必須位於您的曲線已達到最高亮度 90% 之處；卡片會顯示最低有效值，並在您的值較低時使用它。\n• **停用：**關閉 Tideo 會還原它啟動前您原有的亮度模式。</string>
     <string name="guide_outro">享受您全新的智慧自動亮度！</string>
     <string name="guide_done">知道了</string>
 
@@ -225,11 +225,11 @@
     <string name="chart_current_ma">電流（mA）</string>
     <string name="chart_power_empty">尚無功耗資料 — 執行校準以測量。</string>
     <string name="a11y_graph_brightness_curve">亮度曲線圖：將環境光對應到 %1$d 至 %2$d 的螢幕亮度。</string>
-    <string name="a11y_graph_dimming">超級調暗圖：亮度降至 %1$d 以下時調暗逐漸增強，達到 %2$d% 強度。</string>
+    <string name="a11y_graph_dimming">超級調暗圖：亮度降至 %1$d 以下時調暗逐漸增強，達到 %2$d%% 強度。</string>
     <string name="a11y_graph_dimming_pwm">超級調暗圖，PWM 模式：亮度降至 %1$d 以下時，額外調暗等級上升。</string>
     <string name="a11y_graph_reactivity">反應性圖：在光線範圍內觸發亮度更新所需的光線變化百分比。</string>
     <string name="a11y_graph_alpha">平滑回應圖：亮度對光線相對變化的反應強度。</string>
-    <string name="a11y_graph_circadian_dimming">晝夜節律調暗圖：一天中夜間調暗倍率，午夜達到高峰。</string>
+    <string name="a11y_graph_circadian_dimming">晝夜節律調暗圖：一天中夜間調暗倍率，在夜間達到高峰。</string>
     <string name="a11y_graph_circadian_scale">晝夜節律縮放圖：一天中白天亮度增益倍率，中午左右達到高峰。</string>
     <string name="a11y_graph_taper">漸變圖：白天與夜晚縮放如何在亮度極端處漸變至無變化。</string>
     <string name="a11y_graph_power">功耗圖：各亮度等級測得的螢幕功率與電流。</string>
@@ -297,7 +297,7 @@
     <string name="toast_ssid_unknown">無法讀取目前的 Wi-Fi 名稱</string>
     <string name="toast_location_fix">位置：%1$.4f, %2$.4f</string>
     <string name="toast_location_needs_permission">授予定位權限以使用目前位置</string>
-    <string name="toast_location_unavailable">尚無位置定位 — 稍後再試一次</string>
+    <string name="toast_location_unavailable">尚未取得定位 — 稍後再試一次</string>
     <string name="toast_grant_usage_hint">授予使用情況存取權，讓依應用程式規則能偵測前景應用程式</string>
 
     <string name="onboarding_title">設定與權限</string>
@@ -346,13 +346,13 @@
     <string name="tools_copy_crash_log">複製最新當機記錄</string>
     <string name="tools_no_crash_log">沒有記錄的當機報告。</string>
     <string name="tools_automation_header">自動化控制</string>
-    <string name="tools_automation_desc">讓 Tasker 或 MacroDroid 等自動化應用程式透過傳送廣播來開啟／關閉 Tideo、暫停、繼續、重新套用、重設或載入設定檔。預設關閉 — 暴露的動作與您的圖塊、小工具和通知已提供的相同，且沒有任何東西離開應用程式。</string>
+    <string name="tools_automation_desc">讓 Tasker 或 MacroDroid 等自動化應用程式透過傳送廣播來開啟／關閉 Tideo、暫停、繼續、重新套用、重設或載入設定檔。預設關閉 — 開放的動作與您的圖塊、小工具和通知已提供的相同，且不會有任何資料離開應用程式。</string>
     <string name="tools_automation_toggle_label">允許外部控制</string>
-    <string name="help_tools_automation">關閉時，Tideo 忽略每個自動化廣播。只有在使用 Tasker/MacroDroid 控制服務時才開啟。沒有密碼 — 開啟期間裝置上的任何應用程式都可以傳送這些動作。</string>
+    <string name="help_tools_automation">關閉時，Tideo 會忽略所有自動化廣播。只有在使用 Tasker/MacroDroid 控制服務時才開啟。沒有密碼 — 開啟期間裝置上的任何應用程式都可以傳送這些動作。</string>
     <string name="tools_force_dark_header">強制深色（Shizuku/root）</string>
     <string name="tools_force_dark_desc">強制沒有自己深色主題的應用程式以深色呈現（開發人員選項 debug.hwui.force_dark），透過 Shizuku 或 root shell 寫入。手機重新啟動時設定會重設。</string>
     <string name="tools_force_dark_toggle_label">強制深色呈現</string>
-    <string name="help_tools_force_dark">僅在應用程式啟動時生效：已在執行的應用程式保持目前呈現，直到您完全關閉並重新開啟它們。出於同樣原因，依應用程式規則不可能。</string>
+    <string name="help_tools_force_dark">僅在應用程式啟動時生效：已在執行的應用程式會保持目前的呈現方式，直到您完全關閉並重新開啟它們。出於同樣原因，無法依應用程式設定規則。</string>
     <string name="tools_force_dark_state_on">目前在此裝置上啟用中。</string>
     <string name="tools_force_dark_state_off">目前在此裝置上未啟用。</string>
     <string name="tools_force_dark_unreachable">Shizuku 與 root 都不可用 — 開關會儲存您的選擇，並在下次服務啟動且其中之一可用時套用。</string>
@@ -617,7 +617,7 @@
     <string name="contexts_offset_placeholder">例如 +30 或 -15</string>
     <string name="contexts_offset_invalid_start">開始偏移必須是帶正負號的整數分鐘（例如 +30、-15）</string>
     <string name="contexts_offset_invalid_end">結束偏移必須是帶正負號的整數分鐘（例如 +30、-15）</string>
-    <string name="contexts_days">日期（無 = 每天）：</string>
+    <string name="contexts_days">星期（未選 = 每天）：</string>
     <string name="contexts_radius">半徑（公尺）</string>
     <string name="contexts_only_plugged_in">僅在插電時</string>
     <string name="contexts_battery_pct">電池百分比：</string>
@@ -634,9 +634,9 @@
     <string name="help_trust_unreliable">僅當自動亮度在您的裝置上似乎無反應時才啟用。這可能導致亮度不穩定或閃爍。</string>
     <string name="help_detect_overrides">如果覆寫偵測經常誤報，請停用。</string>
     <string name="help_delta_factor">控制平滑感應器讀數的程度。較高值對光線小變化反應更快，但可能增加抖動。較低值更穩定，但可能感覺遲緩。</string>
-    <string name="help_min_bright">設定螢幕永遠使用的最低亮度等級。建議在 OLED 螢幕上 &gt; 0，以避免「黑色壓縮」。</string>
+    <string name="help_min_bright">設定螢幕永遠使用的最低亮度等級。建議在 OLED 螢幕上 &gt; 0，以避免「黑階壓縮」。</string>
     <string name="help_max_bright">設定螢幕永遠使用的最高亮度等級。可用來限制最高亮度以節省電池。</string>
-    <string name="help_offset">簡單的亮度增益或削減。此值在所有光線等級加到（或從）最終亮度（扣除）。</string>
+    <string name="help_offset">簡單的亮度增益或削減。在所有光線等級下，此值會加到最終亮度上（或從中扣除）。</string>
     <string name="help_scale">整條亮度曲線的全域倍率。用它調整整體對比。&gt;1 將曲線拉伸得更亮，&lt;1 將它壓縮得更暗。</string>
     <string name="help_anim_steps">亮度變化動畫的步數。更多步數創造更流暢但稍慢的轉換。</string>
     <string name="help_max_wait">動畫步之間的時間上限（毫秒）。控制小幅、細微亮度變化發生的緩慢程度。</string>
@@ -647,9 +647,9 @@
     <string name="help_form_2b">較高值在中等光線中帶來大幅增益。建議：3 至 10</string>
     <string name="help_form_2c">中段曲線細微但強大的「偏移」。較低值使從黑暗到昏暗光線的轉換更漸進流暢。建議：-300 至區域 1 結束。</string>
     <string name="help_zone_2_end">設定「室內光線」結束、「明亮戶外光線」開始的照度等級。影響外出時的轉換。</string>
-    <string name="help_handoff_enabled">在交接照度以上，Tideo 停止寫入亮度並開啟 Android 的自適應亮度，讓手機本身的陽光增亮能比任何應用程式設定的更亮。Tideo 繼續測量光線，在此期間不將任何亮度變化視為覆寫，並在變暗時取回控制。</string>
+    <string name="help_handoff_enabled">在交接照度以上，Tideo 將亮度交給 Android 且不寫入任何值，讓手機本身的陽光增亮能比任何應用程式設定的更亮。Tideo 繼續測量光線，在此期間不將任何亮度變化視為覆寫，並在變暗時取回控制。</string>
     <string name="help_handoff_lux">Android 接管的平滑照度門檻。它必須位於您的曲線給出至少最高亮度 90% 之處：較低值會在曲線需要時提高到該點，如果曲線變回來，您的值會返回。</string>
-    <string name="help_handoff_calibration">讓螢幕經過 13 個亮度等級幾秒鐘，並透過「dumpsys display」讀取面板在每個等級的位置。Tideo 隨後可以顯示 Android 接管時設定的亮度，包括手機高亮度模式在陽光下增亮時超過 255 的值。需要透過 ADB 授予的 DUMP 權限、root 或 Shizuku。系統更新後請重新校準。</string>
+    <string name="help_handoff_calibration">讓螢幕經過 13 個亮度等級幾秒鐘，並透過「dumpsys display」讀取面板在每個等級的位置。Tideo 隨後可以顯示 Android 接管時設定的亮度，包括手機高亮度模式在陽光下增亮時超過 255 的值。需要 DUMP 權限、root，或 Shizuku（在設定或特權顯示中允許）。系統更新後請重新校準。</string>
     <string name="help_handoff_hysteresis">平滑照度降至交接照度的此比例以下後，Tideo 取回控制。較低等級等待更多黑暗，避免在門檻附近來回切換；100 會在照度降至交接照度以下時立即交回。</string>
     <string name="help_dimming_strength">控制超級調暗強度上限。值顯示沒有晝夜節律效應時發生的情況。</string>
     <string name="help_dim_spread">控制縮放在一天中移動的寬度。僅在啟用晝夜節律縮放時啟用！</string>
@@ -716,7 +716,7 @@
     <string name="handoff_calibration_note_failed">上次校準失敗。</string>
     <string name="handoff_calibration_note_needed">系統自上次校準後已更新。請重新校準。</string>
     <string name="handoff_calibration_note_uncalibrated">未校準：當 Android 接管控制時，Tideo 顯示 Android 的亮度設定，該設定上限為 255。</string>
-    <string name="calibration_failed_no_access">Tideo 無法讀取顯示器的亮度。透過 ADB 授予它 DUMP 權限，或允許 root 或 Shizuku 存取，然後重試。</string>
+    <string name="calibration_failed_no_access">Tideo 無法讀取顯示器的亮度。透過 ADB 授予它 DUMP 權限、在設定或特權顯示中允許 Shizuku，或允許 root，然後重試。</string>
     <string name="calibration_failed_no_reading">Tideo 無法讀取顯示器的亮度。重試校準。</string>
     <string name="calibration_failed_reading_lost">亮度讀數在校準中途停止。重試。</string>
     <string name="calibration_failed_adaptive">校準需要手動亮度。關閉自適應亮度，然後重試。</string>
@@ -766,16 +766,16 @@
     <string name="pd_night_light_circadian">遵循晝夜節律縮放</string>
     <string name="pd_night_light_circadian_help">服務執行時，溫度遵循您的晝夜節律曲線 — 夜晚最暖，在日光下放鬆至最弱濾鏡（%1$d K）。上方滑桿設定夜間溫度（未設定時裝置預設 %2$d K）。開啟時手動溫度變更會被覆寫。使用與晝夜節律縮放（晝夜節律畫面）相同的太陽排程與陡峭度。</string>
     <string name="pd_night_light_schedule_caveat">系統設定中設有夜燈排程 — 系統可能自行將此開關翻回。</string>
-    <string name="pd_night_light_needs_shizuku">除非透過其顯示服務套用，否則此裝置會忽略溫度設定。啟動 Shizuku（或授予 root）以使溫度與晝夜節律漸變生效。</string>
+    <string name="pd_night_light_needs_shizuku">除非透過其顯示服務套用，否則此裝置會忽略溫度設定。啟動 Shizuku 並在其中允許 Tideo（或授予 root），以使溫度與晝夜節律漸變生效。</string>
     <string name="pd_night_light_extended">超出溫度限制</string>
     <string name="pd_night_light_extended_help">透過顯示服務，使用 Shizuku 或 root，解鎖更低與更高的溫度（低至 %1$d K、高至 %2$d K）。開啟時，晝夜節律追蹤從 %2$d K 開始，因此夜燈更溫和地淡入。</string>
     <string name="pd_section_color">色彩</string>
     <string name="pd_daltonizer_label">色彩校正</string>
     <string name="pd_daltonizer_off">關閉</string>
     <string name="pd_daltonizer_grayscale">灰階</string>
-    <string name="pd_daltonizer_protan">紅色盲（紅–綠）</string>
-    <string name="pd_daltonizer_deutan">綠色盲（紅–綠）</string>
-    <string name="pd_daltonizer_tritan">藍色盲（藍–黃）</string>
+    <string name="pd_daltonizer_protan">紅色弱（紅–綠）</string>
+    <string name="pd_daltonizer_deutan">綠色弱（紅–綠）</string>
+    <string name="pd_daltonizer_tritan">藍色弱（藍–黃）</string>
     <string name="pd_daltonizer_custom_preserved">Android 正在使用此應用程式無法辨識的校正模式。Tideo 不會干擾它，因此套用其他變更不會擾亂它。</string>
     <string name="pd_use_tideo_setting">改用 Tideo 的設定</string>
     <string name="pd_inversion">色彩反轉</string>
@@ -792,4 +792,28 @@
     <string name="pd_info_body">僅憑設定鍵無法證明顯示功能受支援。夜燈與永遠顯示僅在 Android 回報其框架功能時出現。其餘控制直接寫入儲存的系統偏好；OEM 行為可能不同，實驗性 HDR 變更可能需要重新啟動。變更會保持到再次變更為止。</string>
     <string name="pd_profile_intro">與您的亮度設定檔一起儲存 — 設定檔與情境規則也會套用這些。</string>
     <string name="pd_profile_temp_clear">使用裝置溫度</string>
+    <string name="tools_battery_header">電池最佳化</string>
+    <string name="tools_battery_desc">將 Tideo 排除在電池最佳化之外，讓 Android 在它未執行時也能在背景啟動它。透過 Shizuku 寫入。</string>
+    <string name="tools_battery_toggle_label">豁免 Tideo</string>
+    <string name="help_tools_battery">如果 Tasker 或 MacroDroid 等自動化應用程式會以 SERVICE_ON 啟動 Tideo，請開啟此項。</string>
+    <string name="tools_battery_needs_shizuku">在此變更需要 Shizuku 正在執行。使用 Android 自己的 Tideo 電池設定也可以。</string>
+    <string name="debug_shizuku_helper_title">Shizuku 輔助程式</string>
+    <string name="debug_shizuku_helper_starts">綁定／輔助程式啟動次數</string>
+    <string name="debug_shizuku_helper_calls">已回覆／失敗／逾時</string>
+    <string name="debug_shizuku_helper_times">呼叫時間 上次／平均／最長</string>
+    <string name="debug_shizuku_helper_help">自 Tideo 上次啟動以來的計數。Tideo 透過 Shizuku 執行一個小型輔助程式，處理少數需要它的功能，並在呼叫之間保持它執行；每次啟動都是它的一次啟動。已回覆計算每個回覆，即使回覆表示指令失敗；失敗與逾時計算沒有收到回覆的呼叫。呼叫時間涵蓋已回覆的呼叫，包括啟動時間。這裡的任何內容都不會改變 Tideo 的行為。</string>
+    <string name="experimental_title">實驗性快速路徑</string>
+    <string name="experimental_switch">使用實驗性快速路徑</string>
+    <string name="experimental_help">讓 Tideo 嘗試更新、更快的方法來讀取前景應用程式並變更螢幕。這些方法屬實驗性質，只在少數手機上測試過；若某個方法無效，Tideo 會自行回到通常的方法。較快的輔助程式路徑需要 Shizuku，其餘則不需要。在此版本中，它改變兩件事，兩者都需要 Shizuku 正在執行：應用程式規則在您開啟應用程式時立即反應，而不是最多延遲 2.5 秒；停用 HDR 立即套用，而不是重新啟動後才套用。請回報有效以及損壞的情況。如果情況變差，請先關閉此項；如果這樣能修好，請複製報告並提交。</string>
+    <string name="experimental_state_default">%1$s（預設）</string>
+    <string name="experimental_copy_report">複製報告</string>
+    <string name="toast_experimental_report_copied">報告已複製到剪貼簿</string>
+    <string name="experimental_report_github">在 GitHub 上回報</string>
+    <string name="experimental_report_works">它有效</string>
+    <string name="experimental_report_broke">情況變差了</string>
+    <string name="pd_authorize_title">Shizuku 正在執行</string>
+    <string name="pd_authorize_body">Tideo 已經擁有進階存取權，但您尚未允許它使用 Shizuku。如果您允許，Tideo 可以在沒有定位的情況下讀取 Wi-Fi 名稱、讀取 Android 選擇的亮度、在忽略該設定的手機上設定夜燈溫度，並強制深色模式。</string>
+    <string name="shizuku_grant_action">透過 Shizuku 授予</string>
+    <string name="shizuku_allow_action">透過 Shizuku 允許</string>
+    <string name="pd_hdr_help_live">為此手機上的每個應用程式關閉 HDR。開啟實驗性快速路徑且 Shizuku 正在執行時，Android 會立即套用變更。如果失敗，變更仍會儲存，並在重新啟動後生效。HDR 或顯示模式變更可能會短暫使螢幕變黑。</string>
 </resources>
