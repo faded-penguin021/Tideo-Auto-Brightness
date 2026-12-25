@@ -54,9 +54,9 @@ android {
             // release without clobbering its data (profiles, context rules). The Shizuku
             // provider authority is ${applicationId}.shizuku in the manifest, so it follows
             // the suffix and the two packages don't conflict on install.
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
-            manifestPlaceholders["appLabel"] = "Tideo AB (Debug)"
+            applicationIdSuffix = ".probe"
+            versionNameSuffix = "-probe"
+            manifestPlaceholders["appLabel"] = "Tideo AB (Test)"
         }
     }
 
