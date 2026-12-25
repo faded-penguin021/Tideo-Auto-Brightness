@@ -280,3 +280,10 @@
   from inside the system, so neither Tideo nor Shizuku can use it there. A Pixel app's own
   call is untested. It reopens when `cmd display set-brightness` in percent works on the owner's phone, or
   when the owner chooses a reporter-tested build.
+- DF-033: **DE-110's leak recurred on 2026-12-25, the second failure DE-111 waits for:
+  `AndroidContextSignalSourceTest.batteryFlow_mapsPluggedAndPercent_DD025` failed one full ladder on a cloud
+  container; a rerun of the same commit and #175's CI passed.** The leaked `NullPointerException` came from
+  `AndroidBatteryStateReader`'s `awaitClose` calling `unregisterReceiver` on a coroutine worker thread while
+  Robolectric's `ActivityThread` was null. That points to an earlier test that collected the real
+  battery flow and whose clean-up ran only after its teardown. Which test it is, and whether it cancelled
+  late or did not wait for the clean-up, is not known.

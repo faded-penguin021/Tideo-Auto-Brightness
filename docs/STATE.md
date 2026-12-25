@@ -66,7 +66,7 @@ Every unit below runs on the owner's go-ahead.
 > fork, options, recommendation (D-167), dated (DA-006); credential leaks and external-content
 > escalations land here too.
 
-1. **[2026-10-04] Get the untranslated Chinese strings translated; they show in English until
+1. **[2026-10-04] Get the untranslated Simplified Chinese strings translated; they show in English until
    then.** #143 lists every key the command below lists (body updated 2026-12-14); paste the replies into
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
@@ -80,6 +80,11 @@ Every unit below runs on the owner's go-ahead.
    Recommended: (b), starting with a debug build that only checks the call works on the Pixel.
    Settles (a), and changes the brightness: `adb shell cmd display set-brightness 50 --unit
    percentage` prints no exception (DF-032).
+3. **[2026-12-25] Choose whether to fix the test that sometimes turns the ladder red.** It failed a
+   second time, which is what you were waiting for: some other test seems to clean up its battery
+   listener too late. Either (a) find that test and fix it, which needs a separate review because it
+   changes an existing test, or (b) keep rerunning when it happens.
+   Recommended: (a), since the error now shows where to look (DE-111, DF-033).
 
 ## Decided non-items
 
@@ -91,6 +96,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-25 — **Traditional Chinese added by alanchan-io, AI-assisted and reviewed by them (#175); the
+  leaking Robolectric test failed a second time and is queued again (DF-033).**
 - 2026-12-25 — **Fast-paths Unit 12, finer brightness steps, dropped (DF-031), then reopened by the
   owner for finer resting levels and parked: ColorOS refuses Android's percentage setter (DF-032).**
 - 2026-12-24 — **Fast-paths Unit 11: with the experimental switch on and Shizuku running, "Disable HDR"

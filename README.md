@@ -229,7 +229,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the **Bug report** issue template.
 - **Tasker** developed by João Dias (AAB was built in Tasker and was ported over into Tideo. Tideo is not affiliated with Tasker).
 
 ### Translations 
-Many thanks to [Tsuk1ko](https://github.com/Tsuk1ko) for translating the app into Simplified Chinese!
+Many thanks to [Tsuk1ko](https://github.com/Tsuk1ko) for translating the app into Simplified Chinese, and to [alanchan-io](https://github.com/alanchan-io) for the AI-assisted, human-reviewed Traditional Chinese translation!
 
 [![简体中文 (zh-Hans) translation coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffaded-penguin021%2FTideo-Auto-Brightness%2Fbadges%2Fzh-Hans.json&label=%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)](CONTRIBUTING.md#translations-are-welcome-here)
 [![繁體中文 (zh-Hant) translation coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffaded-penguin021%2FTideo-Auto-Brightness%2Fbadges%2Fzh-Hant.json&label=%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87)](CONTRIBUTING.md#translations-are-welcome-here)
