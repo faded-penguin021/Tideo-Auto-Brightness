@@ -472,6 +472,7 @@
     <string name="language_system_default">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_simplified_chinese" translatable="false">简体中文</string>
+    <string name="language_traditional_chinese" translatable="false">繁體中文</string>
     <string name="misc_language_note">Human translations are welcome — see CONTRIBUTING.md.</string>
     <string name="misc_brightness_range">Brightness range</string>
     <string name="misc_animation">Animation</string>
