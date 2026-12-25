@@ -74,12 +74,11 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (134 on 2026-12-24;
    the 24 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku
    grants, the battery card's description and the live HDR help, are not on #143 yet).
-2. **[2026-12-25] Choose how to fix the big brightness steps at the dark end (issue 26, Pixel 8 Pro).**
-   ColorOS refuses the Android call that would fix it, so your phone can't test it: either (a) wait
-   for a ColorOS update that accepts it, or (b) build it with the Pixel reporter as tester.
-   Recommended: (b), starting with a debug build that only checks the call works on the Pixel.
-   Settles (a), and changes the brightness: `adb shell cmd display set-brightness 50 --unit
-   percentage` prints no exception (DF-032).
+2. **[2026-12-25] Send the Pixel reporter the brightness test app and wait for their report (issue 26).**
+   You chose to build the fix with that reporter as tester. The app is on branch
+   `claude/brightness-probe`, which must not be merged. Settles it: `gh issue view 26 -R
+   faded-penguin021/AdvancedAutoBrightness --comments` shows a report with a "RESULT:" line; "works"
+   means Unit 12's redesign can start (DF-032).
 
 ## Decided non-items
 
