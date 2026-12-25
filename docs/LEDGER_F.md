@@ -297,3 +297,10 @@
   still need repeated reads until the ramp ends: changing light gave about 46 events in 70 s against 35 reads. A whole
   `dumpsys display` took 24 to 37 ms from the adb shell on the CPH2653, and it already prints `adjustedBrightness`
   (AOSP since Android 13), a target that leads the panel. It reopens on a report that the readout costs battery or lags.
+- DF-035: **DE-110's leak recurred on 2026-12-25, the second failure DE-111 waits for:
+  `AndroidContextSignalSourceTest.batteryFlow_mapsPluggedAndPercent_DD025` failed one full ladder on a cloud
+  container; a rerun of the same commit and #175's CI passed.** The leaked `NullPointerException` came from
+  `AndroidBatteryStateReader`'s `awaitClose` calling `unregisterReceiver` on a coroutine worker thread while
+  Robolectric's `ActivityThread` was null. That points to an earlier test that collected the real
+  battery flow and whose clean-up ran only after its teardown. Which test it is, and whether it cancelled
+  late or did not wait for the clean-up, is not known.

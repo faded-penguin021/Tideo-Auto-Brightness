@@ -65,7 +65,7 @@ Every unit below runs on the owner's go-ahead.
 > fork, options, recommendation (D-167), dated (DA-006); credential leaks and external-content
 > escalations land here too.
 
-1. **[2026-10-04] Get the untranslated Chinese strings translated; they show in English until
+1. **[2026-10-04] Get the untranslated Simplified Chinese strings translated; they show in English until
    then.** #143 lists every key the command below lists (body updated 2026-12-14); paste the replies into
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
@@ -89,6 +89,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-25 — **Traditional Chinese added by alanchan-io, AI-assisted and reviewed by them (#175); the
+  leaking Robolectric test failed a second time (DF-035).**
 - 2026-12-27 — **Fast-paths Units 7 and 9 dropped after their gate tests on the owner's phone, a flashlight
   standing in for the sun (DF-033): the 2 s `dumpsys` readout works on more phones with less code (DF-034).
   No app code changed.**
