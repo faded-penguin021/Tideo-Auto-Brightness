@@ -10,14 +10,20 @@
   - **Good design stays, AI-made or not.** Only patterns that fail the test below change.
   - Any label change accounts for i18n and accessibility (the label rules below).
   - The plan uses Claude Design (Units 2 and 9).
-  - The README stays as is: its text, `docs/banner.png` and the screenshots it embeds from
-    `docs/screenshots/`.
+  - The README stays as is: its text and `docs/banner.png`. **Its screenshots no longer do**
+    (owner, 2026-12-25): Unit 17 replaces them and the F-Droid ones, with the captions that quote
+    their numbers.
 - **Unit 1's reviewer is Neon** (Gemini 4 Neon, `.orch/neon.sh`), replacing Astra (owner,
   2026-11-30).
 - **Extended on 2026-12-23** with a render audit of every screen but Tools, which the owner asked
   for: findings R1–R18, decisions D11–D14 and proposed Units 11–16, amended the same day after a
   fresh-context Opus review. **Units 11 and 13 are plain bug fixes that wait on no decision,
-  so they can run first**, on the owner's go-ahead. The rest run 1–8, 12, 14, 15, 16, then 9 and 10.
+  so they can run first**, on the owner's go-ahead. The rest run 1–8, 12, 14, 15, 16, 17, then 9 and
+  10.
+- **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
+  with Unit 17. "Chinese" below means both scripts unless one is named. On that day
+  `values-b+zh+Hant` had every string and `values-b+zh+Hans` lacked 134; Owner queue item 1 carries
+  the command that counts them.
 - No unit opens a PR, replies on an issue, tags or releases.
 
 ## Context
@@ -56,9 +62,9 @@ means keep it, or fix how it does its job.
 | # | Pattern | Where | Verdict and reason |
 |---|---|---|---|
 | T1 | Side-tab accent border on a rounded card (Impeccable's "most recognizable tell"; Claude Design's checklists) | `AabCard.kt:72-80`: `AabCardVariant.Hero` draws a 3 dp teal bar (`Dimens.accentEdge`); used once, by `BrightnessInstrument` (Dashboard). `HeroNavCard` has the same bar behind `prominent`, which its only caller sets to `false` (`AabNav.kt:92`, `MenuScreen.kt:109`). | **Remove.** It marks the one card that already leads by its 64 sp figure, and it is the same colour as everything else teal, so it says nothing. |
-| T2 | Uppercase tracked mono labels above values (Hallmark: "uppercase mono-cap labels before each heading"; Impeccable: monospace as "technical" shorthand) | `KeyValueRow` (`AabCard.kt:116`), `BrightnessInstrument.kt:78`, `DashboardScreen.kt:338`, the Menu tagline (`AppShell.kt:92`); style `AabDataCaption` in `Type.kt` (Plex Mono, 1.6 sp tracking). | **Fix.** Small muted labels over values are good and stay. What is wrong is how they are drawn: the 1.6 sp tracking also spreads the Chinese labels (`已应用亮度`) and tagline (`随环境光按确定规则调节亮度`), Plex Mono has no Han glyphs so those labels fall back anyway, and `.uppercase()` hands TalkBack an all-caps copy instead of the resource string. Labels become the label rules below. |
+| T2 | Uppercase tracked mono labels above values (Hallmark: "uppercase mono-cap labels before each heading"; Impeccable: monospace as "technical" shorthand) | `KeyValueRow` (`AabCard.kt:116`), `BrightnessInstrument.kt:78`, `DashboardScreen.kt:338`, the Menu tagline (`AppShell.kt:92`); style `AabDataCaption` in `Type.kt` (Plex Mono, 1.6 sp tracking). | **Fix.** Small muted labels over values are good and stay. What is wrong is how they are drawn: the 1.6 sp tracking also spreads the Chinese labels (`环境光`, Traditional `環境光`) and taglines (`随环境光按确定规则调节亮度`, Traditional `確定性的環境亮度調整`), Plex Mono has no Han glyphs so those labels fall back anyway, and `.uppercase()` hands TalkBack an all-caps copy instead of the resource string. Labels become the label rules below. |
 | T3 | Redundant headers (Impeccable specimen "Redundant UX Writing") | `GraphSettingsGroup` caption "Affects the X graph" (`GraphScaffold.kt:126`), then a `SectionHeader` title, then a divider (`CircadianScreen.kt:193-194, 223-224`; also Reactivity and Super Dimming). A "Profiles & Contexts" `SectionHeader` over the single "Profiles & Contexts" card (`MenuScreen.kt:107-109`). A "Quick actions" heading over one button and a link (`DashboardScreen.kt:152`). | **Fix.** Three labels for one group make the reader parse twice. The graph's name stays (it is G2R-F82's requirement, D-066); the repetition goes. |
-| T4 | Marketing buzzwords | `about_intro`, `guide_welcome_body` ("more intelligent"), `guide_outro` ("Enjoy your new intelligent auto brightness!"), `guide_s4_body` ("A smart dead zone"), `help_form_2c` ("Subtle but powerful"). The Chinese lines say the same (`智能`). | **Remove.** The app's whole case is deterministic, inspectable math; "intelligent" claims the opposite. |
+| T4 | Marketing buzzwords | `about_intro`, `guide_welcome_body` ("more intelligent"), `guide_outro` ("Enjoy your new intelligent auto brightness!"), `guide_s4_body` ("A smart dead zone"), `help_form_2c` ("Subtle but powerful"). The first four say the same in Chinese: Simplified `智能`, Traditional `聰明` and `智慧`. | **Remove.** The app's whole case is deterministic, inspectable math; "intelligent" claims the opposite. |
 | T5 | Status pill: outlined capsule with a coloured dot | `BrightnessInstrument.kt:154-172` | **Fix, lightly.** The state and its colour are useful at a glance and stay; the capsule and the dot are decoration, and the dot repeats the colour the text can carry. |
 
 **Kept, though AI output often has them too.**
@@ -82,7 +88,8 @@ means keep it, or fix how it does its job.
 
 ## Render audit (2026-12-23)
 
-**What was rendered.** 16 screens in light and dark at 411 dp, then again in Chinese, at 360 dp with
+**What was rendered.** 16 screens in light and dark at 411 dp, then again in Simplified Chinese
+(Traditional came two days later and has not been rendered), at 360 dp with
 font scales 1 and 1.3, and at 360 dp with font scale 2. `ScreenRenderTest` holds the 411 dp cases, the
 360 dp grant card and the chart in R1; for the other sizes, change a case's qualifiers and call
 `RuntimeEnvironment.setFontScale`. The live Profiles & Contexts screen, its dialogs and the date picker
@@ -111,7 +118,7 @@ so what breaks only there is parked (R16).
 | R10 | **Two screens centre their title** (Dashboard, Live Debug), and so does onboarding; every other screen with a back arrow left-aligns it. | `AabTopBar` | Unit 16 |
 | R11 | **Live Debug's radio rows are 24 dp tall**, against the app's own 48 dp floor (D-156), and they sit directly against each other. `TouchTargetsA11yTest` does not cover them. | `LiveDebugScreen.kt:313,403` | Unit 13 |
 | R12 | **The rule editor is one flat list**, against m3_audit §2.5, and "Only while plugged in" is the app's one switch to the left of its label. The list matters little: a trigger's fields sit right under its own switch and only show while it is on. | `TriggerSection`; `RuleEditor` | The switch: Unit 13. The list: Unit 16 |
-| R13 | **English and raw values in the Chinese app.** The Sunrise and Sunset buttons, the day names, every part of a rule's summary ("1 app(s)", "plugged in", "on battery", "near …", "Always active"), the settings list's "device default", the User Guide's "Tip:" and "Warning:". In both languages the stored `SUNRISE` shows in the From button and the summary, and the settings list shows `true`, `false` and the raw colour-correction mode. The literal check misses them because they are built outside `Text(...)`. | `TriggerEditors.kt:53,129,138,253`; `UserGuideScreen.kt:156,161`; `SettingsDisplay.kt` | Unit 14 |
+| R13 | **English and raw values in the Chinese app.** The Sunrise and Sunset buttons, the day names, every part of a rule's summary ("1 app(s)", "plugged in", "on battery", "near …", "Always active"), the settings list's "device default", the User Guide's "Tip:" and "Warning:". Seen in Simplified; Traditional has them too, since these texts are in no string file. In every language the stored `SUNRISE` shows in the From button and the summary, and the settings list shows `true`, `false` and the raw colour-correction mode. The literal check misses them because they are built outside `Text(...)`. | `TriggerEditors.kt:53,129,138,253`; `UserGuideScreen.kt:156,161`; `SettingsDisplay.kt` | Unit 14 |
 | R14 | **Privileged Display hides Apply and drops edits.** Its Apply bar scrolls away at the foot of the page, where the other draft screens pin it, and going back discards unapplied changes without the question those screens ask. | `PrivilegedDisplayScreen.kt` | D13, Unit 15 |
 | R15 | **"Reset settings to defaults" and "Restore factory profiles" act at once**, among harmless buttons of the same weight. The first replaces the current settings; the second overwrites any built-in profile the user changed. Deleting or overwriting one profile does ask (D-114). | `ProfilesContextsScreen.kt:261` | D14, Unit 15 |
 | R16 | **Only at font scale 2:** two-line top-bar titles and the Menu tagline are cut off, axis titles overlap the ticks, legends and "Circadian" break mid-word, two-line field labels run into the control above, the sunrise times are cut, and the Dashboard status disappears. | fixed heights in `AabTopBar`, `AabMenuBanner`, `ChartCanvas` | Parked: reopens on a user's report. Unit 6 keeps the status visible there anyway. |
@@ -144,9 +151,9 @@ Every unit that touches a label keeps these.
 3. **Labels in Plex Sans, numbers in Plex Mono.** A label in Chinese falls back to the system Han
    face either way; the split keeps the two roles distinct.
 4. **No string resource changes for a style change.** Units 5 and 6 change no key and no English
-   text, so `values-b+zh+Hans` is untouched there.
+   text, so no `values-b+zh+*` file is touched there.
 5. **A removed key is removed from every locale in the same commit** (`dashboard_quick_actions`
-   if nothing else uses it), or lint's extra-translation check fails.
+   if nothing else uses it, from both Chinese files), or lint's extra-translation check fails.
 6. **TalkBack output is tested, not assumed.** Robolectric checks that each changed label's
    semantics text equals its resource string, that `KeyValueRow` still merges label and value
    (D-156), and that the status text is announced in every state.
@@ -156,6 +163,11 @@ Every unit that touches a label keeps these.
    `#FFFFFF` light); status colours keep 4.5:1 on their surface in both themes, or the state also
    reads from its text alone, which it does.
 9. **Rewritten copy and Chinese** (decision D8).
+10. **Tests and renders cover every shipped language**: English, `zh-Hans` and `zh-Hant`, as
+    `locales_config.xml` lists them. The two Chinese scripts differ in wording and length, so one
+    does not stand for the other.
+11. **A new key names both Chinese files.** It falls back to English in each until translated, and
+    the unit that adds it lists it in Owner queue item 1, for both scripts.
 
 ## Claude Design
 
@@ -172,7 +184,7 @@ Two uses:
   `GraphSettingsGroup`; a README that carries the test above, the Keep list and the label rules.
   Its own checklist adds 4.5:1 text contrast in every theme.
 - **A before-and-after canvas** (Unit 2): Dashboard, Menu and Circadian, current and proposed, dark
-  and light, plus the Dashboard in Chinese, so the owner sees the decisions before any Kotlin.
+  and light, plus the Dashboard in both Chinese scripts, so the owner sees the decisions before any Kotlin.
 
 Limits, stated so nobody leans on them: both are private claude.ai pages outside the repository.
 An agent without claude.ai access cannot read them, so `design/m3_audit.md` stays the binding
@@ -204,14 +216,17 @@ Each has options and a recommendation. The owner decides after Unit 1.
 - **D6. Single-item headings (T3).** Delete the Menu's "Profiles & Contexts" `SectionHeader` and
   the Dashboard's "Quick actions" heading. **Recommend this.** The card's own title and the
   button's label say the same thing.
-- **D7. Copy scope (T4).** The five strings named in T4, plus any em dash inside them. Nothing else.
-  **Recommend this.**
-- **D8. Chinese for the rewritten copy.** The Chinese lines carry the same buzzword. (a) Keep each
-  Chinese line and ask #143's translators to drop `智能` where it is only an adjective. (b) Delete
-  the Chinese lines so they fall back to English until translated. (c) The agent deletes `智能`
-  where it is a removable adjective, with the owner checking the result. **Recommend (a):** (b)
-  turns whole Chinese paragraphs into English, and (c) is translation without a native reader.
-  Owner queue item 1 names the five keys.
+- **D7. Copy scope (T4).** The five English strings named in T4, plus any em dash inside them.
+  Nothing else; D8 covers their Chinese. **Recommend this.**
+- **D8. Chinese for the rewritten copy.** Both scripts carry the same buzzword in four of the five
+  (Simplified `智能`, Traditional `聰明` and `智慧`); the fifth, `help_form_2c`, only needs its new
+  English matched. (a) Keep each Chinese line and ask native readers
+  to drop the word where it is only an adjective: #143's translators for Simplified, and #175's
+  author, alanchan-io, for Traditional. (b) Delete the Chinese lines so they fall back to English
+  until translated. (c) The agent deletes the word where it is a removable adjective, with the owner
+  checking the result. **Recommend (a), for both scripts:** (b) turns whole Chinese paragraphs into
+  English, and (c) is translation without a native reader. Asking is the owner's step, since no unit
+  replies on an issue; Owner queue item 1 names the five keys and who to ask for each script.
 - **D9. Version.** The session banner says whether the tree's version is already tagged. If it is not,
   this train adds no bump; if it is, the first code unit carries the one bump. (a) Patch: no
   behaviour or capability changes. (b) Minor. **Recommend (a)**, under playbook 6's semver rule,
@@ -247,9 +262,8 @@ Each has options and a recommendation. The owner decides after Unit 1.
   Leave them. **Recommend (a)**, extending D-114.
 
 **Out of scope, with reasons.**
-- The README, the banner and `docs/screenshots/` (owner).
-- `fastlane/metadata/android/en-US/images/phoneScreenshots/`: they will show the old look until
-  refreshed; refreshing them is the owner's call at release.
+- The README's text and the banner (owner), except the screenshot captions Unit 17 corrects.
+- Screenshots or a store listing in Chinese: `fastlane/metadata/android/` holds only `en-US`.
 - The Menu icons picked from `material-icons-core` by name (Play for Super Dimming, Refresh for
   Reactivity, Star for Hand-off). That is a real usability problem, not slop, and no source in the
   audit covers it; fixing it needs new vector drawables or a new dependency, so it is its own
@@ -263,8 +277,8 @@ Each has options and a recommendation. The owner decides after Unit 1.
 - **Test contracts stay.** Every `testTag` m3_audit §6 and the screen tests pin. The uppercase
   assertions in `ComponentLibraryTest` and `ComponentsA11yTest` change as sanctioned casing-only
   edits, named in the commit body.
-- **No runtime, domain, golden, gradle or manifest change**, and `ChartCanvas` only in Unit 11, which
-  D-104 allows for generic engine fixes. So no glue review is owed for runtime code; the rule-review
+- **No runtime, domain, golden, gradle or manifest change**, except a test-only build setting if Unit
+  17 needs one, and `ChartCanvas` only in Unit 11, which D-104 allows for generic engine fixes. So no glue review is owed for runtime code; the rule-review
   protocol applies to Unit 3 only. A unit that changes a pre-existing test beyond the casing edits
   above owes the fresh-context pass (PROTOCOLS Session discipline 12).
 - **Codemap first.** `python3 scripts/codemap.py impact <file>` before editing each Kotlin file.
@@ -328,7 +342,7 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 - `AabDataCaption` becomes the D2 style; remove `.uppercase()` at `AabCard.kt:116`,
   `BrightnessInstrument.kt:78`, `DashboardScreen.kt:338` and `AppShell.kt:92`; D3 keeps mono on
   values and unit marks.
-- Tests per label rules 6 and 7, in English and Chinese locale.
+- Tests per label rules 6, 7 and 10, in all three languages.
 - Acceptance: full ladder green.
 
 **6. The status.**
@@ -377,14 +391,15 @@ Each code or docs unit ends shippable: STATE Changelog line, ladder green, commi
 - Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
 
 **14. Untranslated text (R13).**
-- Reuse what exists: `circadian_event_labels` already has 日出 and 日落, and
-  `DayOfWeek.getDisplayName` gives the day names, with the week still starting on Sunday. The rest get
-  string resources, their keys added to Owner queue item 1. A stored token or boolean is translated
+- Reuse what exists: `circadian_event_labels` already has 日出 and 日落 in both Chinese files, and
+  `DayOfWeek.getDisplayName`, given the app's own locale, gives the day names in each script, with the
+  week still starting on Sunday. The rest get string resources, their keys added to Owner queue item 1
+  for both scripts, which ends Traditional's full coverage until they are translated. A stored token or boolean is translated
   where it is shown and never where it is saved.
 - `ContextsLocationRoundTripTest` calls `summary()` without resources; if that call must change, the
   test owes the fresh-context pass.
-- Acceptance: full ladder green; in Chinese the rule editor and rule cards show Sunrise, Sunset and
-  the day names translated, and no raw token in either language.
+- Acceptance: full ladder green; in each Chinese script the rule editor and rule cards show Sunrise,
+  Sunset and the day names translated, and no raw token in any of the three languages.
 
 **15. Apply bar and confirmations (R14, R15, per D13 and D14). R14 done 2026-12-23 (DF-023); R15 waits
 on D14.**
@@ -399,6 +414,23 @@ on D14.**
   the rule editor. Few users would notice these, so the owner may decline the unit or any part.
 - Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
 
+**17. New screenshots for the README and F-Droid (owner, 2026-12-25).**
+- After every unit above that changes the look, so they are made once. They come from Robolectric
+  renders, not a phone.
+- Replace the four in `docs/screenshots/` (Dashboard, Curve, Circadian and Menu, whole screens) and
+  the four in `fastlane/metadata/android/en-US/images/phoneScreenshots/` (the same screens, one phone
+  screen high, 1440 × 3048), in English and dark theme as now. Keep all eight
+  file names. The README's `.png` files hold JPEG data today, so write real PNGs there; the F-Droid
+  ones stay JPEGs.
+- Settle first: the renders must show the release teal. `ScreenRenderTest` runs on the debug build,
+  which draws blue (`Color.kt`), and release unit tests are switched off in `app/build.gradle.kts`.
+  The way chosen changes no colour in either app build.
+- Use one plausible set of values across the four screens, and correct the README captions that quote
+  numbers (55/255, 1.15×, 416 lux, brightness 86). "Now" on the Circadian chart follows the clock, so
+  fix it or render when it sits clear of the sun events. A render has no status bar or card shadow
+  (DF-020); draw neither in by hand.
+- Acceptance: full ladder green; all eight images opened and compared with the screens they replace.
+
 **9. Claude Design catch-up (after every unit above that runs).**
 - Update the Tideo design system's components and README to the code as shipped, and add an
   "after" note to the canvas wherever the code differs from the mockup, with the reason.
@@ -406,8 +438,8 @@ on D14.**
 
 **10. Device check and close-out.**
 - Owner queue item: install the debug build and check the Dashboard, Menu, Curve, Circadian,
-  Reactivity, Super Dimming and Live Debug screens in dark and light theme, in English and
-  Chinese, at the largest font size, and with TalkBack on the Dashboard; plus, at normal size, every
+  Reactivity, Super Dimming and Live Debug screens in dark and light theme, in English,
+  Simplified and Traditional Chinese, at the largest font size, and with TalkBack on the Dashboard; plus, at normal size, every
   other screen Units 11–16 touched, with the reset and discard questions of Unit 15. It passes when the
   Remove and Fix verdicts all hold, the R findings of the units that ran are gone, every Keep item is
   unchanged but for D11's light shade, nothing overlaps or clips beyond the parked R16, and TalkBack
@@ -422,7 +454,8 @@ on D14.**
   Claude Design units, the implicit decisions below, the unit order, the evidence strategy, and
   the fit with AGENTS.md, RUNBOOK and PROTOCOLS (design-coherence block, playbooks 4–6, rule review).
   Check that each cited file and line says what the table claims.
-- Out of scope: the README and its images (owner), the out-of-scope items (check only their
+- Unit 17 is in scope for its method and place in the order, not for whether to do it (owner).
+- Out of scope: the README's text and banner (owner), the out-of-scope items (check only their
   reasons), runtime and domain code, and the release process.
 
 **Implicit decisions to review.** None is stated as a choice above, but each is one.
@@ -439,8 +472,9 @@ on D14.**
    before the review instead?
 6. **Overriding owner-forwarded design.** B2's teal edge and §6's tracked captions came from the
    owner's 2026-06-20 spec; this plan reverses them while keeping B4 and the hairline. Coherent?
-7. **i18n.** Are the label rules complete for a two-locale app (English and Simplified Chinese),
-   and do they hold if a third locale is added? Is D8's handling of the Chinese copy right?
+7. **i18n.** Are the label rules complete for an app in three languages (English, Simplified and
+   Traditional Chinese), and do they hold if a fourth, or one in another script, is added? Is D8's
+   handling of the two Chinese copies right, given that one is complete and the other lacks strings?
 8. **Accessibility.** Do the TalkBack, font-scale and contrast checks catch what this change could
    break? Does D4's plain-text status lose anything for colour-blind users?
 9. **No guard (D10).** Is prose-only enough, given AGENTS.md's "identify the layer" rule?

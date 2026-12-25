@@ -53,8 +53,8 @@ import kotlinx.coroutines.launch
  * pipeline's reinit/hibernate paths (prof761/task618 and prof753/task585).
  */
 class AmbientMonitoringService : Service() {
-    // Legitimately-owned scope for the service lifetime, cancelled in onDestroy().
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    // Legitimately-owned scope for the service lifetime, cancelled in onDestroy(); internal for tests (DF-034).
+    internal val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     internal lateinit var controller: BrightnessPipelineController
         private set
     private lateinit var contextEngine: ContextEngine

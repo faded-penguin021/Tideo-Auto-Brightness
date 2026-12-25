@@ -287,3 +287,13 @@
   Robolectric's `ActivityThread` was null. That points to an earlier test that collected the real
   battery flow and whose clean-up ran only after its teardown. Which test it is, and whether it cancelled
   late or did not wait for the clean-up, is not known.
+- DF-034 [cited]: **The leak of DE-110 and DF-033 is fixed: `AmbientMonitoringServiceTest` now waits after
+  each test for every service's coroutine scope to finish (2026-12-25).** `onDestroy` cancels that scope
+  without waiting, and only a started service collects the real battery flow; no other test starts one.
+  Measured with a temporary spin in `AndroidBatteryStateReader`'s `awaitClose` until `ActivityThread` was null,
+  running `:app:testDebugUnitTest --tests` on this class, `AndroidContextSignalSourceTest` and other `runTest`
+  classes in one fork: without the wait it failed with DF-033's exception, with it all passed. The app is unchanged but for the scope's visibility, `internal` for the test.
+- DF-035: **Owner's phone passes on the CPH2653 (ColorOS 17), kept here as STATE's changelog is folded.**
+  Device steps 80 (2026-12-21), 81–84 (2026-12-22), 39e, 85, 86 (2026-12-23), 87 and 88 (2026-12-24)
+  passed, as did redesign Units 11 and 13 (2026-12-23). Not tried: step 86 after a Shizuku revoke, and
+  step 88 by stopping Shizuku instead of turning the switch off.
