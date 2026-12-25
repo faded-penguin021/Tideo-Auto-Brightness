@@ -89,7 +89,7 @@ class BrightnessProbeActivity : ComponentActivity() {
         if (!AndroidProbeDisplay.available()) return "RESULT: this Android version lacks the call.\n${device()}"
         if (!Settings.System.canWrite(this)) {
             startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$packageName")))
-            return "Allow \"Modify system settings\" for Tideo AB (Test), come back, and tap Start test again."
+            return "Allow \"Modify system settings\" for Tideo brightness test, come back, and tap Start test again."
         }
         val mode = Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0)
         return when {

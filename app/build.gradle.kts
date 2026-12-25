@@ -56,7 +56,7 @@ android {
             // the suffix and the two packages don't conflict on install.
             applicationIdSuffix = ".probe"
             versionNameSuffix = "-probe"
-            manifestPlaceholders["appLabel"] = "Tideo AB (Test)"
+            manifestPlaceholders["appLabel"] = "Tideo brightness test"
         }
     }
 

@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <activity
+            android:name="com.tideo.autobrightness.app.MainActivity"
+            android:exported="true">
+            <intent-filter tools:node="removeAll" />
+        </activity>
         <activity
             android:name="com.tideo.autobrightness.app.probe.BrightnessProbeActivity"
             android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
             android:exported="true"
-            android:label="Brightness test"
+            android:label="Tideo brightness test"
             android:taskAffinity="com.tideo.autobrightness.probe.test"
             android:theme="@android:style/Theme.DeviceDefault.DayNight">
             <intent-filter>
