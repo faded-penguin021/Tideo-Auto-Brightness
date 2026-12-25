@@ -106,7 +106,7 @@ becomes a new ledger row in the unit that acts on it:
   idle release;
 - DD-077/DD-078's readout source and AAB's 2 s tick (Units 7 and 9);
 - DB-044's "migrate only to a non-hidden API" (Unit 11);
-- DC-026's conversion freeze (Unit 12 only, since dropped, so it stands);
+- DC-026's conversion freeze (Unit 12 only, reopened by the owner, parked, DF-032);
 - `privilege_tiers.md`'s "the grant path never holds a runtime binder open for secure writes"
   (Unit 11's HDR writes).
 
@@ -303,7 +303,7 @@ added in Unit 4b:
 **2. ColorOS 17 baseline and device facts (done 2026-12-16, DF-007 and DF-008; no unit dropped).**
 - Outcome. Playbook 9 passed on 1.17.1-debug vc36 (DF-007), and every fact is recorded in DF-008.
   Two wait for conditions that cloudy day lacked: F4's sunlight run is now Unit 7's first step,
-  and F8, Unit 12's gate, was answered on 2026-12-25 (DF-031). F5's slider-at-top read kept 4095 (DF-009), and the owner
+  and F8, Unit 12's gate, was answered on 2026-12-25 (DF-031) and overtaken by DF-032. F5's slider-at-top read kept 4095 (DF-009), and the owner
   recalibrated both builds the same day (DF-010). F2 cannot be read without root, so Unit 9's device step is its gate. Night Light
   re-probes passively once Tideo drives it, and F7 already shows the verdict it must reach.
 - **Baseline.**
@@ -570,11 +570,15 @@ steps 87–88 passed on the phone, step 88 with the switch off, not with Shizuku
 - Device: when the profile toggle applies, an HDR video stops rendering in HDR immediately; when
   it's cleared, HDR returns, with no reboot.
 
-**12. Finer brightness steps — dropped (the owner saw no stepping, 2026-12-25, DF-031).**
-- DC-026 stays closed. The rest of this entry is the design as it stood, kept for a reopening.
-- This runs only if F8 is yes and the owner reopens DC-026. Otherwise it's dropped.
-- First, measure on the phone how the percentage maps to the shell's `screen_brightness`. If the
-  mapping isn't monotonic and precise, drop the unit.
+**12. Finer brightness steps — parked: ColorOS refuses the setter (2026-12-25, DF-032).**
+- The owner reopened the unit and DC-026 with a wider goal: *resting* levels between whole steps,
+  as issue 26 asks. The design below only smooths animation frames, so it needs a redesign first:
+  a fractional target, its conversion to the slider's curve, and how `read()` and the override
+  check see it. Phones that refuse the call, or are below API 36.1, keep today's steps.
+- It resumes when `cmd display set-brightness 50 --unit percentage` works on the owner's phone, or
+  when the owner chooses a build the Pixel reporter tests (STATE's Owner queue).
+- Measured on the CPH2653: the percentage follows AOSP's HLG curve, with levels 1 and 2 at 8.6 and
+  13.8 % (DF-032).
   - A Pixel's mapping is already measured (DE-006): AOSP's HLG gamma curve up to the manual
     ceiling, with setting 2 already at 14 % of the slider. AdvancedAutoBrightness issue 26
     reports the same gap.
@@ -702,7 +706,7 @@ consideration. Answers to Q1–Q7. A list of units to drop and of anything missi
   charge, and Tideo's smoothing and animation would be replaced. It could come back only if F4
   shows AOSP's controller driving auto mode.
 - **`setTemporaryBrightness`.** OPlus's float units risk a flash to full brightness or black.
-  Unit 12's public setter would have covered the same need (dropped, DF-031).
+  Unit 12's public setter would cover the same need (parked, DF-032).
 - **`ShizukuBinderWrapper` or `HiddenApiBypass` in the app process.** Hidden calls stay in the
   helper, and callbacks are keyed per process.
 - **Root launchers (libsu, Sui) and new `su` paths.** They can't be tested; the existing root

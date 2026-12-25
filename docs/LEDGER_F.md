@@ -269,3 +269,14 @@
   stepping on the CPH2653 as brightness fell from 10 to 7 (reported 2026-12-25), so DC-026 stands.**
   Levels 1 to 6 were not tried. The default minimum is 10, but the Battery Saver and Night Reading
   profiles go down to 1. It reopens on a report of visible stepping at low brightness.
+  → Reopened the same day and then parked: its premise missed the reported gap, see DF-032.
+- DF-032: **The owner reopened Unit 12 and DC-026 (2026-12-25) to give Tideo finer resting levels, as
+  AdvancedAutoBrightness issue 26 asks, but ColorOS refuses Android's percentage setter, so the unit is
+  parked.** DF-031 judged levels 10 to 7 on the wrong phone: the issue reports 1 to 2, on a Pixel
+  8 Pro (measured in DE-006). On the CPH2653 (`CPH2653_17.0.1.202(EX01)`, SDK 37) `get-brightness --unit percentage` follows
+  AOSP's HLG curve over raw 6–4095: levels 1, 2, 3, 7 and 10 read 8.6, 13.8, 17.6, 27.9 and 33.7 %.
+  `setBrightness` in percent failed for the debug build's UID, with WRITE_SETTINGS allowed, and for the
+  shell: OPlus's `SettingsProvider.valueFilter` throws "Package android does not belong to" the caller,
+  from inside the system, so neither Tideo nor Shizuku can use it there. A Pixel app's own
+  call is untested. It reopens when `cmd display set-brightness` in percent works on the owner's phone, or
+  when the owner chooses a reporter-tested build.
