@@ -265,3 +265,7 @@
   with `:app:testDebugUnitTest --tests` beside `AabFlashTest`, `AppModuleTest`, `AabApplicationTest` and
   `ControlReceiverTest` under qemu, saw it end 16 s after shutdown, and within 18 ms once the test opened and
   closed an in-memory database before starting WorkManager. Assertions and the 10 s limit are unchanged.
+- DF-031: **The fast-paths plan's Unit 12, finer brightness steps, is dropped: the owner saw no
+  stepping on the CPH2653 as brightness fell from 10 to 7 (reported 2026-12-25), so DC-026 stands.**
+  Levels 1 to 6 were not tried. The default minimum is 10, but the Battery Saver and Night Reading
+  profiles go down to 1. It reopens on a report of visible stepping at low brightness.

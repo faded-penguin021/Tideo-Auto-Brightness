@@ -39,9 +39,9 @@ Every unit below runs on the owner's go-ahead.
   [x] 5 one-tap grants (DF-017) ·
   [x] 10 pushed foreground app (DF-027) ·
   [x] 11 live "Disable HDR" (DF-029) ·
-  [ ] 7 and 9 deferred until direct sun (owner, DF-028) · [ ] 12 waits on the owner's night
-  test (DF-008) · [ ] 13 close-out;
-  6 and 8 dropped (DF-013, DF-006).
+  [ ] 7 and 9 deferred until direct sun (owner, DF-028) ·
+  [ ] 13 close-out, after 7 and 9;
+  6, 8 and 12 dropped (DF-013, DF-006, DF-031).
   Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
@@ -85,6 +85,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-25 — **Fast-paths Unit 12, finer brightness steps, dropped: the owner saw no stepping from
+  brightness 10 to 7; lower levels were not tried (DF-031).**
 - 2026-12-24 — **Fast-paths Unit 11: with the experimental switch on and Shizuku running, "Disable HDR"
   applies at once instead of after a reboot; the settings write stays, as the fallback (DF-029).** Its ladder
   failed twice on a test clean-up that timed out, now fixed (DF-030). §23 step 87 passed on the
