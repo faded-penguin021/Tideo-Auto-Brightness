@@ -28,20 +28,6 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 
 Every unit below runs on the owner's go-ahead.
 
-- **Faster Shizuku paths and Android 17 display APIs** — `docs/plans/PRIVILEGED_FAST_PATHS.md`,
-  spec only (owner, 2026-10-19); the phone's ColorOS 17 meets its device gate. Unit 5 also lets
-  an adb-elevated user authorise Shizuku (#157, DE-017). Its new paths ship as an experimental
-  opt-in in Live Debug, off by default and kept as a kill switch, with a copyable report and two
-  issue forms (DF-003…DF-005).
-  [x] 0 plan · [x] 1 Neon review (DF-006) · [x] 2 baseline and facts (DF-007, DF-008) ·
-  [x] 3 `SHIZUKU_USAGE.md` split · [x] 4 helper card and baseline (DF-012) ·
-  [x] 4b opt-in switch, report and issue forms (DF-015) ·
-  [x] 5 one-tap grants (DF-017) ·
-  [x] 10 pushed foreground app (DF-027) ·
-  [x] 11 live "Disable HDR" (DF-029) ·
-  [ ] 13 close-out, next;
-  12 parked, ColorOS refuses the setter (DF-032) · 6, 7, 8 and 9 dropped (DF-013, DF-006, DF-034).
-  Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
   Neon `-e high` review of every decision. Units 11–16 come from the 2026-12-23 render audit.
@@ -77,7 +63,17 @@ Every unit below runs on the owner's go-ahead.
    You chose to build the fix with that reporter as tester. The app is on branch
    `claude/brightness-probe`, which must not be merged. Settles it: `gh issue view 26 -R
    faded-penguin021/AdvancedAutoBrightness --comments` shows a report with a "RESULT:" line; "works"
-   means Unit 12's redesign can start (DF-032).
+   means finer brightness steps can start again, as a new plan (DF-032).
+3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
+   touched the switch.** You decided they will become opt-out; someone who switched them off keeps
+   them off. Options: the first release after 1.17.1, or once reports come in. Recommended: wait for
+   working reports for both app rules and Disable HDR from three phone brands other than OnePlus,
+   OPPO and realme, with no open breakage report (DF-038). Check: `gh issue list -R faded-penguin021/Tideo-Auto-Brightness --state all
+   --label experimental-works`, and the same with `--state open --label experimental-broke`.
+4. **[2026-12-27] After this branch is merged, open both report forms once.** In Tideo: Live Debug →
+   Experimental fast paths → Report on GitHub, then "It works" and "Something got worse". Each should
+   open a form with a box for the pasted report; GitHub shows them only from `main`. No command
+   settles it, only your look (DF-015).
 
 ## Decided non-items
 
@@ -92,13 +88,10 @@ Newest first; ledger rows are the durable detail.
 - 2026-12-25 — **Traditional Chinese added by alanchan-io, AI-assisted and reviewed by them (#175); the
   leaking Robolectric test failed a second time (DF-035), was found and fixed (DF-036). The redesign plan
   covers Traditional Chinese and gains Unit 17, new screenshots (owner).**
-- 2026-12-27 — **Fast-paths Units 7 and 9 dropped after their gate tests on the owner's phone, a flashlight
-  standing in for the sun (DF-033): the 2 s `dumpsys` readout works on more phones with less code (DF-034).
-  No app code changed.**
-- 2026-12-14..25 — **Fast-paths Units 1–5, 10 and 11 done, 6 dropped, 12 parked (DF-003…DF-013, DF-015, DF-017,
-  DF-027…DF-032): the helper card, the experimental switch with its report and issue forms, one-tap Shizuku
-  grants, the pushed foreground app and live "Disable HDR". §23 steps 80–88 passed on the CPH2653, except polling after a revoke (86) and
-  Shizuku stopped (88), not tried.**
+- 2026-12-14..27 — **Fast-paths plan closed and its file deleted: the helper card, the experimental switch with
+  its report and issue forms, one-tap Shizuku grants, the pushed foreground app and live "Disable HDR" are in;
+  6 to 9 dropped, 12 parked until DF-032's condition (DF-003…DF-013, DF-015, DF-017, DF-027…DF-034). The switch will
+  become opt-out in a later release (owner, DF-038). Phone passes: DF-037, and the closing E2E run: DF-039.**
 - 2026-12-23 — **Redesign Units 11, 13 and the first half of 15, with the read-back fixes R19 and R20
   (DF-021…DF-026); Units 11 and 13 and step 39e passed on the owner's phone. Every screen but Tools was rendered and audited, and UI
   changes are now rendered to PNG and looked at before they are done (DF-020).**

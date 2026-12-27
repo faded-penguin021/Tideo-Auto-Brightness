@@ -1,10 +1,10 @@
 New in Live Debug Info:
-- a Shizuku helper card with its call counts and times
-- an experimental switch, off by default: with Shizuku, app rules and Disable HDR act at once
+- a Shizuku helper card with call counts and times
+- an experimental switch (off by default, please report back): with Shizuku, app rules and Disable HDR act at once
 
 Fixes:
-- chart labels such as "Now" and "Sunrise" no longer overlap
+- chart labels like "Now" and "Sunrise" no longer overlap
 - the "Try root" button shows on narrow screens
 - selected days and colour modes stand out in dark theme
 - Privileged Display pins Apply, asks before dropping edits, and no longer flips a switch back
-- built with Gradle 8.14.4 for two security fixes
+- Gradle 8.14.4, for two security fixes

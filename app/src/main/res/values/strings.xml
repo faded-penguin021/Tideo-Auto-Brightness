@@ -652,7 +652,7 @@
     <!-- Live Debug: the experimental fast paths switch and its report (DF-003 to DF-005). -->
     <string name="experimental_title">Experimental fast paths</string>
     <string name="experimental_switch">Use experimental fast paths</string>
-    <string name="experimental_help">Lets Tideo try newer, faster ways to read the app in front and to change the screen. They are experimental and were tested on few phones; where one does not work, Tideo goes back to the usual way by itself. The faster helper paths need Shizuku, the rest work without it. In this version it changes two things, both with Shizuku running: an app rule reacts as soon as you open the app instead of up to 2.5 seconds later, and Disable HDR applies at once instead of after a reboot. Please report what works as well as what breaks. If something gets worse, turn this off first; if that fixes it, copy the report and file it.</string>
+    <string name="experimental_help">Lets Tideo try newer, faster ways to read the app in front and to change the screen. They are experimental and were tested on few phones; where one does not work, Tideo goes back to the usual way by itself. In this version it changes two things, both only with Shizuku running: an app rule reacts as soon as you open the app instead of up to 2.5 seconds later, and Disable HDR applies at once instead of after a reboot. Please report what works as well as what breaks. If something gets worse, turn this off first; if that fixes it, copy the report and file it.</string>
     <!-- %1$s is On or Off. -->
     <string name="experimental_state_default">%1$s (default)</string>
     <string name="experimental_copy_report">Copy report</string>

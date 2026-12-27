@@ -804,7 +804,7 @@
     <string name="debug_shizuku_helper_help">自 Tideo 上次啟動以來的計數。Tideo 透過 Shizuku 執行一個小型輔助程式，處理少數需要它的功能，並在呼叫之間保持它執行；每次啟動都是它的一次啟動。已回覆計算每個回覆，即使回覆表示指令失敗；失敗與逾時計算沒有收到回覆的呼叫。呼叫時間涵蓋已回覆的呼叫，包括啟動時間。這裡的任何內容都不會改變 Tideo 的行為。</string>
     <string name="experimental_title">實驗性快速路徑</string>
     <string name="experimental_switch">使用實驗性快速路徑</string>
-    <string name="experimental_help">讓 Tideo 嘗試更新、更快的方法來讀取前景應用程式並變更螢幕。這些方法屬實驗性質，只在少數手機上測試過；若某個方法無效，Tideo 會自行回到通常的方法。較快的輔助程式路徑需要 Shizuku，其餘則不需要。在此版本中，它改變兩件事，兩者都需要 Shizuku 正在執行：應用程式規則在您開啟應用程式時立即反應，而不是最多延遲 2.5 秒；停用 HDR 立即套用，而不是重新啟動後才套用。請回報有效以及損壞的情況。如果情況變差，請先關閉此項；如果這樣能修好，請複製報告並提交。</string>
+    <string name="experimental_help">讓 Tideo 嘗試更新、更快的方法來讀取前景應用程式並變更螢幕。這些方法屬實驗性質，只在少數手機上測試過；若某個方法無效，Tideo 會自行回到通常的方法。在此版本中，它改變兩件事，兩者都需要 Shizuku 正在執行：應用程式規則在您開啟應用程式時立即反應，而不是最多延遲 2.5 秒；停用 HDR 立即套用，而不是重新啟動後才套用。請回報有效以及損壞的情況。如果情況變差，請先關閉此項；如果這樣能修好，請複製報告並提交。</string>
     <string name="experimental_state_default">%1$s（預設）</string>
     <string name="experimental_copy_report">複製報告</string>
     <string name="toast_experimental_report_copied">報告已複製到剪貼簿</string>

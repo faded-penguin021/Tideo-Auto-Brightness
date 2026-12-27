@@ -231,3 +231,9 @@ Tasker's prof762 fires on its own App Changed event. Tideo polls UsageStats ever
 the experimental switch on, Shizuku running and Usage Access granted, its helper pushes each change
 instead, which is closer to Tasker. Two differences from the poll: SystemUI never counts as the app in
 front, and nothing re-evaluates while the app stays the same. Off by default.
+
+### dev-06 — "Disable HDR" can apply at once (DF-029, 1.17.1)
+
+AAB has no HDR control, so there is no Tasker behaviour to match. Tideo's own stores Android's HDR
+preferences, which may need a reboot; with the experimental switch on and Shizuku running, the helper
+also asks the display service to apply them live. Off by default.

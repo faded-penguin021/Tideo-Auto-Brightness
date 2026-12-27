@@ -314,3 +314,15 @@
   Device steps 80 (2026-12-21), 81–84 (2026-12-22), 39e, 85, 86 (2026-12-23), 87 and 88 (2026-12-24)
   passed, as did redesign Units 11 and 13 (2026-12-23). Not tried: step 86 after a Shizuku revoke, and
   step 88 by stopping Shizuku instead of turning the switch off.
+- DF-038: **The experimental fast paths will become opt-out in a future release (owner, 2026-12-27): on for anyone
+  who never touched the switch, while an explicit off stays off.** `ExperimentalPathsPrefs` already keeps the two
+  apart (DF-015), so the flip is `ExperimentalPaths.ENABLED_BY_DEFAULT` plus the text that says "experimental" or "off by default". One switch gates
+  both paths (DF-027, DF-029), so they flip together, not per path as DF-003 had it. The release is the owner's choice.
+  The bar proposed for it: working reports for each path from three brands outside OPlus, and no open breakage report.
+- DF-039: **RUNBOOK playbook 9 on 1.17.1-debug vc36 (d20c998's app code; the owner's CPH2653, ColorOS 17, 2026-12-27), the
+  fast-paths close-out: 18 pass, 6 skip by rule, 1 fail that is the phone's.** s11_36 fails because `pm revoke` reported no
+  error while `dumpsys package` kept `WRITE_SECURE_SETTINGS: granted=true`, so Tideo's menu row rightly stayed; it passed on
+  DF-007's run, and why ColorOS now ignores the revoke is unknown. s11_32a, s11_34 and s11_39 passed but their clean-up did not:
+  recovery restores the Night Light Kelvin before Tideo's preferences, whose Apply writes the profile's 2215 K over the 7308 K
+  found, and the pending journal blocked the rest, so 13 ran one by one with `--recover` between. Both harness gaps are parked
+  until the next playbook 9 run meets either.
