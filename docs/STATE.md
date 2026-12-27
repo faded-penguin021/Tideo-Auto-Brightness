@@ -18,8 +18,8 @@ Harness AMH 18.0.1, scripts and hand-applied seed prose together (DE-069, DF-001
 `git ls-remote --tags --refs origin 'refs/tags/v*'`.
 
 The tree declares 1.17.1 / vc36; whether that is already tagged, so that the next code unit owes
-a bump, is the session banner's call. Never bump twice in one train. Tideo reads and writes the
-brightness setting as 0–255 by default (DE-023); where the device config's maximum is not 255,
+a bump, is the session banner's call. Never bump twice in one train. The app ships English,
+Simplified and Traditional Chinese. Tideo reads and writes the brightness setting as 0–255 by default (DE-023); where the device config's maximum is not 255,
 Live Debug → Brightness scale lets the user pick it, device-local (DE-065). The light-stall
 findings H1/H2 are DD-003/DD-002, no round script is alive (RUNBOOK §6, DB-010), the force-stop
 investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once local input.
@@ -48,7 +48,7 @@ Every unit below runs on the owner's go-ahead.
   [x] 0 plan · [ ] 1 Neon review, next · [x] 11 chart labels (DF-021) ·
   [x] 13 buttons, chips, touch targets (DF-022) ·
   [ ] 15 Privileged Display's Apply bar done (DF-023), the reset confirmations wait on D14 ·
-  [ ] 2–10, 12, 14, 16, none started, named in the plan.
+  [ ] 2–10, 12, 14, 16, and 17, new README and F-Droid screenshots; none started.
   Findings: 20 (8 fixed, 10 proposed, 2 parked).
 
 ## Owner queue
@@ -90,7 +90,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 Newest first; ledger rows are the durable detail.
 
 - 2026-12-25 — **Traditional Chinese added by alanchan-io, AI-assisted and reviewed by them (#175); the
-  leaking Robolectric test failed a second time (DF-035).**
+  leaking Robolectric test failed a second time (DF-035), was found and fixed (DF-036). The redesign plan
+  covers Traditional Chinese and gains Unit 17, new screenshots (owner).**
 - 2026-12-27 — **Fast-paths Units 7 and 9 dropped after their gate tests on the owner's phone, a flashlight
   standing in for the sun (DF-033): the 2 s `dumpsys` readout works on more phones with less code (DF-034).
   No app code changed.**
@@ -102,8 +103,7 @@ Newest first; ledger rows are the durable detail.
   (DF-021…DF-026); Units 11 and 13 and step 39e passed on the owner's phone. Every screen but Tools was rendered and audited, and UI
   changes are now rendered to PNG and looked at before they are done (DF-020).**
 - 2026-12-14..23 — **Harness and tests: AMH 18.0.1 and Windows-host fixes (DF-001, DF-002), PROTOCOLS read by
-  section (DF-016), the guard suite beside Gradle (DF-018), Maestro not adopted (DF-019). A leaking
-  Robolectric test waits for a second failure (DE-111).**
+  section (DF-016), the guard suite beside Gradle (DF-018), Maestro not adopted (DF-019).**
 - 2026-12-17 — **#170's reporter confirmed on v1.17.0 that the proximity switch brings "Hey Google" back; it
   is in the README's Troubleshooting (DF-014).**
 - 2026-12-07..14 — **#170's proximity switch, 1.17.0 / vc35, then 1.17.1 / vc36 for Gradle's advisories; the
