@@ -38,7 +38,7 @@ Tideo's process lives, released only after a throw, a timeout, a dead binder or 
 unusable. What remains is the work each call does, not the VM start:
 - **Hand-off readout.** Whenever Shizuku is the route that answers (DD-077), the 2 s loop
   (`HighBrightnessUpdates.PERIOD_MS`) runs `dumpsys display` through the helper and parses its
-  text. Units 7 and 9 replace that.
+  text. Units 7 and 9 would have replaced that; both are dropped (DF-034).
 - **Foreground app.** The 2.5 s UsageStats poll (`ContextEngine.APP_POLL_INTERVAL_MS`) while app
   rules exist. Unit 10 replaces it.
 - **Live HDR.** DB-044's toggle may need a reboot. Unit 11 fixes that.
@@ -302,8 +302,8 @@ added in Unit 4b:
 
 **2. ColorOS 17 baseline and device facts (done 2026-12-16, DF-007 and DF-008; no unit dropped).**
 - Outcome. Playbook 9 passed on 1.17.1-debug vc36 (DF-007), and every fact is recorded in DF-008.
-  Two wait for conditions that cloudy day lacked: F4's sunlight run is now Unit 7's first step,
-  and F8, Unit 12's gate, was answered on 2026-12-25 (DF-031) and overtaken by DF-032. F5's slider-at-top read kept 4095 (DF-009), and the owner
+  Two waited for conditions that cloudy day lacked: F4's sunlight run was done with a flashlight on
+  2026-12-27 (DF-033), and F8, Unit 12's gate, was answered on 2026-12-25 (DF-031) and overtaken by DF-032. F5's slider-at-top read kept 4095 (DF-009), and the owner
   recalibrated both builds the same day (DF-010). F2 cannot be read without root, so Unit 9's device step is its gate. Night Light
   re-probes passively once Tideo drives it, and F7 already shows the verdict it must reach.
 - **Baseline.**
@@ -451,9 +451,10 @@ added in Unit 4b:
 - Device: Unit 4's memory figure falls at rest; Night Light, SSID and the readout still work;
   with Shizuku stopped the fallbacks work.
 
-**7. Read the brightness from `BrightnessInfo` through the helper.**
-- **Deferred until direct sun (owner, 2026-12-23, DF-028).** It reopens when a hand-off on the phone
-  shows `mScreenBrightness` above 4095. Units 10–12 go ahead without it.
+**7. Read the brightness from `BrightnessInfo` through the helper — dropped (2026-12-27, DF-034).**
+- **Gate run with a flashlight (DF-033): not met.** `brightness` stopped at 4095 with
+  `mScreenBrightness` at 4177. `adjustedBrightness` does pass 4095, but `dumpsys` prints it too, so
+  no helper is needed for it. The text below is kept as the record of what was planned.
 - **Gate (DE-007).** Run this unit only if F4's sunlight run shows
   `mCachedBrightnessInfo.brightness` passing 4095 together with `mScreenBrightness`. On
   OxygenOS 16 it stopped at 4095, so this source would cap the readout at 255 and the HBM flash
@@ -496,9 +497,10 @@ added in Unit 4b:
   hidden-API limit.
 - Revisit only if a unit needs a 37.2 member and F1 shows 37.2 on the phone.
 
-**9. Event-driven readout (BASIC tier; deviates from AAB's 2 s tick, DD-078).**
-- **Deferred with Unit 7 (owner, 2026-12-23, DF-028):** its device step is its gate and needs the
-  same sunlight hand-off.
+**9. Event-driven readout — dropped (2026-12-27, DF-034).**
+- **The event fires on the phone, above 4095 too (DF-033), but the 2 s loop stays.** The event marks a
+  new target and the panel then ramps for 7 s or more, so repeated reads would still be needed, and
+  phones below API 36.1 would keep the loop anyway. The text below is kept as the record.
 - While handed off, `HighBrightnessUpdates` reads on `EVENT_TYPE_DISPLAY_BRIGHTNESS` (no
   permission). A 15 s safety poll (Neon Q3; the device step may tune it within 15–30 s) and
   coalescing back it up, and the fixed 2 s loop goes. Calibration keeps its 150 ms polls.

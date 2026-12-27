@@ -39,9 +39,8 @@ Every unit below runs on the owner's go-ahead.
   [x] 5 one-tap grants (DF-017) ·
   [x] 10 pushed foreground app (DF-027) ·
   [x] 11 live "Disable HDR" (DF-029) ·
-  [ ] 7 and 9 deferred until direct sun (owner, DF-028) ·
-  [ ] 13 close-out, after 7 and 9;
-  12 parked, ColorOS refuses the setter (DF-032) · 6 and 8 dropped (DF-013, DF-006).
+  [ ] 13 close-out, next;
+  12 parked, ColorOS refuses the setter (DF-032) · 6, 7, 8 and 9 dropped (DF-013, DF-006, DF-034).
   Findings: 0.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
@@ -90,96 +89,24 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
-- 2026-12-25 — **Fast-paths Unit 12, finer brightness steps, dropped (DF-031), then reopened by the
-  owner for finer resting levels and parked: ColorOS refuses Android's percentage setter (DF-032).**
-- 2026-12-24 — **Fast-paths Unit 11: with the experimental switch on and Shizuku running, "Disable HDR"
-  applies at once instead of after a reboot; the settings write stays, as the fallback (DF-029).** Its ladder
-  failed twice on a test clean-up that timed out, now fixed (DF-030). §23 step 87 passed on the
-  owner's phone the same day with an HDR web photo, service on and off, panic reset included, and
-  so did step 88, by turning the experimental switch off; stopping Shizuku instead was not tried.
-  Battery saver turns HDR off on that phone by itself, so step 87 now asks for it off.
-- 2026-12-23 — **Fast-paths Unit 10: with the experimental switch on, the Shizuku helper tells Tideo
-  which app is in front, so app rules react at once; polling stays the default and the fallback
-  (DF-027). §23 steps 85–86 passed on the owner's phone the same day, split screen and
-  picture-in-picture included; polling after a revoke was not tried. Units 7 and 9 wait for direct sun (owner, DF-028).**
-- 2026-12-23 — **Privileged Display keeps a switch you flip back to the profile's value, Apply sends
-  it to the phone with the service on too, and Discard is greyed out when only the phone differs
-  (R19, R20, owner's go-ahead, DF-024). Two limits with the service on are parked (DF-025, DF-026). Step 39e
-  passed on the owner's phone the same day, service on and off, with Night Light switched on over adb.**
-- 2026-12-23 — **Redesign Unit 15, first half: Privileged Display's Discard/Apply bar is pinned to the
-  bottom like the other settings screens, and back asks before dropping your own edits (R14, owner's
-  D13, DF-023). Units 11 and 13 passed the owner's phone check the same day, and an Opus review of all
-  three found no defect in them, but an older read-back bug (R19, R20).**
-- 2026-12-23 — **Redesign Unit 13: "Try root" is visible on narrow phones, selected chips are filled
-  in the primary colour, Live Debug's radio rows are 48 dp, the first row clears the top bar, and
-  "Only while plugged in" is a normal switch row (R2, R7, R11, R12, R18, DF-022).**
-- 2026-12-23 — **Redesign Unit 11: chart marker labels no longer overlap, stick out of the plot or
-  sit on their own line; "Now" gets its own row (R1, DF-021).**
-- 2026-12-23 — **Every screen but Tools rendered and audited (owner): 18 findings, four decisions and
-  six proposed units added to the redesign plan, amended after an Opus review. `ScreenRenderTest` now
-  covers those screens in both themes, except the live Profiles screen and the User Guide.**
-- 2026-12-23 — **UI changes are now rendered to PNG and looked at before they are done
-  (`ScreenRenderTest`, runbook "Design coherence"); the first render showed Tools' battery card
-  lacked the description its neighbours have, now added, and that the wizard card had its own
-  header and button style, now the shared ones (owner, DF-020).**
-- 2026-12-23 — **Maestro considered for the phone E2E suite and not adopted (owner, DF-019).**
-- 2026-12-22 — **The ladder runs the shipped guard fixture suite beside Gradle: 297 s instead of
-  401 s for the two when every Gradle task reruns on a cloud container; CI and the laptop are
-  unmeasured (owner, DF-018).**
-- 2026-12-22 — **Fast-paths Unit 5: one tap through Shizuku grants DUMP, usage access or a
-  battery-optimization exemption (with an undo), and Privileged Display offers Shizuku's
-  authorisation to an adb-elevated user (#157, DF-017). Comment budgets raised by 2 app lines and
-  1 platform line (owner). §23 steps 81–84 passed on the CPH2653 the same day (owner).**
-- 2026-12-22 — **`docs/PROTOCOLS.md` is now read by section, on triggers AGENTS.md lists, instead
-  of whole at every start (owner's patch, Neon rule review, DF-016).**
-- 2026-12-21 — **Fast-paths Unit 4b: Live Debug's experimental switch (off by default, no path uses
-  it yet), "Copy report" and two GitHub issue forms (DF-015). §23 step 80 passed on the CPH2653 the same
-  day (owner): the report's device lines match `getprop` and it holds no private name. The issue
-  links open blank issues until the forms are on `main`. The forms' two labels were created on
-  GitHub the same day (owner's go-ahead).**
-- 2026-12-17 — **#170's reporter confirmed on v1.17.0 (HyperOS 4, Android 17) that switching the
-  proximity sensor off brings "Hey Google" back; the README's Troubleshooting now says so (DF-014).**
-- 2026-12-17 — **Fast-paths Unit 6 dropped: an idle helper costs no battery and little resident
-  memory, so DE-001's resident helper stands (owner, DF-013).**
-- 2026-12-17 — **Fast-paths Unit 4: Live Debug's Shizuku helper card counts the helper's binds,
-  starts, calls and call times; s23_79 drives it on the phone. Baseline: one start for six calls,
-  about 100 ms a warm call, 104 MB for a fresh debug helper (DF-012).**
-- 2026-12-16 — **Each fast-paths unit now ends with a Neon review whose effort follows the
-  unit's size (owner, DF-011).**
-- 2026-12-16 — **Fast-paths Unit 3: `SHIZUKU_USAGE.md` is a short intro, one item per runtime
-  use and one for the grant, with the same four uses as `privilege_tiers.md` and AGENTS.md.**
-- 2026-12-16 — **Fast-paths Unit 2 on ColorOS 17: playbook 9 green on 1.17.1-debug (19 pass,
-  5 skip, DF-007); the device facts drop no unit, the Night Light key is still ignored, and the
-  sunlight and night facts wait in Units 7 and 12 (DF-008). The stored maximum stays 4095
-  (DF-009), and the owner recalibrated both builds' display range on ColorOS 17 (DF-010).**
-- 2026-12-16 — **The fast-paths plan after Neon's review: DE-001 already keeps the helper
-  resident, so Unit 6 waits on a memory figure, Unit 8 gives way to a reflective seam, and
-  Unit 11 keeps its stop path off the helper (DF-006).**
-- 2026-12-15 — **The fast-paths plan puts its new paths behind an experimental opt-in in Live
-  Debug, off by default, graduating per path on users' reports and kept as a kill switch
-  afterwards; a copyable report and two issue forms carry the reports (owner, DF-003…DF-005).**
-- 2026-12-14 — **AMH 18.0.1, no prose owed; it closes the queue items on the hosted-session hang
-  (DE-109) and the `800` flake (DE-091) (DF-001). The ledger rolls over to `LEDGER_F.md`. Four
-  Windows-host-only ladder failures fixed: two CRLF checkouts and two test fixtures (DF-002).**
-- 2026-12-14 — **The leaking Robolectric test waits for a second failure (owner, DE-111).**
-- 2026-12-14 — **The licence-audit follow-ups retired: the dependency graph lists 138 Maven
-  packages after #171's merge (DE-107); Gradle 8.14.4 for its first two advisories, as 1.17.1 /
-  vc36 after v1.17.0's tag (DE-108). Queued: AMH 18.0.1 for a hosted-session hang (DE-109) and a
-  leaking Robolectric test (DE-110).**
-- 2026-12-13 — **#170's proximity plan retired without the reporter's check (owner, DE-098), its
-  findings parked (DE-099…DE-102). The phone E2E suite on ColorOS 17: four s11 failures were the
-  harness tapping a clipped Apply, fixed and rerun green (DE-097). The Hand-off flake recurred
-  at 30 s (DE-103); its preview now runs on the test's own dispatcher in UI tests (owner, DE-104). Release preflight
-  classifies `app/aboutlibraries/` (DE-105); the PR-time review's follow-ups (DE-106).**
-- 2026-12-10..11 — **Licence-audit follow-ups:** an open-source licenses screen (DE-083), R8
-  declined, a fixed geo-IP `User-Agent`, a restart after updates, no accessibility events,
-  `:domain` on Java 21, dependency submission (DE-085…DE-093), phone-checked (DE-095); a Kotlin
-  warning fails the ladder (DE-096).
-- 2026-12-07..09 — **#170's proximity switch, 1.17.0 / vc35 (DE-072…DE-076, DE-082); Live Debug
-  ⓘ help (DE-078); two device plans retired (DE-080, DE-081); F-Droid's 1.16.0 rebuild matched.**
-- 2026-11-30..12-06 — **AMH 18.0.0 (DE-069); Brightness scale for #165 (DE-065, DE-066); flash
-  visibility for #161 (DE-059, DE-062…DE-064); string aliases (DE-070).**
-- 2026-11-15..30 — **AMH 15.1.0 → 17.0.0 (DE-042); the light refactor (DE-043…DE-055);
-  `AGENTS.md` held to 30 rules (DE-056…DE-061).**
+- 2026-12-27 — **Fast-paths Units 7 and 9 dropped after their gate tests on the owner's phone, a flashlight
+  standing in for the sun (DF-033): the 2 s `dumpsys` readout works on more phones with less code (DF-034).
+  No app code changed.**
+- 2026-12-14..25 — **Fast-paths Units 1–5, 10 and 11 done, 6 dropped, 12 parked (DF-003…DF-013, DF-015, DF-017,
+  DF-027…DF-032): the helper card, the experimental switch with its report and issue forms, one-tap Shizuku
+  grants, the pushed foreground app and live "Disable HDR". §23 steps 80–88 passed on the CPH2653, except polling after a revoke (86) and
+  Shizuku stopped (88), not tried.**
+- 2026-12-23 — **Redesign Units 11, 13 and the first half of 15, with the read-back fixes R19 and R20
+  (DF-021…DF-026); Units 11 and 13 and step 39e passed on the owner's phone. Every screen but Tools was rendered and audited, and UI
+  changes are now rendered to PNG and looked at before they are done (DF-020).**
+- 2026-12-14..23 — **Harness and tests: AMH 18.0.1 and Windows-host fixes (DF-001, DF-002), PROTOCOLS read by
+  section (DF-016), the guard suite beside Gradle (DF-018), Maestro not adopted (DF-019). A leaking
+  Robolectric test waits for a second failure (DE-111).**
+- 2026-12-17 — **#170's reporter confirmed on v1.17.0 that the proximity switch brings "Hey Google" back; it
+  is in the README's Troubleshooting (DF-014).**
+- 2026-12-07..14 — **#170's proximity switch, 1.17.0 / vc35, then 1.17.1 / vc36 for Gradle's advisories; the
+  licence-audit follow-ups; the phone E2E suite on ColorOS 17 (DE-072…DE-110).**
+- 2026-11-15..12-06 — **AMH 15.1.0 → 18.0.0, the light refactor, `AGENTS.md` held to 30 rules, Brightness
+  scale for #165, flash visibility for #161 (DE-042…DE-070).**
 - 2026-06-23..11-14 — **v1.0.0 → 1.15.3 (D-096…DD-093, DE-001…DE-038).** 1.15.2's screen
   service-off Apply is still unverified on device.

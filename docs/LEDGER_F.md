@@ -252,6 +252,7 @@
   gated on a hand-off with `mScreenBrightness` above 4095 (DE-007), which neither the weather nor a
   flashlight gave. They reopen when a hand-off on the CPH2653 shows that in `dumpsys display`; Unit 13,
   the close-out, waits for them, and Units 10 to 12 do not.
+  → A flashlight gave that hand-off on 2026-12-27 and both gates were run, see DF-033.
 - DF-029 [cited]: **The fast-paths plan's Unit 11 reopens DB-044: with the experimental switch on, the Shizuku
   helper also hands "Disable HDR" to Android's display service, so it applies without a reboot; the
   sixth runtime use of Shizuku.** The settings are still written directly first and the helper is asked
@@ -280,3 +281,19 @@
   from inside the system, so neither Tideo nor Shizuku can use it there. A Pixel app's own
   call is untested. It reopens when `cmd display set-brightness` in percent works on the owner's phone, or
   when the owner chooses a reporter-tested build.
+- DF-033: **A flashlight on the CPH2653's light sensor drove hand-offs past 4095 (2026-12-27, ColorOS 17), so the
+  gates of the fast-paths plan's Units 7 and 9 were run: `BrightnessInfo.brightness` still stops at 4095, and
+  Android's brightness event does fire there.** Over 107 samples at the cap, `brightness` and the setting held 4095
+  while `mScreenBrightness` reached 4212, as in DE-007, but the same dump's `adjustedBrightness` reached 4212.6 and
+  matched the panel within 1 once a ramp ended. A system trace counted 319 `BRIGHTNESS_CHANGED` dispatches in 105 s,
+  about 46 of them in automatic mode, some while only `adjustedBrightness` moved. The event marks a new target, not
+  the panel's ramp: one fall from 4177 settled after about 7 s, and another was unfinished after 8 s. Not shown: an
+  ordinary app receiving the event (every logged client, Tideo included, was skipped as not subscribed), the shell
+  getting `adjustedBrightness` through the binder call, or heat limiting, which a flashlight does not test.
+- DF-034: **The fast-paths plan's Units 7 and 9 are dropped, and the 2 s `dumpsys` readout stays (2026-12-27).** The
+  owner asked for whatever works best on most OEMs without unjustified complexity, and the agent chose this on
+  DF-033's evidence. Unit 7 fails its gate, and the readout needs no helper where DUMP is granted (DF-012), one tap
+  since DF-017. Unit 9's event needs API 36.1, so older phones would keep the 2 s loop beside it, and each event would
+  still need repeated reads until the ramp ends: changing light gave about 46 events in 70 s against 35 reads. A whole
+  `dumpsys display` took 24 to 37 ms from the adb shell on the CPH2653, and it already prints `adjustedBrightness`
+  (AOSP since Android 13), a target that leads the panel. It reopens on a report that the readout costs battery or lags.
