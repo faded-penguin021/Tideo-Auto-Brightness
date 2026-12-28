@@ -1,43 +1,105 @@
-**Six runtime uses of Shizuku.** Tideo never needs Shizuku: every use below is optional, and
-Tideo works without it. Beyond the one-time grant, Shizuku is used at runtime in exactly six
-places, each through Shizuku's privileged process, and only once you allow Tideo in Shizuku:
+# How Tideo uses Shizuku
 
-- **No-Location Wi-Fi SSID.** It runs `cmd wifi status`, so Wi-Fi-based context rules can read
-  the SSID *without* the Location permission.
-- **Global force dark.** It sets the `debug.hwui.force_dark` system property, which isn't
-  reachable through secure settings.
-- **Night Light temperature.** The temperature is also sent to the display service on devices
-  (such as OxygenOS) that ignore the temperature setting, once Tideo has seen the device ignore
-  it. It is also sent while a profile's **Go beyond temperature limits** option is on, which
-  widens the range to 686–7308 K whatever the device's own limits are, and once more just after
-  it, so the display leaves the wider range.
-- **Display brightness readout.** It runs `dumpsys display` while Android's Adaptive Brightness
-  is in control and during a display calibration, so Tideo can show the brightness Android chose,
-  above 255 when High Brightness Mode boosts it. Tideo first tries the DUMP permission, then root,
-  then Shizuku, and keeps using whichever answered while it keeps answering. Only the brightness
-  lines leave Shizuku's process.
-- **The app in front (experimental, off by default).** With **Live Debug → Experimental fast
-  paths** on, an app rule and usage access, Android tells the helper when the app in front
-  changes, and the helper passes Tideo that app's package name and nothing else. App rules then
-  react at once instead of at the next check, up to 2.5 seconds later. Without Shizuku, or if this
-  fails, Tideo goes back to checking through usage access.
-- **Disable HDR at once (experimental, off by default).** With the same switch on, changing
-  **Disable HDR** also tells Android's display service, so it takes effect without a reboot. Tideo
-  still stores the setting itself first; without Shizuku, or if this fails, a reboot applies it.
+**You do not need Shizuku to use Tideo.** Every use on this page is optional, and Tideo works
+without it.
 
-Once one of these has used Shizuku, its small helper process stays running until Tideo's own
-process ends, so back-to-back uses do not wait for a new one to start.
+Shizuku is a separate app. It lets other apps run certain system commands that Android does not
+normally allow them to run. Tideo can use it only after you allow Tideo in Shizuku.
 
-**The one-time grant.** "Use Shizuku" grants Tideo the `WRITE_SECURE_SETTINGS` permission once,
-as the adb command or root would. After that, super dimming and the Privileged Display toggles
-write their settings directly, without Shizuku; only the Night Light temperature and Disable HDR
-uses above also go through it. If you granted that permission over adb or root instead, **Privileged Display** shows
-"Use Shizuku" while Shizuku runs, and there it only asks you to allow Tideo in Shizuku.
+Tideo uses Shizuku in two ways:
 
-**Other one-tap changes.** While Shizuku runs, three more controls each make one lasting change to
-Tideo itself, asking you to allow Tideo in Shizuku first if you have not:
+- **While Tideo runs**, for [six optional features](#six-features-that-use-shizuku-while-tideo-runs).
+- **When you tap a button or switch**, to make [a lasting change](#one-tap-changes), such as
+  granting Tideo a permission.
 
-- **Grant with Shizuku**, in the Wi-Fi name help, grants the DUMP permission.
-- **Allow with Shizuku**, in Setup, turns on usage access for per-app rules.
-- **Exempt Tideo**, the switch in Tools → Battery optimization, lets automation apps start Tideo
-  in the background; switching it off takes that back.
+## Six features that use Shizuku while Tideo runs
+
+These are the only six places where Tideo uses Shizuku at runtime. Each one works through Shizuku's
+privileged process, which has more rights than a normal app.
+
+### 1. Reading the Wi-Fi name without Location
+
+Context rules can depend on the Wi-Fi network you are connected to. With Shizuku, Tideo can read
+the network's name (its SSID) *without* the Location permission. It runs `cmd wifi status`.
+
+### 2. Global force dark
+
+Tideo sets the system property `debug.hwui.force_dark`. The secure settings that Tideo can write
+by itself do not include it.
+
+### 3. Night Light temperature
+
+Tideo normally stores the temperature in Android's settings. It also sends it to Android's display
+service, through Shizuku, in these cases:
+
+- **Your device ignores the setting.** Some devices do, such as those with OxygenOS. Tideo does
+  this only once it has seen the device ignore the setting.
+- **A profile's "Go beyond temperature limits" option is on.** This option widens the range to
+  686–7308 K, whatever the device's own limits are. When it is no longer on, Tideo sends the
+  temperature once more, so the display leaves the wider range.
+
+### 4. Display brightness readout
+
+Tideo can show the brightness that Android chose, including values above 255 when High Brightness
+Mode boosts the screen. To read it, Tideo runs `dumpsys display`:
+
+- while Android's Adaptive Brightness is in control
+- during a display calibration
+
+Shizuku is the last of three ways to do this. Tideo first tries the `DUMP` permission, then root,
+then Shizuku. It keeps using the one that answered for as long as it answers.
+
+Only the brightness lines leave Shizuku's process.
+
+### 5. Faster app rules (experimental, off by default)
+
+App rules react to the app in front, the one you are using. Normally Tideo checks which app that
+is, so a rule can react up to 2.5 seconds late. With Shizuku, Android reports the change and the
+rule reacts at once.
+
+- **What it needs:** **Live Debug → Experimental fast paths** switched on, at least one app rule,
+  and usage access.
+- **What Tideo receives:** the package name of the app in front (such as `com.android.chrome`),
+  and nothing else.
+- **Without Shizuku, or if this fails:** Tideo goes back to checking through usage access.
+
+### 6. Disable HDR at once (experimental, off by default)
+
+Normally, a change to **Disable HDR** takes effect after a reboot. With Shizuku, Tideo also tells
+Android's display service, so the change takes effect at once.
+
+- **What it needs:** **Live Debug → Experimental fast paths** switched on.
+- **Without Shizuku, or if this fails:** a reboot applies the change. Tideo always stores the
+  setting itself first.
+
+### The helper process
+
+The first time one of these features uses Shizuku, a small helper process starts. It stays running
+until Tideo's own process ends, so the next use does not have to wait for a new one.
+
+## One-tap changes
+
+These controls are separate from the six features above. Each makes one lasting change.
+
+### Use Shizuku: the one-time grant
+
+**Use Shizuku** grants Tideo the `WRITE_SECURE_SETTINGS` permission. You need to do this only once,
+and the adb command or root gives the same result.
+
+After that, super dimming and the **Privileged Display** toggles write their settings directly,
+without Shizuku. Only Night Light temperature (3) and Disable HDR (6) also go through Shizuku, in
+the cases described above.
+
+**Already granted the permission over adb or root?** **Privileged Display** still shows
+**Use Shizuku** while Shizuku runs. There, it only asks you to allow Tideo in Shizuku.
+
+### Three more controls
+
+These work while Shizuku runs. If you have not allowed Tideo in Shizuku yet, they ask for that
+first.
+
+| Control | Where | What it does |
+|---|---|---|
+| **Grant with Shizuku** | The Wi-Fi name help | Grants Tideo the `DUMP` permission, which lets it read system diagnostics. |
+| **Allow with Shizuku** | Setup | Turns on usage access, which app rules need. |
+| **Exempt Tideo** | Tools → Battery optimization | Lets automation apps start Tideo in the background. Switching it off takes that back. |
