@@ -326,3 +326,7 @@
   recovery restores the Night Light Kelvin before Tideo's preferences, whose Apply writes the profile's 2215 K over the 7308 K
   found, and the pending journal blocked the rest, so 13 ran one by one with `--recover` between. Both harness gaps are parked
   until the next playbook 9 run meets either.
+- DF-040: **Manual point editing of the brightness curve is declined (owner, 2026-12-28), answering a PR offered in
+  AdvancedAutoBrightness issue 29, closed as not planned.** The owner's reasons: a few meaningful parameters describing
+  the whole range is the design both projects are built on, and curve fitting, formula validation, graphs, hand-off
+  limits and profiles would each need to support, and the owner to maintain, a second curve type.

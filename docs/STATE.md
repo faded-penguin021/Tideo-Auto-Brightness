@@ -85,6 +85,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-28 — **Manual curve point editing declined and added to the decided non-items (DF-040).**
 - 2026-12-28 — **`SHIZUKU_USAGE.md` rewritten for readability from a Neon draft; its facts are unchanged.**
 - 2026-12-25 — **Traditional Chinese added by alanchan-io, AI-assisted and reviewed by them (#175); the
   leaking Robolectric test failed a second time (DF-035), was found and fixed (DF-036). The redesign plan
