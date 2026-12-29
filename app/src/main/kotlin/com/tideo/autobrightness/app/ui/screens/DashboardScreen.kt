@@ -45,7 +45,6 @@ import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.AabTopBar
 import com.tideo.autobrightness.app.ui.components.BrightnessInstrument
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
-import com.tideo.autobrightness.app.ui.theme.AabDataCaption
 import com.tideo.autobrightness.app.ui.theme.AabDataDisplay
 import com.tideo.autobrightness.app.runtime.CircadianLocationStatus
 import com.tideo.autobrightness.app.ui.theme.AabGold
@@ -324,7 +323,7 @@ private fun ReadoutStrip(state: DashboardUiState) {
     }
 }
 
-/** One labelled readout in the strip: a tracked caption above a tabular-mono (or plain) value. */
+/** One labelled readout in the strip: a label above a tabular-mono (or plain) value. */
 @Composable
 private fun ReadoutCell(
     caption: String,
@@ -335,8 +334,8 @@ private fun ReadoutCell(
 ) {
     Column(modifier = modifier) {
         Text(
-            caption.uppercase(),
-            style = AabDataCaption,
+            caption,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(

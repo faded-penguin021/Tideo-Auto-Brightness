@@ -1,5 +1,5 @@
 New:
-- a cleaner Dashboard card, without the coloured stripe
+- a cleaner Dashboard card and plainer labels
 - Traditional Chinese
 - Live Debug: an experimental switch (off by default): app rules act at once with Shizuku, Disable HDR with Shizuku or root
 

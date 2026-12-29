@@ -11,7 +11,6 @@
     <string name="app_name">Tideo Auto Brightness</string>
     <string name="app_wordmark_primary">Tideo</string>
     <string name="app_wordmark_secondary">Auto Brightness</string>
-    <string name="app_tagline">Deterministic ambient brightness</string>
     <string name="global_toasts_a11y_description">Draws Tideo Auto Brightness flashes over other apps in its own tap-to-dismiss style, instead of a plain toast. This optional service only draws the messages — it never reads screen content. Choose where flashes show in Tideo, under Live Debug → Flashes.</string>
 
     <!-- Foreground-service notification (AmbientMonitoringService) -->

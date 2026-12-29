@@ -3,7 +3,6 @@
     <string name="app_name">Tideo 自动亮度</string>
     <string name="app_wordmark_primary">Tideo</string>
     <string name="app_wordmark_secondary">自动亮度</string>
-    <string name="app_tagline">随环境光按确定规则调节亮度</string>
 
     <!-- Foreground-service notification (AmbientMonitoringService) -->
     <string name="notif_channel_ambient">环境光监测</string>

@@ -73,8 +73,8 @@ fun BrightnessInstrument(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                stringResource(R.string.dashboard_perceived_brightness).uppercase(),
-                style = AabDataCaption,
+                stringResource(R.string.dashboard_perceived_brightness),
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             StatusPill(state)

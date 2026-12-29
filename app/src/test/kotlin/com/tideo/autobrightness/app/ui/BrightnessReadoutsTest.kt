@@ -109,7 +109,7 @@ class BrightnessReadoutsTest {
                 BrightnessInstrument(DashboardUiState(serviceEnabled = true, shownBrightness = 33, currentBrightness = 88), onToggleService = {})
             }
         }
-        compose.onNodeWithText("PERCEIVED BRIGHTNESS").assertExists()
+        compose.onNodeWithText("Perceived brightness").assertExists()
         compose.onNodeWithTag("dashboard_brightness").assertTextEquals("33")
     }
 }

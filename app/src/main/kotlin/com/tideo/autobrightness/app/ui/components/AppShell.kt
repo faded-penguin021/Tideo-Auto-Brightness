@@ -1,8 +1,6 @@
 package com.tideo.autobrightness.app.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tideo.autobrightness.R
-import com.tideo.autobrightness.app.ui.theme.AabDataCaption
 import com.tideo.autobrightness.app.ui.theme.AabGold
 import com.tideo.autobrightness.app.ui.theme.AabOnTeal
 import com.tideo.autobrightness.app.ui.theme.AabTeal
@@ -53,7 +50,7 @@ fun AabTopBar(title: String, onBack: (() -> Unit)? = null) {
     )
 }
 
-/** Teal brand banner (S13c' §08). Gold sun/aperture, Plex Sans wordmark, Plex Mono tagline. */
+/** Teal brand banner (S13c' §08). Gold sun/aperture, Plex Sans wordmark. */
 @Composable
 fun AabMenuBanner() {
     Row(
@@ -72,26 +69,18 @@ fun AabMenuBanner() {
             modifier = Modifier.size(44.dp),
         )
         Spacer(Modifier.width(Dimens.rowGapWide))
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.space1)) {
-            // Wordmark on one line: "Tideo" white + "Auto Brightness" gold
-            Row {
-                Text(
-                    stringResource(R.string.app_wordmark_primary) + " ",
-                    color = AabOnTeal,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    stringResource(R.string.app_wordmark_secondary),
-                    color = AabGold,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
+        Row {
             Text(
-                stringResource(R.string.app_tagline).uppercase(),
-                color = AabOnTeal.copy(alpha = 0.66f),
-                style = AabDataCaption,
+                stringResource(R.string.app_wordmark_primary) + " ",
+                color = AabOnTeal,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                stringResource(R.string.app_wordmark_secondary),
+                color = AabGold,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Medium,
             )
         }
     }

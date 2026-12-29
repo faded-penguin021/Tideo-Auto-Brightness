@@ -119,6 +119,13 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = LIGHT) fun dashboard_light() = screen("dashboard-light") { Dashboard(ACTIVE) }
     @Test @Config(qualifiers = DARK) fun dashboard_dark() = screen("dashboard-dark") { Dashboard(ACTIVE) }
     @Test @Config(qualifiers = DARK) fun dashboard_banners() = screen("dashboard-banners") { Dashboard(PAUSED) }
+    @Test @Config(qualifiers = "b+zh+Hans-$DARK") fun dashboard_zhHans() = screen("dashboard-zh-hans") { Dashboard(ACTIVE) }
+    @Test @Config(qualifiers = "b+zh+Hant-$DARK") fun dashboard_zhHant() = screen("dashboard-zh-hant") { Dashboard(ACTIVE) }
+    @Test @Config(qualifiers = "b+zh+Hans-$LIGHT") fun misc_zhHans() = screen("misc-zh-hans") { Misc() }
+    @Test @Config(qualifiers = "b+zh+Hant-$LIGHT") fun misc_zhHant() = screen("misc-zh-hant") { Misc() }
+    @Test @Config(qualifiers = NARROW, fontScale = 2f) fun dashboard_largeText() =
+        screen("dashboard-large-text") { Dashboard(ACTIVE) }
+    @Test @Config(qualifiers = NARROW, fontScale = 2f) fun menu_largeText() = screen("menu-large-text") { Menu() }
     @Test @Config(qualifiers = LIGHT) fun curve_light() = screen("curve-light") { Curve() }
     @Test @Config(qualifiers = DARK) fun curve_dark() = screen("curve-dark") { Curve() }
     @Test @Config(qualifiers = LIGHT) fun handoff_light() = screen("handoff-light") { Handoff() }

@@ -37,7 +37,8 @@ Every unit below runs on the owner's go-ahead.
   [x] 3 design rules (`design/m3_audit.md` §7) ·
   [x] 4 Dashboard card, 1.18.0 / vc36 ·
   [x] 12 light theme and surfaces ·
-  [ ] 5 labels and mono, next · then 6, 7, 14, 15 (only the reset confirmations
+  [x] 5 labels and mono ·
+  [ ] 6 the status, next · then 7, 14, 15 (only the reset confirmations
   are left, DF-023), 16, 17 (new README and F-Droid screenshots), 9, 10.
   Findings: 21 (12 fixed, 7 proposed, 2 parked).
 
@@ -78,6 +79,10 @@ Every unit below runs on the owner's go-ahead.
    Experimental fast paths → Report on GitHub, then "It works" and "Something got worse". Each should
    open a form with a box for the pasted report; GitHub shows them only from `main`. No command
    settles it, only your look (DF-015).
+5. **[2026-12-29] When the redesign plan finishes, check the red and teal text in dark theme on your phone.**
+   Red and teal text on dark dialogs and error boxes has slightly less contrast, because the approved grey is
+   lighter than the old one. Look at a dialog with teal buttons and at a red error box; it is fine if you read
+   both without effort. If not, say which one. No command settles it, only your look (DF-046).
 
 ## Decided non-items
 
@@ -89,6 +94,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-29 — **Redesign Unit 5: labels above values are sentence case in Plex Sans without tracking, in every
+  language; unit marks stay Plex Mono; the Menu tagline and its string are gone (DF-044, DF-045).**
 - 2026-12-29 — **Redesign Unit 12: in light theme gold text and the active borders are dark amber and accent text the
   normal teal; both themes use the app's own neutrals for menus, dialogs, slider tracks and the Setup cards; integer
   sliders draw no dots (DF-044, DF-046).**

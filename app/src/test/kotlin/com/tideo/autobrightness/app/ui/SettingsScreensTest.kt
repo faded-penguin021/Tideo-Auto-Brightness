@@ -603,8 +603,8 @@ class SettingsScreensTest {
             }
         }
         compose.onNodeWithTag("derived_form2A").performScrollTo().assertExists()
-        compose.onNodeWithText("ZONE 2 ALIGNMENT", substring = true).assertExists()
-        compose.onNodeWithText("ZONE 3 ALIGNMENT", substring = true).assertExists()
+        compose.onNodeWithText("Zone 2 alignment", substring = true).assertExists()
+        compose.onNodeWithText("Zone 3 alignment", substring = true).assertExists()
     }
 
     @Test

@@ -65,8 +65,8 @@ class ComponentLibraryTest {
         // D-156: KeyValueRow now merges its descendants (label+value = one TalkBack announcement), so
         // the inner value node is only addressable via the unmerged tree.
         compose.onNodeWithTag("value_kv_lux", useUnmergedTree = true).assertIsDisplayed()
-        // S13c' §05: the key is rendered as a tracked-uppercase instrument caption.
-        compose.onNodeWithText("CURRENT LUX").assertExists()
+        // S13c' §05: the key is rendered above the value, in the string's own casing (m3_audit §7.4).
+        compose.onNodeWithText("Current lux").assertExists()
         compose.onNodeWithText("1234").assertExists()
     }
 

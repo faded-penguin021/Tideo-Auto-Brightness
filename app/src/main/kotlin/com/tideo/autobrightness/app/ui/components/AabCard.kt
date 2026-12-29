@@ -71,7 +71,7 @@ fun AabCard(
     }
 }
 
-/** High-contrast data readout line (§05): tracked caption [key], gold [value], unit mark; crossfades on change. */
+/** High-contrast data readout line (§05): label [key], gold [value], unit mark; crossfades on change. */
 @Composable
 fun KeyValueRow(
     key: String,
@@ -91,8 +91,8 @@ fun KeyValueRow(
             .semantics(mergeDescendants = true) {},
     ) {
         Text(
-            key.uppercase(),
-            style = AabDataCaption,
+            key,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(
