@@ -12,6 +12,24 @@ Tideo uses Shizuku in two ways:
 - **When you tap a button or switch**, to make [a lasting change](#one-tap-changes), such as
   granting Tideo a permission.
 
+## If your phone is rooted
+
+Root can stand in for Shizuku in most places. When Tideo needs it, your root manager asks whether to
+allow Tideo.
+
+| Feature | With root and no Shizuku |
+|---|---|
+| 1. Wi-Fi name without Location | Works |
+| 2. Global force dark | Works |
+| 3. Night Light temperature | Works |
+| 4. Display brightness readout | Works |
+| 5. Faster app rules | Needs Shizuku |
+| 6. Disable HDR at once | Needs Shizuku; with root alone, a reboot applies the change |
+| The one-time grant | Works: tap **Try root** |
+| The three other controls | Need Shizuku, but Android's own settings can turn on usage access and the battery exemption, and with root Tideo does not need `DUMP` |
+
+To use everything, start Shizuku with root and allow Tideo in it.
+
 ## Six features that use Shizuku while Tideo runs
 
 These are the only six places where Tideo uses Shizuku at runtime. Each one works through Shizuku's
@@ -20,17 +38,18 @@ privileged process, which has more rights than a normal app.
 ### 1. Reading the Wi-Fi name without Location
 
 Context rules can depend on the Wi-Fi network you are connected to. With Shizuku, Tideo can read
-the network's name (its SSID) *without* the Location permission. It runs `cmd wifi status`.
+the network's name (its SSID) *without* the Location permission. It runs `cmd wifi status`. If
+Shizuku is not available, Tideo tries root, then the `DUMP` permission.
 
 ### 2. Global force dark
 
 Tideo sets the system property `debug.hwui.force_dark`. The secure settings that Tideo can write
-by itself do not include it.
+by itself do not include it. If Shizuku is not available, Tideo tries root.
 
 ### 3. Night Light temperature
 
 Tideo normally stores the temperature in Android's settings. It also sends it to Android's display
-service, through Shizuku, in these cases:
+service, through Shizuku or else root, in these cases:
 
 - **Your device ignores the setting.** Some devices do, such as those with OxygenOS. Tideo does
   this only once it has seen the device ignore the setting.
