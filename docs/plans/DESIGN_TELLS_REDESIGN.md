@@ -194,8 +194,13 @@ Two uses:
 
 Limits, stated so nobody leans on them: both are private claude.ai pages outside the repository.
 An agent without claude.ai access cannot read them, so `design/m3_audit.md` stays the binding
-in-repo rule and the artifacts are review aids. The canvas is HTML, not Compose, so it shows
-intent, not exact rendering; Compose is the source of truth.
+in-repo rule and the artifacts are review aids. The canvas shows Robolectric renders of the real Compose
+screens in the release teal, "after" being a throwaway patch that was never committed, so the units may
+still differ from it in detail. It has no shadows (DF-020); Compose is the source of truth.
+
+**Unit 2's links (2026-12-29):** the design system, https://claude.ai/artifact/Pc1PyakxG7wpSx1HagrWBB;
+the canvas, https://claude.ai/artifact/KaVt184EFLZoEw8B3gYhYd, 36 pairs on five pages. Both are built;
+Unit 2 closes when every pair has the owner's answer.
 
 ## Decisions
 
