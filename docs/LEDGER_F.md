@@ -341,3 +341,9 @@
   2026-12-29).** Setup's button appears and Tools' switch works only once root has answered; Setup asks for it only at
   ELEVATED with usage access missing, so nobody at a lower tier meets a root prompt by opening Setup. `DUMP` gets no root option, since every reader
   that uses it also reads as root. JVM-tested only, like DF-041.
+- DF-043: **The redesign plan was reviewed by Gemini 4 Carbon and its decisions D1–D14 answered (owner, 2026-12-29), all
+  but D7–D9 and D13 provisionally: the owner decides on a look by seeing it, so a before-and-after canvas comes before any
+  look-changing code.** Seventeen findings are dispositioned in the plan; the ones resting on a contrast ratio alone were
+  rejected, since a computed ratio is not a usability verdict (owner). The five "buzzword" strings turned out to be the
+  Tasker project's own text and stay. The next version is 1.18.0 with versionCode still 36, because the untagged 1.17.1
+  already carries new features.

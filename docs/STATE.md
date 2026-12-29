@@ -29,12 +29,12 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 Every unit below runs on the owner's go-ahead.
 
 - **Minor redesign: remove the AI design tells, keep the good design** —
-  `docs/plans/DESIGN_TELLS_REDESIGN.md`, spec only (owner, 2026-11-16); Unit 1 is the owner's
-  Neon `-e high` review of every decision. Units 11–16 come from the 2026-12-23 render audit.
-  [x] 0 plan · [ ] 1 Neon review, next · [x] 11 chart labels (DF-021) ·
-  [x] 13 buttons, chips, touch targets (DF-022) ·
-  [ ] 15 Privileged Display's Apply bar done (DF-023), the reset confirmations wait on D14 ·
-  [ ] 2–10, 12, 14, 16, and 17, new README and F-Droid screenshots; none started.
+  `docs/plans/DESIGN_TELLS_REDESIGN.md` (owner, 2026-11-16). The owner's decisions are provisional until
+  they have seen Unit 2's before-and-after canvas, so no look-changing unit starts before that (DF-043).
+  [x] 0 plan · [x] 1 review (DF-043) · [x] 11 chart labels (DF-021) ·
+  [x] 13 buttons, chips, touch targets (DF-022) · [x] 8 dropped ·
+  [ ] 2 design system and canvas, next · then 3, 4, 12, 5, 6, 7, 14, 15 (only the reset confirmations
+  are left, DF-023), 16, 17 (new README and F-Droid screenshots), 9, 10.
   Findings: 20 (8 fixed, 10 proposed, 2 parked).
 
 ## Owner queue
@@ -85,6 +85,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-29 — **Redesign Unit 1: Carbon reviewed the plan, the owner decided D1–D14 provisionally, and the
+  plan is amended (DF-043).**
 - 2026-12-29 — **`SHIZUKU_USAGE.md` says what root can do in Shizuku's place, feature by feature (owner), and
   "Disable HDR" (DF-041), usage access and the battery exemption (DF-042) work through root as well.**
 - 2026-12-28 — **Manual curve point editing declined and added to the decided non-items (DF-040).**
