@@ -1,20 +1,14 @@
 package com.tideo.autobrightness.app.ui.components
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
@@ -36,7 +30,7 @@ import com.tideo.autobrightness.app.ui.theme.Dimens
 
 /** S13c' component library: reusable blocks per m3_audit.md, values from Dimens tokens / frozen colorScheme. */
 
-/** Surface ladder (S13c' §04): Resting (L1: hairline+shadow), Hero (L2: raised+teal edge), Well (recessed variant). */
+/** Surface ladder (S13c' §04): Resting (L1: hairline+shadow), Hero (L2: raised), Well (recessed variant). */
 enum class AabCardVariant { Resting, Hero, Well }
 
 /** 1px neutral highlight for card edges (S13c' §04). */
@@ -69,27 +63,11 @@ fun AabCard(
         colors = CardDefaults.elevatedCardColors(containerColor = container),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = elevation),
     ) {
-        if (variant == AabCardVariant.Hero) {
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                Box(
-                    Modifier
-                        .width(Dimens.accentEdge)
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.primary),
-                )
-                Column(
-                    modifier = Modifier.padding(contentPadding),
-                    verticalArrangement = verticalArrangement,
-                    content = content,
-                )
-            }
-        } else {
-            Column(
-                modifier = Modifier.padding(contentPadding),
-                verticalArrangement = verticalArrangement,
-                content = content,
-            )
-        }
+        Column(
+            modifier = Modifier.padding(contentPadding),
+            verticalArrangement = verticalArrangement,
+            content = content,
+        )
     }
 }
 

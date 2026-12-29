@@ -24,7 +24,8 @@
 - **Unit 3 is done** (2026-12-29): `design/m3_audit.md` §7 now holds the test, the Keep list and the
   label rules, and §2.4 the light-theme colours. **They bind; where this file words one differently,
   they win.** Label-rule numbers cited in this file mean this file's own list.
-- **Order of what is left:** 4, 12, 5, 6, 7, 14, 15, 16, 17, 9, 10. Unit 12 comes before 5 so
+- **Unit 4 is done** (2026-12-29): no stripe on either card, and the version is 1.18.0 / vc36.
+- **Order of what is left:** 12, 5, 6, 7, 14, 15, 16, 17, 9, 10. Unit 12 comes before 5 so
   the light theme's colours are settled before the labels and the status are drawn in them.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
@@ -358,7 +359,7 @@ Findings and dispositions: "Unit 1: the review" below.
   commit body), and the layer is named: prose only (D10).
 - Acceptance: the review's findings triaged; `--guards-only` green.
 
-**4. The Dashboard card and the version bump.**
+**4. The Dashboard card and the version bump. Done 2026-12-29.**
 - `AabCard`: drop the Hero stripe and `Dimens.accentEdge` (D1). `HeroNavCard`: delete only the stripe;
   its `prominent` parameter stays, since three tests call the card with its default.
 - Version per D9 (`app/build.gradle.kts`, the versionCode's `fastlane/.../changelogs/` file naming the

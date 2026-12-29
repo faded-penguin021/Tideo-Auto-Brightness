@@ -25,7 +25,6 @@ object Dimens {
     val cardElevation = 1.dp
     val cardElevationRaised = 3.dp
     val cardElevationHero = 6.dp
-    val accentEdge = 3.dp
 
     val iconSize = space6
     val touchTarget = 48.dp // Material a11y floor

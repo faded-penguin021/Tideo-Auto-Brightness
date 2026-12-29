@@ -20,7 +20,7 @@ android {
         // Per-version history is NOT kept here — see the docs/STATE.md Changelog, docs/LEDGER.md, and
         // fastlane/.../changelogs/<versionCode>.txt.
         versionCode = 36
-        versionName = "1.17.1"
+        versionName = "1.18.0"
         manifestPlaceholders["appLabel"] = "Tideo Auto Brightness"
     }
 

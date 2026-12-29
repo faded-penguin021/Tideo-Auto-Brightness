@@ -17,7 +17,7 @@ Harness AMH 18.0.1, scripts and hand-applied seed prose together (DE-069, DF-001
 (`scripts/session-facts.sh`, DC-030), settled by hand with
 `git ls-remote --tags --refs origin 'refs/tags/v*'`.
 
-The tree declares 1.17.1 / vc36; whether that is already tagged, so that the next code unit owes
+The tree declares 1.18.0 / vc36; whether that is already tagged, so that the next code unit owes
 a bump, is the session banner's call. Never bump twice in one train. The app ships English,
 Simplified and Traditional Chinese. Tideo reads and writes the brightness setting as 0–255 by default (DE-023); where the device config's maximum is not 255,
 Live Debug → Brightness scale lets the user pick it, device-local (DE-065). The light-stall
@@ -35,7 +35,8 @@ Every unit below runs on the owner's go-ahead.
   [x] 13 buttons, chips, touch targets (DF-022) · [x] 8 dropped ·
   [x] 2 design system and canvas (DF-044) ·
   [x] 3 design rules (`design/m3_audit.md` §7) ·
-  [ ] 4 Dashboard card and version bump, next · then 12, 5, 6, 7, 14, 15 (only the reset confirmations
+  [x] 4 Dashboard card, 1.18.0 / vc36 ·
+  [ ] 12 light theme and surfaces, next · then 5, 6, 7, 14, 15 (only the reset confirmations
   are left, DF-023), 16, 17 (new README and F-Droid screenshots), 9, 10.
   Findings: 20 (8 fixed, 10 proposed, 2 parked).
 
@@ -68,7 +69,7 @@ Every unit below runs on the owner's go-ahead.
    means finer brightness steps can start again, as a new plan (DF-032).
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
-   them off. Options: the first release after 1.17.1, or once reports come in. Recommended: wait for
+   them off. Options: the first release after 1.18.0, or once reports come in. Recommended: wait for
    working reports for both app rules and Disable HDR from three phone brands other than OnePlus,
    OPPO and realme, with no open breakage report (DF-038). Check: `gh issue list -R faded-penguin021/Tideo-Auto-Brightness --state all
    --label experimental-works`, and the same with `--state open --label experimental-broke`.
@@ -87,6 +88,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-29 — **Redesign Unit 4: the Dashboard card and `HeroNavCard` lose the teal stripe, and the unreleased
+  1.17.1 becomes 1.18.0, still vc36, because the branch adds features; the math guide is re-pinned.**
 - 2026-12-29 — **Redesign Unit 3: `design/m3_audit.md` §7 holds the slop-or-good test, the Keep list and the label
   rules, §2.4 the approved light-theme colours, and the RUNBOOK's design block points there.**
 - 2026-12-29 — **Redesign Unit 2: the Tideo design system and the before-and-after canvas are built from the code and from
