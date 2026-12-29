@@ -347,14 +347,14 @@
   rejected, since a computed ratio is not a usability verdict (owner). The five "buzzword" strings turned out to be the
   Tasker project's own text and stay. The next version is 1.18.0 with versionCode still 36, because the untagged 1.17.1
   already carries new features.
-- DF-044: **The owner answered the redesign's before-and-after canvas (2026-12-29), so DF-043's decisions are no longer
+- DF-044 [cited]: **The owner answered the redesign's before-and-after canvas (2026-12-29), so DF-043's decisions are no longer
   provisional: all are kept, with three changes.** "PERCEIVED BRIGHTNESS" stays in capitals, written in the string and not
   made in code. The status loses its capsule but keeps its colored dot, because the dot "signalled something useful"; the word
   beside it is neutral in every state. The Menu tagline goes altogether.
   Corrected by DF-045.
 - DF-045: **"Perceived brightness" is sentence case like every other label: the owner called its capitals a mistake on seeing
   them (2026-12-29), correcting DF-044.** No string changes for it. The status dot and the dropped tagline stand.
-- DF-046: **The frozen palette has two exceptions, which the owner kept after seeing them on the canvas (2026-12-29).** In
+- DF-046 [cited]: **The frozen palette has two exceptions, which the owner kept after seeing them on the canvas (2026-12-29).** In
   light theme `secondary` becomes dark amber #7A5900 with white on it ("kind of bronze, I dig it") and `tertiary` the normal
   teal, since gold and light teal do not read on light surfaces. Light `secondaryContainer`, and `surfaceContainer*` in both
   themes, take the app's own neutrals in place of gold and Material's purple-grey. The values are in the Material 3 audit's §2.4.

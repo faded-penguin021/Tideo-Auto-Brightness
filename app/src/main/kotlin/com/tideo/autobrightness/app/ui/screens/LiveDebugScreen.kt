@@ -16,11 +16,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -278,6 +280,8 @@ private fun PanicSensitivityCard(
             onValueChangeFinished = { onSet(position.roundToInt()) },
             valueRange = 0f..10f,
             steps = 9, // 9 interior stops → 11 discrete positions (0..10)
+            // The default track colour is this card's own colour.
+            colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier.fillMaxWidth().testTag("panic_sensitivity_slider")
                 .semantics { contentDescription = sliderLabel },
         )
@@ -330,9 +334,10 @@ private fun FlashesCard(
                 GlobalFlashStatus.OFF -> R.string.livedebug_flash_off
             },
         )
+        val gold = MaterialTheme.colorScheme.secondary
         DiagnosticLine("global_flash_status") {
             append("$statusLabel: ")
-            goldValue(statusValue)
+            goldValue(statusValue, gold)
         }
         OutlinedButton(
             onClick = onEnable,
@@ -663,9 +668,10 @@ private fun LightSensorCard(d: SensorDiagnostics, callbacks: SensorCallbacks) {
 
 @Composable
 private fun Metric(label: String, value: String, testTag: String) {
+    val gold = MaterialTheme.colorScheme.secondary
     DiagnosticLine(testTag) {
         append("$label: ")
-        goldValue(value)
+        goldValue(value, gold)
     }
 }
 

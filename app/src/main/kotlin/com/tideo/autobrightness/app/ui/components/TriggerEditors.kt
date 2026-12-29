@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.state.AppEntry
-import com.tideo.autobrightness.app.ui.theme.AabGold
 import com.tideo.autobrightness.domain.context.SolarTimeTokens
 
 /** Shared trigger-editor building blocks (D-150/D-151 extraction; ContextsScreen sole user). */
@@ -126,7 +125,7 @@ fun TimeTokenRow(which: String, solarTimes: Pair<Long, Long>?, onPick: (String) 
         ) {
             Text(
                 buildString { append("Sunrise"); solarTimes?.first?.let { append(" (${formatSecondsOfDay(it)})") } },
-                color = AabGold, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.secondary, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(),
             )
         }
         TextButton(
@@ -135,7 +134,7 @@ fun TimeTokenRow(which: String, solarTimes: Pair<Long, Long>?, onPick: (String) 
         ) {
             Text(
                 buildString { append("Sunset"); solarTimes?.second?.let { append(" (${formatSecondsOfDay(it)})") } },
-                color = AabGold, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.secondary, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -165,7 +164,7 @@ fun SolarOffsetField(
         val minutes = SolarTimeTokens.commit(event, offset)?.let(SolarTimeTokens::offsetMinutes) ?: 0L
         Text(
             formatSecondsOfDay(SolarTimeTokens.resolve(base, minutes)),
-            color = AabGold,
+            color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.testTag("${which}_offset_preview"),
         )
     }

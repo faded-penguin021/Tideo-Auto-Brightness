@@ -47,7 +47,6 @@ import com.tideo.autobrightness.app.settings.ContextRule
 import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.settings.LocationTrigger
 import com.tideo.autobrightness.app.state.AppEntry
-import com.tideo.autobrightness.app.ui.theme.AabGold
 import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.AppPickerList
 import com.tideo.autobrightness.app.ui.components.DayPicker
@@ -180,8 +179,9 @@ fun ContextRulesSection(
 @Composable
 private fun RuleCard(rule: ContextRule, onEdit: () -> Unit, onDelete: () -> Unit, isActive: Boolean = false) {
     // D-113: active rule gets gold edge + tag; target profile shown in gold.
+    val gold = MaterialTheme.colorScheme.secondary
     val cardModifier = Modifier.testTag("rule_${rule.id}").let {
-        if (isActive) it.border(1.5.dp, AabGold, MaterialTheme.shapes.medium) else it
+        if (isActive) it.border(1.5.dp, gold, MaterialTheme.shapes.medium) else it
     }
     // D-114: confirm before deleting.
     var confirmDelete by remember { mutableStateOf(false) }
@@ -195,7 +195,7 @@ private fun RuleCard(rule: ContextRule, onEdit: () -> Unit, onDelete: () -> Unit
                 Text(
                     stringResource(R.string.profiles_active_tag),
                     style = MaterialTheme.typography.labelMedium,
-                    color = AabGold,
+                    color = gold,
                     modifier = Modifier.testTag("rule_active_${rule.id}"),
                 )
             }
@@ -205,7 +205,7 @@ private fun RuleCard(rule: ContextRule, onEdit: () -> Unit, onDelete: () -> Unit
             Text(
                 rule.profile,
                 style = MaterialTheme.typography.titleSmall,
-                color = AabGold,
+                color = gold,
                 modifier = Modifier.testTag("rule_target_${rule.id}"),
             )
             Text(stringResource(R.string.contexts_priority_suffix, rule.priority), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -348,7 +348,7 @@ internal fun RuleEditor(
             // D-114(b): emphasize selected profile in gold; wrap DropdownMenu in Box with anchor.
             Box {
                 OutlinedButton(onClick = { profileMenu = true }, modifier = Modifier.testTag("rule_profile")) {
-                    Text(profile, style = MaterialTheme.typography.titleSmall, color = AabGold)
+                    Text(profile, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
                 }
                 DropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {

@@ -36,7 +36,7 @@ fun TideoTheme(
     )
 }
 
-private val AabDarkColorScheme = darkColorScheme(
+internal val AabDarkColorScheme = darkColorScheme(
     primary = AabTeal,
     onPrimary = AabOnTeal,
     primaryContainer = AabTeal,
@@ -53,20 +53,25 @@ private val AabDarkColorScheme = darkColorScheme(
     onSurface = AabOnDark,
     surfaceVariant = AabPanelDark,
     onSurfaceVariant = AabOnDark,
+    surfaceContainerLowest = AabBackgroundDark,
+    surfaceContainerLow = AabSurfaceDark,
+    surfaceContainer = AabPanelDark,
+    surfaceContainerHigh = AabPanelDark,
+    surfaceContainerHighest = AabPanelDark,
     error = AabError,
     onError = AabOnTeal,
 )
 
-private val AabLightColorScheme = lightColorScheme(
+internal val AabLightColorScheme = lightColorScheme(
     primary = AabTeal,
     onPrimary = AabOnTeal,
     primaryContainer = AabTealAccent,
     onPrimaryContainer = AabOnTeal,
-    secondary = AabGold,
-    onSecondary = AabOnGold,
-    secondaryContainer = AabGold,
-    onSecondaryContainer = AabOnGold,
-    tertiary = AabTealAccent,
+    secondary = AabAmberLight,
+    onSecondary = AabOnTeal,
+    secondaryContainer = AabSurfaceVariantLight,
+    onSecondaryContainer = AabOnLight,
+    tertiary = AabTeal,
     onTertiary = AabOnTeal,
     background = AabBackgroundLight,
     onBackground = AabOnLight,
@@ -74,6 +79,11 @@ private val AabLightColorScheme = lightColorScheme(
     onSurface = AabOnLight,
     surfaceVariant = AabSurfaceVariantLight,
     onSurfaceVariant = AabOnLight,
+    surfaceContainerLowest = AabSurfaceLight,
+    surfaceContainerLow = AabSurfaceLight,
+    surfaceContainer = AabBackgroundLight,
+    surfaceContainerHigh = AabBackgroundLight,
+    surfaceContainerHighest = AabSurfaceVariantLight,
     error = AabError,
     onError = AabOnTeal,
 )

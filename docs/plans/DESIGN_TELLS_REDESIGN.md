@@ -25,8 +25,9 @@
   label rules, and §2.4 the light-theme colours. **They bind; where this file words one differently,
   they win.** Label-rule numbers cited in this file mean this file's own list.
 - **Unit 4 is done** (2026-12-29): no stripe on either card, and the version is 1.18.0 / vc36.
-- **Order of what is left:** 12, 5, 6, 7, 14, 15, 16, 17, 9, 10. Unit 12 comes before 5 so
-  the light theme's colours are settled before the labels and the status are drawn in them.
+- **Unit 12 is done** (2026-12-29): the light theme's colours, the neutral surfaces and the sliders
+  without dots.
+- **Order of what is left:** 5, 6, 7, 14, 15, 16, 17, 9, 10.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -135,12 +136,13 @@ at a render, never a defect by itself.
 | R18 | **In dark theme a selected chip looks disabled and an unselected one looks selected.** With Monday to Friday chosen, those days are a faint grey fill (1.22:1 on the page) without an outline or a tick, while Sunday and Saturday stand out by their outline. The colour-correction chips do the same. This is a state cue, not the text contrast the owner found fine. | `TriggerEditors.kt:184`, `PrivilegedDisplayScreen.kt:460` | Unit 13 |
 | R19 | **When the phone and the profile disagree, Privileged Display can undo a switch flip, or drop an edit without asking.** The read-back takes a draft equal to the profile, or to the last draft it produced, as "no edit" and writes the device's value over it. Measured on Robolectric by the Unit 15 reviewer, 2026-12-23, and older than that unit: (a) device ON, profile OFF: flipping it OFF never holds; (b) after an Apply, flipping another switch back bounces once, since Apply and Discard keep the last read-back; (c) with the service on, the same flip holds, but is lost on leaving the app and returning, against device step 39a. | `readBackDraft` | Fixed 2026-12-23 (DF-024) |
 | R20 | **Discard does nothing when only the phone differs from the profile:** the read-back puts the same values straight back, so both buttons stay enabled. Older than Unit 15, but the pinned bar makes it easier to meet. | `DraftSettingsViewModel.discard`, the DB-034 read-back | Fixed with R19: Discard is greyed out where it would change nothing |
+| R21 | **A test can fail a full ladder at random.** `apply_snapsDraftToValidatedCommit_soDirtyClears_D164` waits for the store, then checks `dirty`, which the view model updates later (the race of DB-036). It failed one full run on 2026-12-29 and passed three runs of its class. No user impact. | `DraftSettingsViewModelTest` | Proposed: wait with the file's own `awaitVm`; changing an old test owes its fresh-context pass |
 
-None of R16, R17, R19 and R20 is a fork: none is irreversible, versioned or a change of process, and
-leaving R16 and R17 changes nothing the user sees today. R3, R4 and R6 wait on the owner seeing D11
+None of R16, R17 and R19–R21 is a fork: none is irreversible, versioned or a change of process, and
+leaving R16 and R17 changes nothing the user sees today. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
 R20, which restore what DB-034 and device step 39a already promise. R1, R2, R7, R11, R14, R18–R20 and
-R12's switch are fixed; 10 findings, the rest of R12 among them, are proposed and 2 parked.
+R12's switch are fixed, and since Unit 12 R3–R6 too; 7 findings, the rest of R12 and R21 among them, are proposed and 2 parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -406,7 +408,7 @@ Findings and dispositions: "Unit 1: the review" below.
 - Acceptance: that test and the full ladder green. The `circadian-chart-now` render illustrates it; its
   events move with the clock, so it is not the proof.
 
-**12. Light theme and surfaces (R3–R6, per D11 and D12).**
+**12. Light theme and surfaces (R3–R6, per D11 and D12). Done 2026-12-29.**
 - After Unit 13, whose chip fix D12 needs, and after Unit 4. The light roles of D11, with the raw
   `AabGold` sites D11 names moved to `secondary` (`goldValue` is not composable, so its callers pass the
   colour in); the scheme roles of D12; onboarding's raw `Card`s become `AabCard`s and keep their 6 dp
@@ -415,6 +417,8 @@ Findings and dispositions: "Unit 1: the review" below.
   the release values. Other pairs are looked at on the renders, among them `ErrorBanner` and the
   live-readout cards' titles.
 - Acceptance: full ladder green; the dark renders differ only in the R5 and R6 surfaces.
+- One addition: Panic Sensitivity's unused track is `surface` in both themes. The new neutral is that
+  card's own colour in light, as it already was in dark, so the track could not be seen.
 
 **13. Buttons, chips and touch targets (R2, R7, R11, R18, R12's switch; waits on no decision). Done
 2026-12-23 (DF-022).**

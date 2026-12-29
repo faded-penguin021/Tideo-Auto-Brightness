@@ -3,10 +3,16 @@ package com.tideo.autobrightness.app.ui
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import com.tideo.autobrightness.app.runtime.CircadianLocationStatus
 import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.settings.AabSettings
@@ -14,6 +20,7 @@ import com.tideo.autobrightness.app.settings.BatteryTrigger
 import com.tideo.autobrightness.app.settings.ContextRule
 import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.settings.LocationTrigger
+import com.tideo.autobrightness.app.settings.SavedProfile
 import com.tideo.autobrightness.app.settings.toDynamicScalingConfig
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.state.AppEntry
@@ -26,6 +33,7 @@ import com.tideo.autobrightness.app.state.NightLightDebug
 import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
 import com.tideo.autobrightness.app.state.ServiceHealthUiState
 import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
+import com.tideo.autobrightness.app.ui.components.SettingsDiffList
 import com.tideo.autobrightness.app.ui.graph.CircadianScaleChart
 import com.tideo.autobrightness.app.ui.graph.nowUtcHour
 import com.tideo.autobrightness.app.ui.onboarding.OnboardingContent
@@ -35,6 +43,7 @@ import com.tideo.autobrightness.app.ui.screens.CircadianContent
 import com.tideo.autobrightness.app.ui.screens.ContextRulesSection
 import com.tideo.autobrightness.app.ui.screens.CurveBrightnessContent
 import com.tideo.autobrightness.app.ui.screens.DashboardContent
+import com.tideo.autobrightness.app.ui.screens.ErrorBanner
 import com.tideo.autobrightness.app.ui.screens.HandoffContent
 import com.tideo.autobrightness.app.ui.screens.LicenseGroup
 import com.tideo.autobrightness.app.ui.screens.LiveDebugContent
@@ -43,6 +52,7 @@ import com.tideo.autobrightness.app.ui.screens.MiscContent
 import com.tideo.autobrightness.app.ui.screens.OpenSourceLicensesContent
 import com.tideo.autobrightness.app.ui.screens.OssLibrary
 import com.tideo.autobrightness.app.ui.screens.PrivilegedDisplayContent
+import com.tideo.autobrightness.app.ui.screens.ProfileCard
 import com.tideo.autobrightness.app.ui.screens.ReactivityContent
 import com.tideo.autobrightness.app.ui.screens.RuleEditor
 import com.tideo.autobrightness.app.ui.screens.SuperDimmingContent
@@ -132,6 +142,8 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = DARK) fun liveDebug_dark() = screen("live-debug-dark") { LiveDebug() }
     @Test @Config(qualifiers = LIGHT) fun ruleCards_light() = screen("rule-cards-light") { RuleCards() }
     @Test @Config(qualifiers = DARK) fun ruleCards_dark() = screen("rule-cards-dark") { RuleCards() }
+    @Test @Config(qualifiers = LIGHT) fun profileParts_light() = screen("profile-parts-light") { ProfileParts() }
+    @Test @Config(qualifiers = DARK) fun profileParts_dark() = screen("profile-parts-dark") { ProfileParts() }
     @Test @Config(qualifiers = LIGHT) fun ruleEditor_light() = screen("rule-editor-light") { Editor() }
     @Test @Config(qualifiers = DARK) fun ruleEditor_dark() = screen("rule-editor-dark") { Editor() }
     @Test @Config(qualifiers = LIGHT) fun onboarding_light() = screen("onboarding-light") { Onboarding() }
@@ -258,6 +270,17 @@ class ScreenRenderTest {
             RULES, listOf("Default"), emptyList(), onSave = {}, onDelete = {}, activeContext = "Home",
             hasUsageAccess = { false },
         )
+    }
+
+    /** The active profile, an error banner, and the changed-settings list on a dialog's ground. */
+    @Composable
+    private fun ProfileParts() = Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+        ProfileCard(SavedProfile("Default", SETTINGS, builtIn = true), {}, {}, {}, isActive = true)
+        ProfileCard(SavedProfile("Outdoors", SETTINGS.copy(minBrightness = 30)), {}, {}, {})
+        ErrorBanner("Zone 2 must end above zone 1.", "error")
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            SettingsDiffList(SETTINGS.copy(minBrightness = 30), Modifier.padding(24.dp))
+        }
     }
 
     @Composable

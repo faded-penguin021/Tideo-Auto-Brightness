@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -61,6 +60,7 @@ import com.tideo.autobrightness.app.state.GrantMessage
 import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
 import com.tideo.autobrightness.app.state.ShizukuGrantsViewModel
 import com.tideo.autobrightness.app.state.toGrantMessage
+import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.GrantMessageText
 import com.tideo.autobrightness.app.ui.components.ShizukuGrantAction
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
@@ -292,50 +292,46 @@ private fun OnboardingLanguageCard() {
     } else {
         stringResource(R.string.language_current)
     }
-    Card(modifier = Modifier.testTag("language_card")) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.misc_language_header), style = MaterialTheme.typography.titleMedium)
-            Box {
-                OutlinedButton(
-                    onClick = { expanded = true },
-                    modifier = Modifier.fillMaxWidth().testTag("language_selector"),
-                ) {
-                    Text(stringResource(R.string.misc_language_label) + ": " + currentLanguage)
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    listOf("" to systemDefault, "en" to english, "zh-Hans" to simplifiedChinese, "zh-Hant" to traditionalChinese).forEach { (tag, label) ->
-                        DropdownMenuItem(text = { Text(label) }, onClick = {
-                            expanded = false
-                            AppCompatDelegate.setApplicationLocales(
-                                if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList()
-                                else LocaleListCompat.forLanguageTags(tag),
-                            )
-                        })
-                    }
+    AabCard(Modifier.testTag("language_card"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.misc_language_header), style = MaterialTheme.typography.titleMedium)
+        Box {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth().testTag("language_selector"),
+            ) {
+                Text(stringResource(R.string.misc_language_label) + ": " + currentLanguage)
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                listOf("" to systemDefault, "en" to english, "zh-Hans" to simplifiedChinese, "zh-Hant" to traditionalChinese).forEach { (tag, label) ->
+                    DropdownMenuItem(text = { Text(label) }, onClick = {
+                        expanded = false
+                        AppCompatDelegate.setApplicationLocales(
+                            if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList()
+                            else LocaleListCompat.forLanguageTags(tag),
+                        )
+                    })
                 }
             }
-            Text(
-                stringResource(R.string.misc_language_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
+        Text(
+            stringResource(R.string.misc_language_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 @Composable
 private fun RestrictedSettingsCard(onOpenAppInfo: () -> Unit) {
-    Card(modifier = Modifier.testTag("restricted_settings_hint")) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.onboarding_restricted_title), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.onboarding_restricted_body), // G3-F13: tap greyed toggle
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            OutlinedButton(onClick = onOpenAppInfo, modifier = Modifier.testTag("open_app_info")) {
-                Text(stringResource(R.string.onboarding_open_app_info))
-            }
+    AabCard(Modifier.testTag("restricted_settings_hint"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.onboarding_restricted_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.onboarding_restricted_body), // G3-F13: tap greyed toggle
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        OutlinedButton(onClick = onOpenAppInfo, modifier = Modifier.testTag("open_app_info")) {
+            Text(stringResource(R.string.onboarding_open_app_info))
         }
     }
 }
@@ -350,16 +346,14 @@ private fun StepCard(
     testTag: String,
     otherAction: @Composable () -> Unit = {},
 ) {
-    Card(modifier = Modifier.testTag(testTag)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(body, style = MaterialTheme.typography.bodyMedium)
-            if (done) {
-                Text(stringResource(R.string.onboarding_granted), color = MaterialTheme.colorScheme.tertiary)
-            } else {
-                Button(onClick = onAction) { Text(actionLabel) }
-                otherAction()
-            }
+    AabCard(Modifier.testTag(testTag), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(body, style = MaterialTheme.typography.bodyMedium)
+        if (done) {
+            Text(stringResource(R.string.onboarding_granted), color = MaterialTheme.colorScheme.tertiary)
+        } else {
+            Button(onClick = onAction) { Text(actionLabel) }
+            otherAction()
         }
     }
 }
@@ -372,47 +366,45 @@ private fun ElevatedStepCard(
     onRequestShizuku: () -> Unit,
     onTryRoot: () -> Unit,
 ) {
-    Card(modifier = Modifier.testTag("step_elevated")) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.onboarding_elevated_title), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.onboarding_elevated_body),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (state.tier == Tier.ELEVATED) {
-                Text(stringResource(R.string.onboarding_granted), color = MaterialTheme.colorScheme.tertiary)
-            } else {
-                Text(stringResource(R.string.onboarding_adb_label), style = MaterialTheme.typography.labelMedium)
-                Text(state.adbCommand, style = MaterialTheme.typography.bodySmall)
-                // Shizuku not running: prompt to start it before one-tap grant.
-                if (state.shizukuAvailability == ShizukuAvailability.INSTALLED_NOT_RUNNING) {
-                    Text(
-                        stringResource(R.string.onboarding_shizuku_prompt),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.testTag("shizuku_start_prompt"),
-                    )
+    AabCard(Modifier.testTag("step_elevated"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.onboarding_elevated_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.onboarding_elevated_body),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (state.tier == Tier.ELEVATED) {
+            Text(stringResource(R.string.onboarding_granted), color = MaterialTheme.colorScheme.tertiary)
+        } else {
+            Text(stringResource(R.string.onboarding_adb_label), style = MaterialTheme.typography.labelMedium)
+            Text(state.adbCommand, style = MaterialTheme.typography.bodySmall)
+            // Shizuku not running: prompt to start it before one-tap grant.
+            if (state.shizukuAvailability == ShizukuAvailability.INSTALLED_NOT_RUNNING) {
+                Text(
+                    stringResource(R.string.onboarding_shizuku_prompt),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.testTag("shizuku_start_prompt"),
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onCopyAdb, modifier = Modifier.testTag("copy_adb")) {
+                    Text(stringResource(R.string.onboarding_copy_command))
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onCopyAdb, modifier = Modifier.testTag("copy_adb")) {
-                        Text(stringResource(R.string.onboarding_copy_command))
+                if (state.shizukuAvailability == ShizukuAvailability.RUNNING) {
+                    OutlinedButton(
+                        onClick = onRequestShizuku,
+                        enabled = state.elevatedMessage?.isPending != true,
+                        modifier = Modifier.testTag("grant_shizuku"),
+                    ) {
+                        Text(stringResource(R.string.onboarding_use_shizuku))
                     }
-                    if (state.shizukuAvailability == ShizukuAvailability.RUNNING) {
-                        OutlinedButton(
-                            onClick = onRequestShizuku,
-                            enabled = state.elevatedMessage?.isPending != true,
-                            modifier = Modifier.testTag("grant_shizuku"),
-                        ) {
-                            Text(stringResource(R.string.onboarding_use_shizuku))
-                        }
-                    }
-                    TextButton(onClick = onTryRoot, modifier = Modifier.testTag("grant_root")) {
-                        Text(stringResource(R.string.onboarding_try_root))
-                    }
+                }
+                TextButton(onClick = onTryRoot, modifier = Modifier.testTag("grant_root")) {
+                    Text(stringResource(R.string.onboarding_try_root))
                 }
             }
-            GrantMessageText(state.elevatedMessage)
         }
+        GrantMessageText(state.elevatedMessage)
     }
 }
 

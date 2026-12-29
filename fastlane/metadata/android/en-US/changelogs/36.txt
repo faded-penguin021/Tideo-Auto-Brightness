@@ -6,6 +6,7 @@ New:
 Fixes:
 - chart labels no longer overlap
 - "Try root" shows on narrow screens
-- selected days and colour modes stand out in dark theme
+- selected chips stand out in dark theme
+- readable gold text in light theme
 - Privileged Display pins Apply, asks before dropping edits, and no longer flips a switch back
 - Gradle 8.14.4, for two security fixes

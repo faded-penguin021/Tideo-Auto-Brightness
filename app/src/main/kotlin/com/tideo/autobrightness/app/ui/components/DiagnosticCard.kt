@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -30,7 +31,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.runtime.LiveRuntimeState
 import com.tideo.autobrightness.app.runtime.PipelineState
-import com.tideo.autobrightness.app.ui.theme.AabGold
 import com.tideo.autobrightness.app.ui.theme.AabMono
 import com.tideo.autobrightness.app.ui.theme.AabTeal
 import java.math.BigDecimal
@@ -80,22 +80,23 @@ private val diagnosticArgument = Regex("""%([1-9][0-9]*)[$]s""")
 @Composable
 fun DiagnosticLine(@StringRes textRes: Int, testTag: String, vararg values: String) {
     val template = stringResource(textRes)
+    val gold = MaterialTheme.colorScheme.secondary
     DiagnosticLine(testTag) {
         var end = 0
         diagnosticArgument.findAll(template).forEach { argument ->
             append(template.substring(end, argument.range.first))
-            goldValue(values[argument.groupValues[1].toInt() - 1])
+            goldValue(values[argument.groupValues[1].toInt() - 1], gold)
             end = argument.range.last + 1
         }
         append(template.substring(end))
     }
 }
 
-/** S13c': append value in AAB gold + Plex Mono tabular figures (instrument-style readout). */
-fun AnnotatedString.Builder.goldValue(value: String) {
+/** S13c': append value in [color] (the `secondary` role) + Plex Mono tabular figures (instrument-style readout). */
+fun AnnotatedString.Builder.goldValue(value: String, color: Color) {
     withStyle(
         SpanStyle(
-            color = AabGold,
+            color = color,
             fontFamily = AabMono,
             fontWeight = FontWeight.Medium,
             fontFeatureSettings = "tnum",

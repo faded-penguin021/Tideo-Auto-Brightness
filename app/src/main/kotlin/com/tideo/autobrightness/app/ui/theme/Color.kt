@@ -10,7 +10,8 @@ import com.tideo.autobrightness.BuildConfig
  */
 
 // --- Primary teal family (dark blue in debug builds, DD-052) ---
-val AabTeal = if (BuildConfig.DEBUG) Color(0xFF1565C0) else Color(0xFF007C63)        // banner / primary / all "on" indicator dots
+internal val RELEASE_TEAL = Color(0xFF007C63)
+val AabTeal = if (BuildConfig.DEBUG) Color(0xFF1565C0) else RELEASE_TEAL             // banner / primary / all "on" indicator dots
 val AabTealAccent = if (BuildConfig.DEBUG) Color(0xFF42A5F5) else Color(0xFF00A986)  // lighter accent heading (about.md)
 val AabTealLink = if (BuildConfig.DEBUG) Color(0xFF64B5F6) else Color(0xFF00C79E)    // bright link / hyperlink text (about.md)
 
@@ -31,6 +32,7 @@ val AabBackgroundLight = Color(0xFFF6F8F7)
 val AabSurfaceLight = Color(0xFFFFFFFF)
 val AabSurfaceVariantLight = Color(0xFFDCE5E1)
 val AabOnLight = Color(0xFF1A1C1B)
+val AabAmberLight = Color(0xFF7A5900)     // DF-046: `secondary` in light theme, where raw gold does not read
 
 // --- Shared semantics ---
 val AabError = Color(0xFFD32F2F)       // invalid-field red (the _RedInvalidFormulae family)

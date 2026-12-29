@@ -36,9 +36,10 @@ Every unit below runs on the owner's go-ahead.
   [x] 2 design system and canvas (DF-044) ·
   [x] 3 design rules (`design/m3_audit.md` §7) ·
   [x] 4 Dashboard card, 1.18.0 / vc36 ·
-  [ ] 12 light theme and surfaces, next · then 5, 6, 7, 14, 15 (only the reset confirmations
+  [x] 12 light theme and surfaces ·
+  [ ] 5 labels and mono, next · then 6, 7, 14, 15 (only the reset confirmations
   are left, DF-023), 16, 17 (new README and F-Droid screenshots), 9, 10.
-  Findings: 20 (8 fixed, 10 proposed, 2 parked).
+  Findings: 21 (12 fixed, 7 proposed, 2 parked).
 
 ## Owner queue
 
@@ -88,6 +89,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-29 — **Redesign Unit 12: in light theme gold text and the active borders are dark amber and accent text the
+  normal teal; both themes use the app's own neutrals for menus, dialogs, slider tracks and the Setup cards; integer
+  sliders draw no dots (DF-044, DF-046).**
 - 2026-12-29 — **Redesign Unit 4: the Dashboard card and `HeroNavCard` lose the teal stripe, and the unreleased
   1.17.1 becomes 1.18.0, still vc36, because the branch adds features; the math guide is re-pinned.**
 - 2026-12-29 — **Redesign Unit 3: `design/m3_audit.md` §7 holds the slop-or-good test, the Keep list and the label

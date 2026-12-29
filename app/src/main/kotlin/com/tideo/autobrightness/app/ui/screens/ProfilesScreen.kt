@@ -273,17 +273,13 @@ fun ProfilesBody(
 
 /**
  * G2R-F30 / D-111: a manual profile load pauses context automation; offer a Resume control. Styled as
- * the Tasker "golden banner with a play button" — the gold `secondaryContainer` + leading ▶ icon,
- * coherent with the dashboard's `OverrideCard` resume affordance and the M3 audit's gold-emphasis role
- * (design/m3_audit.md §2.4: `secondary`/gold = emphasis/warnings). Shared by [ProfilesBody] and the
- * unified [ProfilesContextsScreen].
+ * the Tasker "golden banner with a play button" the owner asked for: raw gold, like the dashboard's
+ * `OverrideCard`. Shared by [ProfilesBody] and the unified [ProfilesContextsScreen].
  */
 @Composable
 internal fun ContextLockBanner(onResumeContext: () -> Unit) {
     Card(
         Modifier.fillMaxWidth().testTag("context_lock_banner"),
-        // Vivid brand gold (like the dashboard StaleBanner / Tasker's "Automation Paused" bar), not the
-        // muted dark-theme `secondaryContainer` — the owner wanted the Tasker golden banner.
         colors = CardDefaults.cardColors(containerColor = AabGold, contentColor = AabOnGold),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -355,8 +351,9 @@ internal fun ProfileCard(
     var confirmDelete by remember { mutableStateOf(false) }
     // D-111 (owner): highlight the in-force profile with a gold edge + an "Active" tag, so the list
     // answers "which profile is loaded right now?" the way Tasker's "Active Profile: …" readout does.
+    val gold = MaterialTheme.colorScheme.secondary
     val cardModifier = Modifier.testTag("profile_${entry.name}").let {
-        if (isActive) it.border(1.5.dp, AabGold, MaterialTheme.shapes.medium) else it
+        if (isActive) it.border(1.5.dp, gold, MaterialTheme.shapes.medium) else it
     }
     AabCard(
         cardModifier,
@@ -380,7 +377,7 @@ internal fun ProfileCard(
                         Text(
                             stringResource(R.string.profiles_active_tag),
                             style = MaterialTheme.typography.labelMedium,
-                            color = AabGold,
+                            color = gold,
                             modifier = Modifier.testTag("profile_active_${entry.name}"),
                         )
                     }
