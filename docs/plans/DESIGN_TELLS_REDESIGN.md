@@ -211,9 +211,9 @@ D13 was decided on 2026-12-23.
 
 **Unit 2: the owner's answers (2026-12-29, DF-044).** They went through the whole screens and the light
 controls one by one, and gave the other pairs a quick look: "looks good to me". Canvas page 6 shows the result.
-- **D2, changed:** "PERCEIVED BRIGHTNESS" stays in capitals, in the new font and spacing. The English
-  string itself becomes capitals (label rules 1 and 4), so no code changes case; every other label is
-  sentence case.
+- **D2, kept as shown on pages 1 and 2:** every label is sentence case, "Perceived brightness" included. The
+  owner first asked for that one in capitals and took it back on seeing it (DF-045), so page 6's
+  pictures are wrong on that label only.
 - **D4, changed:** the colored dot stays, without the capsule: a 6 dp dot in today's colours, then the word in
   `onSurfaceVariant` in every state. That settles the red "Off".
 - **Menu tagline, dropped** in Unit 5, with `app_tagline` removed from all three string files (label rule 5). The
@@ -364,7 +364,7 @@ Findings and dispositions: "Unit 1: the review" below.
 
 **5. Labels and mono.**
 - Three labels (`KeyValueRow`, "Perceived brightness", the Dashboard's stat strip) take the D2 style and lose
-  `.uppercase()`; "PERCEIVED BRIGHTNESS" becomes capitals in its English string, and the Menu tagline goes (DF-044). `AabDataCaption` also draws the unit marks (`/ 255`,
+  `.uppercase()`, and the Menu tagline goes (DF-044, DF-045). `AabDataCaption` also draws the unit marks (`/ 255`,
   `KeyValueRow`'s `unit`), so it stays Plex Mono for them, without the tracking (D3).
 - Four pre-existing tests assert the capitals: `ComponentLibraryTest`, `ComponentsA11yTest`,
   `SettingsScreensTest` ("ZONE 2 ALIGNMENT", "ZONE 3 ALIGNMENT") and `BrightnessReadoutsTest`. Changing

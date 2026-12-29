@@ -351,3 +351,6 @@
   provisional: all are kept, with three changes.** "PERCEIVED BRIGHTNESS" stays in capitals, written in the string and not
   made in code. The status loses its capsule but keeps its colored dot, because the dot "signalled something useful"; the word
   beside it is neutral in every state. The Menu tagline goes altogether.
+  Corrected by DF-045.
+- DF-045: **"Perceived brightness" is sentence case like every other label: the owner called its capitals a mistake on seeing
+  them (2026-12-29), correcting DF-044.** No string changes for it. The status dot and the dropped tagline stand.

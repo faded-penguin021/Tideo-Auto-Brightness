@@ -87,8 +87,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 Newest first; ledger rows are the durable detail.
 
 - 2026-12-29 — **Redesign Unit 2: the Tideo design system and the before-and-after canvas are built from the code and from
-  renders of the real screens; the owner kept every change but three: the capitals of "PERCEIVED BRIGHTNESS" and the
-  status dot stay, and the Menu tagline goes (DF-044).**
+  renders of the real screens; the owner kept every change but two: the status dot stays, without
+  its capsule, and the Menu tagline goes (DF-044, DF-045).**
 - 2026-12-29 — **Redesign Unit 1: Carbon reviewed the plan, the owner decided D1–D14 provisionally, and the
   plan is amended (DF-043).**
 - 2026-12-29 — **`SHIZUKU_USAGE.md` says what root can do in Shizuku's place, feature by feature (owner), and
