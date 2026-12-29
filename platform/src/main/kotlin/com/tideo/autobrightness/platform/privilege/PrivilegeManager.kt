@@ -24,7 +24,9 @@ interface PrivilegeManager {
     /** ADB `pm grant` for DUMP permission (D-130): no-Location SSID path. */
     fun dumpGrantInstruction(): String
     fun tryGrantViaRoot(): Boolean
+    fun grantViaRoot(grant: ShizukuGrant): Boolean
     fun rootAvailable(): Boolean = false
+    fun rootGranted(): StateFlow<Boolean?>
     fun shizukuUsable(): Boolean = false
     /** Three-state Shizuku readiness: RUNNING (one-tap grant), INSTALLED_NOT_RUNNING (start app), NOT_INSTALLED (hide). */
     fun shizukuAvailability(): ShizukuAvailability
@@ -64,13 +66,17 @@ class AndroidPrivilegeManager(private val context: Context) : PrivilegeManager {
     override fun dumpGrantInstruction(): String =
         "adb shell pm grant ${context.packageName} android.permission.DUMP"
 
-    override fun tryGrantViaRoot(): Boolean {
-        RootShell.run("pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS") ?: return false
+    override fun tryGrantViaRoot(): Boolean = grantViaRoot(ShizukuGrant.WRITE_SECURE_SETTINGS)
+
+    override fun grantViaRoot(grant: ShizukuGrant): Boolean {
+        RootShell.run(ShizukuUserService.grantArgv(grant, context.packageName).joinToString(" ")) ?: return false
         refresh()
-        return currentTier() >= Tier.ELEVATED
+        return isInEffect(grant)
     }
 
     override fun rootAvailable(): Boolean = RootShell.probe()
+
+    override fun rootGranted(): StateFlow<Boolean?> = RootShell.granted
 
     override fun shizukuAvailability(): ShizukuAvailability = ShizukuGrantGateway.availability(context)
 

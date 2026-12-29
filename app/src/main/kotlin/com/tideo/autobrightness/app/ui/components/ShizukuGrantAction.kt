@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.state.GrantMessage
 import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
 import com.tideo.autobrightness.platform.privilege.ShizukuGrant
@@ -31,13 +32,14 @@ fun ShizukuGrantAction(
     testTag: String,
     onRequest: (ShizukuGrant) -> Unit,
 ) {
-    if (grants.offers(grant)) {
+    val viaRoot = grants.offersRoot(grant)
+    if (viaRoot || grants.offers(grant)) {
         OutlinedButton(
             onClick = { onRequest(grant) },
             enabled = grants.message?.isPending != true,
             modifier = Modifier.testTag(testTag),
         ) {
-            Text(stringResource(label))
+            Text(stringResource(if (viaRoot) R.string.root_allow_action else label))
         }
     }
     GrantMessageText(grants.messageFor(grant), Modifier.testTag("${testTag}_message"))

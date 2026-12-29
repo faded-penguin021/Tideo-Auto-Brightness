@@ -756,6 +756,7 @@
     <string name="pd_grant_shizuku_unavailable">Shizuku 未執行。</string>
     <string name="pd_grant_shizuku_denied">Shizuku 權限被拒絕。</string>
     <string name="pd_grant_shizuku_failed">Shizuku 授予失敗：%1$s</string>
+    <string name="pd_grant_root_requesting">正在請求 root 權限…</string>
     <string name="pd_grant_root_ok">已透過 root 授予。</string>
     <string name="pd_grant_root_failed">Root 授予失敗或不可用。</string>
     <string name="pd_section_night_light">夜燈</string>
@@ -793,10 +794,10 @@
     <string name="pd_profile_intro">與您的亮度設定檔一起儲存 — 設定檔與情境規則也會套用這些。</string>
     <string name="pd_profile_temp_clear">使用裝置溫度</string>
     <string name="tools_battery_header">電池最佳化</string>
-    <string name="tools_battery_desc">將 Tideo 排除在電池最佳化之外，讓 Android 在它未執行時也能在背景啟動它。透過 Shizuku 寫入。</string>
+    <string name="tools_battery_desc">將 Tideo 排除在電池最佳化之外，讓 Android 在它未執行時也能在背景啟動它。透過 Shizuku 或 root shell 寫入。</string>
     <string name="tools_battery_toggle_label">豁免 Tideo</string>
     <string name="help_tools_battery">如果 Tasker 或 MacroDroid 等自動化應用程式會以 SERVICE_ON 啟動 Tideo，請開啟此項。</string>
-    <string name="tools_battery_needs_shizuku">在此變更需要 Shizuku 正在執行。使用 Android 自己的 Tideo 電池設定也可以。</string>
+    <string name="tools_battery_needs_shizuku">在此變更需要 Shizuku 正在執行，或 root。使用 Android 自己的 Tideo 電池設定也可以。</string>
     <string name="debug_shizuku_helper_title">Shizuku 輔助程式</string>
     <string name="debug_shizuku_helper_starts">綁定／輔助程式啟動次數</string>
     <string name="debug_shizuku_helper_calls">已回覆／失敗／逾時</string>
@@ -815,5 +816,6 @@
     <string name="pd_authorize_body">Tideo 已經擁有進階存取權，但您尚未允許它使用 Shizuku。如果您允許，Tideo 可以在沒有定位的情況下讀取 Wi-Fi 名稱、讀取 Android 選擇的亮度、在忽略該設定的手機上設定夜燈溫度，並強制深色模式。</string>
     <string name="shizuku_grant_action">透過 Shizuku 授予</string>
     <string name="shizuku_allow_action">透過 Shizuku 允許</string>
+    <string name="root_allow_action">透過 root 允許</string>
     <string name="pd_hdr_help_live">為此手機上的每個應用程式關閉 HDR。開啟實驗性快速路徑，且 Shizuku 正在執行或有 root 時，Android 會立即套用變更。如果失敗，變更仍會儲存，並在重新啟動後生效。HDR 或顯示模式變更可能會短暫使螢幕變黑。</string>
 </resources>

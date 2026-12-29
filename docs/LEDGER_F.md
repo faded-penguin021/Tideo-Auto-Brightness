@@ -182,6 +182,7 @@
   but later a grant would join and end the resident helper's connection. The grant helper now takes
   a fresh tag per request, which also avoids DE-001's rebind race; on the CPH2653,
   exempting and undoing back to back took about 0.5 s a tap (owner, 2026-12-22).
+  → Usage access and the battery exemption also work as root, see DF-042.
 - DF-018 [cited]: **`verify.sh` runs the shipped fixture suite in the background beside Gradle and
   reports it last (owner, 2026-12-22).** The suite had grown to 181–295 s in the last 10 CI builds
   (timestamps in their logs), against 16–354 s for Gradle. Measured on a 4-core cloud container with
@@ -336,3 +337,7 @@
   Shizuku is not usable. A push as root would need a resident root process that reports back, for at most 2.5 s gained.
   Both HDR routes share one verdict per build, so a build that refuses the Shizuku helper is not tried as root. JVM-tested
   only: no rooted phone has run it, so a rooted user's report reopens this.
+- DF-042 [cited]: **Usage access and the battery exemption can be set as root when Shizuku is not running (owner,
+  2026-12-29).** Setup's button appears and Tools' switch works only once root has answered; Setup asks for it only at
+  ELEVATED with usage access missing, so nobody at a lower tier meets a root prompt by opening Setup. `DUMP` gets no root option, since every reader
+  that uses it also reads as root. JVM-tested only, like DF-041.

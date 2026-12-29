@@ -428,10 +428,10 @@
     <string name="toast_force_dark_unreachable_off">Saved — no privileged shell, the property stays as-is until reboot</string>
     <string name="toast_force_dark_failed">Could not write the property</string>
     <string name="tools_battery_header">Battery optimization</string>
-    <string name="tools_battery_desc">Exempt Tideo from battery optimization, so Android lets it start in the background when it is not running. Written through Shizuku.</string>
+    <string name="tools_battery_desc">Exempt Tideo from battery optimization, so Android lets it start in the background when it is not running. Written through Shizuku or a root shell.</string>
     <string name="tools_battery_toggle_label">Exempt Tideo</string>
     <string name="help_tools_battery">Turn it on if an automation app such as Tasker or MacroDroid starts Tideo with SERVICE_ON.</string>
-    <string name="tools_battery_needs_shizuku">Changing this here needs Shizuku running. Android\'s own battery settings for Tideo work too.</string>
+    <string name="tools_battery_needs_shizuku">Changing this here needs Shizuku running, or root. Android\'s own battery settings for Tideo work too.</string>
     <string name="tools_automation_show_actions">Show actions</string>
     <string name="tools_automation_actions_title">Automation actions</string>
     <string name="tools_automation_actions_body">Send these broadcast actions (all under com.tideo.autobrightness.control):\n\n• SERVICE_ON / SERVICE_OFF / SERVICE_TOGGLE — start, stop, or flip the service\n• PAUSE / RESUME — hold or release automatic control\n• REAPPLY — recompute brightness now\n• PANIC — reset (same as the notification Reset)\n• LOAD_PROFILE — load a saved profile; pass its name in a string extra called \"name\"\n• CONTEXTS_RESUME — clear a manually loaded profile and hand control back to context rules\n\nExample (adb):\nadb shell am broadcast -a com.tideo.autobrightness.control.LOAD_PROFILE --es name \"Night\" -n com.tideo.autobrightness/.app.control.ControlReceiver\n\nDebug builds use the com.tideo.autobrightness.debug package in the -n component.\n\nFor SERVICE_ON to work reliably when Tideo isn\'t already running, exempt it from battery optimization — Android may otherwise block the service from starting in the background.</string>
@@ -877,11 +877,13 @@
     <string name="pd_authorize_body">Tideo already has elevated access, but you have not allowed it to use Shizuku. If you allow it, Tideo can read the Wi-Fi name without Location, read the brightness Android chose, set the Night Light temperature on phones that ignore the setting, and force dark mode.</string>
     <string name="shizuku_grant_action">Grant with Shizuku</string>
     <string name="shizuku_allow_action">Allow with Shizuku</string>
+    <string name="root_allow_action">Allow with root</string>
     <string name="pd_grant_requesting">Requesting Shizuku grant…</string>
     <string name="pd_grant_shizuku_ok">Granted via Shizuku ✓</string>
     <string name="pd_grant_shizuku_unavailable">Shizuku is not running.</string>
     <string name="pd_grant_shizuku_denied">Shizuku permission denied.</string>
     <string name="pd_grant_shizuku_failed">Shizuku grant failed: %1$s</string>
+    <string name="pd_grant_root_requesting">Asking for root…</string>
     <string name="pd_grant_root_ok">Granted via root.</string>
     <string name="pd_grant_root_failed">Root grant failed or unavailable.</string>
     <string name="pd_adb_copied" translatable="false">@string/ssid_help_copied</string>

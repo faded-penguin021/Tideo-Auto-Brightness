@@ -26,7 +26,9 @@ allow Tideo.
 | 5. Faster app rules | Needs Shizuku |
 | 6. Disable HDR at once | Works |
 | The one-time grant | Works: tap **Try root** |
-| The three other controls | Need Shizuku, but Android's own settings can turn on usage access and the battery exemption, and with root Tideo does not need `DUMP` |
+| Usage access | Works: after the one-time grant, tap **Allow with root** in Setup |
+| Battery exemption | Works |
+| The `DUMP` permission | Needs Shizuku or adb, but with root Tideo does not need it |
 
 To use everything, start Shizuku with root and allow Tideo in it.
 
@@ -115,10 +117,11 @@ root, in the cases described above.
 ### Three more controls
 
 These work while Shizuku runs. If you have not allowed Tideo in Shizuku yet, they ask for that
-first.
+first. When Shizuku is not running, the last two work through root instead, once your root manager
+has allowed Tideo.
 
 | Control | Where | What it does |
 |---|---|---|
 | **Grant with Shizuku** | The Wi-Fi name help | Grants Tideo the `DUMP` permission, which lets it read system diagnostics. |
-| **Allow with Shizuku** | Setup | Turns on usage access, which app rules need. |
+| **Allow with Shizuku** or **Allow with root** | Setup | Turns on usage access, which app rules need. |
 | **Exempt Tideo** | Tools → Battery optimization | Lets automation apps start Tideo in the background. Switching it off takes that back. |

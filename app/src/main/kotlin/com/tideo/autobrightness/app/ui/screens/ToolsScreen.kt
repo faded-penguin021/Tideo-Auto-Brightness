@@ -461,6 +461,7 @@ private fun AutomationControlCard(enabled: Boolean, onSetEnabled: (Boolean) -> U
 
 @Composable
 private fun BatteryOptimizationCard(grants: ShizukuGrantsUiState, onRequestGrant: (ShizukuGrant) -> Unit) {
+    val canChange = grants.shizukuRunning || grants.rootGranted
     AabCard(Modifier.testTag("battery_card")) {
         SectionHeader(stringResource(R.string.tools_battery_header), divider = true)
         Text(
@@ -475,10 +476,10 @@ private fun BatteryOptimizationCard(grants: ShizukuGrantsUiState, onRequestGrant
                 onRequestGrant(if (on) ShizukuGrant.BATTERY_EXEMPTION else ShizukuGrant.BATTERY_EXEMPTION_OFF)
             },
             help = R.string.help_tools_battery,
-            enabled = grants.shizukuRunning && grants.message?.isPending != true,
+            enabled = canChange && grants.message?.isPending != true,
             testTag = "battery_exempt",
         )
-        if (!grants.shizukuRunning) {
+        if (!canChange) {
             Text(
                 stringResource(R.string.tools_battery_needs_shizuku),
                 style = MaterialTheme.typography.bodySmall,

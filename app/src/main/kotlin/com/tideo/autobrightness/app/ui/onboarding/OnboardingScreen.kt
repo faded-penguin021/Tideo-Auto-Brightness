@@ -114,6 +114,7 @@ fun OnboardingScreen(navController: NavHostController, grantsVm: ShizukuGrantsVi
             locationGranted = hasLocationPermission(context),
         )
         grantsVm.refresh()
+        grantsVm.findRootForUsageAccess()
     }
 
     // Determine whether the usage-access step is relevant (any rule targets specific apps).
@@ -269,8 +270,7 @@ fun OnboardingContent(
                 testTag = "step_usage_access",
             ) {
                 ShizukuGrantAction(
-                    state.grants, ShizukuGrant.USAGE_ACCESS, R.string.shizuku_allow_action, "allow_usage_shizuku", onRequestGrant,
-                )
+                    state.grants, ShizukuGrant.USAGE_ACCESS, R.string.shizuku_allow_action, "allow_usage_shizuku", onRequestGrant,                )
             }
             Button(
                 onClick = onDone,

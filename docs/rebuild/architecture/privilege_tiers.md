@@ -69,7 +69,7 @@ visible immediately.
 ## Other one-tap Shizuku grants (DF-017)
 
 The same gateway and helper apply three more changes, to Tideo's own package only. Each asks for
-Shizuku's authorisation first if it is missing, shows only while Shizuku runs, and reports success
+Shizuku's authorisation first if it is missing, works only while Shizuku runs (or as root, below), and reports success
 only once Android's own state agrees (`PrivilegeManager.isInEffect`):
 
 | Change | Command | Where |
@@ -82,6 +82,13 @@ only once Android's own state agrees (`PrivilegeManager.isInEffect`):
 runs and Tideo is not authorised, Privileged Display also shows "Use Shizuku" at ELEVATED. It only
 asks for the authorisation and grants nothing (DE-017). These are grants, not runtime uses, so the
 count of six does not include them.
+
+**The same as root (DF-042).** While Shizuku is not running and root has answered in this process
+(`RootShell.granted`), usage access and the battery exemption run the same commands through
+`PrivilegeManager.grantViaRoot`, checked by `isInEffect` too. Setup asks root when it opens or resumes, once per process and only at ELEVATED with usage
+access missing, so a phone at a lower tier gets no root prompt there. Tools relies on force dark's read, which asks root when the
+screen opens without Shizuku; if Shizuku stops while Tools is open, the switch waits until it is reopened. `DUMP` has no root
+option: every reader that uses it also reads as root.
 
 ## Provenance / invariants
 

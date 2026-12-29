@@ -56,8 +56,8 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (134 on 2026-12-24;
-   the 24 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (136 on 2026-12-29;
+   the 26 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
    grants, the battery card's description and the live HDR help, are not on #143 yet).
 2. **[2026-12-25] Send the Pixel reporter the brightness test app and wait for their report (issue 26).**
    You chose to build the fix with that reporter as tester. The app is on branch
@@ -86,7 +86,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 Newest first; ledger rows are the durable detail.
 
 - 2026-12-29 — **`SHIZUKU_USAGE.md` says what root can do in Shizuku's place, feature by feature (owner), and
-  "Disable HDR" applies at once through root as well (DF-041).**
+  "Disable HDR" (DF-041), usage access and the battery exemption (DF-042) work through root as well.**
 - 2026-12-28 — **Manual curve point editing declined and added to the decided non-items (DF-040).**
 - 2026-12-28 — **`SHIZUKU_USAGE.md` rewritten for readability from a Neon draft; its facts are unchanged.**
 - 2026-12-25 — **Traditional Chinese added by alanchan-io, AI-assisted and reviewed by them (#175); the

@@ -15,10 +15,12 @@ import com.tideo.autobrightness.app.settings.ContextRule
 import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.settings.LocationTrigger
 import com.tideo.autobrightness.app.settings.toDynamicScalingConfig
+import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.state.AppEntry
 import com.tideo.autobrightness.app.state.CalibrationBadge
 import com.tideo.autobrightness.app.state.DashboardUiState
 import com.tideo.autobrightness.app.state.DisplayCalibrationUi
+import com.tideo.autobrightness.app.state.GrantMessage
 import com.tideo.autobrightness.app.state.LiveDebugUiState
 import com.tideo.autobrightness.app.state.NightLightDebug
 import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
@@ -49,6 +51,7 @@ import com.tideo.autobrightness.app.ui.theme.TideoTheme
 import com.tideo.autobrightness.domain.wizard.OverridePoint
 import com.tideo.autobrightness.platform.display.NightLightAutoMode
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
+import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import com.tideo.autobrightness.platform.privilege.Tier
 import kotlin.coroutines.EmptyCoroutineContext
 import org.junit.Rule
@@ -133,6 +136,28 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = DARK) fun ruleEditor_dark() = screen("rule-editor-dark") { Editor() }
     @Test @Config(qualifiers = LIGHT) fun onboarding_light() = screen("onboarding-light") { Onboarding() }
     @Test @Config(qualifiers = DARK) fun onboarding_dark() = screen("onboarding-dark") { Onboarding() }
+    @Test
+    @Config(qualifiers = DARK)
+    fun onboarding_rooted() = screen("onboarding-rooted") {
+        OnboardingContent(
+            OnboardingUiState(canWrite = true, tier = Tier.ELEVATED, grants = ShizukuGrantsUiState(rootGranted = true)),
+            onRequestNotifications = {}, onRequestWriteSettings = {}, onRequestLocation = {}, onOpenAppInfo = {},
+            onCopyAdb = {}, onRequestShizuku = {}, onTryRoot = {}, onRequestUsageAccess = {}, onDone = {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2000dp-night-xhdpi")
+    fun tools_rooted_afterAFailure() = render("tools-rooted-failed") {
+        ToolsContent(
+            onBack = {}, onRunWizard = { _, _ -> null }, onApplyWizard = {},
+            grants = ShizukuGrantsUiState(
+                rootGranted = true, requested = ShizukuGrant.BATTERY_EXEMPTION,
+                message = GrantMessage(R.string.pd_grant_root_failed),
+            ),
+        )
+    }
+
     @Test @Config(qualifiers = LIGHT) fun about_light() = screen("about-light") { AboutContent("1.0.0", onBack = {}) }
     @Test @Config(qualifiers = DARK) fun about_dark() = screen("about-dark") { AboutContent("1.0.0", onBack = {}) }
     @Test @Config(qualifiers = LIGHT) fun licenses_light() = screen("licenses-light") { OpenSourceLicensesContent(LICENSES) {} }

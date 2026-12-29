@@ -1530,7 +1530,8 @@
             "ambiguous": [],
             "anchors": [
               "RootShell",
-              "ShizukuGrantGateway"
+              "ShizukuGrantGateway",
+              "ShizukuUserService"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManager.kt"
           },
@@ -1564,6 +1565,7 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ShizukuGrantsUiTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManagerTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootGrantTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootHdrLivePathTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuForegroundAppPushTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGatewayTest.kt",

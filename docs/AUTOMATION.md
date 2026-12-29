@@ -71,7 +71,7 @@ When Tideo is **not already running**, Android's background-start rules can bloc
 launching its foreground service (you'd see the service marked *degraded* on the Dashboard). If you
 enable Tideo from automation, **exempt it from battery optimization** so the start is allowed
 (see [dontkillmyapp.com](https://dontkillmyapp.com/)). Tools → **Battery optimization** shows whether
-it is exempt and, while Shizuku runs, its switch changes that. All other commands are safe regardless.
+it is exempt and, while Shizuku runs or with root, its switch changes that. All other commands are safe regardless.
 
 ---
 

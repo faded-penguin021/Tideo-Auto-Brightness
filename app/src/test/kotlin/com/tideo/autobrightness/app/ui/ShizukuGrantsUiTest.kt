@@ -38,7 +38,9 @@ import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import com.tideo.autobrightness.platform.privilege.ShizukuGrantGateway
 import com.tideo.autobrightness.platform.privilege.Tier
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -212,6 +214,122 @@ class ShizukuGrantsUiTest {
         val message = compose.onNodeWithText(text).getUnclippedBoundsInRoot()
         val screen = compose.onRoot().getUnclippedBoundsInRoot()
         assertTrue(message.bottom <= screen.bottom, "message ends at ${message.bottom}, screen at ${screen.bottom}")
+    }
+
+    private val rooted = running.copy(shizukuRunning = false, rootGranted = true)
+
+    @Test
+    fun tools_withRootAndNoShizuku_theSwitchWorks_andItsFailureShows() {
+        var grants by mutableStateOf(rooted)
+        show {
+            ToolsContent(
+                onBack = {}, onRunWizard = { _, _ -> null }, onApplyWizard = {},
+                grants = grants, onRequestGrant = requested::add,
+            )
+        }
+        compose.onNodeWithTag("battery_needs_shizuku").assertDoesNotExist()
+        compose.onNodeWithTag("battery_exempt").performScrollTo().assertIsOff().performClick()
+        assertEquals(listOf(ShizukuGrant.BATTERY_EXEMPTION), requested)
+        grants = rooted.copy(
+            requested = ShizukuGrant.BATTERY_EXEMPTION, message = GrantMessage(R.string.pd_grant_root_requesting),
+        )
+        compose.onNodeWithTag("battery_exempt").assertIsNotEnabled()
+        grants = grants.copy(message = GrantMessage(R.string.pd_grant_root_failed))
+        val failed = ApplicationProvider.getApplicationContext<Application>().getString(R.string.pd_grant_root_failed)
+        compose.onNodeWithText(failed).assertExists()
+    }
+
+    @Test
+    fun onboarding_offersRootOnlyWithoutShizuku() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        var grants by mutableStateOf(rooted)
+        show {
+            OnboardingContent(
+                state = OnboardingUiState(grants = grants), onRequestNotifications = {}, onRequestWriteSettings = {},
+                onRequestLocation = {}, onOpenAppInfo = {}, onCopyAdb = {}, onRequestShizuku = {}, onTryRoot = {},
+                onRequestUsageAccess = {}, onDone = {}, onRequestGrant = requested::add,
+            )
+        }
+        compose.onNodeWithText(app.getString(R.string.root_allow_action)).performScrollTo().performClick()
+        assertEquals(listOf(ShizukuGrant.USAGE_ACCESS), requested)
+        grants = rooted.copy(shizukuRunning = true)
+        compose.onNodeWithText(app.getString(R.string.root_allow_action)).assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.shizuku_allow_action)).assertExists()
+    }
+
+    private class RootedPrivileges(app: Application) : PrivilegeManager by AndroidPrivilegeManager(app) {
+        val root = MutableStateFlow<Boolean?>(null)
+        val granted = mutableSetOf(ShizukuGrant.WRITE_SECURE_SETTINGS)
+        val asked = mutableListOf<String>()
+        var shizuku = ShizukuAvailability.NOT_INSTALLED
+        var works = true
+
+        override fun shizukuAvailability() = shizuku
+        override fun isInEffect(grant: ShizukuGrant) = grant in granted
+        override fun rootGranted() = root
+        override fun rootAvailable() = true.also { asked += "id"; root.value = it }
+        override fun grantViaRoot(grant: ShizukuGrant): Boolean {
+            asked += grant.name
+            if (works) granted += grant
+            return works
+        }
+        override fun requestShizukuGrant(grant: ShizukuGrant, onResult: (ShizukuGrantGateway.Result) -> Unit) {
+            asked += "shizuku"
+        }
+    }
+
+    private val io = StandardTestDispatcher()
+
+    private fun rootedVm(set: RootedPrivileges.() -> Unit = {}): Pair<ShizukuGrantsViewModel, RootedPrivileges> {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val privileges = RootedPrivileges(app).apply(set)
+        return ShizukuGrantsViewModel(app, privileges, io) to privileges
+    }
+
+    @Test
+    fun viewModel_grantsThroughRoot_onlyWithoutShizuku() {
+        val (vm, privileges) = rootedVm { works = false }
+        privileges.root.value = true
+        vm.request(ShizukuGrant.USAGE_ACCESS)
+        assertTrue(privileges.asked.isEmpty(), "su must not run on the caller's thread")
+        assertEquals(R.string.pd_grant_root_requesting, vm.state.value.messageFor(ShizukuGrant.USAGE_ACCESS)?.res)
+        io.scheduler.runCurrent()
+        assertEquals(R.string.pd_grant_root_failed, vm.state.value.messageFor(ShizukuGrant.USAGE_ACCESS)?.res)
+        privileges.works = true
+        vm.request(ShizukuGrant.USAGE_ACCESS)
+        io.scheduler.runCurrent()
+        assertNull(vm.state.value.message)
+        assertFalse(vm.state.value.offersRoot(ShizukuGrant.USAGE_ACCESS))
+        assertTrue(vm.state.value.offersRoot(ShizukuGrant.BATTERY_EXEMPTION))
+        assertFalse(vm.state.value.offersRoot(ShizukuGrant.DUMP), "DF-042")
+        privileges.shizuku = ShizukuAvailability.RUNNING
+        vm.refresh()
+        vm.request(ShizukuGrant.BATTERY_EXEMPTION)
+        assertEquals(listOf("USAGE_ACCESS", "USAGE_ACCESS", "shizuku"), privileges.asked)
+    }
+
+    @Test
+    fun setup_asksForRootOnce_andOnlyWhereItCouldHelp() {
+        val (vm, privileges) = rootedVm()
+        assertFalse(vm.state.value.rootGranted)
+        repeat(2) { vm.findRootForUsageAccess() }
+        assertTrue(privileges.asked.isEmpty(), "su must not run on the caller's thread")
+        io.scheduler.runCurrent()
+        vm.findRootForUsageAccess()
+        io.scheduler.runCurrent()
+        assertEquals(listOf("id"), privileges.asked)
+        assertTrue(vm.state.value.offersRoot(ShizukuGrant.USAGE_ACCESS))
+        listOf<RootedPrivileges.() -> Unit>(
+            { granted -= ShizukuGrant.WRITE_SECURE_SETTINGS },
+            { shizuku = ShizukuAvailability.RUNNING },
+            { granted += ShizukuGrant.USAGE_ACCESS },
+            { root.value = false },
+        ).forEach { case ->
+            val (other, asks) = rootedVm(case)
+            other.findRootForUsageAccess()
+            io.scheduler.runCurrent()
+            assertTrue(asks.asked.isEmpty())
+        }
     }
 
     private fun displayVm(

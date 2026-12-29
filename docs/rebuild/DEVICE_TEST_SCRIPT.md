@@ -1100,6 +1100,11 @@ which must hold WRITE_SECURE_SETTINGS.
     reads **works**, **root** and **agree**. Then deny Tideo in the root manager, force-stop and reopen it, open
     Privileged Display and change the control twice: the report reads **the stored setting alone**, and the
     root manager is asked once, when the screen opens, not at each change.
+90. **Usage access and the battery exemption as root (DF-042; rooted phone only).** Shizuku stopped or not
+    installed, elevated access granted, usage access off in Android's settings. Open Setup and allow Tideo in the
+    root manager. **Expected:** step 5 offers **Allow with root**; tapping it shows **Granted ✓** and Android's
+    usage access screen agrees. In Tools → Battery optimization, turn **Exempt Tideo** on and off: Android's own
+    battery setting for Tideo follows both times.
 
 ---
 
