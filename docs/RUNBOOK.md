@@ -92,11 +92,13 @@ Each: *when · read first · code to touch · parity obligations · acceptance �
 
 > **Design coherence — READ FIRST for ANY UI/visual change** (a new screen, but also a banner, card,
 > chip, color, icon, or spacing tweak — playbooks 3 *and* 4/5 when they touch Compose). Read
-> `design/m3_audit.md` before styling and conform to it: the teal+gold palette is **frozen** (never
-> recolor — reach for `MaterialTheme.colorScheme.*`; gold = `secondary` = warnings/emphasis); group
+> `design/m3_audit.md` before styling and conform to it. Its §7, which wins over its older sections, holds
+> the test for what counts as slop, the list of what stays, and the label rules (prose-only). The teal+gold palette is
+> **frozen** but for the changes the owner approved, listed in its §2.4 (never recolor beyond them —
+> reach for `MaterialTheme.colorScheme.*`; gold = `secondary` = warnings/emphasis, dark amber in light theme); group
 > content in `AabCard` (medium/large shape, `cardElevation`, `cardPadding`), never a flat list;
 > **colour-semantic banners (stale/override/resume) are tinted `Card`s** (`AabGold`/`AabOnGold` or a
-> `*Container` role), NOT `AabCard`; derived/live numerics use the gold `KeyValueRow` (B4); new strings
+> coloured `*Container` role, which `secondaryContainer` is not), NOT `AabCard`; derived/live numerics use the gold `KeyValueRow` (B4); new strings
 > go through `stringResource` (`HardcodedStringCheckTest` ratchet); use `Dimens.*` tokens, not raw `dp`.
 > When in doubt, mirror the nearest existing component (e.g. the dashboard `StaleBanner`/`OverrideCard`).
 >

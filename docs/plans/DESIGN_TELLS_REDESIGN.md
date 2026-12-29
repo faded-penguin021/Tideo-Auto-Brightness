@@ -21,7 +21,10 @@
 - **Extended on 2026-12-23** with a render audit of every screen but Tools, which the owner asked
   for: findings R1–R18, decisions D11–D14 and proposed Units 11–16, amended the same day after a
   fresh-context Opus review.
-- **Order of what is left:** 2, 3, 4, 12, 5, 6, 7, 14, 15, 16, 17, 9, 10. Unit 12 comes before 5 so
+- **Unit 3 is done** (2026-12-29): `design/m3_audit.md` §7 now holds the test, the Keep list and the
+  label rules, and §2.4 the light-theme colours. **They bind; where this file words one differently,
+  they win.** Label-rule numbers cited in this file mean this file's own list.
+- **Order of what is left:** 4, 12, 5, 6, 7, 14, 15, 16, 17, 9, 10. Unit 12 comes before 5 so
   the light theme's colours are settled before the labels and the status are drawn in them.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
@@ -343,7 +346,7 @@ Findings and dispositions: "Unit 1: the review" below.
   amended here and in a new ledger row that points at DF-043.
 - Record both links in this file and a STATE line. Acceptance: every pair has the owner's answer.
 
-**3. Design rules first (docs; rule review).**
+**3. Design rules first (docs; rule review). Done 2026-12-29.**
 - `design/m3_audit.md`: add §7 with the test, the Keep list and the label rules; mark B2's teal
   edge and §6's accent edge and tracked-mono captions as superseded by §7; record that B4's gold
   values and the hairline stand. If D11 or D12 survives the canvas, change §1's "Color is fixed" and the

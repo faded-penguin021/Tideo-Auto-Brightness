@@ -34,7 +34,8 @@ Every unit below runs on the owner's go-ahead.
   [x] 0 plan · [x] 1 review (DF-043) · [x] 11 chart labels (DF-021) ·
   [x] 13 buttons, chips, touch targets (DF-022) · [x] 8 dropped ·
   [x] 2 design system and canvas (DF-044) ·
-  [ ] 3 design rules, next · then 4, 12, 5, 6, 7, 14, 15 (only the reset confirmations
+  [x] 3 design rules (`design/m3_audit.md` §7) ·
+  [ ] 4 Dashboard card and version bump, next · then 12, 5, 6, 7, 14, 15 (only the reset confirmations
   are left, DF-023), 16, 17 (new README and F-Droid screenshots), 9, 10.
   Findings: 20 (8 fixed, 10 proposed, 2 parked).
 
@@ -86,6 +87,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-29 — **Redesign Unit 3: `design/m3_audit.md` §7 holds the slop-or-good test, the Keep list and the label
+  rules, §2.4 the approved light-theme colours, and the RUNBOOK's design block points there.**
 - 2026-12-29 — **Redesign Unit 2: the Tideo design system and the before-and-after canvas are built from the code and from
   renders of the real screens; the owner kept every change but two: the status dot stays, without
   its capsule, and the Menu tagline goes (DF-044, DF-045).**

@@ -354,3 +354,7 @@
   Corrected by DF-045.
 - DF-045: **"Perceived brightness" is sentence case like every other label: the owner called its capitals a mistake on seeing
   them (2026-12-29), correcting DF-044.** No string changes for it. The status dot and the dropped tagline stand.
+- DF-046: **The frozen palette has two exceptions, which the owner kept after seeing them on the canvas (2026-12-29).** In
+  light theme `secondary` becomes dark amber #7A5900 with white on it ("kind of bronze, I dig it") and `tertiary` the normal
+  teal, since gold and light teal do not read on light surfaces. Light `secondaryContainer`, and `surfaceContainer*` in both
+  themes, take the app's own neutrals in place of gold and Material's purple-grey. The values are in the Material 3 audit's §2.4.
