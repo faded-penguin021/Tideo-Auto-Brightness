@@ -358,3 +358,8 @@
   light theme `secondary` becomes dark amber #7A5900 with white on it ("kind of bronze, I dig it") and `tertiary` the normal
   teal, since gold and light teal do not read on light surfaces. Light `secondaryContainer`, and `surfaceContainer*` in both
   themes, take the app's own neutrals in place of gold and Material's purple-grey. The values are in the Material 3 audit's §2.4.
+- DF-047: **SDK 37 needs AGP 9.1.1 or later, and Tideo passes on it without new app code (measured in a throwaway clone of
+  `bca12a9`, 2026-12-29).** AGP 8.13.2 cannot find the platform, now named `android-37.0`. With AGP 9.5.3, Gradle 9.9.4, Kotlin
+  2.4.21, Robolectric 4.18.1 and Espresso 3.7.0 all 1,622 tests pass on target 37, two release builds are byte-identical, and 44 of
+  47 rendered screens match target 36 by pixel; the three Circadian ones follow the clock. Robolectric 4.18.1 also runs natively on
+  Linux ARM64, on today's toolchain too. Not tried: F-Droid's image, a GitHub runner, any device.

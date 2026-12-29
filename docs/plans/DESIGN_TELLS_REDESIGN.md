@@ -28,7 +28,7 @@
 - **Unit 12 is done** (2026-12-29): the light theme's colours, the neutral surfaces and the sliders
   without dots.
 - **Unit 5 is done** (2026-12-29): sentence-case sans labels, mono unit marks, no Menu tagline.
-- **Order of what is left:** 6, 7, 14, 15, 16, 17, 9, 10.
+- **Order of what is left:** 6, 7, 14, 15, 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -138,12 +138,13 @@ at a render, never a defect by itself.
 | R19 | **When the phone and the profile disagree, Privileged Display can undo a switch flip, or drop an edit without asking.** The read-back takes a draft equal to the profile, or to the last draft it produced, as "no edit" and writes the device's value over it. Measured on Robolectric by the Unit 15 reviewer, 2026-12-23, and older than that unit: (a) device ON, profile OFF: flipping it OFF never holds; (b) after an Apply, flipping another switch back bounces once, since Apply and Discard keep the last read-back; (c) with the service on, the same flip holds, but is lost on leaving the app and returning, against device step 39a. | `readBackDraft` | Fixed 2026-12-23 (DF-024) |
 | R20 | **Discard does nothing when only the phone differs from the profile:** the read-back puts the same values straight back, so both buttons stay enabled. Older than Unit 15, but the pinned bar makes it easier to meet. | `DraftSettingsViewModel.discard`, the DB-034 read-back | Fixed with R19: Discard is greyed out where it would change nothing |
 | R21 | **A test can fail a full ladder at random.** `apply_snapsDraftToValidatedCommit_soDirtyClears_D164` waits for the store, then checks `dirty`, which the view model updates later (the race of DB-036). It failed one full run on 2026-12-29 and passed three runs of its class. No user impact. | `DraftSettingsViewModelTest` | Proposed: wait with the file's own `awaitVm`; changing an old test owes its fresh-context pass |
+| R22 | **On a wide window everything stretches.** Rendered on 2026-12-29 at 1280 × 800, 800 × 1280 and 891 × 411 dp (Dashboard, Menu, Curve, Misc): nothing overlaps or is cut off, but on the tablet in landscape buttons, fields and sliders are over 1,200 dp wide, and the chart is squashed to phone-landscape height. It exists today, whatever SDK the app targets. | Each screen's own scroll column; `ChartCanvas` caps its height at 160 dp in any landscape | Proposed: Unit 18 |
 
-None of R16, R17 and R19–R21 is a fork: none is irreversible, versioned or a change of process, and
+None of R16, R17 and R19–R22 is a fork: none is irreversible, versioned or a change of process, and
 leaving R16 and R17 changes nothing the user sees today. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
 R20, which restore what DB-034 and device step 39a already promise. R1, R2, R7, R11, R14, R18–R20 and
-R12's switch are fixed, and since Unit 12 R3–R6 too; 7 findings, the rest of R12 and R21 among them, are proposed and 2 parked.
+R12's switch are fixed, and since Unit 12 R3–R6 too; 8 findings, the rest of R12, R21 and R22 among them, are proposed and 2 parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -307,7 +308,7 @@ controls one by one, and gave the other pairs a quick look: "looks good to me". 
   and D12; `MaterialTheme.colorScheme.*` and `Dimens.*` only.
 - **Test contracts stay.** Every `testTag` m3_audit §6 and the screen tests pin.
 - **No runtime, domain, golden, gradle or manifest change**, except Unit 4's version, a test-only build
-  setting if Unit 17 needs one, and `ChartCanvas` only in Unit 11, which D-104 allows for generic engine
+  setting if Unit 17 needs one, and `ChartCanvas` only in Units 11 and 18, which D-104 allows for generic engine
   fixes. So no glue review is owed for runtime code; the rule-review
   protocol applies to Unit 3 only. A unit that changes any pre-existing test, a casing-only edit
   included, owes the fresh-context pass (PROTOCOLS Session discipline 12).
@@ -477,6 +478,22 @@ left.**
   (DF-020); draw neither in by hand.
 - Acceptance: full ladder green; all eight images opened and compared with the screens they replace.
 
+**18. Wide windows: tablets, foldables, landscape (R22; owner, 2026-12-29).**
+- The last unit that changes the look, so it runs before Unit 17's screenshots. The owner asked for it here,
+  not in the SDK 37 plan, if the stretching is there today, and it is. Phones held upright do not change.
+- One shared modifier caps the content at 640 dp and centres it, with the width in `Dimens`. It goes on
+  `SettingsColumn`, on the buttons and hint inside `DraftApplyBar`, on the User Guide's text and "Done"
+  button, on the pinned buttons of Profiles & Contexts, and on the screens with a scroll column of their own:
+  Dashboard, Menu, Setup, Live Debug, Profiles & Contexts with its dialogs, the rule editor, the settings list
+  and the licences. Bars, backgrounds and the scrolling area keep the full width.
+- `ChartCanvas` keeps its 160 dp cap only where the window is low (under 480 dp high, also in `Dimens`), not in
+  every landscape.
+- Not in this unit: two columns, a navigation rail or a tablet layout. They would be a new design.
+- Tests, seen failing first: at 1280 dp wide no button, field or slider is wider than 640 dp; in a
+  1280 × 800 window the chart keeps its full height, and at 891 × 411 it is still capped.
+- Acceptance: full ladder green; the existing upright phone renders are byte-identical before and after
+  (`cmp`), Circadian aside, whose "Now" line follows the clock; new `ScreenRenderTest` cases at the three sizes of R22, looked at in both themes.
+
 **9. Claude Design catch-up (after every unit above that runs).**
 - Update the Tideo design system's components and README to the code as shipped, and add an
   "after" note to the canvas wherever the code differs from the mockup, with the reason.
@@ -486,7 +503,7 @@ left.**
 - Owner queue item: install the debug build and check the Dashboard, Menu, Curve, Circadian,
   Reactivity, Super Dimming and Live Debug screens in dark and light theme, in English,
   Simplified and Traditional Chinese, at the largest font size, and with TalkBack on the Dashboard; plus, at normal size, every
-  other screen Units 11–16 touched, with the reset and discard questions of Unit 15. It passes when the
+  other screen Units 11–16 touched, one screen with a chart held sideways (Unit 18), with the reset and discard questions of Unit 15. It passes when the
   Remove and Fix verdicts all hold, the R findings of the units that ran are gone, every Keep item is
   unchanged but for D11's light shade, nothing overlaps or clips beyond the parked R16, and TalkBack
   reads each label as written.
