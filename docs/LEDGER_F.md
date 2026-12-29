@@ -347,3 +347,7 @@
   rejected, since a computed ratio is not a usability verdict (owner). The five "buzzword" strings turned out to be the
   Tasker project's own text and stay. The next version is 1.18.0 with versionCode still 36, because the untagged 1.17.1
   already carries new features.
+- DF-044: **The owner answered the redesign's before-and-after canvas (2026-12-29), so DF-043's decisions are no longer
+  provisional: all are kept, with three changes.** "PERCEIVED BRIGHTNESS" stays in capitals, written in the string and not
+  made in code. The status loses its capsule but keeps its colored dot, because the dot "signalled something useful"; the word
+  beside it is neutral in every state. The Menu tagline goes altogether.

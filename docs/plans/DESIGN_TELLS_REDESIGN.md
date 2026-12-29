@@ -15,9 +15,9 @@
     their numbers.
 - **Unit 1 is done** (2026-12-29): Gemini 4 Carbon reviewed the plan at `-e high`, in Neon's place
   (owner). "Unit 1: the review" below holds each finding and what became of it.
-- **The owner's decisions are provisional until Unit 2.** They accepted the recommendations on
-  2026-12-29 but may walk some back: they need to see a change before they can decide on it. So no
-  unit that changes the look starts before the owner has seen it on Unit 2's canvas.
+- **Unit 2 is done, and the decisions are no longer provisional** (2026-12-29): the owner answered from
+  the canvas. "Unit 2: the owner's answers" under Decisions holds them, and they win over the older
+  wording of D1–D14, the label rules and the units (DF-044).
 - **Extended on 2026-12-23** with a render audit of every screen but Tools, which the owner asked
   for: findings R1–R18, decisions D11–D14 and proposed Units 11–16, amended the same day after a
   fresh-context Opus review.
@@ -199,8 +199,8 @@ screens in the release teal, "after" being a throwaway patch that was never comm
 still differ from it in detail. It has no shadows (DF-020); Compose is the source of truth.
 
 **Unit 2's links (2026-12-29):** the design system, https://claude.ai/artifact/Pc1PyakxG7wpSx1HagrWBB;
-the canvas, https://claude.ai/artifact/KaVt184EFLZoEw8B3gYhYd, 36 pairs on five pages. Both are built;
-Unit 2 closes when every pair has the owner's answer.
+the canvas, https://claude.ai/artifact/KaVt184EFLZoEw8B3gYhYd, 36 pairs on five pages, and a sixth page with
+what the owner's answers changed.
 
 ## Decisions
 
@@ -208,6 +208,19 @@ Each has options and a recommendation. **Decided by the owner on 2026-12-29:** (
 recommendation, for D1–D3, D5, D6, D10–D12 and D14, all provisional until they have seen Unit 2's
 canvas; D4 (a) with "Off" in red, judged by eye there; D7 keep the text, so D8 falls away; D9 minor.
 D13 was decided on 2026-12-23.
+
+**Unit 2: the owner's answers (2026-12-29, DF-044).** They went through the whole screens and the light
+controls one by one, and gave the other pairs a quick look: "looks good to me". Canvas page 6 shows the result.
+- **D2, changed:** "PERCEIVED BRIGHTNESS" stays in capitals, in the new font and spacing. The English
+  string itself becomes capitals (label rules 1 and 4), so no code changes case; every other label is
+  sentence case.
+- **D4, changed:** the colored dot stays, without the capsule: a 6 dp dot in today's colours, then the word in
+  `onSurfaceVariant` in every state. That settles the red "Off".
+- **Menu tagline, dropped** in Unit 5, with `app_tagline` removed from all three string files (label rule 5). The
+  wordmark then centres on the sun by itself.
+- **R5, left to the session, consistent with dark:** no dots on these sliders, in both themes.
+- **Kept as shown:** D1, D3, D5, D6, D11 ("kind of bronze, I dig it"), D12, and Unit 16 with R8–R10 and R12, R9
+  going into Unit 7. On the two Chinese Dashboards the owner is neutral: they do not read the scripts.
 
 - **D1. The Dashboard card without the stripe (T1).** (a) Drop the stripe only; the Hero keeps its
   padding and 6 dp elevation. (b) Also drop the Hero to resting elevation. **Recommend (a)**, the
@@ -350,8 +363,8 @@ Findings and dispositions: "Unit 1: the review" below.
 - Acceptance: full `scripts/ladder.sh` green.
 
 **5. Labels and mono.**
-- The four labels (`KeyValueRow`, "Perceived brightness", the Dashboard's stat strip, the Menu tagline)
-  take the D2 style and lose `.uppercase()`. `AabDataCaption` also draws the unit marks (`/ 255`,
+- Three labels (`KeyValueRow`, "Perceived brightness", the Dashboard's stat strip) take the D2 style and lose
+  `.uppercase()`; "PERCEIVED BRIGHTNESS" becomes capitals in its English string, and the Menu tagline goes (DF-044). `AabDataCaption` also draws the unit marks (`/ 255`,
   `KeyValueRow`'s `unit`), so it stays Plex Mono for them, without the tracking (D3).
 - Four pre-existing tests assert the capitals: `ComponentLibraryTest`, `ComponentsA11yTest`,
   `SettingsScreensTest` ("ZONE 2 ALIGNMENT", "ZONE 3 ALIGNMENT") and `BrightnessReadoutsTest`. Changing
@@ -362,7 +375,7 @@ Findings and dispositions: "Unit 1: the review" below.
 **6. The status.**
 - The status per D4. The label beside it gives way first, so the status keeps its width at font scale
   2, where today it disappears (R16). Tests: `dashboard_status` found in every state, its text
-  announced, its colour per state.
+  announced, its dot's colour per state.
 - Acceptance: full ladder green.
 
 **7. Headers.**

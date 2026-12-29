@@ -29,12 +29,12 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 Every unit below runs on the owner's go-ahead.
 
 - **Minor redesign: remove the AI design tells, keep the good design** —
-  `docs/plans/DESIGN_TELLS_REDESIGN.md` (owner, 2026-11-16). The owner's decisions are provisional until
-  they have seen Unit 2's before-and-after canvas, so no look-changing unit starts before that (DF-043).
+  `docs/plans/DESIGN_TELLS_REDESIGN.md` (owner, 2026-11-16). The owner decided every pair from the
+  before-and-after canvas; the plan's "Unit 2: the owner's answers" wins over its older wording (DF-044).
   [x] 0 plan · [x] 1 review (DF-043) · [x] 11 chart labels (DF-021) ·
   [x] 13 buttons, chips, touch targets (DF-022) · [x] 8 dropped ·
-  [ ] 2 design system and canvas: both built, waiting for the owner's answer per pair (queue item 5; links in the
-  plan) · then 3, 4, 12, 5, 6, 7, 14, 15 (only the reset confirmations
+  [x] 2 design system and canvas (DF-044) ·
+  [ ] 3 design rules, next · then 4, 12, 5, 6, 7, 14, 15 (only the reset confirmations
   are left, DF-023), 16, 17 (new README and F-Droid screenshots), 9, 10.
   Findings: 20 (8 fixed, 10 proposed, 2 parked).
 
@@ -76,10 +76,6 @@ Every unit below runs on the owner's go-ahead.
    open a form with a box for the pasted report; GitHub shows them only from `main`. No command
    settles it, only your look (DF-015).
 
-5. **[2026-12-29] Look at the before-and-after pictures and say for each pair: keep, change or drop.** They are at
-   https://claude.ai/artifact/KaVt184EFLZoEw8B3gYhYd, on five pages. Answer in a session by number, such as "D1 keep, D4
-   neutral Off". Recommended: keep D1 to D12; page 5 is optional. No command settles it, only your answers (DF-043).
-
 ## Decided non-items
 
 Binding owner declines live in `docs/rebuild/DECIDED_NON_ITEMS.md` (moved there by the owner's
@@ -91,7 +87,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 Newest first; ledger rows are the durable detail.
 
 - 2026-12-29 — **Redesign Unit 2: the Tideo design system and the before-and-after canvas are built from the code and from
-  renders of the real screens; the owner's answers are open.**
+  renders of the real screens; the owner kept every change but three: the capitals of "PERCEIVED BRIGHTNESS" and the
+  status dot stay, and the Menu tagline goes (DF-044).**
 - 2026-12-29 — **Redesign Unit 1: Carbon reviewed the plan, the owner decided D1–D14 provisionally, and the
   plan is amended (DF-043).**
 - 2026-12-29 — **`SHIZUKU_USAGE.md` says what root can do in Shizuku's place, feature by feature (owner), and
