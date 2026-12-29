@@ -1,7 +1,9 @@
 package com.tideo.autobrightness.platform.privilege
 
+import android.content.Context
 import android.os.IBinder
 import java.lang.reflect.InvocationTargetException
+import kotlin.system.exitProcess
 
 internal object HdrFormatsBinder {
     private val ALL_HDR_TYPES = listOf(1, 2, 3, 4)
@@ -29,6 +31,22 @@ internal object HdrFormatsBinder {
                 .invoke(null, binder),
         )
     }
+}
+
+object HdrFormatsCli {
+    private const val APPLIED = "applied"
+    private val EXCEPTION_NAME = Regex("[A-Za-z_$][\\w$]*")
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val disabled = args.getOrNull(0)?.toBooleanStrictOrNull() ?: exitProcess(1)
+        println(HdrFormatsBinder.setDisabled(disabled).ifEmpty { APPLIED })
+        exitProcess(0)
+    }
+
+    internal fun setDisabledAsRoot(context: Context, disabled: Boolean): String? =
+        RootShell.runClass(context, HdrFormatsCli::class.java, "$disabled")?.trim()
+            ?.let { if (it == APPLIED) "" else it.takeIf(EXCEPTION_NAME::matches) }
 }
 
 internal inline fun failureName(block: () -> Unit): String = try {

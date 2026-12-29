@@ -613,6 +613,7 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ExperimentalPathsCardTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppPushTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefsTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootHdrLivePathTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHdrLivePathTest.kt"
         ]
       }
@@ -1107,6 +1108,7 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/display/SecureDisplayControllerTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/HdrFormatsBinderTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootHdrLivePathTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHdrLivePathTest.kt"
         ]
       }
@@ -1331,6 +1333,13 @@
           "symbol": "com.tideo.autobrightness.platform.privilege.PrivilegeManager"
         },
         {
+          "anchor": "RootShell",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/RootShell.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.privilege.RootShell"
+        },
+        {
           "anchor": "ShizukuGrantGateway",
           "files": [
             "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGateway.kt"
@@ -1482,6 +1491,7 @@
           {
             "ambiguous": [],
             "anchors": [
+              "RootShell",
               "ShizukuShell"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/ForceDarkController.kt"
@@ -1489,6 +1499,7 @@
           {
             "ambiguous": [],
             "anchors": [
+              "RootShell",
               "ShizukuShell"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/HdrLivePath.kt"
@@ -1496,6 +1507,7 @@
           {
             "ambiguous": [],
             "anchors": [
+              "RootShell",
               "ShizukuShell"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/NightDisplayServiceBridge.kt"
@@ -1510,6 +1522,14 @@
           {
             "ambiguous": [],
             "anchors": [
+              "RootShell"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/HdrFormatsBinder.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "RootShell",
               "ShizukuGrantGateway"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManager.kt"
@@ -1534,6 +1554,7 @@
           "app/src/main/kotlin/com/tideo/autobrightness/app/state/ShizukuGrantsViewModel.kt",
           "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/ShizukuGrantAction.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManager.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/RootShell.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGateway.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHelperStats.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuShell.kt",
@@ -1543,6 +1564,7 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ShizukuGrantsUiTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManagerTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootHdrLivePathTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuForegroundAppPushTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGatewayTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHdrLivePathTest.kt",

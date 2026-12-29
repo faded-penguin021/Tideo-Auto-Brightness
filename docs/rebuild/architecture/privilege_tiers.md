@@ -40,9 +40,16 @@ retried after 30 s; a build that lacks the interface is remembered by fingerprin
 
 **Live "Disable HDR" (DF-029).** `AndroidSecureDisplayController` always writes the two HDR settings
 directly, then asks `ShizukuHdrLivePath`, which calls `setUserDisabledHdrTypes` and
-`setAreUserDisabledHdrTypesAllowed` from the helper. The request returns at once and runs in one
+`setAreUserDisabledHdrTypesAllowed` from the helper or, while Shizuku is not usable, as root through
+`app_process` (`HdrFormatsCli`, DF-041). The request returns at once and runs in one
 process-wide queue where only the newest counts. Any failure leaves the stored setting for the next reboot; a
 build that lacks the interface is remembered by fingerprint and not asked again.
+
+**Root in Shizuku's place.** Every runtime use but the foreground-app push also works as root; the push
+would need a root process that stays alive and reports back, for at most 2.5 s gained, so it stays
+Shizuku-only (owner, 2026-12-29, DF-041). `RootShell` runs the force-dark, Night Light, HDR and grant commands and
+remembers whether root answered; after a refusal "Disable HDR" does not ask again until root answers something else. The Wi-Fi
+name and `dumpsys display` keep their own `su` calls, which bound and drain a larger output.
 
 1. **ADB (always offered, the invariant).** `adbGrantInstruction()` returns
    `adb shell pm grant <pkg> android.permission.WRITE_SECURE_SETTINGS`. Requires no companion app and is

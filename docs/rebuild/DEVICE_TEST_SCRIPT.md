@@ -1094,7 +1094,12 @@ which must hold WRITE_SECURE_SETTINGS.
 88. **The HDR fallback.** With the switch off, or Shizuku stopped, change **Disable HDR**: the ⓘ text says a
     reboot may be needed, the two settings of step 32 change, the video does not, and the report reads
     **the stored setting alone** and **disagree**. Turn the switch and Shizuku back on, then flip the control
-    on and off again: the display and the settings agree.
+    on and off again: the display and the settings agree. On a rooted phone stop Shizuku only for step 89.
+89. **Disable HDR as root (DF-041; rooted phone only).** Shizuku stopped or not installed, **Experimental fast
+    paths** on, Tideo allowed in the root manager. Repeat step 87. **Expected:** the same, but **Copy report**
+    reads **works**, **root** and **agree**. Then deny Tideo in the root manager, force-stop and reopen it, open
+    Privileged Display and change the control twice: the report reads **the stored setting alone**, and the
+    root manager is asked once, when the screen opens, not at each change.
 
 ---
 

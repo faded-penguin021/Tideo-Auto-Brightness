@@ -143,6 +143,7 @@ data class HdrReport(
 ) {
     fun appliedBy(): String = when (stats.appliedBy) {
         HdrAppliedBy.HELPER -> "the helper"
+        HdrAppliedBy.ROOT -> "root"
         HdrAppliedBy.SETTINGS -> "the stored setting alone"
         null -> "nothing (no change since Tideo started)"
     }

@@ -117,7 +117,10 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             !_state.value.shizukuUsable
         ) {
             viewModelScope.launch(io) {
-                if (rootProbe()) _state.update { it.copy(rootAvailable = true) }
+                val root = rootProbe()
+                _state.update {
+                    it.copy(rootAvailable = it.rootAvailable || root, hdrAppliesLive = display.hdrAppliesLive)
+                }
             }
         }
     }
@@ -135,13 +138,12 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             deviceLock.withLock {
                 val snapshot = readSnapshotLocked()
                 val nightLightAutoMode = display.readNightLightAutoMode()
-                val hdrAppliesLive = display.hdrAppliesLive
                 publish(generation, snapshot, writeFailed = false) {
                     it.copy(
                         nightLightAutoMode = nightLightAutoMode,
                         nightLightAvailable = display.nightLightAvailable,
                         alwaysOnDisplayAvailable = display.alwaysOnDisplayAvailable,
-                        hdrAppliesLive = hdrAppliesLive,
+                        hdrAppliesLive = display.hdrAppliesLive,
                     )
                 }
             }

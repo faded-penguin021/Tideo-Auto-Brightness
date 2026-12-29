@@ -24,7 +24,7 @@ allow Tideo.
 | 3. Night Light temperature | Works |
 | 4. Display brightness readout | Works |
 | 5. Faster app rules | Needs Shizuku |
-| 6. Disable HDR at once | Needs Shizuku; with root alone, a reboot applies the change |
+| 6. Disable HDR at once | Works |
 | The one-time grant | Works: tap **Try root** |
 | The three other controls | Need Shizuku, but Android's own settings can turn on usage access and the battery exemption, and with root Tideo does not need `DUMP` |
 
@@ -84,11 +84,11 @@ rule reacts at once.
 
 ### 6. Disable HDR at once (experimental, off by default)
 
-Normally, a change to **Disable HDR** takes effect after a reboot. With Shizuku, Tideo also tells
-Android's display service, so the change takes effect at once.
+Normally, a change to **Disable HDR** takes effect after a reboot. With Shizuku, or
+else root, Tideo also tells Android's display service, so the change takes effect at once.
 
 - **What it needs:** **Live Debug → Experimental fast paths** switched on.
-- **Without Shizuku, or if this fails:** a reboot applies the change. Tideo always stores the
+- **Without Shizuku or root, or if this fails:** a reboot applies the change. Tideo always stores the
   setting itself first.
 
 ### The helper process
@@ -106,8 +106,8 @@ These controls are separate from the six features above. Each makes one lasting 
 and the adb command or root gives the same result.
 
 After that, super dimming and the **Privileged Display** toggles write their settings directly,
-without Shizuku. Only Night Light temperature (3) and Disable HDR (6) also go through Shizuku, in
-the cases described above.
+without Shizuku. Only Night Light temperature (3) and Disable HDR (6) also go through Shizuku or
+root, in the cases described above.
 
 **Already granted the permission over adb or root?** **Privileged Display** still shows
 **Use Shizuku** while Shizuku runs. There, it only asks you to allow Tideo in Shizuku.

@@ -112,6 +112,12 @@ class ExperimentalReportTest {
     }
 
     @Test
+    fun theHdrSection_tellsRootFromTheHelper() {
+        val report = sample.copy(hdr = HdrReport("works", HdrLiveStats(HdrAppliedBy.ROOT))).render().lines()
+        assertContains(report, "Disable HDR, last change applied by: root")
+    }
+
+    @Test
     fun theSwitch_readsUnsetOnOrOff() {
         fun switchIn(choice: Boolean?) =
             sample.copy(paths = ExperimentalPaths(choice)).render().lines().single { it.startsWith("Experimental switch: ") }

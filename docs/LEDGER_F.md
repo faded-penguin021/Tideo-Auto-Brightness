@@ -260,6 +260,7 @@
   waits for the helper (DC-058), so a service stop and the panic reset undo HDR live too, and of several
   queued changes only the last runs. A helper call that a newer change overtook writes the old value over
   the newer one, so the newer request stores its own again. Clearing after the switch was turned off, or without Shizuku, waits for a reboot as before.
+  → Without Shizuku, root now does the same, see DF-041.
 - DF-030: **`NotificationChannelLanguageTest` failed two full ladders on 2026-12-24 in its own clean-up: the
   WorkManager worker had not stopped 10 s after `shutdown()`.** That worker made the first SQLite use for the
   simulated Android version, which unpacks Robolectric's native runtime and fonts. An instrumented copy, run
@@ -330,3 +331,8 @@
   AdvancedAutoBrightness issue 29, closed as not planned.** The owner's reasons: a few meaningful parameters describing
   the whole range is the design both projects are built on, and curve fitting, formula validation, graphs, hand-off
   limits and profiles would each need to support, and the owner to maintain, a second curve type.
+- DF-041: **Root stands in for Shizuku wherever that is cheap (owner, 2026-12-29); the pushed foreground app stays
+  Shizuku-only.** "Disable HDR" now applies at once as root too, through `app_process` as Night Light does (DC-057), when
+  Shizuku is not usable. A push as root would need a resident root process that reports back, for at most 2.5 s gained.
+  Both HDR routes share one verdict per build, so a build that refuses the Shizuku helper is not tried as root. JVM-tested
+  only: no rooted phone has run it, so a rooted user's report reopens this.

@@ -11,7 +11,6 @@ import com.tideo.autobrightness.platform.context.hasUsageStatsAccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.concurrent.TimeUnit
 
 // Tasker: task378 _DetectPrivilege — first-hit probe: WRITE_SECURE → WRITE_SETTINGS → NONE.
 enum class Tier { NONE, BASIC, ELEVATED }
@@ -65,34 +64,13 @@ class AndroidPrivilegeManager(private val context: Context) : PrivilegeManager {
     override fun dumpGrantInstruction(): String =
         "adb shell pm grant ${context.packageName} android.permission.DUMP"
 
-    override fun tryGrantViaRoot(): Boolean = try {
-        val process = Runtime.getRuntime().exec(
-            arrayOf("su", "-c", "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS")
-        )
-        process.outputStream.close()
-        if (!process.waitFor(ROOT_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            false
-        } else if (process.exitValue() == 0) {
-            refresh()
-            currentTier() >= Tier.ELEVATED
-        } else false
-    } catch (_: Exception) {
-        false
+    override fun tryGrantViaRoot(): Boolean {
+        RootShell.run("pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS") ?: return false
+        refresh()
+        return currentTier() >= Tier.ELEVATED
     }
 
-    override fun rootAvailable(): Boolean = try {
-        val process = Runtime.getRuntime().exec(arrayOf("su", "-c", "id"))
-        process.outputStream.close()
-        if (!process.waitFor(ROOT_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            false
-        } else {
-            process.exitValue() == 0
-        }
-    } catch (_: Exception) {
-        false
-    }
+    override fun rootAvailable(): Boolean = RootShell.probe()
 
     override fun shizukuAvailability(): ShizukuAvailability = ShizukuGrantGateway.availability(context)
 
@@ -123,8 +101,4 @@ class AndroidPrivilegeManager(private val context: Context) : PrivilegeManager {
 
     private fun isBatteryExempt(): Boolean =
         context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
-
-    private companion object {
-        const val ROOT_TIMEOUT_SECONDS = 15L
-    }
 }
