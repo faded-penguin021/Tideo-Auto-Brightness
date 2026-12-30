@@ -29,5 +29,6 @@ object Dimens {
     val iconSize = space6
     val touchTarget = 48.dp // Material a11y floor
     val dividerThickness = 1.dp
+    val statusDot = 6.dp
     val chartHeight = 200.dp
 }

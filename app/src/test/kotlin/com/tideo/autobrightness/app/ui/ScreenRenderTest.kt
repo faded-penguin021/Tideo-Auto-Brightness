@@ -33,6 +33,7 @@ import com.tideo.autobrightness.app.state.NightLightDebug
 import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
 import com.tideo.autobrightness.app.state.ServiceHealthUiState
 import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
+import com.tideo.autobrightness.app.ui.components.BrightnessInstrument
 import com.tideo.autobrightness.app.ui.components.SettingsDiffList
 import com.tideo.autobrightness.app.ui.graph.CircadianScaleChart
 import com.tideo.autobrightness.app.ui.graph.nowUtcHour
@@ -119,6 +120,8 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = LIGHT) fun dashboard_light() = screen("dashboard-light") { Dashboard(ACTIVE) }
     @Test @Config(qualifiers = DARK) fun dashboard_dark() = screen("dashboard-dark") { Dashboard(ACTIVE) }
     @Test @Config(qualifiers = DARK) fun dashboard_banners() = screen("dashboard-banners") { Dashboard(PAUSED) }
+    @Test @Config(qualifiers = LIGHT) fun dashboardStatus_light() = screen("dashboard-status-light") { StatusStates() }
+    @Test @Config(qualifiers = DARK) fun dashboardStatus_dark() = screen("dashboard-status-dark") { StatusStates() }
     @Test @Config(qualifiers = "b+zh+Hans-$DARK") fun dashboard_zhHans() = screen("dashboard-zh-hans") { Dashboard(ACTIVE) }
     @Test @Config(qualifiers = "b+zh+Hant-$DARK") fun dashboard_zhHant() = screen("dashboard-zh-hant") { Dashboard(ACTIVE) }
     @Test @Config(qualifiers = "b+zh+Hans-$LIGHT") fun misc_zhHans() = screen("misc-zh-hans") { Misc() }
@@ -209,6 +212,15 @@ class ScreenRenderTest {
         state, onToggleService = {}, onResume = {}, onOpenOnboarding = {}, onBack = {},
         canAddTile = true, canAddWidget = true,
     )
+
+    @Composable
+    private fun StatusStates() = Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        listOf(
+            ACTIVE.copy(serviceEnabled = false), ACTIVE.copy(serviceRunning = false),
+            ACTIVE.copy(paused = true, pausedByOverride = true), ACTIVE.copy(paused = true),
+            ACTIVE.copy(handedOff = true), ACTIVE,
+        ).forEach { BrightnessInstrument(it, onToggleService = {}) }
+    }
 
     @Composable
     private fun Curve() = CurveBrightnessContent(

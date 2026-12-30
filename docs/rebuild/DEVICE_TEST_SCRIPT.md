@@ -833,7 +833,7 @@ N lx". Watch Live Debug's Light Sensor card for smoothed lux.
     light, then back. Sample `screen_brightness_mode` about once a second throughout.
     **Expected:** the mode reads 1 only once smoothed lux is above the hand-off lux, the flash
     "Adaptive Brightness on — Tideo handed control to Android" shows once, the notification reads
-    "Android is controlling brightness · N lx", and the dashboard pill, widget and tile read
+    "Android is controlling brightness · N lx", and the dashboard status, widget and tile read
     "Android". Between the two levels nothing changes. Once smoothed lux is below the hand-off lux
     × the hand-back level, exactly (the card's "Takes back control below N lx" shows it floored,
     so a reading between N and N + 1 may already count as below), the mode reads 0 again, "Adaptive Brightness off — Tideo is back in control" shows once, and

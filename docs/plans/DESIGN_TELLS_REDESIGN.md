@@ -28,7 +28,8 @@
 - **Unit 12 is done** (2026-12-29): the light theme's colours, the neutral surfaces and the sliders
   without dots.
 - **Unit 5 is done** (2026-12-29): sentence-case sans labels, mono unit marks, no Menu tagline.
-- **Order of what is left:** 6, 7, 14, 15, 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
+- **Unit 6 is done** (2026-12-30): the status is a dot and a neutral word, whole at font scale 2.
+- **Order of what is left:** 7, 14, 15, 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -132,7 +133,7 @@ at a render, never a defect by itself.
 | R13 | **English and raw values in the Chinese app.** The Sunrise and Sunset buttons, the day names, every part of a rule's summary ("1 app(s)", "plugged in", "on battery", "near …", "Always active"), the settings list's "device default", the User Guide's "Tip:" and "Warning:". Seen in Simplified; Traditional has them too, since these texts are in no string file. In every language the stored `SUNRISE` shows in the From button and the summary, and the settings list shows `true`, `false` and the raw colour-correction mode. The literal check misses them because they are built outside `Text(...)`. | `TriggerEditors.kt:53,129,138,253`; `UserGuideScreen.kt:156,161`; `SettingsDisplay.kt` | Unit 14 |
 | R14 | **Privileged Display hides Apply and drops edits.** Its Apply bar scrolls away at the foot of the page, where the other draft screens pin it, and going back discards unapplied changes without the question those screens ask. | `PrivilegedDisplayScreen.kt` | D13, Unit 15 |
 | R15 | **"Reset settings to defaults" and "Restore factory profiles" act at once**, among harmless buttons of the same weight. The first replaces the current settings; the second overwrites any built-in profile the user changed. Deleting or overwriting one profile does ask (D-114). | `ProfilesContextsScreen.kt:261` | D14, Unit 15 |
-| R16 | **Only at font scale 2:** two-line top-bar titles are cut off, the Menu wordmark loses its last letter, axis titles overlap the ticks, legends and "Circadian" break mid-word, two-line field labels run into the control above, the sunrise times are cut, and the Dashboard status disappears. | fixed heights in `AabTopBar`, `AabMenuBanner`, `ChartCanvas` | Parked: reopens on a user's report. Unit 6 keeps the status visible there anyway. |
+| R16 | **Only at font scale 2:** two-line top-bar titles are cut off, the Menu wordmark loses its last letter, axis titles overlap the ticks, legends and "Circadian" break mid-word, two-line field labels run into the control above, and the sunrise times are cut. The Dashboard status also disappeared, until Unit 6. | fixed heights in `AabTopBar`, `AabMenuBanner`, `ChartCanvas` | Parked: reopens on a user's report. |
 | R17 | **Repeated words:** "Disable HDR (experimental)" under "Experimental", a "Night Light" switch under "Night Light", "Not calibrated" twice on the calibration card. | string resources | Parked: reopens when a unit edits one of these strings. |
 | R18 | **In dark theme a selected chip looks disabled and an unselected one looks selected.** With Monday to Friday chosen, those days are a faint grey fill (1.22:1 on the page) without an outline or a tick, while Sunday and Saturday stand out by their outline. The colour-correction chips do the same. This is a state cue, not the text contrast the owner found fine. | `TriggerEditors.kt:184`, `PrivilegedDisplayScreen.kt:460` | Unit 13 |
 | R19 | **When the phone and the profile disagree, Privileged Display can undo a switch flip, or drop an edit without asking.** The read-back takes a draft equal to the profile, or to the last draft it produced, as "no edit" and writes the device's value over it. Measured on Robolectric by the Unit 15 reviewer, 2026-12-23, and older than that unit: (a) device ON, profile OFF: flipping it OFF never holds; (b) after an Apply, flipping another switch back bounces once, since Apply and Discard keep the last read-back; (c) with the service on, the same flip holds, but is lost on leaving the app and returning, against device step 39a. | `readBackDraft` | Fixed 2026-12-23 (DF-024) |
@@ -380,7 +381,7 @@ Findings and dispositions: "Unit 1: the review" below.
 - Tests per label rules 6, 7 and 10, in all three languages.
 - Acceptance: full ladder green.
 
-**6. The status.**
+**6. The status. Done 2026-12-30.**
 - The status per D4. The label beside it gives way first, so the status keeps its width at font scale
   2, where today it disappears (R16). Tests: `dashboard_status` found in every state, its text
   announced, its dot's colour per state.

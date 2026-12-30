@@ -137,7 +137,7 @@
     <string name="dashboard_status_paused_override">Paused — manual override</string>
     <string name="dashboard_status_paused">Paused</string>
     <string name="dashboard_status_active">Active — monitoring ambient light</string>
-    <!-- Compact status-pill labels (the long status strings above wrap inside the hero pill). -->
+    <!-- Short status words for the Dashboard card; the long status strings above would wrap there. -->
     <string name="dashboard_pill_off" translatable="false">@string/dashboard_status_off</string>
     <string name="dashboard_pill_starting" translatable="false">@string/dashboard_status_starting</string>
     <string name="dashboard_pill_override">Override</string>

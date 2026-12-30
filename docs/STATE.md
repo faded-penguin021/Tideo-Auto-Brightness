@@ -38,7 +38,8 @@ Every unit below runs on the owner's go-ahead.
   [x] 4 Dashboard card, 1.18.0 / vc36 ·
   [x] 12 light theme and surfaces ·
   [x] 5 labels and mono ·
-  [ ] 6 the status, next · then 7, 14, 15 (only the reset confirmations
+  [x] 6 the status ·
+  [ ] 7 headers, next · then 14, 15 (only the reset confirmations
   are left, DF-023), 16, 18 (wide windows), 17 (new README and F-Droid screenshots), 9, 10.
   Findings: 22 (12 fixed, 8 proposed, 2 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
@@ -99,6 +100,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **Redesign Unit 6: the Dashboard status is a 6 dp dot and a neutral word, without its capsule, and
+  stays whole at the largest text size, where the label beside it wraps (DF-044).**
 - 2026-12-30 — **Gradle 8.14.4 → 8.14.9 for 12 advisories Dependabot does not show, still 1.18.0 / vc36; the SDK 37 plan
   takes no Gradle below 9.9.4 (DF-048).**
 - 2026-12-29 — **The target SDK 37 plan is written, tried in a throwaway clone and reviewed by Carbon; the redesign plan
