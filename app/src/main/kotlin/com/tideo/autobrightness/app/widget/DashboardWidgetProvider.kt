@@ -74,14 +74,18 @@ class DashboardWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(ids, views)
         }
 
-        // The launcher shows the largest entry that fits; the sizes grow with the text (DF-052).
+        // The launcher shows the closest entry that fits, so full is listed twice (DF-055); sizes grow with the text (DF-052).
         internal fun renderViews(context: Context, model: WidgetModel): RemoteViews {
             val text = context.resources.configuration.fontScale.coerceAtLeast(1f)
+            val (narrow, wide) = 100f + 80f * text to 180f + 100f * text
+            val (medium, full) = 96f + 44f * text to 110f + 80f * text
             return RemoteViews(
                 mapOf(
                     SizeF(180f, 110f) to renderLayout(context, model, R.layout.widget_dashboard_small),
-                    SizeF(100f + 80f * text, 96f + 44f * text) to renderLayout(context, model, R.layout.widget_dashboard_medium),
-                    SizeF(100f + 80f * text, 110f + 80f * text) to renderLayout(context, model, R.layout.widget_dashboard),
+                    SizeF(narrow, medium) to renderLayout(context, model, R.layout.widget_dashboard_medium),
+                    SizeF(wide, medium) to renderLayout(context, model, R.layout.widget_dashboard_wide),
+                    SizeF(narrow, full) to renderLayout(context, model, R.layout.widget_dashboard),
+                    SizeF(wide, full) to renderLayout(context, model, R.layout.widget_dashboard),
                 ),
             )
         }

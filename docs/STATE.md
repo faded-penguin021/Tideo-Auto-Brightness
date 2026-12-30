@@ -103,6 +103,7 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-30 — **The Pixel reporter's test passed, so finer brightness steps have a plan: an opt-in switch that stays
   opt-in (owner, DF-054). Neon reviewed the first draft; the owner then chose the tested percentage call and no more reporter tests.**
+- 2026-12-30 — **The widget shows Reset again at two rows and full width, from the owner's phone (DF-055).**
 - 2026-12-30 — **Redesign Unit 9: the Tideo design system describes the shipped app and matches `design/m3_audit.md` §7, and
   notes on the canvas say where the app differs from the pictures and why.**
 - 2026-12-23..30 — **Redesign Units 1 to 7 and 11 to 19 are built; the plan says what each did (DF-020…DF-026,

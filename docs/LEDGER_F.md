@@ -387,6 +387,7 @@
   blues, so a change to the release teals must be copied by hand. The widget keeps
   the system font: the framework loads widget layouts in a restricted context, where `TextView` skips an app's font (read in
   Android 16's bytecode, not tried on a launcher).
+  → A fourth layout, and how the launcher picks: DF-055.
 - DF-053 [cited]: **The README's and F-Droid's screenshots come from `StoreScreenshotsTest`, not a phone (owner, 2026-12-25; made
   2026-12-30).** Only a release variant draws the teal, so `-PstoreScreenshots` turns release unit tests on for that one run; no
   APK changes, and a debug run skips the class. The app reads the clock directly, so the test instruments the UI package to
@@ -398,3 +399,7 @@
   `DisplayManager.setBrightness` in percent held 2.74 to 10.95 % between settings 1 (0 %) and 2 (13.69 %). Not tested there: the
   `RAW` unit (37.2), fast fades, and Android's brightness event reaching an app. Read in AOSP's `android17-qpr2-release`:
   Android turns a whole setting into a fraction asynchronously, so a whole write followed at once by a fractional one can overwrite it.
+- DF-055 [cited]: **A widget two rows high and full width shows Reset beside the on/off button, in a fourth layout (owner's
+  report, 2026-12-30).** Their OnePlus gives 5 × 2 cells 340 × 186 dp and lays the widget out at 402 × 179, under the 190 dp the full
+  layout needs, so DF-052's widget dropped Reset there. Android picks the closest size that fits, not the largest, so the full
+  layout is listed at both widths; otherwise the wide one would win on a tall widget.

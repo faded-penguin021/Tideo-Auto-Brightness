@@ -4,7 +4,7 @@
   a home screen widget — Brightness, lux, profile, context; service toggle/reset"). RemoteViews only
   (no Compose). Updated event-driven from the running service's publish path (battery-efficient — no
   polling, updatePeriodMillis=0). The whole surface opens the app; the two buttons toggle the service
-  and re-apply (snap to auto). With less room the launcher shows _medium or _small instead.
+  and re-apply (snap to auto). With less room the launcher shows _wide, _medium or _small instead.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"

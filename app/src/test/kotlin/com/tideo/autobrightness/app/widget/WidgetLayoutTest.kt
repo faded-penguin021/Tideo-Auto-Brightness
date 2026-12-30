@@ -28,6 +28,7 @@ import com.tideo.autobrightness.app.ui.theme.AabSurfaceLight
 import com.tideo.autobrightness.app.ui.theme.AabTeal
 import com.tideo.autobrightness.app.ui.theme.AabTealAccent
 import java.io.File
+import kotlin.math.ceil
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -126,6 +127,37 @@ class WidgetLayoutTest {
             for (id in shown) assertNotNull(root.findViewById<View>(id), "$size ${context.resources.getResourceEntryName(id)}")
             assertTrue(root.hasOnClickListeners(), "$size: the widget opens the app")
             for (button in root.all().filterIsInstance<Button>()) assertTrue(button.hasOnClickListeners(), "$size ${button.text}")
+        }
+    }
+
+    @Test
+    fun twoRowsHigh_atFullWidth_showsBothButtonsWhole() {
+        val longestStatus = active.copy(running = false)
+        for (language in listOf("en", "b+zh+Hans", "b+zh+Hant")) for (scale in listOf(1f, 1.3f, 2f)) {
+            use(language, night = language == "b+zh+Hant", fontScale = scale)
+            val smallest = ceil(180 + 100 * scale).toInt() to ceil(96 + 44 * scale).toInt()
+            for ((w, h) in listOf(smallest, 340 to 186, 402 to 179).filter { it.first >= smallest.first && it.second >= smallest.second }) {
+                val root = widget("two-rows-$language-$scale", longestStatus, w, h)
+                val at = "$language $scale ${w}x$h"
+                assertTrue(root.hasOnClickListeners(), "$at: the widget opens the app")
+                for (id in listOf(R.id.widget_toggle, R.id.widget_reset, R.id.widget_lux, R.id.widget_profile, R.id.widget_context)) {
+                    assertNotNull(root.findViewById<View>(id), "$at has no ${context.resources.getResourceEntryName(id)}")
+                }
+                for (button in root.all().filterIsInstance<Button>()) assertTrue(button.hasOnClickListeners(), "$at ${button.text}")
+                assertEquals(emptyList(), cutOff(root), at)
+            }
+        }
+    }
+
+    @Test
+    fun threeRowsHigh_atFullWidth_keepsTheFullLayout() {
+        for (scale in listOf(1f, 1.3f)) {
+            use(fontScale = scale)
+            for ((w, h) in listOf(340 to 220, 340 to 279, 402 to 272)) {
+                val root = widget("three-rows-$scale", active, w, h)
+                assertNotNull(root.findViewById<View>(R.id.widget_title), "$scale ${w}x$h has no title")
+                assertEquals(emptyList(), cutOff(root), "$scale ${w}x$h")
+            }
         }
     }
 
