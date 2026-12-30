@@ -363,3 +363,7 @@
   2.4.21, Robolectric 4.18.1 and Espresso 3.7.0 all 1,622 tests pass on target 37, two release builds are byte-identical, and 44 of
   47 rendered screens match target 36 by pixel; the three Circadian ones follow the clock. Robolectric 4.18.1 also runs natively on
   Linux ARM64, on today's toolchain too. Not tried: F-Droid's image, a GitHub runner, any device.
+- DF-048: **The Gradle wrapper moves from 8.14.4 to 8.14.9, because Dependabot's list for Gradle is not complete (2026-12-30).**
+  OSV lists 12 advisories for 8.14.4, two of them critical, and none for 8.14.9; for `main`'s 8.14.3 it lists 16 where Dependabot
+  shows two, cause not established. All are build-time risks. On the 9.x line 9.9.4 is the first without one, so the SDK 37 plan no
+  longer accepts 9.6.0.

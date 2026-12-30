@@ -9,4 +9,4 @@ Fixes:
 - selected chips stand out in dark theme
 - readable gold text in light theme
 - Privileged Display pins Apply, asks before dropping edits, and no longer flips a switch back
-- Gradle 8.14.4, for two security fixes
+- Gradle 8.14.9, for security fixes

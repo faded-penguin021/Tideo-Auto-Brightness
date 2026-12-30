@@ -85,7 +85,7 @@ After a rotation Android no longer restores the keyboard; that is for everyone, 
 | Part | Today | Plan | Why this version |
 |---|---|---|---|
 | AGP | 8.13.2 | 9.5.3 | 9.1.1 is the lowest that supports 37.0. 9.3.3 fixes "identical input produces different dex", listed for R8, so we take the newest stable rather than the minimum. 9.6 is a release candidate. |
-| Gradle | 8.14.4 | 9.9.4 | AGP 9.5 needs 9.6.0. F-Droid's transparency log holds 9.9.4 with the same checksum (measured). |
+| Gradle | 8.14.9 | 9.9.4 | AGP 9.5 needs 9.6.0, but 9.9.4 is the lowest 9.x without a known advisory (DF-048). F-Droid's transparency log holds it with the same checksum (measured). |
 | Kotlin | 2.0.21 | 2.4.21 | Built-in Kotlin needs 2.2.10. CodeQL reads up to 2.4.2x, so 2.5.0 would break `codeql.yml`. |
 | Kotlin plugin | `kotlin-android` | removed | AGP 9 compiles Kotlin itself. The opt-out disappears in AGP 10. |
 | `kotlinOptions` | in both modules | removed | `jvmTarget` follows `compileOptions`, which stays 17. |
@@ -197,15 +197,18 @@ owe the glue review.
   never merged, turns it red; `e2e/run.sh tests/unit` green.
 
 **3. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, SDK level still 36. Version 1.18.1 / vc37.**
-- **First, in a cloud session:** `ls -d /opt/gradle-*`. Cloud containers cannot download Gradle
-  (`setup-android-sdk.sh`), so without a Gradle 9.6.0 or later there, this unit would break every cloud
-  session. Any such version that F-Droid's log also holds will do. If there is none, stop and put it in the
-  Owner queue: where sessions can run is the owner's call.
+- **First, in a cloud session:** run playbook 8's OSV query on Gradle 9.9.4 again. If it now lists an advisory,
+  take the lowest later 9.x that is clean and in F-Droid's log. **Never take an older one:** 9.6.0 has 12 known
+  advisories, and the last two are fixed only in 9.9.4 (DF-048). Then check that the session can get that
+  version, from `/opt/gradle-<version>` or by download; on 2026-12-30 one downloaded 9.9.4 in full, with the
+  published checksum (measured). If it cannot, stop and put it in the Owner queue: where sessions can run is
+  the owner's call.
 - Catalog, wrapper and checksum. Remove `kotlin-android` and `kotlinOptions`. Add `kotlin-test-junit`. The
   `beforeVariants` block that turns off release unit tests is AGP 9's default, so remove it if
   `./gradlew :app:tasks --all` still lists no release unit test.
 - Fix the Kotlin warnings by removing what the compiler calls needless; no behaviour changes.
-- Stale text: `app/lint.xml` names AGP 8.7.3, and `setup-android-sdk.sh` installs API 35 (now 36).
+- Stale text: `app/lint.xml` names AGP 8.7.3, and `setup-android-sdk.sh` installs API 35 (now 36) and
+  says cloud sessions cannot download Gradle (one could, 2026-12-30).
 - Version, F-Droid changelog and `MATH_EXPLAINED.md` pins, per playbook 6. A toolchain change is a patch.
 - **Accept:** full ladder green with and without the configuration cache; emulator job and `codeql.yml`
   green; `fdroid-compat.yml`, dispatched on the branch, green with its reproducibility stage; and
@@ -265,7 +268,7 @@ owe the glue review.
 | A1 | The API 37.0 image has light and proximity sensors that `adb emu sensor set` can drive | Unit 2, first step | Those steps stay on the phone |
 | A2 | `android-emulator-runner` accepts `37.0` through `system-image-api-level` | Unit 2 | Install the image with `sdkmanager` and start the emulator by script |
 | A3 | The GitHub runner and F-Droid's image build the same APK as each other | Unit 3 | "If something fails" |
-| A4 | Cloud containers carry Gradle 9.6.0 or later | Unit 3, before any change | Stop; Owner queue |
+| A4 | Cloud sessions can get Gradle 9.9.4 or later, from the image or by download (one could, 2026-12-30) | Unit 3, before any change | Stop; Owner queue |
 | A5 | No library changes a `static final` field at runtime | Unit 4, all screens on the emulator | Update that library |
 | A6 | Google's list is complete for what we use | Units 2 and 6 | A fix unit, on the owner's word |
 

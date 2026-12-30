@@ -99,6 +99,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **Gradle 8.14.4 → 8.14.9 for 12 advisories Dependabot does not show, still 1.18.0 / vc36; the SDK 37 plan
+  takes no Gradle below 9.9.4 (DF-048).**
 - 2026-12-29 — **The target SDK 37 plan is written, tried in a throwaway clone and reviewed by Carbon; the redesign plan
   gains Unit 18 for wide windows (DF-047).**
 - 2026-12-29 — **Redesign Unit 5: labels above values are sentence case in Plex Sans without tracking, in every

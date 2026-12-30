@@ -395,6 +395,15 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
   below. Check the graph with
   `gh api repos/faded-penguin021/Tideo-Auto-Brightness/dependency-graph/sbom --jq '[.sbom.packages[].externalRefs[]?.referenceLocator | select(startswith("pkg:maven"))] | length'`
   (above 0 once a submission has run).
+- **The Gradle wrapper is bumped by hand (DE-108, DF-048):** Dependabot cannot edit it, and its alerts
+  for Gradle are not complete. Pick the lowest version in the current major line that OSV lists no
+  advisory for, where this prints `{}` (a new major version is a unit of its own):
+  `curl -s https://api.osv.dev/v1/query -d '{"version":"<N>","package":{"ecosystem":"Maven","name":"org.gradle:gradle-core"}}'`.
+  Its checksum, `https://services.gradle.org/distributions/gradle-<N>-bin.zip.sha256`, must equal the one
+  in F-Droid's `gradle-transparency-log`. Run `./gradlew wrapper --gradle-version <N>
+  --distribution-type bin --gradle-distribution-sha256-sum <that checksum>` twice, since only the
+  second run updates the jar. It counts as shipping, so playbook 6 applies. CI checks the jar and the
+  release version; nothing checks or prompts the OSV and F-Droid lookups.
 - **A Gradle library added or bumped, in this playbook or any other (DE-083):** the APK's
   third-party notices come from the AboutLibraries plugin, and `OpenSourceNoticesTest` fails when
   a library in the debug list, which holds every release library, has no license text. Fix it with
