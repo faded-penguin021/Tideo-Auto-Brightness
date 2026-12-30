@@ -421,8 +421,9 @@ E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
 27. **Tools → Calibrate power draw** (Airplane Mode on, unplugged). **Expected:** the prep dialog → a
     brightness sweep (~1–2 min) → the **Power Draw chart** fills with the measured curve; "Recalibrate"
     re-runs it. Unplugged/charging and no-current-sensor are handled with a message.
-28. Save / overwrite / restore-factory profiles; **export** then **import** (JSON and a legacy Tasker
-    config). **Expected:** round-trips faithfully; invalid files show an error card.
+28. Save / overwrite / restore-factory profiles, and reset the settings to defaults; **export** then
+    **import** (JSON and a legacy Tasker config). **Expected:** restore and reset ask first, and Cancel
+    changes nothing; round-trips faithfully; invalid files show an error card.
 29. Enter an out-of-range value on a settings screen and **Apply**. **Expected:** it is **clamped** to a
     safe value on commit (S14 — no unsafe value reaches the engine); critical form errors block Apply.
 

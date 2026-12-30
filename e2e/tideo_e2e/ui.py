@@ -51,7 +51,7 @@ TITLE_ID, EXPAND_ID, ACTION_ID = "android:id/title", "android:id/expand_button",
 # delete/overwrite/load/apply/save/restore-factory, import/export, context-rule editing,
 # calibration and grant flows.
 _DENY_IDS = re.compile(
-    r"(restore_factory|reset_defaults|import_profile|export_profile|choose_legacy_folder"
+    r"((confirm_)?(restore_factory|reset_defaults)|import_profile|export_profile|choose_legacy_folder"
     r"|save_profile_.*|save_rule|rule_.*|edit_.*|delete_.*|override_delete_.*|load_.*"
     r"|confirm_load_profile|confirm_save_profile|apply_profile_.*|add_context_rule"
     r"|legacy_.*|overwrite_profile_.*|profile_menu_.*|run_wizard|wizard_.*|apply_wizard"

@@ -41,9 +41,10 @@ Every unit below runs on the owner's go-ahead.
   [x] 6 the status ·
   [x] 7 headers ·
   [x] 14 untranslated and raw values ·
-  [ ] 15 the reset confirmations (all that is left of it, DF-023), next · then 16, 18 (wide windows),
+  [x] 15 Apply bar (DF-023) and reset confirmations ·
+  [ ] 16 consistency (optional), next · then 18 (wide windows),
   17 (new README and F-Droid screenshots), 9, 10.
-  Findings: 24 (14 fixed, 7 proposed, 3 parked).
+  Findings: 24 (15 fixed, 6 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   is merged and its version is tagged.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
@@ -69,8 +70,8 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (144 on 2026-12-30;
-   the 34 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
+   the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
    grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
 2. **[2026-12-25] Send the Pixel reporter the brightness test app and wait for their report (issue 26).**
    You chose to build the fix with that reporter as tester. The app is on branch
@@ -92,10 +93,10 @@ Every unit below runs on the owner's go-ahead.
    lighter than the old one. Look at a dialog with teal buttons and at a red error box; it is fine if you read
    both without effort. If not, say which one. No command settles it, only your look (DF-046).
 6. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
-   the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:" and the Dashboard's
-   "unknown"; they show in English until then, which does not block a release. Item 1's command with
-   `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and prints 0 with it once
-   they are in (8 on 2026-12-30).
+   the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:", the Dashboard's
+   "unknown" and the questions before a reset; they show in English until then, which does not block a release.
+   Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
+   prints 0 with it once they are in (11 on 2026-12-30).
 
 ## Decided non-items
 
@@ -107,6 +108,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **Redesign Unit 15: "Restore factory profiles" and "Reset settings to defaults" ask first, and Cancel goes
+  back to Load & manage; three new strings wait for both Chinese translations, and a render can now show a dialog
+  (DF-050).**
 - 2026-12-30 — **Redesign Unit 14: Sunrise, Sunset and the day names follow the app's language, and the rule cards, the
   settings list, the guide's callouts and the Dashboard's "unknown" show words from the string files instead of
   stored values; eight new strings wait for both Chinese translations (DF-049).**

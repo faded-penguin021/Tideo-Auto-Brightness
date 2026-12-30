@@ -112,6 +112,9 @@
     <string name="confirm_delete_profile_msg">Delete the profile “%1$s”? This can\'t be undone.</string>
     <string name="confirm_overwrite_profile_title">Overwrite profile?</string>
     <string name="confirm_overwrite_profile_msg">Replace “%1$s” with your current settings? The saved profile will be overwritten.</string>
+    <string name="confirm_restore">Restore</string>
+    <string name="confirm_restore_factory_msg">Put the built-in profiles back as they came? Your changes to them will be lost. Profiles you added stay.</string>
+    <string name="confirm_reset_defaults_msg">Replace your current settings with the defaults? This can\'t be undone. Saved profiles stay.</string>
     <string name="profile_more_actions">More actions</string>
     <string name="legacy_import_header">Import from Tasker AAB</string>
     <string name="manage_profiles_header">Manage profiles &amp; Export</string>

@@ -12,6 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.tideo.autobrightness.app.runtime.CircadianLocationStatus
 import com.tideo.autobrightness.app.runtime.PipelineState
@@ -48,6 +51,7 @@ import com.tideo.autobrightness.app.ui.screens.ErrorBanner
 import com.tideo.autobrightness.app.ui.screens.HandoffContent
 import com.tideo.autobrightness.app.ui.screens.LicenseGroup
 import com.tideo.autobrightness.app.ui.screens.LiveDebugContent
+import com.tideo.autobrightness.app.ui.screens.LoadManageDialog
 import com.tideo.autobrightness.app.ui.screens.MenuContent
 import com.tideo.autobrightness.app.ui.screens.MiscContent
 import com.tideo.autobrightness.app.ui.screens.OpenSourceLicensesContent
@@ -71,6 +75,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import kotlin.test.assertTrue
 
@@ -88,7 +93,19 @@ class ScreenRenderTest {
             TideoTheme(content = content)
         }
         compose.waitForIdle()
-        val root = view.rootView
+        draw(name, view.rootView)
+    }
+
+    private fun loadManage(name: String, button: String? = null) {
+        compose.setContent {
+            TideoTheme { LoadManageDialog(emptyList(), {}, {}, {}, {}, {}, {}, {}, {}) }
+        }
+        button?.let { compose.onNodeWithTag(it).performScrollTo().performClick() }
+        compose.waitForIdle()
+        draw(name, ShadowDialog.getLatestDialog().window!!.decorView)
+    }
+
+    private fun draw(name: String, root: View) {
         val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         compose.runOnUiThread { root.draw(Canvas(bitmap)) }
         val file = File("build/ui-renders/$name.png").apply { parentFile!!.mkdirs() }
@@ -154,7 +171,16 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = DARK) fun ruleCards_dark() = screen("rule-cards-dark") { RuleCards() }
     @Test @Config(qualifiers = LIGHT) fun profileParts_light() = screen("profile-parts-light") { ProfileParts() }
     @Test @Config(qualifiers = DARK) fun profileParts_dark() = screen("profile-parts-dark") { ProfileParts() }
-    @Test @Config(qualifiers = LIGHT) fun ruleEditor_light() = screen("rule-editor-light") { Editor() }
+    @Test @Config(qualifiers = PHONE) fun loadManage_light() = loadManage("load-manage-light")
+    @Test @Config(qualifiers = PHONE) fun restoreQuestion_light() = loadManage("restore-question-light", "restore_factory")
+    @Test @Config(qualifiers = PHONE_DARK) fun restoreQuestion_dark() = loadManage("restore-question-dark", "restore_factory")
+    @Test @Config(qualifiers = PHONE) fun resetQuestion_light() = loadManage("reset-question-light", "reset_defaults")
+    @Test @Config(qualifiers = PHONE_DARK) fun resetQuestion_dark() = loadManage("reset-question-dark", "reset_defaults")
+    @Test @Config(qualifiers = "b+zh+Hans-$PHONE") fun resetQuestion_zhHans() = loadManage("reset-question-zh-hans", "reset_defaults")
+    @Test @Config(qualifiers = "b+zh+Hant-$PHONE") fun restoreQuestion_zhHant() = loadManage("restore-question-zh-hant", "restore_factory")
+    @Test @Config(qualifiers = NARROW, fontScale = 2f) fun restoreQuestion_largeText() =
+        loadManage("restore-question-large-text", "restore_factory")
+    @Test @Config(qualifiers = LIGHT) fun ruleEditor_light()= screen("rule-editor-light") { Editor() }
     @Test @Config(qualifiers = DARK) fun ruleEditor_dark() = screen("rule-editor-dark") { Editor() }
     @Test @Config(qualifiers = "b+zh+Hans-$LIGHT") fun ruleCards_zhHans() = screen("rule-cards-zh-hans") { RuleCards() }
     @Test @Config(qualifiers = "b+zh+Hant-$DARK") fun ruleCards_zhHant() = screen("rule-cards-zh-hant") { RuleCards() }
@@ -328,7 +354,9 @@ class ScreenRenderTest {
     private companion object {
         const val LIGHT = "w411dp-h3400dp-xhdpi"
         const val DARK = "w411dp-h3400dp-night-xhdpi"
-        const val NARROW = "w360dp-h900dp-night-xhdpi"
+        const val PHONE = "w411dp-h891dp-xhdpi"
+        const val PHONE_DARK = "w411dp-h891dp-night-xhdpi"
+        const val NARROW ="w360dp-h900dp-night-xhdpi"
         const val ADB_COMMAND =
             "adb shell pm grant com.tideo.autobrightness android.permission.WRITE_SECURE_SETTINGS"
         const val JUNE_SOLSTICE = 1_782_043_200L // 2026-06-21T12:00Z

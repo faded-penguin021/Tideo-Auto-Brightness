@@ -250,7 +250,6 @@ fun ProfilesContextsScreen(
         )
     }
 
-    // Load & manage: import/legacy/restore/reset/export/view
     if (showLoad) {
         LoadManageDialog(
             legacyEntries = legacyEntries,
@@ -441,7 +440,7 @@ private fun ActionButtonContent(icon: Int, label: Int) {
 
 /** D-111: "Load & manage" modal (import/legacy/housekeeping). Saving/applying are separate. */
 @Composable
-private fun LoadManageDialog(
+internal fun LoadManageDialog(
     legacyEntries: List<LegacyConfigEntry>,
     onImport: () -> Unit,
     onChooseLegacyFolder: () -> Unit,
@@ -452,6 +451,33 @@ private fun LoadManageDialog(
     onViewCurrent: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // D-114: both resets ask first; the question takes this dialog's place, and Cancel returns here.
+    var confirmRestore by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
+    if (confirmRestore) {
+        ConfirmDialog(
+            title = stringResource(R.string.profiles_restore_factory),
+            message = stringResource(R.string.confirm_restore_factory_msg),
+            confirmLabel = stringResource(R.string.confirm_restore),
+            confirmTag = "confirm_restore_factory",
+            destructive = false,
+            onConfirm = { confirmRestore = false; onRestoreFactory() },
+            onDismiss = { confirmRestore = false },
+        )
+        return
+    }
+    if (confirmReset) {
+        ConfirmDialog(
+            title = stringResource(R.string.profiles_reset_defaults),
+            message = stringResource(R.string.confirm_reset_defaults_msg),
+            confirmLabel = stringResource(R.string.action_reset),
+            confirmTag = "confirm_reset_defaults",
+            destructive = false,
+            onConfirm = { confirmReset = false; onReset() },
+            onDismiss = { confirmReset = false },
+        )
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.profiles_load_title)) },
@@ -479,10 +505,16 @@ private fun LoadManageDialog(
                         modifier = Modifier.fillMaxWidth().testTag("load_${entry.name}"),
                     ) { Text(stringResource(R.string.profiles_load_legacy_entry, entry.name)) }
                 }
-                OutlinedButton(onClick = onRestoreFactory, modifier = Modifier.fillMaxWidth().testTag("restore_factory")) {
+                OutlinedButton(
+                    onClick = { confirmRestore = true },
+                    modifier = Modifier.fillMaxWidth().testTag("restore_factory"),
+                ) {
                     Text(stringResource(R.string.profiles_restore_factory))
                 }
-                OutlinedButton(onClick = onReset, modifier = Modifier.fillMaxWidth().testTag("reset_defaults")) {
+                OutlinedButton(
+                    onClick = { confirmReset = true },
+                    modifier = Modifier.fillMaxWidth().testTag("reset_defaults"),
+                ) {
                     Text(stringResource(R.string.profiles_reset_defaults))
                 }
                 Button(onClick = onExport, modifier = Modifier.fillMaxWidth().testTag("export_profile")) {

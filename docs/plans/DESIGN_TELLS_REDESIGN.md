@@ -31,7 +31,8 @@
 - **Unit 6 is done** (2026-12-30): the status is a dot and a neutral word, whole at font scale 2.
 - **Unit 7 is done** (2026-12-30): one title per graph group, R9's indent, no single-item headings.
 - **Unit 14 is done** (2026-12-30): no stored token on screen, and day names in the app's language.
-- **Order of what is left:** 15, 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
+- **Unit 15 is done** (2026-12-30): both resets ask first.
+- **Order of what is left:** 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -134,7 +135,7 @@ at a render, never a defect by itself.
 | R12 | **The rule editor is one flat list**, against m3_audit §2.5, and "Only while plugged in" is the app's one switch to the left of its label. The list matters little: a trigger's fields sit right under its own switch and only show while it is on. | `TriggerSection`; `RuleEditor` | The switch: Unit 13. The list: Unit 16 |
 | R13 | **English and raw values in the Chinese app.** The Sunrise and Sunset buttons, the day names, every part of a rule's summary ("1 app(s)", "plugged in", "on battery", "near …", "Always active"), the settings list's "device default", the User Guide's "Tip:" and "Warning:". Seen in Simplified; Traditional has them too, since these texts are in no string file. In every language the stored `SUNRISE` shows in the From button and the summary, and the settings list shows `true`, `false` and the raw colour-correction mode. The literal check misses them because they are built outside `Text(...)`. | `TriggerEditors.kt:53,129,138,253`; `UserGuideScreen.kt:156,161`; `SettingsDisplay.kt` | Unit 14 |
 | R14 | **Privileged Display hides Apply and drops edits.** Its Apply bar scrolls away at the foot of the page, where the other draft screens pin it, and going back discards unapplied changes without the question those screens ask. | `PrivilegedDisplayScreen.kt` | D13, Unit 15 |
-| R15 | **"Reset settings to defaults" and "Restore factory profiles" act at once**, among harmless buttons of the same weight. The first replaces the current settings; the second overwrites any built-in profile the user changed. Deleting or overwriting one profile does ask (D-114). | `ProfilesContextsScreen.kt:261` | D14, Unit 15 |
+| R15 | **"Reset settings to defaults" and "Restore factory profiles" act at once**, among harmless buttons of the same weight. The first replaces the current settings; the second overwrites any built-in profile the user changed. Deleting or overwriting one profile does ask (D-114). | `ProfilesContextsScreen.kt:261` | Fixed 2026-12-30 (D14, Unit 15) |
 | R16 | **Only at font scale 2:** two-line top-bar titles are cut off, the Menu wordmark loses its last letter, axis titles overlap the ticks, legends and "Circadian" break mid-word, two-line field labels run into the control above, and the sunrise times are cut. The Dashboard status also disappeared, until Unit 6. | fixed heights in `AabTopBar`, `AabMenuBanner`, `ChartCanvas` | Parked: reopens on a user's report. |
 | R17 | **Repeated words:** "Disable HDR (experimental)" under "Experimental", a "Night Light" switch under "Night Light", "Not calibrated" twice on the calibration card. | string resources | Parked: reopens when a unit edits one of these strings. |
 | R18 | **In dark theme a selected chip looks disabled and an unselected one looks selected.** With Monday to Friday chosen, those days are a faint grey fill (1.22:1 on the page) without an outline or a tick, while Sunday and Saturday stand out by their outline. The colour-correction chips do the same. This is a state cue, not the text contrast the owner found fine. | `TriggerEditors.kt:184`, `PrivilegedDisplayScreen.kt:460` | Unit 13 |
@@ -149,7 +150,7 @@ None of R16, R17 and R19–R24 is a fork: none is irreversible, versioned or a c
 leaving R16, R17 and R23 changes nothing the user sees today. R24 makes the card say what the rule already checks. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
 R20, which restore what DB-034 and device step 39a already promise. R1, R2, R7, R11, R14, R18–R20 and
-R12's switch are fixed, and since Unit 12 R3–R6 and since Unit 7 R9 and since Unit 14 R13; 7 findings, the rest of R12, R21, R22 and R24 among them, are proposed and 3 parked.
+R12's switch are fixed, and since Unit 12 R3–R6 and since Unit 7 R9 and since Unit 14 R13 and since Unit 15 R15; 6 findings, the rest of R12, R21, R22 and R24 among them, are proposed and 3 parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -455,11 +456,14 @@ Findings and dispositions: "Unit 1: the review" below.
   `dashboard_degraded_unknown`, `guide_tip`, `guide_warning` and `contexts_summary_*` (`apps`, `plugged_in`,
   `on_battery`, `near`, `always`). Until then a Chinese card says "1 apps", since Chinese has no singular.
 
-**15. Apply bar and confirmations (R14, R15, per D13 and D14). R14 done 2026-12-23 (DF-023); R15 is
-left.**
+**15. Apply bar and confirmations (R14, R15, per D13 and D14). R14 done 2026-12-23 (DF-023), R15
+2026-12-30 (DF-050).**
 - Both resets on `ProfilesContextsScreen` go through `ConfirmDialog`. `ProfilesBody` has the same two
   buttons but only tests reach it. New keys follow label rule 11.
 - Tests: each reset does nothing until confirmed, and nothing on cancel.
+- As built: the question replaces the Load & manage dialog, and Cancel returns to it. Its title is the button's own
+  text, so only three keys wait for translation: `confirm_restore`, `confirm_restore_factory_msg` and
+  `confirm_reset_defaults_msg`.
 - Acceptance: full ladder green.
 
 **16. Consistency (R8–R10, R12's list; optional).**

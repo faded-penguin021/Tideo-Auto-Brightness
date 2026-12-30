@@ -202,6 +202,7 @@
   waiting for a frame. A render shows no card shadow, dialog, menu, system bar, `WebView` page or
   widget, nothing below the height its case sets, and the debug build's blue (DD-052). It is for
   looking at: nothing compares it with a stored image, and its one assertion only catches a blank picture.
+  Amended by DF-050.
 - DF-021 [cited]: **Chart marker labels are placed in x order by a pure function, amending D-104's
   stagger.** D-104 compared a label only with the one before it in the list, so "Now", always last,
   was drawn over the sun-event labels, and its rotation pivot left half of each label above the plot.
@@ -371,3 +372,6 @@
   phone Tideo's strings fall back to English while the configuration still says German, so its locale would mix the two. A new
   language sets its own tag, or its day names stay English. `MainActivity` handles a language change in place, so a composable
   that reads `resources` itself must read `LocalConfiguration` too, or it keeps the old language; `currentResources()` does.
+- DF-050: **`ScreenRenderTest` can draw a dialog, amending DF-020 (2026-12-30).** A dialog has its own window, so its
+  picture comes from `ShadowDialog.getLatestDialog()`'s decor view, not from the screen's root view. The picture holds the
+  dialog alone, without the dimmed screen behind it. First used for the questions before the two resets.
