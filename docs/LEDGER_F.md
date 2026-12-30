@@ -284,6 +284,7 @@
   from inside the system, so neither Tideo nor Shizuku can use it there. A Pixel app's own
   call is untested. It reopens when `cmd display set-brightness` in percent works on the owner's phone, or
   when the owner chooses a reporter-tested build.
+  → That build was chosen and its test passed on a Pixel 8 Pro, see DF-054.
 - DF-033: **A flashlight on the CPH2653's light sensor drove hand-offs past 4095 (2026-12-27, ColorOS 17), so the
   gates of the fast-paths plan's Units 7 and 9 were run: `BrightnessInfo.brightness` still stops at 4095, and
   Android's brightness event does fire there.** Over 107 samples at the cap, `brightness` and the setting held 4095
@@ -392,3 +393,8 @@
   give it Robolectric's, and shifts the default time zone for `Calendar`, which Robolectric does not reach. The three
   screens with live values show one light reading taken through the real engine. No screenshot shows a latitude or longitude, not even an invented one
   (owner): the fields stay empty and the chart uses the app's built-in default.
+- DF-054: **An ordinary app can set brightness between whole settings on a Pixel 8 Pro (SDK 37.2; reported on
+  AdvancedAutoBrightness issue 26, 2026-12-30), so DF-032's unit reopens, behind an opt-in switch that stays opt-in (owner).**
+  `DisplayManager.setBrightness` in percent held 2.74 to 10.95 % between settings 1 (0 %) and 2 (13.69 %). Not tested there: the
+  `RAW` unit (37.2), fast fades, and Android's brightness event reaching an app. Read in AOSP's `android17-qpr2-release`:
+  Android turns a whole setting into a fraction asynchronously, so a whole write followed at once by a fractional one can overwrite it.

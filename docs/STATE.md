@@ -53,6 +53,11 @@ Every unit below runs on the owner's go-ahead.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
   Kotlin 2.4.21 · 4 compile and target 37 · 5 accessibility checks, optional · 6 phone and close-out.
   Findings: 0.
+- **Finer brightness steps** — `docs/plans/FINER_BRIGHTNESS_STEPS.md` (owner, 2026-12-30), waiting for the owner's
+  go (Owner queue 2).
+  [x] 0 plan · [ ] 1 second test app, a gate · 2 calculation · 3 writing and reading · 4 the running service ·
+  5 card, README, version · 6 phones and close-out.
+  Findings: 0.
 
 ## Owner queue
 
@@ -76,11 +81,11 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
    the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
    grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
-2. **[2026-12-25] Send the Pixel reporter the brightness test app and wait for their report (issue 26).**
-   You chose to build the fix with that reporter as tester. The app is on branch
-   `claude/brightness-probe`, which must not be merged. Settles it: `gh issue view 26 -R
-   faded-penguin021/AdvancedAutoBrightness --comments` shows a report with a "RESULT:" line; "works"
-   means finer brightness steps can start again, as a new plan (DF-032).
+2. **[2026-12-30] Read the plan for finer brightness steps and say whether it may be built.** It is
+   `docs/plans/FINER_BRIGHTNESS_STEPS.md`; the Pixel reporter's test passed (issue 26, DF-054). Look at D1 (at first only
+   phones on Android 17 QPR2), D3 (the switch covers every brightness write), D4 and D6 (the risky parts: falling back, and noticing
+   your slider) and D9 (built after the redesign, before SDK 37).
+   Recommended: go, starting with Unit 1, a second small test app for the same reporter.
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
    them off. Options: the first release after 1.18.0, or once reports come in. Recommended: wait for
@@ -111,6 +116,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **The Pixel reporter's test passed, so finer brightness steps have a plan, reviewed by Neon: an opt-in
+  switch that stays opt-in (owner, DF-054).**
 - 2026-12-30 — **Redesign Unit 17: the README's and F-Droid's eight screenshots show the new design. They are rendered in the
   release teal by an opt-in test, and show one light reading: 416 lux, brightness 86, 1.15× (DF-053).**
 - 2026-12-30 — **Redesign Unit 19: the home-screen widget has three layouts, so its on/off button stays whole down to the
