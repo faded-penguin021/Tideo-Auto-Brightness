@@ -161,7 +161,6 @@
     <string name="dashboard_service_health">Service health</string>
     <string name="dashboard_degraded">Degraded: %1$s</string>
     <!-- Dashboard quick actions (owner: service toggle/reset + add QS tile / add widget). -->
-    <string name="dashboard_quick_actions">Quick actions</string>
     <string name="dashboard_reset_auto">Reset to auto</string>
     <string name="dashboard_reset_auto_hint">Snap the screen back to the automatic brightness and clear a manual change</string>
     <string name="dashboard_add_tile">Add Quick Settings tile</string>

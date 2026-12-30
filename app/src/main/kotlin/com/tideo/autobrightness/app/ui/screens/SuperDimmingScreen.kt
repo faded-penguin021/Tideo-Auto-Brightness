@@ -141,8 +141,7 @@ fun SuperDimmingContent(
             SuperDimmingDiagnosticCardContent(live)
 
             // G2R-F82: super-dimming + PWM controls.
-            GraphSettingsGroup(stringResource(R.string.sd_graph_dimming)) {
-                SectionHeader(stringResource(R.string.sd_header_super), divider = true)
+            GraphSettingsGroup(stringResource(R.string.sd_graph_dimming), stringResource(R.string.sd_header_super)) {
                 if (tier != Tier.ELEVATED) {
                     Text(
                         stringResource(R.string.sd_needs_elevated),
@@ -203,8 +202,7 @@ fun SuperDimmingContent(
             }
 
             // task646 DimDynamic (circadian dimming spread); gated on scaling (G2-F11).
-            GraphSettingsGroup(stringResource(R.string.sd_graph_circadian)) {
-                SectionHeader(stringResource(R.string.sd_header_circadian_spread), divider = true)
+            GraphSettingsGroup(stringResource(R.string.sd_graph_circadian), stringResource(R.string.sd_header_circadian_spread)) {
                 NumberSettingField(
                     stringResource(R.string.sd_spread), draft.dimSpread, { onEdit { s -> s.copy(dimSpread = it.toInt()) } },
                     epoch = epoch, committed = committed.dimSpread,

@@ -104,7 +104,6 @@ fun MenuContent(
                 )
             }
 
-            SectionHeader(stringResource(R.string.title_profiles_contexts), divider = true)
             // S12.9f (D-070): Profiles and Contexts are one destination (hero card).
             HeroNavCard(
                 icon = Icons.Filled.Person,

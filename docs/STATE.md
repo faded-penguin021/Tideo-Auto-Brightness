@@ -39,9 +39,10 @@ Every unit below runs on the owner's go-ahead.
   [x] 12 light theme and surfaces ·
   [x] 5 labels and mono ·
   [x] 6 the status ·
-  [ ] 7 headers, next · then 14, 15 (only the reset confirmations
+  [x] 7 headers ·
+  [ ] 14 untranslated and raw values, next · then 15 (only the reset confirmations
   are left, DF-023), 16, 18 (wide windows), 17 (new README and F-Droid screenshots), 9, 10.
-  Findings: 22 (12 fixed, 8 proposed, 2 parked).
+  Findings: 22 (13 fixed, 7 proposed, 2 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   is merged and its version is tagged.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
@@ -100,6 +101,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **Redesign Unit 7: a graph's settings group shows its title, then "Affects the X graph" in small text,
+  with no rule and the same 16 dp indent as the other cards; the Menu's "Profiles & Contexts" heading and the
+  Dashboard's "Quick actions" one, with its string, are gone (DF-044).**
 - 2026-12-30 — **Redesign Unit 6: the Dashboard status is a 6 dp dot and a neutral word, without its capsule, and
   stays whole at the largest text size, where the label beside it wraps (DF-044).**
 - 2026-12-30 — **Gradle 8.14.4 → 8.14.9 for 12 advisories Dependabot does not show, still 1.18.0 / vc36; the SDK 37 plan

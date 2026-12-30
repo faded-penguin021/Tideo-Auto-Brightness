@@ -148,7 +148,6 @@ private fun QuickActionsCard(
 ) {
     if (!serviceRunning && !canAddTile && !canAddWidget) return
     AabCard(verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing)) {
-        Text(stringResource(R.string.dashboard_quick_actions), style = MaterialTheme.typography.labelMedium)
         if (serviceRunning) {
             FilledTonalButton(
                 onClick = onResetToAuto,

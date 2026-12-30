@@ -134,7 +134,6 @@
     <string name="dashboard_active_context">使用中的情境</string>
     <string name="dashboard_service_health">服務健康狀態</string>
     <string name="dashboard_degraded">效能降低：%1$s</string>
-    <string name="dashboard_quick_actions">快速動作</string>
     <string name="dashboard_reset_auto">重設為自動</string>
     <string name="dashboard_reset_auto_hint">將螢幕立即恢復為自動亮度，並清除手動變更</string>
     <string name="dashboard_add_tile">新增快速設定圖塊</string>

@@ -188,8 +188,7 @@ fun CircadianContent(
             )
 
             // G2R-F82: scaling fields feed the Circadian graph; taper fields feed the Taper graph.
-            GraphSettingsGroup(stringResource(R.string.graph_circadian)) {
-                SectionHeader(stringResource(R.string.circadian_scaling_header), divider = true)
+            GraphSettingsGroup(stringResource(R.string.graph_circadian), stringResource(R.string.circadian_scaling_header)) {
                 // S13d: help text moved from always-visible to "ⓘ" reveal for consistency.
                 SwitchSettingRow(
                     stringResource(R.string.circadian_enable_scaling), draft.scalingEnabled,
@@ -218,8 +217,7 @@ fun CircadianContent(
                 }
             }
 
-            GraphSettingsGroup(stringResource(R.string.graph_taper)) {
-                SectionHeader(stringResource(R.string.circadian_taper_header), divider = true)
+            GraphSettingsGroup(stringResource(R.string.graph_taper), stringResource(R.string.circadian_taper_header)) {
                 // Tasker Experiment slider: taper midpoint 130–240 (experiment_settings.md elements26, G2-F13).
                 IntSliderSettingField(
                     stringResource(R.string.circadian_taper_midpoint), draft.scaleTaperMidpoint, 130..240,

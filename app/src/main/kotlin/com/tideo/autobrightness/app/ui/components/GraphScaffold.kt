@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import com.tideo.autobrightness.R
+import com.tideo.autobrightness.app.ui.theme.Dimens
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -113,20 +114,18 @@ private fun PagerArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, co
     }
 }
 
-/** Groups settings that feed one graph and names which graph they affect (G2R-F82, pairs with ChartPager). Outlined card with caption. */
+/** Groups settings that feed one graph under one [title] and names which graph they affect (G2R-F82, pairs with ChartPager). */
 @Composable
 fun GraphSettingsGroup(
     graph: String,
+    title: String,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     OutlinedCard(modifier.fillMaxWidth().testTag("group_${graph}")) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                stringResource(R.string.graph_affects, graph),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+        Column(Modifier.padding(Dimens.cardPadding), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(title)
+            HelperText(stringResource(R.string.graph_affects, graph), Modifier.padding(bottom = Dimens.space3))
             content()
         }
     }

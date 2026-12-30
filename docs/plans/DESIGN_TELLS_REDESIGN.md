@@ -29,7 +29,8 @@
   without dots.
 - **Unit 5 is done** (2026-12-29): sentence-case sans labels, mono unit marks, no Menu tagline.
 - **Unit 6 is done** (2026-12-30): the status is a dot and a neutral word, whole at font scale 2.
-- **Order of what is left:** 7, 14, 15, 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
+- **Unit 7 is done** (2026-12-30): one title per graph group, R9's indent, no single-item headings.
+- **Order of what is left:** 14, 15, 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -126,7 +127,7 @@ at a render, never a defect by itself.
 | R6 | **Some surfaces are Material's default purple-grey**, not the app's neutrals: the onboarding cards, `ErrorBanner`, dialogs, menus and the off state of switches. The colour schemes never set the `surfaceContainer*` roles. | `Theme.kt`; raw `Card`s in `OnboardingScreen.kt` | D12, Unit 12 |
 | R7 | **The first row touches the top bar.** Hand-off's opening text, the Curve legend, the first card on Privileged Display, About and Licenses, and the context rules' opening text have no gap above them. | `SettingsColumn`; the licenses list; `ContextsModal` (`ProfilesContextsScreen.kt:505`), which has its own column | Unit 13 |
 | R8 | **A section's rule floats between its title and its content**, because `SectionHeader` emits the title and the rule as two children and the card's spacing falls between them. | `SettingsControls.kt:52` | Unit 16 |
-| R9 | **Neighbouring cards indent differently:** a `GraphSettingsGroup` pads 12 dp and an `AabCard` 16 dp, so Circadian's and Reactivity's fields do not line up. | `GraphScaffold.kt:124` | Unit 16 |
+| R9 | **Neighbouring cards indent differently:** a `GraphSettingsGroup` pads 12 dp and an `AabCard` 16 dp, so Circadian's and Reactivity's fields do not line up. | `GraphScaffold.kt:124` | Fixed in Unit 7 |
 | R10 | **Two screens centre their title** (Dashboard, Live Debug), and so does onboarding; every other screen with a back arrow left-aligns it. | `AabTopBar` | Unit 16 |
 | R11 | **Live Debug's radio rows are 24 dp tall**, against the app's own 48 dp floor (D-156), and they sit directly against each other. `TouchTargetsA11yTest` does not cover them. | `LiveDebugScreen.kt:313,403` | Unit 13 |
 | R12 | **The rule editor is one flat list**, against m3_audit §2.5, and "Only while plugged in" is the app's one switch to the left of its label. The list matters little: a trigger's fields sit right under its own switch and only show while it is on. | `TriggerSection`; `RuleEditor` | The switch: Unit 13. The list: Unit 16 |
@@ -145,7 +146,7 @@ None of R16, R17 and R19–R22 is a fork: none is irreversible, versioned or a c
 leaving R16 and R17 changes nothing the user sees today. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
 R20, which restore what DB-034 and device step 39a already promise. R1, R2, R7, R11, R14, R18–R20 and
-R12's switch are fixed, and since Unit 12 R3–R6 too; 8 findings, the rest of R12, R21 and R22 among them, are proposed and 2 parked.
+R12's switch are fixed, and since Unit 12 R3–R6 and since Unit 7 R9; 7 findings, the rest of R12, R21 and R22 among them, are proposed and 2 parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -387,7 +388,7 @@ Findings and dispositions: "Unit 1: the review" below.
   announced, its dot's colour per state.
 - Acceptance: full ladder green.
 
-**7. Headers.**
+**7. Headers. Done 2026-12-30.**
 - `GraphSettingsGroup` per D5 on Circadian, Reactivity and Super Dimming; the two single-item
   headings per D6, with label rule 5 for `dashboard_quick_actions`. If the owner keeps R9 on the
   canvas, its 16 dp padding goes in here, so the three screens are touched once.
@@ -455,7 +456,7 @@ left.**
 - Acceptance: full ladder green.
 
 **16. Consistency (R8–R10, R12's list; optional).**
-- One `SectionHeader` child, 16 dp in `GraphSettingsGroup` unless Unit 7 did it, left-aligned titles
+- One `SectionHeader` child, left-aligned titles
   (Setup draws its own bar, not `AabTopBar`), a card per trigger in the rule editor. Few users would notice these, so the owner may decline the unit or any part.
 - Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
 
