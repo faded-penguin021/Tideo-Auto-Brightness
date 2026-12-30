@@ -36,7 +36,8 @@
 - **Unit 18 is done** (2026-12-30): content stops at 640 dp on a wide window, and a tablet's chart keeps its height.
 - **Unit 19 is done** (2026-12-30): the home-screen widget in three sizes, following the theme.
 - **Unit 17 is done** (2026-12-30): eight new screenshots, rendered in the release colours.
-- **Order of what is left:** 9, 10.
+- **Unit 9 is done** (2026-12-30): the design system matches the shipped app, and the canvas notes where they differ.
+- **Order of what is left:** 10.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -551,7 +552,10 @@ Findings and dispositions: "Unit 1: the review" below.
   - The system font stays: Android loads widget layouts in a restricted context, where `TextView` skips an app's own
     font (read in Android 16's framework bytecode, not tried on a launcher).
 
-**9. Claude Design catch-up (after every unit above that runs).**
+**9. Claude Design catch-up (after every unit above that runs). Done 2026-12-30.**
+- As built: Neon compared the system's text and tokens with §7, §2.4 and the code. The canvas has a note under each of the 27
+  boards the app differs from; page 7, the widget, was built as drawn. The four component previews and the notes were not
+  rendered here, so look at them once.
 - Update the Tideo design system's components and README to the code as shipped, and add an
   "after" note to the canvas wherever the code differs from the mockup, with the reason.
 - Acceptance: the system's README and m3_audit §7 say the same.

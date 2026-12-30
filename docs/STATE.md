@@ -31,22 +31,7 @@ Every unit below runs on the owner's go-ahead.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md` (owner, 2026-11-16). The owner decided every pair from the
   before-and-after canvas; the plan's "Unit 2: the owner's answers" wins over its older wording (DF-044).
-  [x] 0 plan · [x] 1 review (DF-043) · [x] 11 chart labels (DF-021) ·
-  [x] 13 buttons, chips, touch targets (DF-022) · [x] 8 dropped ·
-  [x] 2 design system and canvas (DF-044) ·
-  [x] 3 design rules (`design/m3_audit.md` §7) ·
-  [x] 4 Dashboard card, 1.18.0 / vc36 ·
-  [x] 12 light theme and surfaces ·
-  [x] 5 labels and mono ·
-  [x] 6 the status ·
-  [x] 7 headers ·
-  [x] 14 untranslated and raw values ·
-  [x] 15 Apply bar (DF-023) and reset confirmations ·
-  [x] 16 consistency ·
-  [x] 18 wide windows (DF-051) ·
-  [x] 19 home-screen widget (DF-052) ·
-  [x] 17 new README and F-Droid screenshots (DF-053) ·
-  [ ] 9 Claude Design catch-up, next · then 10.
+  [x] 0 to 9 and 11 to 19 (8 dropped) · [ ] 10 phone check and close-out, next.
   Findings: 25 (21 fixed, 1 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   is merged and its version is tagged.
@@ -118,64 +103,13 @@ Newest first; ledger rows are the durable detail.
 
 - 2026-12-30 — **The Pixel reporter's test passed, so finer brightness steps have a plan: an opt-in switch that stays
   opt-in (owner, DF-054). Neon reviewed the first draft; the owner then chose the tested percentage call and no more reporter tests.**
-- 2026-12-30 — **Redesign Unit 17: the README's and F-Droid's eight screenshots show the new design. They are rendered in the
-  release teal by an opt-in test, and show one light reading: 416 lux, brightness 86, 1.15× (DF-053).**
-- 2026-12-30 — **Redesign Unit 19: the home-screen widget has three layouts, so its on/off button stays whole down to the
-  smallest size; its card follows the light or dark theme, and its status is a coloured dot and a neutral word (owner's
-  go on the canvas's page 7, DF-052).**
-- 2026-12-30 — **Redesign Unit 18: on a tablet, an unfolded phone or a phone held sideways the content stops at 640 dp and
-  sits in the middle, and only a low window makes the charts lower (DF-051). The plan gains Unit 19 for the home-screen
-  widget, whose buttons vanish at its smallest size (owner).**
-- 2026-12-30 — **Redesign Unit 16: section rules sit right under their titles, Dashboard, Live Debug and Setup titles
-  start at the left like the other screens', each trigger in the rule editor has its own card, and a rule card
-  names the battery range beside "plugged in" (DF-044).**
-- 2026-12-30 — **Redesign Unit 15: "Restore factory profiles" and "Reset settings to defaults" ask first, and Cancel goes
-  back to Load & manage; three new strings wait for both Chinese translations, and a render can now show a dialog
-  (DF-050).**
-- 2026-12-30 — **Redesign Unit 14: Sunrise, Sunset and the day names follow the app's language, and the rule cards, the
-  settings list, the guide's callouts and the Dashboard's "unknown" show words from the string files instead of
-  stored values; eight new strings wait for both Chinese translations (DF-049).**
-- 2026-12-30 — **Redesign Unit 7: a graph's settings group shows its title, then "Affects the X graph" in small text,
-  with no rule and the same 16 dp indent as the other cards; the Menu's "Profiles & Contexts" heading and the
-  Dashboard's "Quick actions" one, with its string, are gone (DF-044).**
-- 2026-12-30 — **Redesign Unit 6: the Dashboard status is a 6 dp dot and a neutral word, without its capsule, and
-  stays whole at the largest text size, where the label beside it wraps (DF-044).**
-- 2026-12-30 — **Gradle 8.14.4 → 8.14.9 for 12 advisories Dependabot does not show, still 1.18.0 / vc36; the SDK 37 plan
-  takes no Gradle below 9.9.4 (DF-048).**
-- 2026-12-29 — **The target SDK 37 plan is written, tried in a throwaway clone and reviewed by Carbon; the redesign plan
-  gains Unit 18 for wide windows (DF-047).**
-- 2026-12-29 — **Redesign Unit 5: labels above values are sentence case in Plex Sans without tracking, in every
-  language; unit marks stay Plex Mono; the Menu tagline and its string are gone (DF-044, DF-045).**
-- 2026-12-29 — **Redesign Unit 12: in light theme gold text and the active borders are dark amber and accent text the
-  normal teal; both themes use the app's own neutrals for menus, dialogs, slider tracks and the Setup cards; integer
-  sliders draw no dots (DF-044, DF-046).**
-- 2026-12-29 — **Redesign Unit 4: the Dashboard card and `HeroNavCard` lose the teal stripe, and the unreleased
-  1.17.1 becomes 1.18.0, still vc36, because the branch adds features; the math guide is re-pinned.**
-- 2026-12-29 — **Redesign Unit 3: `design/m3_audit.md` §7 holds the slop-or-good test, the Keep list and the label
-  rules, §2.4 the approved light-theme colours, and the RUNBOOK's design block points there.**
-- 2026-12-29 — **Redesign Unit 2: the Tideo design system and the before-and-after canvas are built from the code and from
-  renders of the real screens; the owner kept every change but two: the status dot stays, without
-  its capsule, and the Menu tagline goes (DF-044, DF-045).**
-- 2026-12-29 — **Redesign Unit 1: Carbon reviewed the plan, the owner decided D1–D14 provisionally, and the
-  plan is amended (DF-043).**
-- 2026-12-29 — **`SHIZUKU_USAGE.md` says what root can do in Shizuku's place, feature by feature (owner), and
-  "Disable HDR" (DF-041), usage access and the battery exemption (DF-042) work through root as well.**
-- 2026-12-28 — **Manual curve point editing declined and added to the decided non-items (DF-040).**
-- 2026-12-28 — **`SHIZUKU_USAGE.md` rewritten for readability from a Neon draft; its facts are unchanged.**
-- 2026-12-25 — **Traditional Chinese added by alanchan-io, AI-assisted and reviewed by them (#175); the
-  leaking Robolectric test failed a second time (DF-035), was found and fixed (DF-036). The redesign plan
-  covers Traditional Chinese and gains Unit 17, new screenshots (owner).**
-- 2026-12-14..27 — **Fast-paths plan closed and its file deleted: the helper card, the experimental switch with
-  its report and issue forms, one-tap Shizuku grants, the pushed foreground app and live "Disable HDR" are in;
-  6 to 9 dropped, 12 parked until DF-032's condition (DF-003…DF-013, DF-015, DF-017, DF-027…DF-034). The switch will
-  become opt-out in a later release (owner, DF-038). Phone passes: DF-037, and the closing E2E run: DF-039.**
-- 2026-12-23 — **Redesign Units 11, 13 and the first half of 15, with the read-back fixes R19 and R20
-  (DF-021…DF-026); Units 11 and 13 and step 39e passed on the owner's phone. Every screen but Tools was rendered and audited, and UI
-  changes are now rendered to PNG and looked at before they are done (DF-020).**
-- 2026-12-14..23 — **Harness and tests: AMH 18.0.1 and Windows-host fixes (DF-001, DF-002), PROTOCOLS read by
-  section (DF-016), the guard suite beside Gradle (DF-018), Maestro not adopted (DF-019).**
-- 2026-12-17 — **#170's reporter confirmed on v1.17.0 that the proximity switch brings "Hey Google" back; it
-  is in the README's Troubleshooting (DF-014).**
+- 2026-12-30 — **Redesign Unit 9: the Tideo design system describes the shipped app and matches `design/m3_audit.md` §7, and
+  notes on the canvas say where the app differs from the pictures and why.**
+- 2026-12-23..30 — **Redesign Units 1 to 7 and 11 to 19 are built; the plan says what each did (DF-020…DF-026,
+  DF-043…DF-046, DF-049…DF-053). Units 11 and 13 passed on the owner's phone.**
+- 2026-12-14..30 — **Fast paths, Shizuku and root grants (DF-003…DF-017, DF-027…DF-034, DF-037…DF-039, DF-041, DF-042);
+  Traditional Chinese by alanchan-io (#175) and the leaking test (DF-035, DF-036); no manual curve points (DF-040); the
+  SDK 37 plan (DF-047); Gradle 8.14.9 (DF-048); AMH 18.0.1 and test tooling (DF-001, DF-002, DF-016…DF-019).**
 - 2026-12-07..14 — **#170's proximity switch, 1.17.0 / vc35, then 1.17.1 / vc36 for Gradle's advisories; the
   licence-audit follow-ups; the phone E2E suite on ColorOS 17 (DE-072…DE-110).**
 - 2026-11-15..12-06 — **AMH 15.1.0 → 18.0.0, the light refactor, `AGENTS.md` held to 30 rules, Brightness
