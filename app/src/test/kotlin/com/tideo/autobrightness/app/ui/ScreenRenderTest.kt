@@ -224,6 +224,24 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = LIGHT) fun licenses_light() = screen("licenses-light") { OpenSourceLicensesContent(LICENSES) {} }
     @Test @Config(qualifiers = DARK) fun licenses_dark() = screen("licenses-dark") { OpenSourceLicensesContent(LICENSES) {} }
 
+    @Test @Config(qualifiers = TABLET) fun dashboard_tablet() = screen("wide-dashboard-tablet") { Dashboard(ACTIVE) }
+    @Test @Config(qualifiers = TABLET_DARK) fun dashboard_tabletDark() = screen("wide-dashboard-tablet-dark") { Dashboard(ACTIVE) }
+    @Test @Config(qualifiers = TABLET) fun menu_tablet() = screen("wide-menu-tablet") { Menu() }
+    @Test @Config(qualifiers = TABLET_DARK) fun menu_tabletDark() = screen("wide-menu-tablet-dark") { Menu() }
+    @Test @Config(qualifiers = TABLET) fun curve_tablet() = screen("wide-curve-tablet") { Curve() }
+    @Test @Config(qualifiers = TABLET_DARK) fun curve_tabletDark() = screen("wide-curve-tablet-dark") { Curve() }
+    @Test @Config(qualifiers = TABLET) fun misc_tablet() = screen("wide-misc-tablet") { Misc() }
+    @Test @Config(qualifiers = TABLET_DARK) fun ruleEditor_tabletDark() = screen("wide-rule-editor-tablet-dark") { Editor() }
+    @Test @Config(qualifiers = TABLET) fun onboarding_tablet() = screen("wide-onboarding-tablet") { Onboarding() }
+    @Test @Config(qualifiers = TABLET) fun liveDebug_tablet() = screen("wide-live-debug-tablet") { LiveDebug() }
+    @Test @Config(qualifiers = TABLET) fun licenses_tablet() = screen("wide-licenses-tablet") { OpenSourceLicensesContent(LICENSES) {} }
+    @Test @Config(qualifiers = TABLET_UPRIGHT) fun dashboard_tabletUpright() = screen("wide-dashboard-tablet-upright") { Dashboard(ACTIVE) }
+    @Test @Config(qualifiers = TABLET_UPRIGHT) fun curve_tabletUpright() = screen("wide-curve-tablet-upright") { Curve() }
+    @Test @Config(qualifiers = TABLET_UPRIGHT_DARK) fun menu_tabletUprightDark() = screen("wide-menu-tablet-upright-dark") { Menu() }
+    @Test @Config(qualifiers = SIDEWAYS) fun curve_sideways() = screen("wide-curve-sideways") { Curve() }
+    @Test @Config(qualifiers = SIDEWAYS_DARK) fun dashboard_sidewaysDark() = screen("wide-dashboard-sideways-dark") { Dashboard(ACTIVE) }
+    @Test @Config(qualifiers = SIDEWAYS_DARK) fun menu_sidewaysDark() = screen("wide-menu-sideways-dark") { Menu() }
+
     @Test
     @Config(qualifiers = "w411dp-h1300dp-night-xhdpi")
     fun circadianChart_nowBesideSunEvents() = screen("circadian-chart-now") {
@@ -364,6 +382,12 @@ class ScreenRenderTest {
         const val PHONE = "w411dp-h891dp-xhdpi"
         const val PHONE_DARK = "w411dp-h891dp-night-xhdpi"
         const val NARROW ="w360dp-h900dp-night-xhdpi"
+        const val TABLET = "w1280dp-h800dp-land-mdpi"
+        const val TABLET_DARK = "w1280dp-h800dp-land-night-mdpi"
+        const val TABLET_UPRIGHT = "w800dp-h1280dp-port-mdpi"
+        const val TABLET_UPRIGHT_DARK = "w800dp-h1280dp-port-night-mdpi"
+        const val SIDEWAYS = "w891dp-h411dp-land-xhdpi"
+        const val SIDEWAYS_DARK = "w891dp-h411dp-land-night-xhdpi"
         const val ADB_COMMAND =
             "adb shell pm grant com.tideo.autobrightness android.permission.WRITE_SECURE_SETTINGS"
         const val JUNE_SOLSTICE = 1_782_043_200L // 2026-06-21T12:00Z

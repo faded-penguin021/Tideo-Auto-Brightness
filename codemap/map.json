@@ -1305,7 +1305,8 @@
         "tests": [
           "app/src/test/kotlin/com/tideo/autobrightness/app/ui/OpenSourceNoticesTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenLayoutTest.kt",
-          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenRenderTest.kt"
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenRenderTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/WideWindowTest.kt"
         ]
       }
     },

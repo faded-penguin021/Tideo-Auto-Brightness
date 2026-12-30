@@ -375,3 +375,7 @@
 - DF-050: **`ScreenRenderTest` can draw a dialog, amending DF-020 (2026-12-30).** A dialog has its own window, so its
   picture comes from `ShadowDialog.getLatestDialog()`'s decor view, not from the screen's root view. The picture holds the
   dialog alone, without the dimmed screen behind it. First used for the questions before the two resets.
+- DF-051: **On a wide window the content is at most 640 dp wide and centred, through `Modifier.readableWidth()`
+  (2026-12-30).** It goes last on a scroll column or pinned row, so the bars and the scrolling area keep the full width; a new
+  screen with its own scroll column must add it. Material's `AlertDialog` already stops at 560 dp. `ChartCanvas` caps its height
+  at 160 dp by window height (under 480 dp), no longer by orientation, so a tablet keeps the full chart.

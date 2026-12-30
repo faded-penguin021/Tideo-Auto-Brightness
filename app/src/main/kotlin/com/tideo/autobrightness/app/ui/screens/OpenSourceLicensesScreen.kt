@@ -24,6 +24,7 @@ import com.tideo.autobrightness.app.ui.components.EmptyState
 import com.tideo.autobrightness.app.ui.components.HelperText
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.theme.Dimens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -55,13 +56,13 @@ fun OpenSourceLicensesContent(groups: List<LicenseGroup>?, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
         ) {
             item {
-                AabCard { Text(stringResource(R.string.oss_intro), style = MaterialTheme.typography.bodyMedium) }
+                AabCard(Modifier.readableWidth()) { Text(stringResource(R.string.oss_intro), style = MaterialTheme.typography.bodyMedium) }
             }
             if (groups != null && groups.isEmpty()) {
-                item { EmptyState(stringResource(R.string.oss_unreadable), testTag = "oss_unreadable") }
+                item { EmptyState(stringResource(R.string.oss_unreadable), Modifier.readableWidth(), testTag = "oss_unreadable") }
             }
             itemsIndexed(groups.orEmpty()) { index, group ->
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing)) {
+                Column(Modifier.readableWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing)) {
                     AabCard(Modifier.testTag("oss_group_$index")) {
                         SectionHeader(group.name, divider = true)
                         group.libraries.forEach { library ->

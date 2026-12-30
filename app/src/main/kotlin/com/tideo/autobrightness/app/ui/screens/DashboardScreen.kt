@@ -44,6 +44,7 @@ import com.tideo.autobrightness.app.state.ServiceHealthUiState
 import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.AabTopBar
 import com.tideo.autobrightness.app.ui.components.BrightnessInstrument
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
 import com.tideo.autobrightness.app.ui.theme.AabDataDisplay
 import com.tideo.autobrightness.app.runtime.CircadianLocationStatus
@@ -107,7 +108,8 @@ fun DashboardContent(
             modifier = Modifier
                 .padding(padding)
                 .padding(horizontal = Dimens.screenPaddingHorizontal)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing),
         ) {
             TierBadge(tier = state.tier, onClick = onOpenOnboarding)

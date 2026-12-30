@@ -43,8 +43,10 @@ Every unit below runs on the owner's go-ahead.
   [x] 14 untranslated and raw values ·
   [x] 15 Apply bar (DF-023) and reset confirmations ·
   [x] 16 consistency ·
-  [ ] 18 wide windows, next · then 17 (new README and F-Droid screenshots), 9, 10.
-  Findings: 24 (19 fixed, 2 proposed, 3 parked).
+  [x] 18 wide windows (DF-051) ·
+  [ ] 19 home-screen widget, next: starts with pictures for the owner · then 17 (new README and F-Droid
+  screenshots), 9, 10.
+  Findings: 25 (20 fixed, 2 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   is merged and its version is tagged.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
@@ -108,6 +110,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **Redesign Unit 18: on a tablet, an unfolded phone or a phone held sideways the content stops at 640 dp and
+  sits in the middle, and only a low window makes the charts lower (DF-051). The plan gains Unit 19 for the home-screen
+  widget, whose buttons vanish at its smallest size (owner).**
 - 2026-12-30 — **Redesign Unit 16: section rules sit right under their titles, Dashboard, Live Debug and Setup titles
   start at the left like the other screens', each trigger in the rule editor has its own card, and a rule card
   names the battery range beside "plugged in" (DF-044).**

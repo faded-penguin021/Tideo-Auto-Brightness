@@ -17,15 +17,16 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavHostController
 import com.tideo.autobrightness.BuildConfig
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.theme.AabTeal
 import com.tideo.autobrightness.app.ui.theme.AabTealAccent
 import com.tideo.autobrightness.app.ui.theme.AabTealLink
+import com.tideo.autobrightness.app.ui.theme.Dimens
 import java.util.Locale
 
 /** AAB User Guide scene (Tasker: sceneAAB User Guide): static HTML manual in WebView (no JS, no network).
@@ -79,7 +80,7 @@ fun UserGuideContent(onBack: () -> Unit) {
             )
             Button(
                 onClick = onBack,
-                modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("guide_done"),
+                modifier = Modifier.padding(Dimens.screenPaddingHorizontal).readableWidth().testTag("guide_done"),
             ) { Text(stringResource(R.string.guide_done)) }
         }
     }
@@ -123,7 +124,7 @@ private fun buildGuideHtml(
         <style>
           :root { color-scheme: $scheme; }
           body { background:${colors.background.cssColor()}; color:${colors.onBackground.cssColor()}; font-family:sans-serif; line-height:1.55;
-                 margin:0; padding:16px 18px 28px; font-size:15px; }
+                 max-width:${Dimens.readableWidth.value.toInt()}px; margin:0 auto; padding:16px 18px 28px; font-size:15px; }
           h2 { color:$accent; font-size:16px; margin:24px 0 6px; border-bottom:1px solid $divider;
                padding-bottom:4px; }
           p { margin:6px 0; }

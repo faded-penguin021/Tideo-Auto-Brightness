@@ -33,7 +33,8 @@
 - **Unit 14 is done** (2026-12-30): no stored token on screen, and day names in the app's language.
 - **Unit 15 is done** (2026-12-30): both resets ask first.
 - **Unit 16 is done** (2026-12-30): rules under their titles, titles at the start, a card per trigger, R24.
-- **Order of what is left:** 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
+- **Unit 18 is done** (2026-12-30): content stops at 640 dp on a wide window, and a tablet's chart keeps its height.
+- **Order of what is left:** 19, 17, 9, 10. Unit 19, the home-screen widget, was added on 2026-12-30 (owner).
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -143,15 +144,16 @@ at a render, never a defect by itself.
 | R19 | **When the phone and the profile disagree, Privileged Display can undo a switch flip, or drop an edit without asking.** The read-back takes a draft equal to the profile, or to the last draft it produced, as "no edit" and writes the device's value over it. Measured on Robolectric by the Unit 15 reviewer, 2026-12-23, and older than that unit: (a) device ON, profile OFF: flipping it OFF never holds; (b) after an Apply, flipping another switch back bounces once, since Apply and Discard keep the last read-back; (c) with the service on, the same flip holds, but is lost on leaving the app and returning, against device step 39a. | `readBackDraft` | Fixed 2026-12-23 (DF-024) |
 | R20 | **Discard does nothing when only the phone differs from the profile:** the read-back puts the same values straight back, so both buttons stay enabled. Older than Unit 15, but the pinned bar makes it easier to meet. | `DraftSettingsViewModel.discard`, the DB-034 read-back | Fixed with R19: Discard is greyed out where it would change nothing |
 | R21 | **A test can fail a full ladder at random.** `apply_snapsDraftToValidatedCommit_soDirtyClears_D164` waits for the store, then checks `dirty`, which the view model updates later (the race of DB-036). It failed one full run on 2026-12-29 and passed three runs of its class. No user impact. | `DraftSettingsViewModelTest` | Proposed: wait with the file's own `awaitVm`; changing an old test owes its fresh-context pass |
-| R22 | **On a wide window everything stretches.** Rendered on 2026-12-29 at 1280 × 800, 800 × 1280 and 891 × 411 dp (Dashboard, Menu, Curve, Misc): nothing overlaps or is cut off, but on the tablet in landscape buttons, fields and sliders are over 1,200 dp wide, and the chart is squashed to phone-landscape height. It exists today, whatever SDK the app targets. | Each screen's own scroll column; `ChartCanvas` caps its height at 160 dp in any landscape | Proposed: Unit 18 |
+| R22 | **On a wide window everything stretches.** Rendered on 2026-12-29 at 1280 × 800, 800 × 1280 and 891 × 411 dp (Dashboard, Menu, Curve, Misc): nothing overlaps or is cut off, but on the tablet in landscape buttons, fields and sliders are over 1,200 dp wide, and the chart is squashed to phone-landscape height. It exists today, whatever SDK the app targets. | Each screen's own scroll column; `ChartCanvas` caps its height at 160 dp in any landscape | Fixed 2026-12-30 (Unit 18) |
 | R23 | **The reason after "Degraded:" is English and technical** ("Background restricted: IllegalStateException"), in every language, because the service stores that text. It shows only when Android refused to start the service. | `AutoBrightnessRuntime.startMonitoring` | Parked: a runtime change, which this plan excludes; reopens on a user's report. |
 | R24 | **A rule card hides a battery range when the rule also asks for "plugged in"**: with "from 20 %" set too, it says only "plugged in". The rule itself checks both. | `ContextTriggers.summary` | Fixed 2026-12-30 (Unit 16): "plugged in · Battery 20-100%" |
+| R25 | **The home-screen widget was left out, and its buttons vanish at its smallest size.** Rendered 2026-12-30: at the 180 × 110 dp it declares as its minimum it needs 219 dp of height, so the figure is cut through and both buttons get none; at 280 × 220 dp everything fits. It also keeps what the app dropped: captions in capitals, a gold status in every state, a dark card in light theme, 9 sp text. | `widget_dashboard.xml`, `dashboard_widget_info.xml`, `DashboardWidgetProvider` | Proposed: Unit 19 |
 
-None of R16, R17 and R19–R24 is a fork: none is irreversible, versioned or a change of process, and
+R25's look is the owner's to decide, on pictures (Unit 19). None of R16, R17 and R19–R24 is a fork: none is irreversible, versioned or a change of process, and
 leaving R16, R17 and R23 changes nothing the user sees today. R24 makes the card say what the rule already checks. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
-R20, which restore what DB-034 and device step 39a already promise. R1–R15, R18–R20
-and R24 are fixed; R21 and R22 are proposed; R16, R17 and R23 are parked.
+R20, which restore what DB-034 and device step 39a already promise. R1–R15, R18–R20,
+R22 and R24 are fixed; R21 and R25 are proposed; R16, R17 and R23 are parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -315,8 +317,8 @@ controls one by one, and gave the other pairs a quick look: "looks good to me". 
   and D12; `MaterialTheme.colorScheme.*` and `Dimens.*` only.
 - **Test contracts stay.** Every `testTag` m3_audit §6 and the screen tests pin.
 - **No runtime, domain, golden, gradle or manifest change**, except Unit 4's version, a test-only build
-  setting if Unit 17 needs one, and `ChartCanvas` only in Units 11 and 18, which D-104 allows for generic engine
-  fixes. So no glue review is owed for runtime code; the rule-review
+  setting if Unit 17 needs one, Unit 19's `DashboardWidgetProvider` (which owes a glue review), and `ChartCanvas` only in Units 11 and 18, which D-104 allows for generic engine
+  fixes. So no other unit owes a glue review for runtime code; the rule-review
   protocol applies to Unit 3 only. A unit that changes any pre-existing test, a casing-only edit
   included, owes the fresh-context pass (PROTOCOLS Session discipline 12).
 - **Codemap first.** `python3 scripts/codemap.py impact <file>` before editing each Kotlin file.
@@ -476,7 +478,7 @@ Findings and dispositions: "Unit 1: the review" below.
 - Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
 
 **17. New screenshots for the README and F-Droid (owner, 2026-12-25).**
-- After every unit above that changes the look, so they are made once. They come from Robolectric
+- After every unit that changes the look, 18 and 19 included, so they are made once. They come from Robolectric
   renders, not a phone.
 - Replace the four in `docs/screenshots/` (Dashboard, Curve, Circadian and Menu, whole screens) and
   the four in `fastlane/metadata/android/en-US/images/phoneScreenshots/` (the same screens, one phone
@@ -495,8 +497,8 @@ Findings and dispositions: "Unit 1: the review" below.
   (DF-020); draw neither in by hand.
 - Acceptance: full ladder green; all eight images opened and compared with the screens they replace.
 
-**18. Wide windows: tablets, foldables, landscape (R22; owner, 2026-12-29).**
-- The last unit that changes the look, so it runs before Unit 17's screenshots. The owner asked for it here,
+**18. Wide windows: tablets, foldables, landscape (R22; owner, 2026-12-29). Done 2026-12-30 (DF-051).**
+- It changes the look, so it runs before Unit 17's screenshots. The owner asked for it here,
   not in the SDK 37 plan, if the stretching is there today, and it is. Phones held upright do not change.
 - One shared modifier caps the content at 640 dp and centres it, with the width in `Dimens`. It goes on
   `SettingsColumn`, on the buttons and hint inside `DraftApplyBar`, on the User Guide's text and "Done"
@@ -511,6 +513,32 @@ Findings and dispositions: "Unit 1: the review" below.
 - Acceptance: full ladder green; the existing upright phone renders are byte-identical before and after
   (`cmp`), Circadian aside, whose "Now" line follows the clock; new `ScreenRenderTest` cases at the three sizes of R22, looked at in both themes.
 
+- As built: the modifier is `readableWidth()`. The settings list needed nothing, since it only shows in a Material
+  dialog, which stops at 560 dp. The calibration overlay's text and progress bar are capped too. The chart's cap
+  follows the window's height alone, so an upright phone in split screen gets it as well.
+
+**19. The home-screen widget (R25; owner, 2026-12-30).**
+- **Needs the owner's answer on pictures first.** Unit 2's canvas never showed the widget, and D1–D14 do not cover it.
+  Render it before and after, light and dark, in the three languages, at its smallest and usual sizes and at font
+  scale 1.3, and add the pairs to the canvas. Each point below is one pair; the owner may keep, change or drop it.
+- **Small sizes.** `RemoteViews` with one layout per size (Android 12 and later, so every phone Tideo supports). The
+  smallest keeps the brightness figure, the status and the on/off button; nothing is cut off at any size the widget
+  can be given. If that cannot be done at 180 × 110 dp, raise the minimum size instead.
+- **The status like the Dashboard's:** a small dot in the state's colour, then a neutral word, in all five states.
+- **Captions in sentence case**, by changing the four English `widget_caption_*` strings (label rule 1). No key is added
+  and the Chinese ones stay. The 9 sp captions get the size of the other small labels.
+- **Light theme.** Colours move from the layout to colour resources with a `values-night` set, using the values of
+  m3_audit §2.4, so light theme gets a light card. The debug build's own drawables keep their blue (DD-052), but
+  their dark card fill must follow the theme too. The
+  alternative is to keep it dark in both.
+- **Plex Sans and Plex Mono** only if a launcher is shown to draw an app's own font in a widget. A render cannot
+  show that, so try it on the phone; otherwise the system font stays.
+- Unchanged: what it shows at its usual size, what its two buttons do, the tap that opens the app, and when it updates.
+- `DashboardWidgetProvider` is runtime code, so this unit owes the glue review.
+- Tests, seen failing first: at 180 × 110 dp the on/off button is whole and at least 48 dp high; at every size and
+  font scale 1.3 no view is cut off; each state's word and dot colour.
+- Acceptance: full ladder green; the renders looked at; the owner's answers recorded here.
+
 **9. Claude Design catch-up (after every unit above that runs).**
 - Update the Tideo design system's components and README to the code as shipped, and add an
   "after" note to the canvas wherever the code differs from the mockup, with the reason.
@@ -520,7 +548,7 @@ Findings and dispositions: "Unit 1: the review" below.
 - Owner queue item: install the debug build and check the Dashboard, Menu, Curve, Circadian,
   Reactivity, Super Dimming and Live Debug screens in dark and light theme, in English,
   Simplified and Traditional Chinese, at the largest font size, and with TalkBack on the Dashboard; plus, at normal size, every
-  other screen Units 11–16 touched, one screen with a chart held sideways (Unit 18), with the reset and discard questions of Unit 15. It passes when the
+  other screen Units 11–16 touched, one screen with a chart held sideways (Unit 18), the widget at its smallest and usual sizes in both themes (Unit 19), with the reset and discard questions of Unit 15. It passes when the
   Remove and Fix verdicts all hold, the R findings of the units that ran are gone, every Keep item is
   unchanged but for D11's light shade, nothing overlaps or clips beyond the parked R16, and TalkBack
   reads each label as written.
@@ -551,7 +579,7 @@ and lack of a guard: sound.
 | C13 | The branch's features make the next version a minor one; Unit 4 omits `MATH_EXPLAINED.md` | Accepted: D9, Unit 4 |
 | C14 | Unit 12: how to hide slider dots; onboarding's spacing would double | Accepted: Unit 12 |
 | C15 | Setup draws its own top bar; m3_audit §2.4 lacks rows; Unit 2's canvas is older than D11, D12 and Unit 16 | Accepted: Units 2, 3, 16 |
-| C16 | `HeroNavCard`'s `prominent` default is used by three tests; line numbers drifted; the widget's captions are capitals in its strings | First two accepted. The widget stays as it is: label rule 1 lets a string choose its casing |
+| C16 | `HeroNavCard`'s `prominent` default is used by three tests; line numbers drifted; the widget's captions are capitals in its strings | First two accepted. The widget stayed as it was, since label rule 1 lets a string choose its casing; since 2026-12-30 it has its own unit, 19 |
 | C17 | Order: run Unit 12 before 5, and R9 inside Unit 7 | Accepted, R9 only if the owner keeps it |
 
 ## Sources

@@ -73,6 +73,7 @@ import com.tideo.autobrightness.app.ui.components.fmtInt
 import com.tideo.autobrightness.app.ui.components.fmtLux
 import com.tideo.autobrightness.app.ui.components.fmtPercent
 import com.tideo.autobrightness.app.ui.components.goldValue
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
 import com.tideo.autobrightness.app.ui.components.rememberToaster
 import com.tideo.autobrightness.app.ui.theme.Dimens
@@ -158,7 +159,8 @@ fun LiveDebugContent(
                 .padding(padding)
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState())
-                .testTag("live_debug_screen"),
+                .testTag("live_debug_screen")
+                .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             DiagnosticCard(stringResource(R.string.debug_core_metrics_title), "debug_core_metrics") {

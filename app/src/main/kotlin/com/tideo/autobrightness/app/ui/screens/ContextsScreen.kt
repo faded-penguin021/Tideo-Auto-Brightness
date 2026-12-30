@@ -64,6 +64,7 @@ import com.tideo.autobrightness.app.ui.components.coordText
 import com.tideo.autobrightness.app.ui.components.formatCoord
 import com.tideo.autobrightness.app.ui.components.parseCoord
 import com.tideo.autobrightness.app.ui.components.currentResources
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.summary
 import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.domain.context.SolarTimeTokens
@@ -340,7 +341,8 @@ internal fun RuleEditor(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(16.dp)
+                .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             SectionHeader(stringResource(R.string.contexts_rule_header), divider = true)

@@ -1,6 +1,5 @@
 package com.tideo.autobrightness.app.ui.graph
 
-import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tideo.autobrightness.R
+import com.tideo.autobrightness.app.ui.theme.Dimens
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.log10
@@ -120,9 +120,9 @@ fun ChartCanvas(
     val labelStyle = TextStyle(color = labelColor, fontSize = 9.sp)
     val readoutStyle = TextStyle(color = labelColor, fontSize = 10.sp)
     val density = LocalDensity.current
-    // Landscape height cap for reachability.
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val effectiveHeight = if (landscape) height.coerceAtMost(160.dp) else height
+    // Height cap for reachability in a low window: a phone held sideways, or split screen.
+    val lowWindow = LocalConfiguration.current.screenHeightDp.dp < Dimens.lowWindowHeight
+    val effectiveHeight = if (lowWindow) height.coerceAtMost(160.dp) else height
     val leftPad = with(density) { (if (yAxisLabel != null) 46.dp else 34.dp).toPx() }
     val bottomPad = with(density) { (if (xAxisLabel != null) 32.dp else 18.dp).toPx() }
     val topPad = with(density) { 8.dp.toPx() }

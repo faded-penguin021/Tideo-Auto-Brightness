@@ -44,6 +44,7 @@ import com.tideo.autobrightness.app.ui.components.AabMenuBanner
 import com.tideo.autobrightness.app.ui.components.HeroNavCard
 import com.tideo.autobrightness.app.ui.components.NavRow
 import com.tideo.autobrightness.app.ui.components.SectionHeader
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.theme.Dimens
 
 /** AAB Menu home screen (S12.6a, G2R-F1/F2); Compose rebuild of Tasker AAB Menu scene promoted from
@@ -94,7 +95,8 @@ fun MenuContent(
                 .padding(
                     horizontal = Dimens.screenPaddingHorizontal,
                     vertical = Dimens.screenPaddingVertical,
-                ),
+                )
+                .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing),
         ) {
             AabCard {

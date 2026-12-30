@@ -62,6 +62,7 @@ import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.AabTopBar
 import com.tideo.autobrightness.app.ui.components.GrantMessageText
 import com.tideo.autobrightness.app.ui.components.ShizukuGrantAction
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
 import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import com.tideo.autobrightness.platform.privilege.Tier
@@ -218,7 +219,8 @@ fun OnboardingContent(
             modifier = Modifier
                 .padding(padding)
                 .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // D-131: app language picker.

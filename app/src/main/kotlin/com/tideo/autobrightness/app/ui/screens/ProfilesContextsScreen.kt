@@ -69,6 +69,7 @@ import com.tideo.autobrightness.app.ui.components.EmptyState
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
 import com.tideo.autobrightness.app.ui.components.ShizukuGrantAction
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.rememberToaster
 import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.platform.context.LocationResult
@@ -217,7 +218,8 @@ fun ProfilesContextsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimens.screenPaddingHorizontal),
+                    .padding(horizontal = Dimens.screenPaddingHorizontal)
+                    .readableWidth(),
                 verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
             ) {
                 if (settings.contextOverride) {
@@ -404,12 +406,12 @@ fun ProfilesContextsScreen(
 
 /** D-111: pinned Load / Save / Contexts action bar (m3_audit B5 pattern). Each opens its own modal. */
 @Composable
-private fun ProfilesActionBar(onLoad: () -> Unit, onSave: () -> Unit, onContexts: () -> Unit) {
+internal fun ProfilesActionBar(onLoad: () -> Unit, onSave: () -> Unit, onContexts: () -> Unit) {
     val pad = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.screenPaddingHorizontal, vertical = Dimens.sectionSpacing),
+            .padding(horizontal = Dimens.screenPaddingHorizontal, vertical = Dimens.sectionSpacing)
+            .readableWidth(),
         horizontalArrangement = Arrangement.spacedBy(Dimens.rowGap),
     ) {
         Button(
@@ -556,7 +558,8 @@ internal fun ContextsModal(onClose: () -> Unit, content: @Composable () -> Unit)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = Dimens.screenPaddingHorizontal)
-                        .padding(top = Dimens.screenPaddingVertical),
+                        .padding(top = Dimens.screenPaddingVertical)
+                        .readableWidth(),
                     verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
                 ) {
                     content()

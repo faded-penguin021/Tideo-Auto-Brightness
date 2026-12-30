@@ -31,4 +31,7 @@ object Dimens {
     val dividerThickness = 1.dp
     val statusDot = 6.dp
     val chartHeight = 200.dp
+
+    val readableWidth = 640.dp
+    val lowWindowHeight = 480.dp
 }

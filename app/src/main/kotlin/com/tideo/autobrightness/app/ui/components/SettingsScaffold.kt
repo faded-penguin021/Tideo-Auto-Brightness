@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -17,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,8 +37,7 @@ import com.tideo.autobrightness.app.ui.theme.Dimens
 fun SettingsScaffold(
     title: String,
     onBack: () -> Unit,
-    // Optional top-bar actions (right of the title). Defaults to none, so existing call sites are
-    // unchanged; screens with a screen-wide affordance (e.g. an ⓘ "about these settings") add one.
+    // Right of the title, for a screen-wide affordance such as an ⓘ "about these settings".
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -54,6 +57,13 @@ fun SettingsScaffold(
     )
 }
 
+/** Wide windows: caps the content at [Dimens.readableWidth] and centres it. Goes after the scroll modifier. */
+fun Modifier.readableWidth(): Modifier = this
+    .fillMaxWidth()
+    .wrapContentWidth(Alignment.CenterHorizontally)
+    .widthIn(max = Dimens.readableWidth)
+    .fillMaxWidth()
+
 /** Convenience: a scrolling column inside [SettingsScaffold] with consistent padding/spacing. */
 @Composable
 fun SettingsColumn(
@@ -66,7 +76,8 @@ fun SettingsColumn(
             .padding(padding)
             .padding(horizontal = Dimens.screenPaddingHorizontal)
             .verticalScroll(rememberScrollState())
-            .padding(top = Dimens.screenPaddingVertical),
+            .padding(top = Dimens.screenPaddingVertical)
+            .readableWidth(),
         verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
     ) {
         content()
