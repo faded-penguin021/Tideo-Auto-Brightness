@@ -34,7 +34,8 @@
 - **Unit 15 is done** (2026-12-30): both resets ask first.
 - **Unit 16 is done** (2026-12-30): rules under their titles, titles at the start, a card per trigger, R24.
 - **Unit 18 is done** (2026-12-30): content stops at 640 dp on a wide window, and a tablet's chart keeps its height.
-- **Order of what is left:** 19, 17, 9, 10. Unit 19, the home-screen widget, was added on 2026-12-30 (owner).
+- **Unit 19 is done** (2026-12-30): the home-screen widget in three sizes, following the theme.
+- **Order of what is left:** 17, 9, 10.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -147,13 +148,13 @@ at a render, never a defect by itself.
 | R22 | **On a wide window everything stretches.** Rendered on 2026-12-29 at 1280 × 800, 800 × 1280 and 891 × 411 dp (Dashboard, Menu, Curve, Misc): nothing overlaps or is cut off, but on the tablet in landscape buttons, fields and sliders are over 1,200 dp wide, and the chart is squashed to phone-landscape height. It exists today, whatever SDK the app targets. | Each screen's own scroll column; `ChartCanvas` caps its height at 160 dp in any landscape | Fixed 2026-12-30 (Unit 18) |
 | R23 | **The reason after "Degraded:" is English and technical** ("Background restricted: IllegalStateException"), in every language, because the service stores that text. It shows only when Android refused to start the service. | `AutoBrightnessRuntime.startMonitoring` | Parked: a runtime change, which this plan excludes; reopens on a user's report. |
 | R24 | **A rule card hides a battery range when the rule also asks for "plugged in"**: with "from 20 %" set too, it says only "plugged in". The rule itself checks both. | `ContextTriggers.summary` | Fixed 2026-12-30 (Unit 16): "plugged in · Battery 20-100%" |
-| R25 | **The home-screen widget was left out, and its buttons vanish at its smallest size.** Rendered 2026-12-30: at the 180 × 110 dp it declares as its minimum it needs 219 dp of height, so the figure is cut through and both buttons get none; at 280 × 220 dp everything fits. It also keeps what the app dropped: captions in capitals, a gold status in every state, a dark card in light theme, 9 sp text. | `widget_dashboard.xml`, `dashboard_widget_info.xml`, `DashboardWidgetProvider` | Proposed: Unit 19 |
+| R25 | **The home-screen widget was left out, and its buttons vanish at its smallest size.** Rendered 2026-12-30: at the 180 × 110 dp it declares as its minimum it needs 219 dp of height, so the figure is cut through and both buttons get none; at 280 × 220 dp everything fits. It also keeps what the app dropped: captions in capitals, a gold status in every state, a dark card in light theme, 9 sp text. | `widget_dashboard.xml`, `dashboard_widget_info.xml`, `DashboardWidgetProvider` | Fixed 2026-12-30 (Unit 19) |
 
-R25's look is the owner's to decide, on pictures (Unit 19). None of R16, R17 and R19–R24 is a fork: none is irreversible, versioned or a change of process, and
+The owner decided R25's look on pictures (Unit 19). None of R16, R17 and R19–R24 is a fork: none is irreversible, versioned or a change of process, and
 leaving R16, R17 and R23 changes nothing the user sees today. R24 makes the card say what the rule already checks. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
 R20, which restore what DB-034 and device step 39a already promise. R1–R15, R18–R20,
-R22 and R24 are fixed; R21 and R25 are proposed; R16, R17 and R23 are parked.
+R22, R24 and R25 are fixed; R21 is proposed; R16, R17 and R23 are parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -538,13 +539,12 @@ Findings and dispositions: "Unit 1: the review" below.
 - Tests, seen failing first: at 180 × 110 dp the on/off button is whole and at least 48 dp high; at every size and
   font scale 1.3 no view is cut off; each state's word and dot colour.
 - Acceptance: full ladder green; the renders looked at; the owner's answers recorded here.
-- **Pictures made 2026-12-30; the owner's answer is awaited, and no code has landed.** They are page 7 of the canvas
-  (W1–W7), drawn from a draft on the laptop's local branch `claude/redesign-widget-draft` (not pushed; it still owes the
-  tests above, the glue review and the ladder). What the draft settled:
+- **The owner's answer (2026-12-30), from page 7 of the canvas (W1–W7): the card follows the theme, and the rest is a go as
+  drawn.** As built (DF-052):
   - 180 × 110 dp can be done, so the minimum size stays. Three layouts: small (figure, status, on/off), medium (adds lux,
     profile and context, from 140 dp high) and full (adds the name and Reset, from 190 dp; today's needs 219). The last
     two limits grow with the font scale, and the figure shrinks to the room left.
-  - Measured on renders at seven sizes: no text or button is cut off at font scales 1 and 1.3, in the three languages.
+  - `WidgetLayoutTest` holds eight sizes: no text or button is cut off at font scales 1 and 1.3, in the three languages.
     At scale 2, looked at in English only, the word "Brightness" or "Context" can be shortened with "…".
   - The status sits beside "Brightness", as on the Dashboard; beside the name it made the name wrap.
   - The system font stays: Android loads widget layouts in a restricted context, where `TextView` skips an app's own

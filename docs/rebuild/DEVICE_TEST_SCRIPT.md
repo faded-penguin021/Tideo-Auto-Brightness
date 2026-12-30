@@ -432,7 +432,9 @@ E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
 E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
 
 30. Add the **QS tile** and the **home-screen widget** (Dashboard quick actions). **Expected:** both
-    reflect Off/Active/Paused and toggle the service; the widget repaints on state changes.
+    reflect Off/Active/Paused and toggle the service; the widget repaints on state changes. Resize the
+    widget to its smallest and back, in light and dark theme: the figure, status and on/off button always
+    show whole, and the card follows the theme (DF-052).
 31. **24 h soak:** leave the service running a full day across doze/charging/locations. **Expected:**
     survives doze (service not killed — exempt from battery optimization if needed, see dontkillmyapp),
     acceptable battery drain, **no ANRs/crashes**, brightness stays sensible.

@@ -183,10 +183,10 @@
     <string name="widget_status_paused" translatable="false">@string/dashboard_status_paused</string>
     <string name="widget_status_starting" translatable="false">@string/dashboard_status_starting</string>
     <string name="widget_status_android" translatable="false">@string/dashboard_pill_android</string>
-    <string name="widget_caption_brightness">BRIGHTNESS</string>
-    <string name="widget_caption_lux">LUX</string>
-    <string name="widget_caption_profile">PROFILE</string>
-    <string name="widget_caption_context">CONTEXT</string>
+    <string name="widget_caption_brightness">Brightness</string>
+    <string name="widget_caption_lux">Lux</string>
+    <string name="widget_caption_profile">Profile</string>
+    <string name="widget_caption_context">Context</string>
     <string name="widget_dash">—</string>
     <string name="widget_turn_on">Turn on</string>
     <string name="widget_turn_off">Turn off</string>

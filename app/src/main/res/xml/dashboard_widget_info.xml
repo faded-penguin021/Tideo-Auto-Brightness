@@ -11,8 +11,8 @@
     android:targetCellWidth="3"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_dashboard"
-    android:previewLayout="@layout/widget_dashboard"
+    android:initialLayout="@layout/widget_dashboard_small"
+    android:previewLayout="@layout/widget_dashboard_medium"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:description="@string/widget_description" />

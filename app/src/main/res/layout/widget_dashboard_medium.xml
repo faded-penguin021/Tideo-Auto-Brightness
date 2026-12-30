@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget without its name and Reset, for less height. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <include layout="@layout/widget_part_status" />
+
+    <include layout="@layout/widget_part_figure" />
+
+    <include layout="@layout/widget_part_readouts" />
+</LinearLayout>

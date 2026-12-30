@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-build widget accents (DD-052): dark blue where release is teal. -->
+<resources>
+    <color name="widget_teal">#1565C0</color>
+    <color name="widget_dot_active">#1565C0</color>
+</resources>

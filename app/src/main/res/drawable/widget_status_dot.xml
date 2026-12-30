@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Red for "Off", as the layouts start out; the provider sets each state's colour. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/widget_dot_off" />
+    <size android:width="6dp" android:height="6dp" />
+</shape>

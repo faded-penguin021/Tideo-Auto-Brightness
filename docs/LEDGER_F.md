@@ -379,3 +379,10 @@
   (2026-12-30).** It goes last on a scroll column or pinned row, so the bars and the scrolling area keep the full width; a new
   screen with its own scroll column must add it. Material's `AlertDialog` already stops at 560 dp. `ChartCanvas` caps its height
   at 160 dp by window height (under 480 dp), no longer by orientation, so a tablet keeps the full chart.
+- DF-052 [cited]: **The home-screen widget has three layouts, and the launcher shows the largest that fits (owner's go on
+  pictures, 2026-12-30).** The limits of the two larger ones, in `DashboardWidgetProvider.renderViews`, grow with the font scale, so
+  a changed text size takes effect at the next widget update. Its card follows the theme through `values/widget.xml` and
+  `values-night`, a copy of the app's colours: `WidgetLayoutTest` compares them with `Color.kt`, but for the teals only the debug
+  blues, so a change to the release teals must be copied by hand. The widget keeps
+  the system font: the framework loads widget layouts in a restricted context, where `TextView` skips an app's font (read in
+  Android 16's bytecode, not tried on a launcher).

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lux · Profile · Context readout strip -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <LinearLayout style="@style/WidgetReadout">
+
+        <TextView
+            android:id="@+id/widget_caption_lux"
+            style="@style/WidgetText"
+            android:text="@string/widget_caption_lux" />
+
+        <TextView
+            android:id="@+id/widget_lux"
+            style="@style/WidgetText"
+            android:fontFamily="monospace"
+            android:text="@string/widget_dash"
+            android:textColor="@color/widget_value"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/WidgetReadout"
+        android:layout_weight="1.1">
+
+        <TextView
+            android:id="@+id/widget_caption_profile"
+            style="@style/WidgetText"
+            android:text="@string/widget_caption_profile" />
+
+        <TextView
+            android:id="@+id/widget_profile"
+            style="@style/WidgetText"
+            android:text="@string/widget_dash"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetReadout">
+
+        <TextView
+            android:id="@+id/widget_caption_context"
+            style="@style/WidgetText"
+            android:text="@string/widget_caption_context" />
+
+        <TextView
+            android:id="@+id/widget_context"
+            style="@style/WidgetText"
+            android:text="@string/widget_dash"
+            android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>
