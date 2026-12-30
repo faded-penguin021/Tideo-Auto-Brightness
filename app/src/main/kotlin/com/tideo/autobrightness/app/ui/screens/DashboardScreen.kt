@@ -352,7 +352,7 @@ private fun HealthCard(health: ServiceHealthUiState) {
     AabCard(verticalArrangement = Arrangement.spacedBy(Dimens.fieldRowPaddingTight)) {
         Text(stringResource(R.string.dashboard_service_health), style = MaterialTheme.typography.labelMedium)
         Text(
-            stringResource(R.string.dashboard_degraded, health.degradedReason ?: "unknown"),
+            stringResource(R.string.dashboard_degraded, health.degradedReason ?: stringResource(R.string.dashboard_degraded_unknown)),
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("dashboard_degraded"),
         )

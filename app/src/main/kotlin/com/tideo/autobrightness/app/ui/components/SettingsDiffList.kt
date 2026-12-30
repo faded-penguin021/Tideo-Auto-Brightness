@@ -56,7 +56,7 @@ fun SettingsDiffList(
                         fontWeight = if (row.changed) FontWeight.SemiBold else FontWeight.Normal,
                     )
                     Text(
-                        row.value,
+                        row.valueRes?.let { stringResource(it) } ?: row.value,
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (row.changed) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
                         fontWeight = if (row.changed) FontWeight.SemiBold else FontWeight.Normal,

@@ -63,6 +63,7 @@ import com.tideo.autobrightness.app.ui.components.UsageAccessPromptCard
 import com.tideo.autobrightness.app.ui.components.coordText
 import com.tideo.autobrightness.app.ui.components.formatCoord
 import com.tideo.autobrightness.app.ui.components.parseCoord
+import com.tideo.autobrightness.app.ui.components.currentResources
 import com.tideo.autobrightness.app.ui.components.summary
 import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.domain.context.SolarTimeTokens
@@ -210,7 +211,11 @@ private fun RuleCard(rule: ContextRule, onEdit: () -> Unit, onDelete: () -> Unit
             )
             Text(stringResource(R.string.contexts_priority_suffix, rule.priority), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(rule.triggers.summary(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            rule.triggers.summary(currentResources()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onEdit, modifier = Modifier.testTag("edit_${rule.id}")) { Text(stringResource(R.string.action_edit)) }
             TextButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_${rule.id}")) { Text(stringResource(R.string.confirm_delete)) }

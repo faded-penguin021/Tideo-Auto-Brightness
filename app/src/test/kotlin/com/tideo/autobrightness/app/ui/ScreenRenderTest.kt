@@ -156,6 +156,12 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = DARK) fun profileParts_dark() = screen("profile-parts-dark") { ProfileParts() }
     @Test @Config(qualifiers = LIGHT) fun ruleEditor_light() = screen("rule-editor-light") { Editor() }
     @Test @Config(qualifiers = DARK) fun ruleEditor_dark() = screen("rule-editor-dark") { Editor() }
+    @Test @Config(qualifiers = "b+zh+Hans-$LIGHT") fun ruleCards_zhHans() = screen("rule-cards-zh-hans") { RuleCards() }
+    @Test @Config(qualifiers = "b+zh+Hant-$DARK") fun ruleCards_zhHant() = screen("rule-cards-zh-hant") { RuleCards() }
+    @Test @Config(qualifiers = "b+zh+Hans-$LIGHT") fun ruleEditor_zhHans() = screen("rule-editor-zh-hans") { Editor() }
+    @Test @Config(qualifiers = "b+zh+Hant-$DARK") fun ruleEditor_zhHant() = screen("rule-editor-zh-hant") { Editor() }
+    @Test @Config(qualifiers = "b+zh+Hans-$LIGHT") fun profileParts_zhHans() = screen("profile-parts-zh-hans") { ProfileParts() }
+    @Test @Config(qualifiers = "b+zh+Hant-$DARK") fun profileParts_zhHant() = screen("profile-parts-zh-hant") { ProfileParts() }
     @Test @Config(qualifiers = LIGHT) fun onboarding_light() = screen("onboarding-light") { Onboarding() }
     @Test @Config(qualifiers = DARK) fun onboarding_dark() = screen("onboarding-dark") { Onboarding() }
     @Test

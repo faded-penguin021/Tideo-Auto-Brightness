@@ -30,7 +30,8 @@
 - **Unit 5 is done** (2026-12-29): sentence-case sans labels, mono unit marks, no Menu tagline.
 - **Unit 6 is done** (2026-12-30): the status is a dot and a neutral word, whole at font scale 2.
 - **Unit 7 is done** (2026-12-30): one title per graph group, R9's indent, no single-item headings.
-- **Order of what is left:** 14, 15, 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
+- **Unit 14 is done** (2026-12-30): no stored token on screen, and day names in the app's language.
+- **Order of what is left:** 15, 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -141,12 +142,14 @@ at a render, never a defect by itself.
 | R20 | **Discard does nothing when only the phone differs from the profile:** the read-back puts the same values straight back, so both buttons stay enabled. Older than Unit 15, but the pinned bar makes it easier to meet. | `DraftSettingsViewModel.discard`, the DB-034 read-back | Fixed with R19: Discard is greyed out where it would change nothing |
 | R21 | **A test can fail a full ladder at random.** `apply_snapsDraftToValidatedCommit_soDirtyClears_D164` waits for the store, then checks `dirty`, which the view model updates later (the race of DB-036). It failed one full run on 2026-12-29 and passed three runs of its class. No user impact. | `DraftSettingsViewModelTest` | Proposed: wait with the file's own `awaitVm`; changing an old test owes its fresh-context pass |
 | R22 | **On a wide window everything stretches.** Rendered on 2026-12-29 at 1280 × 800, 800 × 1280 and 891 × 411 dp (Dashboard, Menu, Curve, Misc): nothing overlaps or is cut off, but on the tablet in landscape buttons, fields and sliders are over 1,200 dp wide, and the chart is squashed to phone-landscape height. It exists today, whatever SDK the app targets. | Each screen's own scroll column; `ChartCanvas` caps its height at 160 dp in any landscape | Proposed: Unit 18 |
+| R23 | **The reason after "Degraded:" is English and technical** ("Background restricted: IllegalStateException"), in every language, because the service stores that text. It shows only when Android refused to start the service. | `AutoBrightnessRuntime.startMonitoring` | Parked: a runtime change, which this plan excludes; reopens on a user's report. |
+| R24 | **A rule card hides a battery range when the rule also asks for "plugged in"**: with "from 20 %" set too, it says only "plugged in". The rule itself checks both. | `ContextTriggers.summary` | Proposed: show both, in Unit 16 |
 
-None of R16, R17 and R19–R22 is a fork: none is irreversible, versioned or a change of process, and
-leaving R16 and R17 changes nothing the user sees today. R3, R4 and R6 waited on the owner seeing D11
+None of R16, R17 and R19–R24 is a fork: none is irreversible, versioned or a change of process, and
+leaving R16, R17 and R23 changes nothing the user sees today. R24 makes the card say what the rule already checks. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
 R20, which restore what DB-034 and device step 39a already promise. R1, R2, R7, R11, R14, R18–R20 and
-R12's switch are fixed, and since Unit 12 R3–R6 and since Unit 7 R9; 7 findings, the rest of R12, R21 and R22 among them, are proposed and 2 parked.
+R12's switch are fixed, and since Unit 12 R3–R6 and since Unit 7 R9 and since Unit 14 R13; 7 findings, the rest of R12, R21, R22 and R24 among them, are proposed and 3 parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -433,7 +436,7 @@ Findings and dispositions: "Unit 1: the review" below.
   `TouchTargetsA11yTest`; "Only while plugged in" as a normal switch row.
 - Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
 
-**14. Untranslated text (R13).**
+**14. Untranslated text (R13). Done 2026-12-30 (DF-049).**
 - Reuse what exists: `circadian_event_labels` already has 日出 and 日落 in both Chinese files, and
   `DayOfWeek.getDisplayName`, given the app's own locale, gives the day names in each script, with the
   week still starting on Sunday. `pd_daltonizer_*` already names the colour-correction modes. The rest get
@@ -447,6 +450,10 @@ Findings and dispositions: "Unit 1: the review" below.
   test owes the fresh-context pass.
 - Acceptance: full ladder green; in each Chinese script the rule editor and rule cards show Sunrise,
   Sunset and the day names translated, and no raw token in any of the three languages.
+- As built: the day chips show the name's first two characters, so the English ones still fit one row; the
+  cards show "Mon, Tue". New keys, all but the tag still to be translated: `app_language_tag`,
+  `dashboard_degraded_unknown`, `guide_tip`, `guide_warning` and `contexts_summary_*` (`apps`, `plugged_in`,
+  `on_battery`, `near`, `always`). Until then a Chinese card says "1 apps", since Chinese has no singular.
 
 **15. Apply bar and confirmations (R14, R15, per D13 and D14). R14 done 2026-12-23 (DF-023); R15 is
 left.**
@@ -457,7 +464,7 @@ left.**
 
 **16. Consistency (R8–R10, R12's list; optional).**
 - One `SectionHeader` child, left-aligned titles
-  (Setup draws its own bar, not `AabTopBar`), a card per trigger in the rule editor. Few users would notice these, so the owner may decline the unit or any part.
+  (Setup draws its own bar, not `AabTopBar`), a card per trigger in the rule editor, and R24's battery range on the rule card. Few users would notice these, so the owner may decline the unit or any part.
 - Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
 
 **17. New screenshots for the README and F-Droid (owner, 2026-12-25).**

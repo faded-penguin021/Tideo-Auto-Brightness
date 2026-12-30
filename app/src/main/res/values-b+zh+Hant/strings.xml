@@ -3,6 +3,7 @@
     <string name="app_name">Tideo 自動亮度</string>
     <string name="app_wordmark_primary">Tideo</string>
     <string name="app_wordmark_secondary">自動亮度</string>
+    <string name="app_language_tag">zh-Hant</string>
     <string name="global_toasts_a11y_description">以 Tideo 自動亮度自己的點按關閉樣式，在其他應用程式上方顯示閃示訊息，而不是一般的 Toast。這項選用服務只負責繪製訊息 — 絕不讀取畫面內容。請在 Tideo 的「即時除錯 → 閃示訊息」中選擇閃示訊息的顯示位置。</string>
 
     <string name="notif_channel_ambient">環境監測</string>

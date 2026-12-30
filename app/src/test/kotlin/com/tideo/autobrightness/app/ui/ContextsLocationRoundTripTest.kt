@@ -11,7 +11,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
+@RunWith(RobolectricTestRunner::class)
 class ContextsLocationRoundTripTest {
 
     private val original: Locale = Locale.getDefault()
@@ -74,7 +78,8 @@ class ContextsLocationRoundTripTest {
     @Test
     fun `the rules list names which coordinates a rule applies to`() {
         Locale.setDefault(Locale.GERMANY)
-        val summary = ContextTriggers(location = LocationTrigger(lat = 52.37021, lon = 4.89517, radius = 200.0)).summary()
+        val summary = ContextTriggers(location = LocationTrigger(lat = 52.37021, lon = 4.89517, radius = 200.0))
+            .summary(RuntimeEnvironment.getApplication().resources)
         assertEquals("near 52.37021, 4.89517 (200 m)", summary)
     }
 }

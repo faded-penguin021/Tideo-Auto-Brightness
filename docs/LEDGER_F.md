@@ -367,3 +367,7 @@
   OSV lists 12 advisories for 8.14.4, two of them critical, and none for 8.14.9; for `main`'s 8.14.3 it lists 16 where Dependabot
   shows two, cause not established. All are build-time risks. On the 9.x line 9.9.4 is the first without one, so the SDK 37 plan no
   longer accepts 9.6.0.
+- DF-049 [cited]: **Day names follow `app_language_tag` in the string files, not the phone's locale (2026-12-30).** On a German
+  phone Tideo's strings fall back to English while the configuration still says German, so its locale would mix the two. A new
+  language sets its own tag, or its day names stay English. `MainActivity` handles a language change in place, so a composable
+  that reads `resources` itself must read `LocalConfiguration` too, or it keeps the old language; `currentResources()` does.

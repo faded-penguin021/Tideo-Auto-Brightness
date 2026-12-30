@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.settings.AabSettings
+import com.tideo.autobrightness.app.settings.labelRes
 import com.tideo.autobrightness.app.settings.validate
 import com.tideo.autobrightness.app.state.DisplayTogglesViewModel
 import com.tideo.autobrightness.app.state.DraftSettingsViewModel
@@ -486,12 +487,4 @@ private fun DaltonizerPicker(
             )
         }
     }
-}
-
-private fun DaltonizerMode.labelRes(): Int = when (this) {
-    DaltonizerMode.OFF -> R.string.pd_daltonizer_off
-    DaltonizerMode.GRAYSCALE -> R.string.pd_daltonizer_grayscale
-    DaltonizerMode.PROTANOMALY -> R.string.pd_daltonizer_protan
-    DaltonizerMode.DEUTERANOMALY -> R.string.pd_daltonizer_deutan
-    DaltonizerMode.TRITANOMALY -> R.string.pd_daltonizer_tritan
 }
