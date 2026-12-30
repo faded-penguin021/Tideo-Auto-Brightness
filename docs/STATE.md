@@ -42,9 +42,9 @@ Every unit below runs on the owner's go-ahead.
   [x] 7 headers ·
   [x] 14 untranslated and raw values ·
   [x] 15 Apply bar (DF-023) and reset confirmations ·
-  [ ] 16 consistency (optional), next · then 18 (wide windows),
-  17 (new README and F-Droid screenshots), 9, 10.
-  Findings: 24 (15 fixed, 6 proposed, 3 parked).
+  [x] 16 consistency ·
+  [ ] 18 wide windows, next · then 17 (new README and F-Droid screenshots), 9, 10.
+  Findings: 24 (19 fixed, 2 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   is merged and its version is tagged.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
@@ -108,6 +108,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **Redesign Unit 16: section rules sit right under their titles, Dashboard, Live Debug and Setup titles
+  start at the left like the other screens', each trigger in the rule editor has its own card, and a rule card
+  names the battery range beside "plugged in" (DF-044).**
 - 2026-12-30 — **Redesign Unit 15: "Restore factory profiles" and "Reset settings to defaults" ask first, and Cancel goes
   back to Load & manage; three new strings wait for both Chinese translations, and a render can now show a dialog
   (DF-050).**

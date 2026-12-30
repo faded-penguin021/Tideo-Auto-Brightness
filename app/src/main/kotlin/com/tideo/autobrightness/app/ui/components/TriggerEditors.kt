@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.state.AppEntry
+import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.domain.context.SolarTimeTokens
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -55,7 +57,7 @@ import java.util.Locale
 
 /** Shared trigger-editor building blocks (D-150/D-151 extraction; ContextsScreen sole user). */
 
-/** Collapsible trigger block (G3 owner finding; enable to reveal). */
+/** Collapsible trigger card (G3 owner finding; enable to reveal). */
 @Composable
 fun TriggerSection(
     title: String,
@@ -64,9 +66,12 @@ fun TriggerSection(
     key: String,
     content: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AabCard(
+        contentPadding = PaddingValues(horizontal = Dimens.cardPadding, vertical = Dimens.space3),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -121,7 +126,7 @@ private fun parseHhMm(value: String): Pair<Int, Int>? {
     return if (h in 0..23 && m in 0..59) h to m else null
 }
 
-/** SUNRISE/SUNSET tokens for time fields (G2-F14). G2R-F68: show resolved time in gold (one-line layout). */
+/** SUNRISE/SUNSET tokens for time fields (G2-F14). G2R-F68: show resolved time in gold. */
 @Composable
 fun TimeTokenRow(which: String, solarTimes: Pair<Long, Long>?, onPick: (String) -> Unit) {
     val resources = currentResources()
@@ -132,7 +137,7 @@ fun TimeTokenRow(which: String, solarTimes: Pair<Long, Long>?, onPick: (String) 
         ) {
             Text(
                 sunEventName(SolarTimeTokens.SUNRISE, resources) + solarTimes?.first?.let { " (${formatSecondsOfDay(it)})" }.orEmpty(),
-                color = MaterialTheme.colorScheme.secondary, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.fillMaxWidth(),
             )
         }
         TextButton(
@@ -141,7 +146,7 @@ fun TimeTokenRow(which: String, solarTimes: Pair<Long, Long>?, onPick: (String) 
         ) {
             Text(
                 sunEventName(SolarTimeTokens.SUNSET, resources) + solarTimes?.second?.let { " (${formatSecondsOfDay(it)})" }.orEmpty(),
-                color = MaterialTheme.colorScheme.secondary, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -271,13 +276,14 @@ internal fun ContextTriggers.summary(resources: Resources): String {
         timeRange?.takeIf { it.size == 2 }?.let { add("${timeText(it[0], resources)}–${timeText(it[1], resources)}") }
         days?.takeIf { it.isNotEmpty() }?.let { add(it.sorted().joinToString { day -> dayName(day, resources) }) }
         battery?.let {
-            add(
-                when (it.onPower) {
-                    true -> resources.getString(R.string.contexts_summary_plugged_in)
-                    false -> resources.getString(R.string.contexts_summary_on_battery)
-                    null -> "${resources.getString(R.string.contexts_trigger_battery)} ${it.min}-${it.max}%"
-                },
-            )
+            when (it.onPower) {
+                true -> add(resources.getString(R.string.contexts_summary_plugged_in))
+                false -> add(resources.getString(R.string.contexts_summary_on_battery))
+                null -> Unit
+            }
+            if (it.onPower == null || it.min > 0 || it.max < 100) {
+                add("${resources.getString(R.string.contexts_trigger_battery)} ${it.min}-${it.max}%")
+            }
         }
         // DB-061: name the circle; "near location" read identically for every rule.
         location?.let {

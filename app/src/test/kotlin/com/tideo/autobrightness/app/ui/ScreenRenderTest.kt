@@ -182,6 +182,13 @@ class ScreenRenderTest {
         loadManage("restore-question-large-text", "restore_factory")
     @Test @Config(qualifiers = LIGHT) fun ruleEditor_light()= screen("rule-editor-light") { Editor() }
     @Test @Config(qualifiers = DARK) fun ruleEditor_dark() = screen("rule-editor-dark") { Editor() }
+    @Test @Config(qualifiers = LIGHT) fun ruleEditor_newRule_light() = screen("rule-editor-new-light") { Editor(NEW_RULE) }
+    @Test @Config(qualifiers = DARK) fun ruleEditor_newRule_dark() = screen("rule-editor-new-dark") { Editor(NEW_RULE) }
+    @Test @Config(qualifiers = "w360dp-h2000dp-night-xhdpi") fun ruleEditor_narrow() = screen("rule-editor-360dp") { Editor() }
+    @Test @Config(qualifiers = "w360dp-h2400dp-xhdpi", fontScale = 1.3f) fun ruleEditor_narrowLargerText() =
+        screen("rule-editor-360dp-larger-text") { Editor() }
+    @Test @Config(qualifiers = NARROW, fontScale = 2f) fun ruleEditor_largeText() =
+        screen("rule-editor-large-text") { Editor(NEW_RULE) }
     @Test @Config(qualifiers = "b+zh+Hans-$LIGHT") fun ruleCards_zhHans() = screen("rule-cards-zh-hans") { RuleCards() }
     @Test @Config(qualifiers = "b+zh+Hant-$DARK") fun ruleCards_zhHant() = screen("rule-cards-zh-hant") { RuleCards() }
     @Test @Config(qualifiers = "b+zh+Hans-$LIGHT") fun ruleEditor_zhHans() = screen("rule-editor-zh-hans") { Editor() }
@@ -335,8 +342,8 @@ class ScreenRenderTest {
     }
 
     @Composable
-    private fun Editor() = RuleEditor(
-        RULES.first(), listOf("Default"), listOf(AppEntry("com.example.video", "Video player")),
+    private fun Editor(rule: ContextRule = RULES.first()) = RuleEditor(
+        rule, listOf("Default"), listOf(AppEntry("com.example.video", "Video player")),
         solarTimes = 27_000L to 58_200L, onCancel = {}, onSave = {}, onUseCurrentSsid = {},
         onUseCurrentLocation = {}, hasUsageAccess = { false }, onRequestUsageAccess = {},
     )
@@ -389,6 +396,7 @@ class ScreenRenderTest {
             ),
             ContextRule("video", "", "Outdoors", priority = 1, triggers = ContextTriggers(apps = listOf("a", "b"))),
         )
+        val NEW_RULE = ContextRule("new", "", "Default")
         val LICENSES = listOf(
             LicenseGroup(
                 "Apache License 2.0", "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/",

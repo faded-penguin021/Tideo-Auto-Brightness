@@ -22,10 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -61,6 +59,7 @@ import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
 import com.tideo.autobrightness.app.state.ShizukuGrantsViewModel
 import com.tideo.autobrightness.app.state.toGrantMessage
 import com.tideo.autobrightness.app.ui.components.AabCard
+import com.tideo.autobrightness.app.ui.components.AabTopBar
 import com.tideo.autobrightness.app.ui.components.GrantMessageText
 import com.tideo.autobrightness.app.ui.components.ShizukuGrantAction
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
@@ -198,7 +197,6 @@ fun OnboardingScreen(navController: NavHostController, grantsVm: ShizukuGrantsVi
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingContent(
     state: OnboardingUiState,
@@ -214,7 +212,7 @@ fun OnboardingContent(
     onRequestGrant: (ShizukuGrant) -> Unit = {},
 ) {
     Scaffold(
-        topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.onboarding_title)) }) },
+        topBar = { AabTopBar(stringResource(R.string.onboarding_title)) },
     ) { padding ->
         Column(
             modifier = Modifier

@@ -123,6 +123,24 @@ class TranslatedValuesTest {
     }
 
     @Test
+    fun ruleCards_nameTheBatteryRangeBesideThePowerState() = inEveryLanguage(
+        content = {
+            ContextRulesSection(
+                listOf(BatteryTrigger(min = 20, onPower = true), BatteryTrigger(max = 30, onPower = false)).mapIndexed { i, battery ->
+                    ContextRule("r$i", "Rule $i", "Default", triggers = ContextTriggers(battery = battery))
+                },
+                listOf("Default"), emptyList(), onSave = {}, onDelete = {},
+            )
+        },
+    ) { context, _ ->
+        val battery = context.getString(R.string.contexts_trigger_battery)
+        listOf(
+            "${context.getString(R.string.contexts_summary_plugged_in)} · $battery 20-100%",
+            "${context.getString(R.string.contexts_summary_on_battery)} · $battery 0-30%",
+        ).forEach { compose.onNodeWithText(it).assertExists() }
+    }
+
+    @Test
     fun settingsList_showsNoStoredValue() = inEveryLanguage(
         content = { SettingsDiffList(AabSettings(scalingEnabled = true, daltonizerMode = "GRAYSCALE"), maxHeight = 3000) },
     ) { context, _ ->

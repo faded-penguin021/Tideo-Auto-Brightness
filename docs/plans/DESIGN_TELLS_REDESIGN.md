@@ -32,7 +32,8 @@
 - **Unit 7 is done** (2026-12-30): one title per graph group, R9's indent, no single-item headings.
 - **Unit 14 is done** (2026-12-30): no stored token on screen, and day names in the app's language.
 - **Unit 15 is done** (2026-12-30): both resets ask first.
-- **Order of what is left:** 16, 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
+- **Unit 16 is done** (2026-12-30): rules under their titles, titles at the start, a card per trigger, R24.
+- **Order of what is left:** 18, 17, 9, 10. Unit 18 was added on 2026-12-29.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -144,13 +145,13 @@ at a render, never a defect by itself.
 | R21 | **A test can fail a full ladder at random.** `apply_snapsDraftToValidatedCommit_soDirtyClears_D164` waits for the store, then checks `dirty`, which the view model updates later (the race of DB-036). It failed one full run on 2026-12-29 and passed three runs of its class. No user impact. | `DraftSettingsViewModelTest` | Proposed: wait with the file's own `awaitVm`; changing an old test owes its fresh-context pass |
 | R22 | **On a wide window everything stretches.** Rendered on 2026-12-29 at 1280 × 800, 800 × 1280 and 891 × 411 dp (Dashboard, Menu, Curve, Misc): nothing overlaps or is cut off, but on the tablet in landscape buttons, fields and sliders are over 1,200 dp wide, and the chart is squashed to phone-landscape height. It exists today, whatever SDK the app targets. | Each screen's own scroll column; `ChartCanvas` caps its height at 160 dp in any landscape | Proposed: Unit 18 |
 | R23 | **The reason after "Degraded:" is English and technical** ("Background restricted: IllegalStateException"), in every language, because the service stores that text. It shows only when Android refused to start the service. | `AutoBrightnessRuntime.startMonitoring` | Parked: a runtime change, which this plan excludes; reopens on a user's report. |
-| R24 | **A rule card hides a battery range when the rule also asks for "plugged in"**: with "from 20 %" set too, it says only "plugged in". The rule itself checks both. | `ContextTriggers.summary` | Proposed: show both, in Unit 16 |
+| R24 | **A rule card hides a battery range when the rule also asks for "plugged in"**: with "from 20 %" set too, it says only "plugged in". The rule itself checks both. | `ContextTriggers.summary` | Fixed 2026-12-30 (Unit 16): "plugged in · Battery 20-100%" |
 
 None of R16, R17 and R19–R24 is a fork: none is irreversible, versioned or a change of process, and
 leaving R16, R17 and R23 changes nothing the user sees today. R24 makes the card say what the rule already checks. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
-R20, which restore what DB-034 and device step 39a already promise. R1, R2, R7, R11, R14, R18–R20 and
-R12's switch are fixed, and since Unit 12 R3–R6 and since Unit 7 R9 and since Unit 14 R13 and since Unit 15 R15; 6 findings, the rest of R12, R21, R22 and R24 among them, are proposed and 3 parked.
+R20, which restore what DB-034 and device step 39a already promise. R1–R15, R18–R20
+and R24 are fixed; R21 and R22 are proposed; R16, R17 and R23 are parked.
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is
@@ -466,9 +467,12 @@ Findings and dispositions: "Unit 1: the review" below.
   `confirm_reset_defaults_msg`.
 - Acceptance: full ladder green.
 
-**16. Consistency (R8–R10, R12's list; optional).**
+**16. Consistency (R8, R10, R12's list, R24). Done 2026-12-30.**
 - One `SectionHeader` child, left-aligned titles
   (Setup draws its own bar, not `AabTopBar`), a card per trigger in the rule editor, and R24's battery range on the rule card. Few users would notice these, so the owner may decline the unit or any part.
+- As built: the canvas's sizes, and Setup uses `AabTopBar`. The card's padding moves "Sa" to a second row at
+  411 dp, as 360 dp already did, and the Sunrise and Sunset times now wrap where they would be cut off (font
+  scale 1.3 at 360 dp; part of R16).
 - Acceptance: full ladder green; the renders of each touched screen looked at in both themes.
 
 **17. New screenshots for the README and F-Droid (owner, 2026-12-25).**

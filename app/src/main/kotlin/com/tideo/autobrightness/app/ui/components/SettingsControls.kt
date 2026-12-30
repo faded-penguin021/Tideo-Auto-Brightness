@@ -55,18 +55,20 @@ import kotlin.math.roundToInt
 /** B1 (m3_audit §2.5): teal group label. Optional [divider] draws rule below. Defaults false. */
 @Composable
 fun SectionHeader(text: String, divider: Boolean = false) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        // D-156: headings let TalkBack users jump section-to-section instead of row-by-row.
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-    )
-    if (divider) {
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.padding(top = 4.dp),
+    Column {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            // D-156: headings let TalkBack users jump section-to-section instead of row-by-row.
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
         )
+        if (divider) {
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }
 
