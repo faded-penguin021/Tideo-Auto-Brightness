@@ -216,8 +216,8 @@ screens in the release teal, "after" being a throwaway patch that was never comm
 still differ from it in detail. It has no shadows (DF-020); Compose is the source of truth.
 
 **Unit 2's links (2026-12-29):** the design system, https://claude.ai/artifact/Pc1PyakxG7wpSx1HagrWBB;
-the canvas, https://claude.ai/artifact/KaVt184EFLZoEw8B3gYhYd, 36 pairs on five pages, and a sixth page with
-what the owner's answers changed.
+the canvas, https://claude.ai/artifact/KaVt184EFLZoEw8B3gYhYd, 36 pairs on five pages, a sixth page with
+what the owner's answers changed, and since 2026-12-30 a seventh with Unit 19's widget.
 
 ## Decisions
 
@@ -538,6 +538,17 @@ Findings and dispositions: "Unit 1: the review" below.
 - Tests, seen failing first: at 180 × 110 dp the on/off button is whole and at least 48 dp high; at every size and
   font scale 1.3 no view is cut off; each state's word and dot colour.
 - Acceptance: full ladder green; the renders looked at; the owner's answers recorded here.
+- **Pictures made 2026-12-30; the owner's answer is awaited, and no code has landed.** They are page 7 of the canvas
+  (W1–W7), drawn from a draft on the laptop's local branch `claude/redesign-widget-draft` (not pushed; it still owes the
+  tests above, the glue review and the ladder). What the draft settled:
+  - 180 × 110 dp can be done, so the minimum size stays. Three layouts: small (figure, status, on/off), medium (adds lux,
+    profile and context, from 140 dp high) and full (adds the name and Reset, from 190 dp; today's needs 219). The last
+    two limits grow with the font scale, and the figure shrinks to the room left.
+  - Measured on renders at seven sizes: no text or button is cut off at font scales 1 and 1.3, in the three languages.
+    At scale 2, looked at in English only, the word "Brightness" or "Context" can be shortened with "…".
+  - The status sits beside "Brightness", as on the Dashboard; beside the name it made the name wrap.
+  - The system font stays: Android loads widget layouts in a restricted context, where `TextView` skips an app's own
+    font (read in Android 16's framework bytecode, not tried on a launcher).
 
 **9. Claude Design catch-up (after every unit above that runs).**
 - Update the Tideo design system's components and README to the code as shipped, and add an

@@ -44,8 +44,8 @@ Every unit below runs on the owner's go-ahead.
   [x] 15 Apply bar (DF-023) and reset confirmations ·
   [x] 16 consistency ·
   [x] 18 wide windows (DF-051) ·
-  [ ] 19 home-screen widget, next: starts with pictures for the owner · then 17 (new README and F-Droid
-  screenshots), 9, 10.
+  [ ] 19 home-screen widget: pictures made, waits for the owner's answer (Owner queue 7) · then 17 (new README and
+  F-Droid screenshots), 9, 10.
   Findings: 25 (20 fixed, 2 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   is merged and its version is tagged.
@@ -99,6 +99,10 @@ Every unit below runs on the owner's go-ahead.
    "unknown" and the questions before a reset; they show in English until then, which does not block a release.
    Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
    prints 0 with it once they are in (11 on 2026-12-30).
+7. **[2026-12-30] Say whether the new home-screen widget looks right, from page 7 of the canvas.** The canvas is
+   https://claude.ai/artifact/KaVt184EFLZoEw8B3gYhYd. The one real choice is the card in light theme: light, like
+   the app, or dark in both themes, as today. Recommended: light, and the rest as drawn. An answer in chat settles
+   it, and the code follows (redesign Unit 19).
 
 ## Decided non-items
 
@@ -110,6 +114,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **Redesign Unit 19, pictures only: the home-screen widget before and after is on page 7 of the canvas, in
+  three sizes with nothing cut off at normal and 1.3 text; no app code changed.**
 - 2026-12-30 — **Redesign Unit 18: on a tablet, an unfolded phone or a phone held sideways the content stops at 640 dp and
   sits in the middle, and only a low window makes the charts lower (DF-051). The plan gains Unit 19 for the home-screen
   widget, whose buttons vanish at its smallest size (owner).**
