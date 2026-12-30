@@ -45,7 +45,8 @@ Every unit below runs on the owner's go-ahead.
   [x] 16 consistency ·
   [x] 18 wide windows (DF-051) ·
   [x] 19 home-screen widget (DF-052) ·
-  [ ] 17 new README and F-Droid screenshots, next · then 9, 10.
+  [x] 17 new README and F-Droid screenshots (DF-053) ·
+  [ ] 9 Claude Design catch-up, next · then 10.
   Findings: 25 (21 fixed, 1 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   is merged and its version is tagged.
@@ -110,6 +111,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-30 — **Redesign Unit 17: the README's and F-Droid's eight screenshots show the new design. They are rendered in the
+  release teal by an opt-in test, and show one light reading: 416 lux, brightness 86, 1.15× (DF-053).**
 - 2026-12-30 — **Redesign Unit 19: the home-screen widget has three layouts, so its on/off button stays whole down to the
   smallest size; its card follows the light or dark theme, and its status is a coloured dot and a neutral word (owner's
   go on the canvas's page 7, DF-052).**

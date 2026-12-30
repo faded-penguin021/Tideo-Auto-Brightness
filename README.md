@@ -50,7 +50,7 @@ decision logic are golden-tested against a transcription of the original Tasker 
 <p align="center">
   <img src="docs/screenshots/dashboard.png" width="300" alt="Tideo Dashboard">
   <br>
-  <em>The Dashboard: applied brightness (55/255), the raw and smoothed ambient lux feeding it, the
+  <em>The Dashboard: perceived brightness (86/255), the raw and smoothed ambient lux feeding it, the
   current circadian multiplier (1.15×), the active profile and context, and the master service
   toggle.</em>
 </p>

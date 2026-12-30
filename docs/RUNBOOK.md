@@ -110,6 +110,13 @@ Each: *when · read first · code to touch · parity obligations · acceptance �
 > open the PNGs in `app/build/ui-renders/` and compare the changed part with its neighbours. The commit
 > body names the renders looked at, or says you cannot view images. What DF-020 says a render does not
 > show stays with the owner's phone.
+>
+> **The README's and F-Droid's screenshots are renders too (DF-053; prose-only).** When a change shows on
+> the Dashboard, Curve, Circadian or Menu screen, redo them once, when the train's look is final: git keeps
+> every version of an image. Run `./gradlew :app:testReleaseUnitTest -PstoreScreenshots --tests
+> '*StoreScreenshotsTest' --rerun` and open all eight images: nothing cut off that should show, and no
+> coordinates or other location. Then `cp -r app/build/store-screenshots/. .` and correct the numbers in the
+> README's captions. If you cannot view images, do not copy them: leave it to a session that can, or the owner.
 
 ### 1. Tasker profile added / changed / removed (a trigger context or pipeline gate)
 - **Read first:** `extraction/profiles.md` (+ `contexts_spec.md` for context watchers); the
@@ -272,6 +279,8 @@ so check it explicitly.
   `docs/rebuild/design/store_icon.svg`. No guard enforces the lockstep (the incident-only bar, DA-015:
   the drift itself hasn't happened yet); this bullet is the check. The icon only reaches the store
   when F-Droid builds a **new tagged release** — an existing release's listing never backfills.
+- **Screenshots (DF-053; prose-only):** if a change since the last tag shows on the Dashboard, Curve,
+  Circadian or Menu screen, redo them before tagging, as "Change-type playbooks" says.
 - **Check the F-Droid compatibility run before tagging (DA-027).** `fdroid-compat.yml` rebuilds the
   commit in F-Droid's own `fdroidserver:buildserver` image via `gradlew-fdroid`, runs `fdroid
   scanner`, checks the APK signing blocks (D-137) and the live fdroiddata recipe, and compares the

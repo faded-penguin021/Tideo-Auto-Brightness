@@ -386,3 +386,9 @@
   blues, so a change to the release teals must be copied by hand. The widget keeps
   the system font: the framework loads widget layouts in a restricted context, where `TextView` skips an app's font (read in
   Android 16's bytecode, not tried on a launcher).
+- DF-053 [cited]: **The README's and F-Droid's screenshots come from `StoreScreenshotsTest`, not a phone (owner, 2026-12-25; made
+  2026-12-30).** Only a release variant draws the teal, so `-PstoreScreenshots` turns release unit tests on for that one run; no
+  APK changes, and a debug run skips the class. The app reads the clock directly, so the test instruments the UI package to
+  give it Robolectric's, and shifts the default time zone for `Calendar`, which Robolectric does not reach. The three
+  screens with live values show one light reading taken through the real engine. No screenshot shows a latitude or longitude, not even an invented one
+  (owner): the fields stay empty and the chart uses the app's built-in default.

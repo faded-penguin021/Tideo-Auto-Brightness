@@ -35,7 +35,8 @@
 - **Unit 16 is done** (2026-12-30): rules under their titles, titles at the start, a card per trigger, R24.
 - **Unit 18 is done** (2026-12-30): content stops at 640 dp on a wide window, and a tablet's chart keeps its height.
 - **Unit 19 is done** (2026-12-30): the home-screen widget in three sizes, following the theme.
-- **Order of what is left:** 17, 9, 10.
+- **Unit 17 is done** (2026-12-30): eight new screenshots, rendered in the release colours.
+- **Order of what is left:** 9, 10.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day

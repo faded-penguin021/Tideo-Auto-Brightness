@@ -104,7 +104,9 @@ android {
 // lints the release variant).
 androidComponents {
     beforeVariants(selector().withBuildType("release")) { variant ->
-        (variant as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest = false
+        // DF-053: only the store screenshots need the release colours; the property changes no APK.
+        (variant as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest =
+            providers.gradleProperty("storeScreenshots").isPresent
     }
 }
 
