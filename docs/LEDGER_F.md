@@ -431,3 +431,13 @@
   scenarios ran one by one with `--recover` between, and s02_10a passed on its second run, the first having found no Discard button to
   clean up with. Recovery still writes Night Light back while Tideo is stopped, so Tideo took the running value as the owner's own
   (off, 2215 K became on, 2196 K); that and an s11_36 that skips when the revoke does not take are parked until before the next playbook 9 run.
+- DF-062: **The Carbon review of PR #176 at 67845f9 (2026-12-31) gave 11 findings, each checked against the code, and none blocks
+  the merge.** Wrong or meant: on a revoke Shizuku's server force-stops Tideo and removes its helper, so no app listener stays behind;
+  `tryRootGrant` does set `rootAvailable`; and a first HDR change asks root by design (DF-041, `RootHdrLivePathTest`). Parked until the
+  owner answers STATE's queue: Setup's "Try root" waits for `su` on the main thread, up to 15 s, and the guide says Apply is lost on a
+  restart and the tile can pause (all in 1.17.0 too), and the Simplified Chinese `pd_night_light_needs_shizuku` missed its new English
+  meaning. Parked until a user reports it, all in 1.17.0 too: rotating closes a running power calibration or an open rule editor, "Add
+  home-screen widget" stays after adding one, the widget may keep the old language on Android 12, and Privileged Display misses a root
+  granted earlier when Shizuku stops. Parked likewise, new in 1.18.0: with the service off the widget's sizes follow a new font size
+  only at its next update, and a third HDR change within one running call briefly stores the second's value. The README's
+  troubleshooting and tier wording waits for the next edit there.
