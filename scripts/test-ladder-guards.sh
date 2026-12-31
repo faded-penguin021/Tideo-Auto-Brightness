@@ -547,19 +547,86 @@ if [ "$rc" -eq 0 ]; then report ok "an allowed PowerShell payload passes"; else 
 # without native symlinks makes `ln -s` a COPY, and a copy away from /usr/bin cannot load the
 # MSYS runtime, so every case built on one exited 127 before its subject ran (AMH ledger row
 # DD133). A tool not found is left out, as the shim that lists it decides.
+#
+# A tool found first as a script may be a wrapper that runs "the next <tool> on PATH", as a
+# hosted session's `rm` is. With its own directory absent from a PATH of shims, the next one it
+# finds is the shim, which runs the wrapper again: an endless `exec` under one process id (AMH
+# ledger row DD166). So the shim for a script puts in front of PATH a directory holding one
+# file, a shim of the same name for the next <tool> the building PATH held, chained until one is
+# not a script; at the end of a chain of nothing but scripts that shim exits 127 and says so.
+# The wrapper still runs, and so does whatever it checks. The chain adds to PATH only those
+# directories, each holding one file named after a tool the caller asked for, so nothing the
+# shim adds to PATH holds a tool the caller left out — a hasher, Python. A wrapper that adds
+# directories of its own to PATH is beyond what a shim controls, as it was before the chain.
+# Only a script is recognised: a compiled wrapper that hands on the same way still loops
+# (AMH ledger row DD167).
 shim_bin() {
-	local dir=$1 tool tool_path bash_path
+	local dir=$1 tool tool_path bash_path shim hop next
 	shift
 	bash_path=$(type -P bash)
 	mkdir -p "$dir"
 	for tool in "$@"; do
-		tool_path=$(type -P "$tool") || continue
-		[ -n "$tool_path" ] || continue
-		printf '#!%s\nexec %q "$@"\n' "$bash_path" "$tool_path" >"$dir/$tool"
-		chmod +x "$dir/$tool"
+		shim=$dir/$tool hop=0
+		while IFS= read -r tool_path; do
+			[ -n "$tool_path" ] || continue
+			if [ "$(head -c 2 -- "$tool_path" 2>/dev/null)" != '#!' ]; then
+				printf '#!%s\nexec %q "$@"\n' "$bash_path" "$tool_path" >"$shim"
+				chmod +x "$shim"
+				shim=''
+				break
+			fi
+			hop=$((hop + 1))
+			next=$dir/.next/$tool/$hop
+			mkdir -p "$next"
+			# shellcheck disable=SC2016 # expanded by the shim when it runs, not here
+			printf '#!%s\nexport PATH=%q${PATH:+:$PATH}\nexec %q "$@"\n' \
+				"$bash_path" "$next" "$tool_path" >"$shim"
+			chmod +x "$shim"
+			shim=$next/$tool
+		done < <(hash -r; type -aP "$tool") # a hashed tool makes `type -aP` print that copy alone
+		if [ -n "$shim" ] && [ "$hop" -gt 0 ]; then
+			printf '#!%s\nprintf %s %q >&2\nexit 127\n' "$bash_path" "'%s\n'" \
+				"shim_bin: every $tool found is a script and the last ran the next one on PATH: no $tool is left to hand on to" >"$shim"
+			chmod +x "$shim"
+		fi
 	done
 }
 no_python_bin() { shim_bin "$1" bash cat dirname git grep head sed; }
+# delegating_wrapper <dir> <name>: a wrapper of the kind a host or package manager puts first on
+# PATH, which checks nothing and runs "the next <name> on PATH": the first one after its own
+# PATH entry, or the first one of all when its own directory is not on PATH. It leaves `ran` in
+# its own directory each time it runs, and after 20 hand-ons within one call it leaves `looped`
+# and exits 125, so a case that loops fails by name instead of stalling the suite.
+delegating_wrapper() {
+	mkdir -p "$1"
+	cat >"$1/$2" <<'WRAPPER'
+#!/bin/sh
+: >>"${0%/*}/ran"
+hops=${AMH_FIXTURE_HAND_ONS:-0}
+if [ "$hops" -ge 20 ]; then
+	: >>"${0%/*}/looped"
+	printf '%s: handed on to itself 20 times\n' "${0##*/}" >&2
+	exit 125
+fi
+AMH_FIXTURE_HAND_ONS=$((hops + 1))
+export AMH_FIXTURE_HAND_ONS
+name=${0##*/} seen='' first='' after='' rest=$PATH:
+while [ -n "$rest" ]; do
+	entry=${rest%%:*} rest=${rest#*:}
+	candidate=${entry:-.}/$name
+	if [ "$candidate" = "$0" ]; then seen=1; continue; fi
+	if [ -x "$candidate" ] && [ ! -d "$candidate" ]; then
+		[ -n "$first" ] || first=$candidate
+		[ -z "$seen" ] || [ -n "$after" ] || after=$candidate
+	fi
+done
+next=$first
+[ -z "$seen" ] || next=$after
+[ -n "$next" ] || { printf '%s: command not found\n' "$name" >&2; exit 127; }
+exec "$next" "$@"
+WRAPPER
+	chmod +x "$1/$2"
+}
 # real_symlink <target> <link>: a real symlink, or a failure. Git Bash without native symlinks
 # fails `ln -s` on a missing target and COPIES an existing one, a directory whole: asked for
 # /tmp, it copied gigabytes of the temporary directory (AMH ledger row DD134). Native links
@@ -596,6 +663,68 @@ if [ "$rc" -eq 0 ] && [ "$shim_out" = $'a\n/x\ngit' ]; then
 	report ok "the no-Python shim runs each tool it carries and hides Python"
 else
 	report no "the no-Python shim runs each tool it carries and hides Python" "rc=$rc" "$shim_out"
+fi
+
+# A shim over a wrapper that runs "the next <tool> on PATH". Under a PATH of shims alone the
+# wrapper's own directory is absent, so the next one it finds is the shim, which runs the
+# wrapper again: an endless `exec` under one process id, seen as an 18-minute stall of the
+# no-hasher case where a hosted session's `rm` was such a wrapper (AMH ledger row DD166). The
+# shim must reach the real tool THROUGH the wrapper — going round it would drop whatever the
+# host put it there to check — and, where nothing but wrappers is left, stop with a reason.
+deleg_dir="$WORK/delegating-rm"
+delegating_wrapper "$deleg_dir" rm
+PATH="$deleg_dir:$PATH" shim_bin "$WORK/delegating-rm-shim" rm
+mkdir -p "$WORK/delegating-victim/sub" && : >"$WORK/delegating-victim/sub/file"
+out=$(env -i PATH="$WORK/delegating-rm-shim" rm -rf -- "$WORK/delegating-victim" 2>&1)
+rc=$?
+if [ -e "$deleg_dir/looped" ]; then
+	report no "a shim over a wrapper that hands on to the next rm reaches the real rm" \
+		"the wrapper handed on to itself through the shim: a loop" "$out"
+elif [ ! -e "$deleg_dir/ran" ]; then
+	report no "a shim over a wrapper that hands on to the next rm reaches the real rm" \
+		"the shim went round the wrapper instead of through it" "$out"
+elif [ "$rc" -ne 0 ] || [ -e "$WORK/delegating-victim" ]; then
+	report no "a shim over a wrapper that hands on to the next rm reaches the real rm" \
+		"rc=$rc, and the directory it was asked to remove is $([ -e "$WORK/delegating-victim" ] && echo still there || echo gone)" "$out"
+else
+	report ok "a shim over a wrapper that hands on to the next rm reaches the real rm"
+fi
+deleg_dir="$WORK/delegating-only"
+delegating_wrapper "$deleg_dir" amh-only-a-wrapper
+PATH="$deleg_dir:$PATH" shim_bin "$WORK/delegating-only-shim" amh-only-a-wrapper
+out=$(env -i PATH="$WORK/delegating-only-shim" amh-only-a-wrapper 2>&1)
+rc=$?
+if [ -e "$deleg_dir/looped" ]; then
+	report no "a shim whose tool is only a wrapper stops with a reason" \
+		"the wrapper handed on to itself through the shim: a loop" "$out"
+elif [ "$rc" -eq 127 ] && grep -qF 'no amh-only-a-wrapper is left to hand on to' <<<"$out"; then
+	report ok "a shim whose tool is only a wrapper stops with a reason"
+else
+	report no "a shim whose tool is only a wrapper stops with a reason" \
+		"expected exit 127 naming the reason, got rc=$rc" "$out"
+fi
+# The first case again, with the wrapper first on the building shell's own PATH and already in
+# that shell's hash table, as a tool the suite has run is: bash's `type -aP` then answers with
+# the hashed copy alone, and a chain built from that answer ends in its 127 shim at once.
+deleg_dir="$WORK/delegating-hashed"
+delegating_wrapper "$deleg_dir" rm
+shim_bin_hashed() { # <first PATH entry> <shim dir> <tool>
+	local PATH="$1:$PATH"
+	hash "$3"
+	shim_bin "$2" "$3"
+}
+(shim_bin_hashed "$deleg_dir" "$WORK/delegating-hashed-shim" rm)
+mkdir -p "$WORK/delegating-hashed-victim/sub" && : >"$WORK/delegating-hashed-victim/sub/file"
+out=$(env -i PATH="$WORK/delegating-hashed-shim" rm -rf -- "$WORK/delegating-hashed-victim" 2>&1)
+rc=$?
+if [ -e "$deleg_dir/looped" ]; then
+	report no "a shim built while the wrapper is hashed still reaches the real rm" \
+		"the wrapper handed on to itself through the shim: a loop" "$out"
+elif [ "$rc" -ne 0 ] || [ -e "$WORK/delegating-hashed-victim" ] || [ ! -e "$deleg_dir/ran" ]; then
+	report no "a shim built while the wrapper is hashed still reaches the real rm" \
+		"rc=$rc; the wrapper $([ -e "$deleg_dir/ran" ] && echo ran || echo never ran); the directory is $([ -e "$WORK/delegating-hashed-victim" ] && echo still there || echo gone)" "$out"
+else
+	report ok "a shim built while the wrapper is hashed still reaches the real rm"
 fi
 out=$(cd "$d" && printf '%s' '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"cat .env"}}' |
 	env PATH="$fallback_path" scripts/command-guard.sh 2>&1)
@@ -1465,8 +1594,34 @@ expect_fail "a new queue item past the byte cap fails" "$d" "STATE_QUEUE_ITEM_BY
 # would be drafted toward (the ledger-row line's rule).
 d=$(mk queue_item_short)
 queue_item 4 | queue_insert "$d"
+queue_cap_needle='CAP|(^|[^0-9a-f])800([^0-9a-f]|$)|bytes'
 expect_pass_not_saying "a new queue item under both caps passes and names no cap" "$d" \
-	'CAP|800|bytes' "checked 1 new or changed Owner-queue item(s) against HEAD — 5 sentence(s)"
+	"$queue_cap_needle" "checked 1 new or changed Owner-queue item(s) against HEAD — 5 sentence(s)"
+# The needle reads the whole run, and every run's verdict names HEAD by its short hash. A fixture
+# repository's hash is random, so a needle that matched the cap's digits anywhere reddened about
+# one run in eight hundred, whenever the hash held them (AMH ledger row DD172). Git prints a hash
+# in lowercase hex only, so the digits count where no hex digit touches them: `800B` still
+# matches. The same green output with its hash, of any length git abbreviates to, swapped for one
+# holding the digits must still pass the needle, and the cap written on its own must still match
+# it, so the anchoring cannot pass by matching nothing.
+queue_cap_hash() {
+	local out swapped
+	out=$(run "$d")
+	swapped=$(sed -E 's/HEAD [0-9a-f]{4,}/HEAD a800f3c/' <<<"$out")
+	if ! grep -qF 'HEAD a800f3c' <<<"$swapped"; then
+		report no "the no-cap needle ignores a commit hash holding the cap's digits" \
+			"checked NOTHING: the output named no HEAD hash to swap" "$out"
+	elif grep -qE "$queue_cap_needle" <<<"$swapped"; then
+		report no "the no-cap needle ignores a commit hash holding the cap's digits" \
+			"'$queue_cap_needle' matched the verdict's hash" "$swapped"
+	elif ! grep -qE "$queue_cap_needle" <<<'an item over the 800-byte limit'; then
+		report no "the no-cap needle ignores a commit hash holding the cap's digits" \
+			"'$queue_cap_needle' no longer matches the cap itself"
+	else
+		report ok "the no-cap needle ignores a commit hash holding the cap's digits"
+	fi
+}
+queue_cap_hash
 
 # Committed items are history until they change: an old long item does not fail the day the
 # rung ships, nor the next session that edits another part of the file.
@@ -4309,10 +4464,43 @@ else
 	# skipping, and it must stay non-fatal. The PATH is CONSTRUCTED from the tools the ladder
 	# needs rather than filtered, because subtracting the directory holding sha256sum deletes
 	# /usr/bin on most machines and every rung then dies at exit 127.
+	nohash_tools='bash sh env git grep sed awk sort uniq comm xargs cmp diff mktemp wc tr head cut find basename dirname cat rm mv cp chmod ls'
+
+	# The same case where `rm` is first a wrapper that runs the next `rm` on PATH, as in a
+	# hosted session: the ladder removing its own scratch directory looped under one process
+	# id until killed, and the case then reported ok (AMH ledger row DD166). The `rm` must go
+	# through the wrapper, and nothing the shim adds to PATH may hold a hasher.
+	d=$(mk_integrity integrity_no_hasher_delegating_rm)
+	deleg_dir="$WORK/nohash_delegating_rm"
+	delegating_wrapper "$deleg_dir" rm
+	SHIM="$WORK/nohash_delegating_path"
+	# shellcheck disable=SC2086 # the list is one word per tool, by construction above
+	PATH="$deleg_dir:$PATH" shim_bin "$SHIM" $nohash_tools
+	if [ -n "$(find "$SHIM" \( -name sha256sum -o -name shasum \) -print)" ]; then
+		report no "no hashing tool is not fatal, with rm a wrapper that hands on" "the shim's tree contains a hasher"
+	else
+		out=$(cd "$d" && env -i PATH="$SHIM" CI=1 HOME="$WORK" TMPDIR="${TMPDIR:-/tmp}" bash scripts/ladder.sh --guards-only 2>&1)
+		rc=$?
+		if [ -e "$deleg_dir/looped" ]; then
+			report no "no hashing tool is not fatal, with rm a wrapper that hands on" \
+				"rm handed on to itself through the shim: a loop" "$out"
+		elif [ ! -e "$deleg_dir/ran" ]; then
+			report no "no hashing tool is not fatal, with rm a wrapper that hands on" \
+				"the ladder's rm never went through the wrapper" "$out"
+		elif [ "$rc" -ne 0 ]; then
+			report no "no hashing tool is not fatal, with rm a wrapper that hands on" "expected exit 0, got $rc" "$out"
+		elif grep -qF "   WARN  neither sha256sum nor shasum is on PATH" <<<"$out"; then
+			report ok "no hashing tool is not fatal, with rm a wrapper that hands on"
+		else
+			report no "no hashing tool is not fatal, with rm a wrapper that hands on" "no such warning" "$out"
+		fi
+	fi
+
 	d=$(mk_integrity integrity_no_hasher)
 	SHIM="$WORK/nohash_path"
-	shim_bin "$SHIM" bash sh env git grep sed awk sort uniq comm xargs cmp diff mktemp wc tr head cut find basename dirname cat rm mv cp chmod ls
-	if [ -e "$SHIM/sha256sum" ] || [ -e "$SHIM/shasum" ]; then
+	# shellcheck disable=SC2086 # the list is one word per tool, by construction above
+	shim_bin "$SHIM" $nohash_tools
+	if [ -n "$(find "$SHIM" \( -name sha256sum -o -name shasum \) -print)" ]; then
 		report no "the no-hasher fixture really has no hasher" "the shim PATH contains one"
 	else
 		out=$(cd "$d" && env -i PATH="$SHIM" CI=1 HOME="$WORK" TMPDIR="${TMPDIR:-/tmp}" bash scripts/ladder.sh --guards-only 2>&1)

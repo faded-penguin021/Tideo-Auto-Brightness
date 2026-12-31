@@ -423,4 +423,34 @@ class SecureDisplayControllerTest {
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is SecurityException)
     }
+
+    private class RecordingLivePath(private val stored: () -> String) : HdrLivePath {
+        val requests = mutableListOf<Pair<Boolean, String>>()
+        override fun isUsable() = true
+        override fun request(disabled: Boolean, storeAgain: () -> Unit) {
+            requests += disabled to stored()
+        }
+    }
+
+    @Test
+    fun hdr_isAskedLiveOnlyOnceTheSettingsHoldIt_andNeverAfterARefusedWrite() {
+        val live = RecordingLivePath {
+            "${globalInt("are_user_disabled_hdr_formats_allowed")}/" +
+                Settings.Global.getString(context.contentResolver, "user_disabled_hdr_formats")
+        }
+        val sdk = Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        val modern = AndroidSecureDisplayController(context, privilegeManager, sdkInt = sdk, hdrLive = live)
+        assertTrue(modern.setHdrForceSdr(true).isFailure, "below ELEVATED")
+        grantElevated()
+        val refusing = AndroidSecureDisplayController(
+            context, privilegeManager, sdkInt = sdk, settingsWrite = { _, _ -> false }, hdrLive = live,
+        )
+        assertTrue(refusing.setHdrForceSdr(true).isFailure)
+        assertTrue(live.requests.isEmpty())
+        assertTrue(modern.setHdrForceSdr(true).isSuccess)
+        assertTrue(modern.setHdrForceSdr(false).isSuccess)
+        assertEquals(listOf(true to "0/1,2,3,4", false to "1/"), live.requests)
+        assertTrue(modern.hdrAppliesLive)
+        assertFalse(AndroidSecureDisplayController(context, privilegeManager, sdkInt = 33, hdrLive = live).hdrAppliesLive)
+    }
 }

@@ -4,10 +4,10 @@ Tideo Auto Brightness is a native Kotlin/Compose Android app. It recreates the T
 `Advanced_Auto_Brightness_V3.3` with feature parity and is in maintenance.
 
 Maintenance uses the [Agentic Maintenance Harness](https://github.com/faded-penguin021/AMH).
-This constitution records **AMH 18.0.0**. `AMH_VERSION` in `amh.conf` is authoritative, and
+This constitution records **AMH 18.0.1**. `AMH_VERSION` in `amh.conf` is authoritative, and
 `scripts/guards/doc-facts.sh` fails on a mismatch.
 `AMH_PROSE_VERSION` names the version whose rules this tree's prose follows; today it equals
-`AMH_VERSION` (DE-069). While the two differ, the guard requires the literal sentence **"the
+`AMH_VERSION` (DF-001). While the two differ, the guard requires the literal sentence **"the
 binding prose is AMH `<AMH_PROSE_VERSION>`"** here; rewording it turns the branch red as omitting
 it does. `docs/HARNESS_LOCAL.md` "Upgrading" reads the upstream changelog forward from
 `AMH_PROSE_VERSION`, so set the two equal only in the commit that lands the prose (DC-031, DC-036).
@@ -59,7 +59,7 @@ rail, advisory or hook updates its tag here in the same commit (prose).
 7. Never read the Tasker source XML whole; follow `docs/rebuild/XML_RECIPES.md`. → Source of truth
    [prose]
 8. Ledger rows are immutable: never reword, compress, delete or renumber one; correct it with a new
-   row and a pointer line on the old, and append to the live volume, `docs/LEDGER_E.md`. Never edit
+   row and a pointer line on the old, and append to the live volume, `docs/LEDGER_F.md`. Never edit
    `docs/history/`. → Memory [prose; guard partial: new-row length, volume rollover and
    `ledger-prefix.sh` check length and placement, never immutability]
 9. A row header is ``- D-NNN[ [cited]]: …``; a row cited by code carries `[cited]`; a sub-item is
@@ -154,20 +154,26 @@ lines).
    tagged, released, CI, branch protection — may predate rule 3: check it against a live source
    before acting on it or repeating it.
 3. Open the relevant playbook in `docs/RUNBOOK.md` and read the reference documents it names.
-4. Work under `docs/PROTOCOLS.md`, the procedures binding every session whatever its playbook:
-   Session discipline (D-161), both review protocols, the leaked-credential incident, the
-   acceptance ladder and working-memory compression.
+4. Work under `docs/PROTOCOLS.md`. All of it binds, read or not, but read it by section
+   (`grep -n '^## '` lists them): **Session discipline** now, except item 5, and each of these
+   before the work that triggers it, both again after a compaction, and when in doubt (prose):
+   - multi-unit or plan work, or a finding outside the asked work → item 5;
+   - changing or set to change `:platform`, `:app` runtime code or an existing test → Glue-review;
+   - changing or set to change a binding rule, a guard or a `RULE_FILES` path → Rule-review;
+   - a STATE edit beyond a Changelog line, a finished stage or a size warning → Working-memory
+     compression;
+   - a red ladder, a guard change or a suppressed warning → Acceptance ladder;
+   - a suspected secret leak → Incident, at once.
 5. Update `docs/STATE.md` with what stays true of the checked-out tree, under PROTOCOLS →
    **Working-memory compression**, which holds its length rules and what may sit in `Current
-   state`. World-controlled status points at its live probe, goes to the Owner queue, or stays as
-   an observation scoped in the sentence to when it was seen. If the runbook did not cover the work
-   just done, improve it in the same change.
+   state`, read on step 4's triggers. World-controlled status points at its live probe, goes to the
+   Owner queue, or stays as an observation scoped in the sentence to when it was seen. If the
+   runbook did not cover the work just done, improve it in the same change.
 6. With every file change made, `docs/STATE.md` included, run `scripts/ladder.sh` to green, so the
    tree it verified is the tree you commit.
-7. Commit, then run `scripts/ladder.sh --guards-only` again: its poison-token and author-identity
-   rungs read commits, so only a run after the commit sees it. On a failure, amend the unpushed
-   commit and rerun; a WARN that a rung checked nothing means the check did not happen — fetch the
-   reference it names and rerun, or say so. Then push (AMH 15.0.0).
+7. Commit, then run `scripts/ladder.sh --guards-only` again, since two of its rungs read commits. A
+   failure, or a WARN that a rung checked nothing, is handled as PROTOCOLS → **Session discipline**
+   3 says. Then push (AMH 15.0.0).
 
 ## Verification
 
@@ -188,12 +194,8 @@ problem found in one session can inform a much later one: `docs/STATE.md`, capac
 working memory whose preamble holds the length rule; `docs/LEDGER*.md`, permanent and append-only,
 searched rather than read whole; and `docs/history/`, a frozen archive to consult.
 
-Establish coverage before reporting an absence: name what evidence could have held the answer and
-search it; repeating the command that failed to find it establishes nothing. Under the
-branch-train `MERGE_MODE` in `amh.conf` a squash merge turns a train into one commit, so `git log`
-shows merged snapshots but not what happened inside a train, in what order or why: it cannot show
-that an approach was never tried or what a session did. Use the ledger, the STATE changelog and
-`docs/history/`; tags and `git show <tag>:<path>` remain valid evidence about released states.
+Before reporting an absence (rule 10), establish coverage as PROTOCOLS → **Session discipline** 9
+says.
 
 ## Architecture
 
@@ -202,7 +204,7 @@ references; `:platform` holds Android adapters behind small interfaces; `:app` h
 UI, DataStore and the foreground-service runtime (RUNBOOK "Where logic lives"). **BASIC** runs the
 core pipeline on `WRITE_SETTINGS`; **ELEVATED** adds super dimming and the Privileged Display
 toggles on `WRITE_SECURE_SETTINGS`, granted once over adb, Shizuku or root. Beyond granting,
-Shizuku is an optional runtime dependency in exactly four places, each described in
+Shizuku is an optional runtime dependency in exactly six places, each described in
 `docs/rebuild/architecture/privilege_tiers.md`; the count is anchored in
 `scripts/guards/doc-facts.sh`, so a change updates the claim, its restatements and the constant.
 

@@ -111,9 +111,11 @@ MEASURED_platform=314
 # DD-077 (hand-off unit 7): app +23, domain +5, platform +8, its Tasker markers, %AAB_ provenance
 # and the rationale its reviews asked for; its restating comments were deleted instead.
 # platform +1: BrightnessScalePrefs' `// DE-065:` pointer (owner, 2026-12-02; DE-066).
-RAISED_app=26
+# DF-017 (one-tap Shizuku grants): app +2, platform +1, one-line KDoc and row pointers on its new
+# declarations (owner pre-approval, 2026-12-22); its restating comments were deleted instead.
+RAISED_app=28
 RAISED_domain=5
-RAISED_platform=9
+RAISED_platform=10
 }
 for _m in app domain platform; do
 	eval "_meas=\$MEASURED_$_m"

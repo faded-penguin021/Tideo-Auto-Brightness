@@ -44,8 +44,8 @@ import com.tideo.autobrightness.app.state.ServiceHealthUiState
 import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.AabTopBar
 import com.tideo.autobrightness.app.ui.components.BrightnessInstrument
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
-import com.tideo.autobrightness.app.ui.theme.AabDataCaption
 import com.tideo.autobrightness.app.ui.theme.AabDataDisplay
 import com.tideo.autobrightness.app.runtime.CircadianLocationStatus
 import com.tideo.autobrightness.app.ui.theme.AabGold
@@ -108,7 +108,8 @@ fun DashboardContent(
             modifier = Modifier
                 .padding(padding)
                 .padding(horizontal = Dimens.screenPaddingHorizontal)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing),
         ) {
             TierBadge(tier = state.tier, onClick = onOpenOnboarding)
@@ -149,7 +150,6 @@ private fun QuickActionsCard(
 ) {
     if (!serviceRunning && !canAddTile && !canAddWidget) return
     AabCard(verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing)) {
-        Text(stringResource(R.string.dashboard_quick_actions), style = MaterialTheme.typography.labelMedium)
         if (serviceRunning) {
             FilledTonalButton(
                 onClick = onResetToAuto,
@@ -324,7 +324,7 @@ private fun ReadoutStrip(state: DashboardUiState) {
     }
 }
 
-/** One labelled readout in the strip: a tracked caption above a tabular-mono (or plain) value. */
+/** One labelled readout in the strip: a label above a tabular-mono (or plain) value. */
 @Composable
 private fun ReadoutCell(
     caption: String,
@@ -335,8 +335,8 @@ private fun ReadoutCell(
 ) {
     Column(modifier = modifier) {
         Text(
-            caption.uppercase(),
-            style = AabDataCaption,
+            caption,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
@@ -354,7 +354,7 @@ private fun HealthCard(health: ServiceHealthUiState) {
     AabCard(verticalArrangement = Arrangement.spacedBy(Dimens.fieldRowPaddingTight)) {
         Text(stringResource(R.string.dashboard_service_health), style = MaterialTheme.typography.labelMedium)
         Text(
-            stringResource(R.string.dashboard_degraded, health.degradedReason ?: "unknown"),
+            stringResource(R.string.dashboard_degraded, health.degradedReason ?: stringResource(R.string.dashboard_degraded_unknown)),
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("dashboard_degraded"),
         )

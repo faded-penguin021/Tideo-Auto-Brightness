@@ -26,11 +26,13 @@ keywords = ["dimming"]
 [contexts]
 anchors = ["ContextEngine", "ContextMatching", "ContextOverrideResolver", "SolarTimeTokens",
            "ContextSolarTimes", "ContextRuleStore", "ContextOverrideConfig", "ContextSignalTokens",
-           "ContextBaselineStore", "ProfileApplier", "WifiInfoReader"]
+           "ContextBaselineStore", "ProfileApplier", "WifiInfoReader", "ForegroundAppMonitor",
+           "ForegroundAppPush", "ForegroundTaskWatcher"]
 keywords = ["ssid", "trigger"]
 
 [privilege]
-anchors = ["PrivilegeManager", "ShizukuShell", "ShizukuGrantGateway", "ShizukuUserService"]
+anchors = ["PrivilegeManager", "RootShell", "ShizukuShell", "ShizukuHelperMonitor", "ShizukuGrantGateway", "ShizukuUserService",
+           "ShizukuGrantsViewModel", "ShizukuGrantAction"]
 keywords = ["shizuku", "privilege", "privileged"]
 
 [flash]
@@ -41,6 +43,15 @@ keywords = ["flash", "toast"]
 [brightness-scale]
 anchors = ["BrightnessScalePrefs", "AndroidScreenBrightnessController"]
 keywords = ["scale"]
+
+[experimental-paths]
+anchors = ["ExperimentalPathsPrefs", "ExperimentalPaths", "ExperimentalVerdict", "ExperimentalReport", "ExperimentalIssueForm"]
+keywords = ["experimental"]
+
+[hdr]
+anchors = ["SecureDisplayController", "DisplayTogglesCoordinator", "HdrLivePath", "ShizukuHdrLivePath",
+           "HdrFormatsBinder", "HdrReport"]
+keywords = ["hdr"]
 
 [proximity]
 anchors = ["SwitchedProximitySource", "ProximityTracker", "ProximitySensorSource",

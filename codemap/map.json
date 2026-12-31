@@ -252,7 +252,9 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/ContextSolarTimesTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/settings/ExperimentPrefsStoreTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/state/CircadianExtrasViewModelTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenRenderTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreensA11yTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/StoreScreenshotsTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/circadian/NightLightTemperatureRampTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/circadian/SolarInvariantTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/parity/CircadianParityTest.kt",
@@ -333,11 +335,32 @@
           "symbol": "com.tideo.autobrightness.domain.context.SolarTimeTokens"
         },
         {
+          "anchor": "ForegroundAppMonitor",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppMonitor.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.context.ForegroundAppMonitor"
+        },
+        {
+          "anchor": "ForegroundAppPush",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppPush.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.context.ForegroundAppPush"
+        },
+        {
           "anchor": "WifiInfoReader",
           "files": [
             "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/WifiInfoReader.kt"
           ],
           "symbol": "com.tideo.autobrightness.platform.context.WifiInfoReader"
+        },
+        {
+          "anchor": "ForegroundTaskWatcher",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ForegroundTaskWatcher.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.privilege.ForegroundTaskWatcher"
         }
       ],
       "derived": {
@@ -368,6 +391,7 @@
             "ambiguous": [],
             "anchors": [
               "ContextSolarTimes",
+              "ForegroundAppMonitor",
               "WifiInfoReader"
             ],
             "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AndroidContextSignalSource.kt"
@@ -445,6 +469,20 @@
               "ContextMatching"
             ],
             "path": "domain/src/main/kotlin/com/tideo/autobrightness/domain/context/ContextOverrideResolver.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ForegroundAppPush"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppMonitor.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ForegroundTaskWatcher"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuUserService.kt"
           }
         ],
         "owners": [
@@ -458,7 +496,10 @@
           "domain/src/main/kotlin/com/tideo/autobrightness/domain/context/ContextMatching.kt",
           "domain/src/main/kotlin/com/tideo/autobrightness/domain/context/ContextOverrideResolver.kt",
           "domain/src/main/kotlin/com/tideo/autobrightness/domain/context/SolarTimeTokens.kt",
-          "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/WifiInfoReader.kt"
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppMonitor.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppPush.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/WifiInfoReader.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ForegroundTaskWatcher.kt"
         ],
         "tests": [
           "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/AndroidContextSignalSourceTest.kt",
@@ -467,8 +508,114 @@
           "app/src/test/kotlin/com/tideo/autobrightness/app/settings/ContextRuleStoreTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/settings/DataStoreSchemaVersionTest.kt",
           "app/src/test/kotlin/com/tideo/autobrightness/app/settings/ProfileApplierTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/context/ContextOverrideResolverTest.kt",
-          "domain/src/test/kotlin/com/tideo/autobrightness/domain/context/SolarTimeTokensTest.kt"
+          "domain/src/test/kotlin/com/tideo/autobrightness/domain/context/SolarTimeTokensTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppPushTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ForegroundTaskWatcherTest.kt"
+        ]
+      }
+    },
+    "experimental-paths": {
+      "declared": [
+        {
+          "anchor": "ExperimentalIssueForm",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.state.ExperimentalIssueForm"
+        },
+        {
+          "anchor": "ExperimentalReport",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.state.ExperimentalReport"
+        },
+        {
+          "anchor": "ExperimentalPaths",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefs.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.experimental.ExperimentalPaths"
+        },
+        {
+          "anchor": "ExperimentalPathsPrefs",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefs.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.experimental.ExperimentalPathsPrefs"
+        },
+        {
+          "anchor": "ExperimentalVerdict",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalVerdict.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.experimental.ExperimentalVerdict"
+        }
+      ],
+      "derived": {
+        "consumers": [
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalPaths",
+              "ExperimentalVerdict"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalPaths",
+              "ExperimentalPathsPrefs",
+              "ExperimentalReport"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/LiveDebugViewModel.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalIssueForm",
+              "ExperimentalPaths"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/LiveDebugScreen.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalPathsPrefs"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppMonitor.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalVerdict"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppPush.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ExperimentalPathsPrefs",
+              "ExperimentalVerdict"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/HdrLivePath.kt"
+          }
+        ],
+        "owners": [
+          "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefs.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalVerdict.kt"
+        ],
+        "tests": [
+          "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ExperimentalPathsCardTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppPushTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/experimental/ExperimentalPathsPrefsTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootHdrLivePathTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHdrLivePathTest.kt"
         ]
       }
     },
@@ -835,6 +982,138 @@
         ]
       }
     },
+    "hdr": {
+      "declared": [
+        {
+          "anchor": "DisplayTogglesCoordinator",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/DisplayTogglesCoordinator.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.runtime.DisplayTogglesCoordinator"
+        },
+        {
+          "anchor": "HdrReport",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.state.HdrReport"
+        },
+        {
+          "anchor": "HdrLivePath",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/HdrLivePath.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.display.HdrLivePath"
+        },
+        {
+          "anchor": "ShizukuHdrLivePath",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/HdrLivePath.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.display.ShizukuHdrLivePath"
+        },
+        {
+          "anchor": "SecureDisplayController",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/SecureDisplayController.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.display.SecureDisplayController"
+        },
+        {
+          "anchor": "HdrFormatsBinder",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/HdrFormatsBinder.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.privilege.HdrFormatsBinder"
+        }
+      ],
+      "derived": {
+        "consumers": [
+          {
+            "ambiguous": [],
+            "anchors": [
+              "DisplayTogglesCoordinator",
+              "SecureDisplayController"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/AppModule.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "DisplayTogglesCoordinator"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/AmbientMonitoringService.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "SecureDisplayController"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/DisplayTogglesCoordinator.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "SecureDisplayController"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/NightLightTemperatureRoute.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "SecureDisplayController"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/settings/AabSettingsMapper.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "SecureDisplayController"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/settings/SettingsValidator.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "SecureDisplayController"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/DisplayTogglesViewModel.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "HdrLivePath",
+              "ShizukuHdrLivePath"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/SecureDisplayController.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "HdrFormatsBinder"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuUserService.kt"
+          }
+        ],
+        "owners": [
+          "app/src/main/kotlin/com/tideo/autobrightness/app/runtime/DisplayTogglesCoordinator.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/HdrLivePath.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/SecureDisplayController.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/HdrFormatsBinder.kt"
+        ],
+        "tests": [
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/DisplayTogglesCoordinatorTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/runtime/NightLightTemperatureRouteTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/state/DisplayTogglesViewModelTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/display/SecureDisplayControllerTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/HdrFormatsBinderTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootHdrLivePathTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHdrLivePathTest.kt"
+        ]
+      }
+    },
     "night-light": {
       "declared": [
         {
@@ -1025,12 +1304,29 @@
           "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/OpenSourceNotices.kt"
         ],
         "tests": [
-          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/OpenSourceNoticesTest.kt"
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/OpenSourceNoticesTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenLayoutTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenRenderTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/WideWindowTest.kt"
         ]
       }
     },
     "privilege": {
       "declared": [
+        {
+          "anchor": "ShizukuGrantsViewModel",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/state/ShizukuGrantsViewModel.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.state.ShizukuGrantsViewModel"
+        },
+        {
+          "anchor": "ShizukuGrantAction",
+          "files": [
+            "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/ShizukuGrantAction.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.app.ui.components.ShizukuGrantAction"
+        },
         {
           "anchor": "PrivilegeManager",
           "files": [
@@ -1039,11 +1335,25 @@
           "symbol": "com.tideo.autobrightness.platform.privilege.PrivilegeManager"
         },
         {
+          "anchor": "RootShell",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/RootShell.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.privilege.RootShell"
+        },
+        {
           "anchor": "ShizukuGrantGateway",
           "files": [
             "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGateway.kt"
           ],
           "symbol": "com.tideo.autobrightness.platform.privilege.ShizukuGrantGateway"
+        },
+        {
+          "anchor": "ShizukuHelperMonitor",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHelperStats.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.privilege.ShizukuHelperMonitor"
         },
         {
           "anchor": "ShizukuShell",
@@ -1086,8 +1396,7 @@
           {
             "ambiguous": [],
             "anchors": [
-              "PrivilegeManager",
-              "ShizukuGrantGateway"
+              "PrivilegeManager"
             ],
             "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/DisplayTogglesViewModel.kt"
           },
@@ -1101,7 +1410,17 @@
           {
             "ambiguous": [],
             "anchors": [
-              "PrivilegeManager"
+              "PrivilegeManager",
+              "ShizukuGrantGateway",
+              "ShizukuHelperMonitor"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/ExperimentalReport.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "PrivilegeManager",
+              "ShizukuHelperMonitor"
             ],
             "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/LiveDebugViewModel.kt"
           },
@@ -1115,9 +1434,33 @@
           {
             "ambiguous": [],
             "anchors": [
+              "PrivilegeManager",
               "ShizukuGrantGateway"
             ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/state/ShizukuGrantsViewModel.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ShizukuGrantAction",
+              "ShizukuGrantsViewModel"
+            ],
             "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/onboarding/OnboardingScreen.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ShizukuGrantAction",
+              "ShizukuGrantsViewModel"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/ProfilesContextsScreen.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ShizukuGrantsViewModel"
+            ],
+            "path": "app/src/main/kotlin/com/tideo/autobrightness/app/ui/screens/ToolsScreen.kt"
           },
           {
             "ambiguous": [],
@@ -1138,11 +1481,19 @@
             "anchors": [
               "ShizukuShell"
             ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/ForegroundAppPush.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "ShizukuShell"
+            ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/context/WifiSsidStrategies.kt"
           },
           {
             "ambiguous": [],
             "anchors": [
+              "RootShell",
               "ShizukuShell"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/ForceDarkController.kt"
@@ -1150,6 +1501,15 @@
           {
             "ambiguous": [],
             "anchors": [
+              "RootShell",
+              "ShizukuShell"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/HdrLivePath.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "RootShell",
               "ShizukuShell"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/display/NightDisplayServiceBridge.kt"
@@ -1164,7 +1524,16 @@
           {
             "ambiguous": [],
             "anchors": [
-              "ShizukuGrantGateway"
+              "RootShell"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/HdrFormatsBinder.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "RootShell",
+              "ShizukuGrantGateway",
+              "ShizukuUserService"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManager.kt"
           },
@@ -1178,19 +1547,31 @@
           {
             "ambiguous": [],
             "anchors": [
+              "ShizukuHelperMonitor",
               "ShizukuUserService"
             ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuShell.kt"
           }
         ],
         "owners": [
+          "app/src/main/kotlin/com/tideo/autobrightness/app/state/ShizukuGrantsViewModel.kt",
+          "app/src/main/kotlin/com/tideo/autobrightness/app/ui/components/ShizukuGrantAction.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManager.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/RootShell.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGateway.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHelperStats.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuShell.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuUserService.kt"
         ],
         "tests": [
+          "app/src/test/kotlin/com/tideo/autobrightness/app/state/ExperimentalReportTest.kt",
+          "app/src/test/kotlin/com/tideo/autobrightness/app/ui/ShizukuGrantsUiTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/PrivilegeManagerTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootGrantTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/RootHdrLivePathTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuForegroundAppPushTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuGrantGatewayTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuHdrLivePathTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/privilege/ShizukuShellTest.kt"
         ]
       }

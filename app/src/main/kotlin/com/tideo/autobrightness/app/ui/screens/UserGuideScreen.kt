@@ -17,15 +17,16 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavHostController
 import com.tideo.autobrightness.BuildConfig
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.theme.AabTeal
 import com.tideo.autobrightness.app.ui.theme.AabTealAccent
 import com.tideo.autobrightness.app.ui.theme.AabTealLink
+import com.tideo.autobrightness.app.ui.theme.Dimens
 import java.util.Locale
 
 /** AAB User Guide scene (Tasker: sceneAAB User Guide): static HTML manual in WebView (no JS, no network).
@@ -56,8 +57,10 @@ fun UserGuideContent(onBack: () -> Unit) {
     val outro = stringResource(R.string.guide_outro)
     val sections = GUIDE_SECTIONS.drop(1).map { (t, b) -> stringResource(t) to stringResource(b) }
     val colors = MaterialTheme.colorScheme
-    val html = remember(welcomeTitle, welcomeBody, sections, outro, colors) {
-        buildGuideHtml(welcomeTitle, welcomeBody, sections, outro, colors)
+    val tip = stringResource(R.string.guide_tip)
+    val warning = stringResource(R.string.guide_warning)
+    val html = remember(welcomeTitle, welcomeBody, sections, outro, tip, warning, colors) {
+        buildGuideHtml(welcomeTitle, welcomeBody, sections, outro, tip, warning, colors)
     }
     val pageBg = colors.background.toArgb()
 
@@ -77,7 +80,7 @@ fun UserGuideContent(onBack: () -> Unit) {
             )
             Button(
                 onClick = onBack,
-                modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("guide_done"),
+                modifier = Modifier.padding(Dimens.screenPaddingHorizontal).readableWidth().testTag("guide_done"),
             ) { Text(stringResource(R.string.guide_done)) }
         }
     }
@@ -90,6 +93,8 @@ private fun buildGuideHtml(
     welcomeBody: String,
     sections: List<Pair<String, String>>,
     outro: String,
+    tip: String,
+    warning: String,
     colors: ColorScheme,
 ): String {
     val dark = colors.background.luminance() < 0.5f
@@ -110,7 +115,7 @@ private fun buildGuideHtml(
         append("<blockquote>").append(inline(welcomeBody)).append("</blockquote>")
         sections.forEach { (title, text) ->
             append("<h2>").append(esc(title)).append("</h2>")
-            append(sectionBodyHtml(text))
+            append(sectionBodyHtml(text, tip, warning))
         }
         append("<blockquote class=\"outro\">").append(inline(outro)).append("</blockquote>")
     }
@@ -119,7 +124,7 @@ private fun buildGuideHtml(
         <style>
           :root { color-scheme: $scheme; }
           body { background:${colors.background.cssColor()}; color:${colors.onBackground.cssColor()}; font-family:sans-serif; line-height:1.55;
-                 margin:0; padding:16px 18px 28px; font-size:15px; }
+                 max-width:${Dimens.readableWidth.value.toInt()}px; margin:0 auto; padding:16px 18px 28px; font-size:15px; }
           h2 { color:$accent; font-size:16px; margin:24px 0 6px; border-bottom:1px solid $divider;
                padding-bottom:4px; }
           p { margin:6px 0; }
@@ -143,7 +148,7 @@ private fun buildGuideHtml(
 
 private fun Color.cssColor(): String = String.format(Locale.ROOT, "#%06x", toArgb() and 0xffffff)
 
-private fun sectionBodyHtml(text: String): String {
+private fun sectionBodyHtml(text: String, tip: String, warning: String): String {
     val sb = StringBuilder()
     var inList = false
     fun closeList() { if (inList) { sb.append("</ul>"); inList = false } }
@@ -153,12 +158,12 @@ private fun sectionBodyHtml(text: String): String {
         when {
             line.startsWith("[TIP]") -> {
                 closeList()
-                sb.append("<p class=\"tip\"><span class=\"lead\">Tip:</span> ")
+                sb.append("<p class=\"tip\"><span class=\"lead\">").append(esc(tip)).append("</span> ")
                     .append(inline(line.removePrefix("[TIP]").trim())).append("</p>")
             }
             line.startsWith("[WARN]") -> {
                 closeList()
-                sb.append("<p class=\"warn\"><span class=\"lead\">Warning:</span> ")
+                sb.append("<p class=\"warn\"><span class=\"lead\">").append(esc(warning)).append("</span> ")
                     .append(inline(line.removePrefix("[WARN]").trim())).append("</p>")
             }
             line.startsWith("•") -> {

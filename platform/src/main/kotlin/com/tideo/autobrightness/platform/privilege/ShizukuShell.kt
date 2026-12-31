@@ -15,7 +15,7 @@ import rikka.shizuku.Shizuku
 import kotlin.concurrent.thread
 import kotlin.coroutines.resume
 
-/** Privileged operations via Shizuku (S12.7d, G2R-F41). Wi-Fi status, force-dark, Night Light Kelvin or display brightness only; null on failure. */
+/** Privileged operations via Shizuku (S12.7d, G2R-F41). Wi-Fi status, force-dark, Night Light Kelvin, display brightness, the front app or HDR formats only; null on failure. */
 object ShizukuShell {
     private const val BIND_TIMEOUT_MS = 4_000L
 
@@ -31,7 +31,7 @@ object ShizukuShell {
 
     // DE-001: one binding, held while it answers and released on any failure; calls never overlap.
     private val serial = Mutex()
-    private var held: Held? = null
+    @Volatile private var held: Held? = null
 
     enum class ReadOperation { WIFI_STATUS, FORCE_DARK, DISPLAY_BRIGHTNESS }
 
@@ -65,6 +65,22 @@ object ShizukuShell {
         it.setNightDisplayTemperature(kelvin).takeIf { result -> result > 0 }
     }
 
+    suspend fun setHdrDisabled(context: Context, disabled: Boolean): String? = call(context) { it.setHdrDisabled(disabled) }
+
+    fun isUsable(): Boolean = binding.isUsable()
+
+    suspend fun watchForegroundApp(context: Context, callback: IForegroundAppCallback, death: IBinder.DeathRecipient): String? =
+        call(context) {
+            it.asBinder().linkToDeath(death, 0)
+            it.watchForegroundApp(callback)
+        }
+
+    fun unwatchForegroundApp(callback: IForegroundAppCallback, death: IBinder.DeathRecipient) {
+        val service = held?.service ?: return
+        runCatching { service.asBinder().unlinkToDeath(death, 0) }
+        runCatching { service.unwatchForegroundApp(callback) }
+    }
+
     private fun timeoutFor(operation: ReadOperation): Long =
         if (operation == ReadOperation.DISPLAY_BRIGHTNESS) BIND_TIMEOUT_MS + DisplayBrightnessDump.TIMEOUT_SECONDS * 1000 else BIND_TIMEOUT_MS
 
@@ -79,21 +95,27 @@ object ShizukuShell {
             release(appContext)
             return null
         }
-        return withTimeoutOrNull(timeoutMs) {
+        val startNs = System.nanoTime()
+        val attempt = withTimeoutOrNull(timeoutMs) {
             val current = held?.takeIf { it.service.asBinder().isBinderAlive }
                 ?: run { release(appContext); connect(appContext) }
-                ?: return@withTimeoutOrNull null
+                ?: return@withTimeoutOrNull Attempt<T>(null, ShizukuHelperStats::onFailure)
             held = current
             var answered = false
             try {
                 val out = onWorker { operation(current.service) }
                 answered = out.isSuccess
-                out.getOrNull()
+                val ms = (System.nanoTime() - startNs) / 1_000_000L
+                Attempt(out.getOrNull(), if (answered) { stats -> stats.onAnswer(ms) } else ShizukuHelperStats::onFailure)
             } finally {
                 if (!answered) release(appContext)
             }
         }
+        ShizukuHelperMonitor.record(attempt?.record ?: ShizukuHelperStats::onTimeout)
+        return attempt?.value
     }
+
+    private class Attempt<T>(val value: T?, val record: (ShizukuHelperStats) -> ShizukuHelperStats)
 
     private fun release(appContext: Context) {
         val released = held ?: return
@@ -104,6 +126,7 @@ object ShizukuShell {
     private suspend fun connect(appContext: Context): Held? = suspendCancellableCoroutine { cont ->
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                if (binder != null) ShizukuHelperMonitor.record(ShizukuHelperStats::onStart)
                 if (binder != null && cont.isActive) cont.resume(Held(this, IShizukuUserService.Stub.asInterface(binder)))
             }
 
@@ -112,6 +135,7 @@ object ShizukuShell {
         // D-145: a bind that never connects would otherwise stay registered forever.
         cont.invokeOnCancellation { runCatching { binding.unbind(appContext, connection) } }
         try {
+            ShizukuHelperMonitor.record(ShizukuHelperStats::onBind)
             binding.bind(appContext, connection)
         } catch (_: Throwable) {
             runCatching { binding.unbind(appContext, connection) }
@@ -145,6 +169,6 @@ object ShizukuShell {
             .processNameSuffix("aab_shell")
             .debuggable(false)
             .daemon(false)
-            .version(5)
+            .version(7)
     }
 }

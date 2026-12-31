@@ -35,6 +35,9 @@ A clear description of the bug and what you expected instead.
 If relevant, enable **Live Debug** (Menu → Live Debug) and observe the readout toasts, or attach a logcat /
 the curve-wizard "Copy full report" output.
 
+If **Live Debug → Experimental fast paths** is on, turn it off and retry; if that fixes it, use the
+"Experimental fast paths broke something" form instead.
+
 ### Notes
 
 Anything else — does it reproduce with the service off, after a reboot, only on a specific OEM, etc.?

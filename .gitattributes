@@ -38,3 +38,11 @@ gradlew                 text eol=lf
 
 # The codemap guard compares this generated file byte for byte, so a CRLF checkout reads as stale.
 codemap/map.json        text eol=lf
+
+# `scripts/guards/fdroid-changelog.sh` counts a changelog's codepoints against F-Droid's 500 cap,
+# and a CRLF checkout adds one per line: 35.txt, 493 as committed, read 501 on the Windows host and
+# failed a ladder that passed in claude-dev and CI (DF-002).
+fastlane/metadata/android/*/changelogs/*.txt text eol=lf
+
+# `OpenSourceNoticesTest` compares the shipped IBM Plex notice, LF, with this file's text (DF-002).
+docs/licenses/*.txt     text eol=lf

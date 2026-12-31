@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.sp
 import com.tideo.autobrightness.R
 
 /** S13c' typographic pass: precision-instrument styling with IBM Plex Sans (interface) + Mono (numeric).
- * Two named roles [AabDataDisplay]/[AabDataCaption] for readout figure + caption (see S13c' spec §03, §05). */
+ * Two named roles [AabDataDisplay]/[AabDataCaption] for readout figure + unit mark (see S13c' spec §03, §05). */
 
 /** IBM Plex Sans: interface text. */
 val AabSans = FontFamily(
@@ -37,13 +37,13 @@ val AabDataDisplay = TextStyle(
     fontFeatureSettings = "tnum", // tabular: digits stay same width
 )
 
-/** Readout caption (S13c' §03/§05): Plex Mono, tracked-out, small. Sits above value ("SMOOTHED LUX"). */
+/** Unit mark beside a readout ("/ 255"): Plex Mono, small. Labels are `labelMedium` (m3_audit §7.4). */
 val AabDataCaption = TextStyle(
     fontFamily = AabMono,
     fontWeight = FontWeight.Normal,
     fontSize = 11.sp,
     lineHeight = 14.sp,
-    letterSpacing = 1.6.sp, // tracked-out
+    letterSpacing = 0.sp,
 )
 
 val AabTypography = baseline.copy(

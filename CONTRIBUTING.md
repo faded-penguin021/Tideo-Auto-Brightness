@@ -28,8 +28,8 @@ When you open one, keep it scoped to the app layer and include device model + An
 ## Translations are welcome here
 
 The app is fully localizable — every user-facing string lives in
-`app/src/main/res/values/strings.xml`. English and Simplified Chinese are available. A translation is an
-app-layer contribution, so it's welcome here via PR.
+`app/src/main/res/values/strings.xml`. English, Simplified Chinese and Traditional Chinese
+are available. A translation is an app-layer contribution, so it's welcome here via PR.
 
 > **Human and AI-assisted translations are welcome; unreviewed machine translation is not.** A
 > fluent speaker's judgement is what makes a translation worth shipping, so the three kinds differ in
@@ -84,8 +84,8 @@ follow by themselves: the `Translation badges` workflow recomputes coverage on e
 `main` that changes a `strings.xml`, and its job summary lists the strings each language is
 missing.
 
-The in-app **Language** selector (Setup screen) lists English and Simplified Chinese. When adding
-another translated locale, also add it to the picker in `OnboardingScreen.kt` and to
+The in-app **Language** selector (Setup screen) lists English, Simplified Chinese and Traditional
+Chinese. When adding another translated locale, also add it to the picker in `OnboardingScreen.kt` and to
 `app/src/main/res/xml/locales_config.xml`.
 
 ## Where features and brightness-logic changes go

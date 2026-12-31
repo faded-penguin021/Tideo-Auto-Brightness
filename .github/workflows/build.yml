@@ -92,7 +92,7 @@ jobs:
       # The ladder runs its guards (working-memory band and structure, ledger rollover, citation
       # integrity, secret shapes, poison tokens, author identity, shipped-script integrity, the
       # rail self-tests and this repo's guards under scripts/guards/) and then scripts/verify.sh:
-      # the two fixture suites, then domain + platform + app tests, lint and the debug APK.
+      # the two fixture suites, domain + platform + app tests, lint and the debug APK.
       #
       # No Gradle flags here any more: the shipped ladder takes no pass-through arguments, so
       # scripts/verify.sh adds --no-daemon --no-configuration-cache itself when CI is set. The

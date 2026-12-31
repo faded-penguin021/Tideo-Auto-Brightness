@@ -43,6 +43,16 @@ class UserGuideThemeTest {
     }
 
     @Test
+    fun text_keepsAReadableWidthOnAWideWindow() {
+        render(mutableStateOf(false))
+        compose.runOnIdle {
+            val html = checkNotNull(shadowOf(webView()).lastLoadDataWithBaseURL).data
+            assertEquals("640px", cssProperty(html, "body", "max-width"))
+            assertEquals("0 auto", cssProperty(html, "body", "margin"))
+        }
+    }
+
+    @Test
     fun darkTheme_appliesToHtmlAndWebViewBackground() {
         render(mutableStateOf(true))
         compose.runOnIdle { assertPalette(webView(), true) }

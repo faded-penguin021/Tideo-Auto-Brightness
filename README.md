@@ -50,7 +50,7 @@ decision logic are golden-tested against a transcription of the original Tasker 
 <p align="center">
   <img src="docs/screenshots/dashboard.png" width="300" alt="Tideo Dashboard">
   <br>
-  <em>The Dashboard: applied brightness (55/255), the raw and smoothed ambient lux feeding it, the
+  <em>The Dashboard: perceived brightness (86/255), the raw and smoothed ambient lux feeding it, the
   current circadian multiplier (1.15×), the active profile and context, and the master service
   toggle.</em>
 </p>
@@ -138,6 +138,7 @@ To find out more about the use of Shizuku in this project, please read [`SHIZUKU
   framework capability gates before exposing or writing Night Light and always-on display. Some
   supported OEM implementations can still ignore Night Light temperature changes.
 - **Brightness range looks off.** Tideo writes Android's brightness setting on its documented 0–255 scale by default, whatever the device's `config_screenBrightnessSettingMaximum` says. Where that maximum is not 255, *Live Debug* → *Brightness scale* can switch this phone to its reported range: use it only if Tideo's brightest setting stays very dim or near 0. If your screen is still much brighter or dimmer than the dashboard's value, please open an issue with your device model.
+- **"Hey Google" or another wake word stops working while Tideo runs.** Some phones with an ultrasonic proximity sensor, such as a MediaTek POCO ([#170](https://github.com/faded-penguin021/Tideo-Auto-Brightness/issues/170)), turn voice wake-up off while any app listens to that sensor. Turn off *Live Debug* → *Proximity sensor* → *Use the proximity sensor*: Tideo then stops listening to it and keeps using the light sensor. The only cost is that covering the top of the phone no longer slows down brightness changes or guards the panic gesture in a pocket.
 - **Context rules not firing.** For per-app rules, grant Usage Access when prompted; for location/Wi-Fi
   rules, grant and enable Location (unless you run Shizuku). Live Debug (set to Context Automation) shows the active context and any priority conflicts. Please note that this requires the Global Flashes to be enabled. 
 
@@ -228,9 +229,10 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the **Bug report** issue template.
 - **Tasker** developed by João Dias (AAB was built in Tasker and was ported over into Tideo. Tideo is not affiliated with Tasker).
 
 ### Translations 
-Many thanks to [Tsuk1ko](https://github.com/Tsuk1ko) for translating the app into Simplified Chinese!
+Many thanks to [Tsuk1ko](https://github.com/Tsuk1ko) for translating the app into Simplified Chinese, and to [alanchan-io](https://github.com/alanchan-io) for the AI-assisted, human-reviewed Traditional Chinese translation!
 
 [![简体中文 (zh-Hans) translation coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffaded-penguin021%2FTideo-Auto-Brightness%2Fbadges%2Fzh-Hans.json&label=%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)](CONTRIBUTING.md#translations-are-welcome-here)
+[![繁體中文 (zh-Hant) translation coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffaded-penguin021%2FTideo-Auto-Brightness%2Fbadges%2Fzh-Hant.json&label=%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87)](CONTRIBUTING.md#translations-are-welcome-here)
 
 Strings that are not translated yet show in English.
 

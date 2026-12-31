@@ -1,8 +1,6 @@
 package com.tideo.autobrightness.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.tideo.autobrightness.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,7 +47,6 @@ import com.tideo.autobrightness.app.settings.ContextRule
 import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.settings.LocationTrigger
 import com.tideo.autobrightness.app.state.AppEntry
-import com.tideo.autobrightness.app.ui.theme.AabGold
 import com.tideo.autobrightness.app.ui.components.AabCard
 import com.tideo.autobrightness.app.ui.components.AppPickerList
 import com.tideo.autobrightness.app.ui.components.DayPicker
@@ -58,6 +54,7 @@ import com.tideo.autobrightness.app.ui.components.EmptyState
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SettingsColumn
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
+import com.tideo.autobrightness.app.ui.components.SwitchSettingRow
 import com.tideo.autobrightness.app.ui.components.SolarOffsetField
 import com.tideo.autobrightness.app.ui.components.TimeField
 import com.tideo.autobrightness.app.ui.components.TimeTokenRow
@@ -66,6 +63,8 @@ import com.tideo.autobrightness.app.ui.components.UsageAccessPromptCard
 import com.tideo.autobrightness.app.ui.components.coordText
 import com.tideo.autobrightness.app.ui.components.formatCoord
 import com.tideo.autobrightness.app.ui.components.parseCoord
+import com.tideo.autobrightness.app.ui.components.currentResources
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.summary
 import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.domain.context.SolarTimeTokens
@@ -182,8 +181,9 @@ fun ContextRulesSection(
 @Composable
 private fun RuleCard(rule: ContextRule, onEdit: () -> Unit, onDelete: () -> Unit, isActive: Boolean = false) {
     // D-113: active rule gets gold edge + tag; target profile shown in gold.
+    val gold = MaterialTheme.colorScheme.secondary
     val cardModifier = Modifier.testTag("rule_${rule.id}").let {
-        if (isActive) it.border(1.5.dp, AabGold, MaterialTheme.shapes.medium) else it
+        if (isActive) it.border(1.5.dp, gold, MaterialTheme.shapes.medium) else it
     }
     // D-114: confirm before deleting.
     var confirmDelete by remember { mutableStateOf(false) }
@@ -197,7 +197,7 @@ private fun RuleCard(rule: ContextRule, onEdit: () -> Unit, onDelete: () -> Unit
                 Text(
                     stringResource(R.string.profiles_active_tag),
                     style = MaterialTheme.typography.labelMedium,
-                    color = AabGold,
+                    color = gold,
                     modifier = Modifier.testTag("rule_active_${rule.id}"),
                 )
             }
@@ -207,12 +207,16 @@ private fun RuleCard(rule: ContextRule, onEdit: () -> Unit, onDelete: () -> Unit
             Text(
                 rule.profile,
                 style = MaterialTheme.typography.titleSmall,
-                color = AabGold,
+                color = gold,
                 modifier = Modifier.testTag("rule_target_${rule.id}"),
             )
             Text(stringResource(R.string.contexts_priority_suffix, rule.priority), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(rule.triggers.summary(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            rule.triggers.summary(currentResources()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onEdit, modifier = Modifier.testTag("edit_${rule.id}")) { Text(stringResource(R.string.action_edit)) }
             TextButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_${rule.id}")) { Text(stringResource(R.string.confirm_delete)) }
@@ -337,7 +341,8 @@ internal fun RuleEditor(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(16.dp)
+                .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             SectionHeader(stringResource(R.string.contexts_rule_header), divider = true)
@@ -350,7 +355,7 @@ internal fun RuleEditor(
             // D-114(b): emphasize selected profile in gold; wrap DropdownMenu in Box with anchor.
             Box {
                 OutlinedButton(onClick = { profileMenu = true }, modifier = Modifier.testTag("rule_profile")) {
-                    Text(profile, style = MaterialTheme.typography.titleSmall, color = AabGold)
+                    Text(profile, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
                 }
                 DropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {
@@ -475,21 +480,12 @@ internal fun RuleEditor(
             }
 
             TriggerSection(stringResource(R.string.contexts_trigger_battery), batteryEnabled, { batteryEnabled = it }, "battery") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    // D-156: name the switch; sibling Text doesn't announce to TalkBack.
-                    val onlyPluggedInLabel = stringResource(R.string.contexts_only_plugged_in)
-                    Switch(
-                        checked = charging,
-                        onCheckedChange = { charging = it },
-                        modifier = Modifier.testTag("rule_charging")
-                            .semantics { contentDescription = onlyPluggedInLabel },
-                    )
-                    Text(onlyPluggedInLabel, style = MaterialTheme.typography.bodyMedium)
-                }
+                SwitchSettingRow(
+                    label = stringResource(R.string.contexts_only_plugged_in),
+                    checked = charging,
+                    onCheckedChange = { charging = it },
+                    testTag = "rule_charging",
+                )
                 Text(stringResource(R.string.contexts_battery_pct), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(

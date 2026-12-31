@@ -1,9 +1,24 @@
 package com.tideo.autobrightness.app.ui
 
+import android.Manifest
+import android.app.Application
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -12,20 +27,32 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.test.core.app.ApplicationProvider
 import com.tideo.autobrightness.app.settings.AabSettings
 import com.tideo.autobrightness.app.state.PreservedDisplayField
 import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
+import com.tideo.autobrightness.app.storage.settingsDataStore
 import com.tideo.autobrightness.app.ui.screens.PrivilegedDisplayContent
+import com.tideo.autobrightness.app.ui.screens.PrivilegedDisplayScreen
 import com.tideo.autobrightness.platform.display.DaltonizerMode
 import com.tideo.autobrightness.platform.display.NightLightAutoMode
 import com.tideo.autobrightness.platform.display.NightLightKelvinRange
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
 import com.tideo.autobrightness.platform.privilege.Tier
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -203,6 +230,21 @@ class PrivilegedDisplayScreenTest {
     }
 
     @Test
+    fun hdrHelp_saysWhetherTheChangeAppliesAtOnce() {
+        val state = mutableStateOf(elevated.copy(hdrAvailable = true))
+        compose.setContent {
+            MaterialTheme { PrivilegedDisplayContent(state = state.value, onBack = {}) }
+        }
+        fun help() = compose.onNodeWithTag("helptext_switch_hdrForceSdr")
+            .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
+        compose.onNodeWithTag("help_switch_hdrForceSdr").performScrollTo().performClick()
+        assertTrue("may require a reboot" in help(), help())
+        state.value = state.value.copy(hdrAppliesLive = true)
+        compose.waitForIdle()
+        assertTrue("applies the change at once" in help(), help())
+    }
+
+    @Test
     fun elevated_circadianTrackingSwitch_editsTheDraft_D154() {
         val draft = setDraftContent()
         compose.onNodeWithTag("switch_nightLightCircadian").performScrollTo().performClick()
@@ -260,8 +302,163 @@ class PrivilegedDisplayScreenTest {
     fun elevated_applyBar_firesApply() {
         var applied = false
         setDraftContent(onApply = { applied = true })
-        compose.onNodeWithTag("apply_settings").performScrollTo().performClick()
+        compose.onNodeWithTag("apply_settings").performClick()
         assertTrue(applied)
+    }
+
+    private class Leaving(var left: Boolean = false, var discarded: Boolean = false) {
+        var systemBack: () -> Unit = {}
+    }
+
+    private fun setLeavableContent(tier: Tier, dirty: Boolean, edited: Boolean) = Leaving().also { leaving ->
+        compose.setContent {
+            val dispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            leaving.systemBack = { compose.runOnUiThread { dispatcher.onBackPressed() } }
+            MaterialTheme {
+                BackHandler { leaving.left = true } // as NavHost does
+                PrivilegedDisplayContent(
+                    state = elevated.copy(tier = tier),
+                    onBack = { leaving.left = true },
+                    draftDirty = dirty,
+                    draftEdited = edited,
+                    onDiscardDraft = { leaving.discarded = true },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun elevated_applyBar_isPinnedToTheBottom_DF023() {
+        setDraftContent()
+        compose.onNodeWithTag("apply_settings").assertIsDisplayed()
+        compose.onNodeWithTag("discard_settings").assertIsDisplayed()
+        compose.onNodeWithTag("switch_stayAwake").performScrollTo()
+        val bar = compose.onNodeWithTag("apply_settings").getUnclippedBoundsInRoot()
+        val lastRow = compose.onNodeWithTag("switch_stayAwake").getUnclippedBoundsInRoot()
+        assertTrue(lastRow.bottom <= bar.top, "the bar covers the last row: $lastRow, $bar")
+    }
+
+    @Test
+    fun back_withTheUsersEdits_asks_andDiscardLeaves_DF023() {
+        val leaving = setLeavableContent(Tier.ELEVATED, dirty = true, edited = true)
+        compose.onNodeWithTag("back_button").performClick()
+        assertFalse(leaving.left || leaving.discarded, "must ask first")
+        compose.onNodeWithTag("confirm_discard").performClick()
+        assertTrue(leaving.left && leaving.discarded)
+    }
+
+    @Test
+    fun systemBack_withTheUsersEdits_asks_andKeepEditingStays_DF023() {
+        val leaving = setLeavableContent(Tier.ELEVATED, dirty = true, edited = true)
+        leaving.systemBack()
+        compose.onNodeWithTag("confirm_discard").assertExists()
+        compose.onNodeWithText("Keep editing").performClick()
+        compose.onNodeWithTag("confirm_discard").assertDoesNotExist()
+        assertFalse(leaving.left || leaving.discarded)
+    }
+
+    @Test
+    fun back_whenOnlyTheDeviceDiffers_leavesWithoutAsking_DF023() {
+        val leaving = setLeavableContent(Tier.ELEVATED, dirty = true, edited = false)
+        compose.onNodeWithTag("back_button").performClick()
+        compose.onNodeWithTag("confirm_discard").assertDoesNotExist()
+        assertTrue(leaving.left)
+        leaving.left = false
+        leaving.systemBack()
+        compose.onNodeWithTag("confirm_discard").assertDoesNotExist()
+        assertTrue(leaving.left)
+    }
+
+    @Test
+    fun belowElevated_backNeverAsks_DF023() {
+        val leaving = setLeavableContent(Tier.BASIC, dirty = true, edited = true)
+        compose.onNodeWithTag("apply_settings").assertDoesNotExist()
+        compose.onNodeWithTag("back_button").performClick()
+        compose.onNodeWithTag("confirm_discard").assertDoesNotExist()
+        assertTrue(leaving.left)
+    }
+
+    private val app = ApplicationProvider.getApplicationContext<Application>()
+
+    private fun store(settings: AabSettings) {
+        val write = CoroutineScope(Dispatchers.IO).async { app.settingsDataStore.updateData { settings } }
+        compose.waitUntil(5_000) { write.isCompleted }
+    }
+
+    private fun openTheRealScreen(settings: AabSettings = AabSettings()): NavHostController {
+        shadowOf(app).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
+        store(settings)
+        lateinit var nav: NavHostController
+        compose.setContent {
+            nav = rememberNavController()
+            MaterialTheme {
+                NavHost(nav, "menu") {
+                    composable("menu") { Text("the menu") }
+                    composable("pd") { PrivilegedDisplayScreen(nav) }
+                }
+            }
+        }
+        compose.runOnUiThread { nav.navigate("pd") }
+        return nav
+    }
+
+    @Test
+    fun theRealScreen_discardLoadsAProfileThatCameInUnderIt_DF024() {
+        openTheRealScreen()
+        compose.onNodeWithTag("discard_settings").assertIsNotEnabled()
+
+        store(AabSettings(nightLightCircadianEnabled = true)) // a context rule, say; no device key moves
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag("discard_settings") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("discard_settings").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("apply_settings").assertIsNotEnabled() // the draft is the loaded profile now
+        compose.onNodeWithTag("discard_settings").assertIsNotEnabled()
+    }
+
+    @Test
+    fun theRealScreen_switchesOffWhatOnlyTheDeviceHasOn_serviceOn_DF024() = switchOffWhatOnlyTheDeviceHasOn(true)
+
+    @Test
+    fun theRealScreen_switchesOffWhatOnlyTheDeviceHasOn_serviceOff_DF024() = switchOffWhatOnlyTheDeviceHasOn(false)
+
+    private fun switchOffWhatOnlyTheDeviceHasOn(serviceEnabled: Boolean) {
+        val inversion = "accessibility_display_inversion_enabled"
+        Settings.Secure.putInt(app.contentResolver, inversion, 1)
+        openTheRealScreen(AabSettings(serviceEnabled = serviceEnabled))
+        val switch = compose.onNodeWithTag("switch_inversion")
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag("switch_inversion") and isOn()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("apply_settings").assertIsEnabled()
+        compose.onNodeWithTag("discard_settings").assertIsNotEnabled()
+
+        switch.performScrollTo().performClick()
+        compose.waitForIdle()
+        switch.assertIsOff()
+        compose.onNodeWithTag("discard_settings").assertIsEnabled().performClick()
+        compose.waitForIdle()
+        switch.assertIsOn()
+
+        switch.performClick()
+        compose.onNodeWithTag("apply_settings").assertIsEnabled().performClick()
+        compose.waitUntil(5_000) { Settings.Secure.getInt(app.contentResolver, inversion, -1) == 0 }
+        compose.waitForIdle()
+        switch.assertIsOff()
+        compose.onNodeWithTag("apply_settings").assertIsNotEnabled()
+    }
+
+    @Test
+    fun theRealScreen_asksAboutAnEditMadeOnIt_DF023() {
+        val nav = openTheRealScreen()
+        compose.onNodeWithTag("switch_inversion").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("apply_settings") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onNodeWithTag("back_button").performClick()
+        compose.onNodeWithTag("confirm_discard").performClick()
+        compose.waitForIdle()
+        assertEquals("menu", nav.currentDestination?.route)
     }
 
     @Test

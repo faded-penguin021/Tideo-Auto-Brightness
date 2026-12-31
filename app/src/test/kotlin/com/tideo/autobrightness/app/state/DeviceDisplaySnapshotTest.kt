@@ -76,7 +76,7 @@ class DeviceDisplaySnapshotTest {
         val off = profile.copy(nightLightCircadianEnabled = false)
 
         val merged = assertNotNull(
-            readBackDraft(off, off, null, snapshot(nightLight = true, temperatureK = 4000)),
+            readBackDraft(off, null, snapshot(nightLight = true, temperatureK = 4000)),
             "the ramp wrote 4000 K and the enable flag changed, so a draft must still be produced",
         )
 
@@ -109,7 +109,7 @@ class DeviceDisplaySnapshotTest {
 
         assertTrue(edited.withDeviceSnapshot(snapshot()).extendedNightLightEnabled)
         assertNull(
-            readBackDraft(edited, committed, committed, snapshot(nightLight = true)),
+            readBackDraft(edited, committed, snapshot(nightLight = true)),
             "toggling only the extended flag is a user edit of a display field",
         )
     }
@@ -178,14 +178,14 @@ class DeviceDisplaySnapshotTest {
         val profile = AabSettings(nightLightEnabled = false)
 
         val first = assertNotNull(
-            readBackDraft(profile, profile, null, snapshot(nightLight = true)),
+            readBackDraft(profile, null, snapshot(nightLight = true)),
             "the first read-back must show the device",
         )
         assertTrue(first.nightLightEnabled)
 
         // first != profile now — under the old !dirty gate this is where tracking died.
         val second = assertNotNull(
-            readBackDraft(first, profile, first, snapshot(nightLight = false)),
+            readBackDraft(first, null, snapshot(nightLight = false)),
             "a device change after the first read-back must still reach the draft",
         )
         assertFalse(second.nightLightEnabled, "the screen must follow the device, not freeze")
@@ -194,11 +194,11 @@ class DeviceDisplaySnapshotTest {
     @Test
     fun `a user edit blocks the merge`() {
         val profile = AabSettings(nightLightEnabled = false)
-        val merged = assertNotNull(readBackDraft(profile, profile, null, snapshot(nightLight = true)))
+        val merged = assertNotNull(readBackDraft(profile, null, snapshot(nightLight = true)))
         val edited = merged.copy(inversionEnabled = true) // the user touched something
 
         assertNull(
-            readBackDraft(edited, profile, merged, snapshot(nightLight = false)),
+            readBackDraft(edited, merged, snapshot(nightLight = false)),
             "uncommitted edits must never be clobbered",
         )
     }
@@ -206,13 +206,13 @@ class DeviceDisplaySnapshotTest {
     @Test
     fun `discarding resumes tracking`() {
         val profile = AabSettings(nightLightEnabled = false)
-        val merged = assertNotNull(readBackDraft(profile, profile, null, snapshot(nightLight = true)))
+        val merged = assertNotNull(readBackDraft(profile, null, snapshot(nightLight = true)))
         val edited = merged.copy(inversionEnabled = true)
-        assertNull(readBackDraft(edited, profile, merged, snapshot(nightLight = true)))
+        assertNull(readBackDraft(edited, merged, snapshot(nightLight = true)))
 
         // Discard sets draft back to the committed profile.
         assertNotNull(
-            readBackDraft(profile, profile, merged, snapshot(nightLight = true)),
+            readBackDraft(profile, null, snapshot(nightLight = true)),
             "after Discard the draft is the profile again, so tracking must resume",
         )
     }
@@ -222,8 +222,30 @@ class DeviceDisplaySnapshotTest {
         val profile = AabSettings(nightLightEnabled = true)
 
         assertNull(
-            readBackDraft(profile, profile, null, snapshot(nightLight = true)),
+            readBackDraft(profile, null, snapshot(nightLight = true)),
             "no edit, no recomposition, when the device already agrees",
+        )
+    }
+
+    @Test
+    fun `only the fields the profile moves on are taken as written`() {
+        val none = snapshot()
+        val all = AabSettings(
+            nightLightEnabled = true,
+            daltonizerMode = "GRAYSCALE",
+            inversionEnabled = true,
+            alwaysOnDisplayEnabled = true,
+            stayAwakeChargingEnabled = true,
+            hdrForceSdrEnabled = true,
+        )
+
+        assertEquals(none, none.withProfileMoves(all, committed = all))
+        assertEquals(
+            snapshot(
+                nightLight = true, daltonizer = DaltonizerMode.GRAYSCALE, inversion = true,
+                alwaysOn = true, stayAwake = true, hdrForceSdr = true,
+            ),
+            none.withProfileMoves(all, committed = AabSettings()),
         )
     }
 

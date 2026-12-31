@@ -93,6 +93,8 @@ TARGETS: dict[str, tuple[Target, frozenset[str]]] = {
             ("debug_override_disposition", None), ("debug_override_values", None),
             ("debug_override_age", None), ("global_flash_status", None),
             ("flash_visibility_debug_muted", None),
+            ("debug_shizuku_helper_starts", None), ("debug_shizuku_helper_calls", None),
+            ("debug_shizuku_helper_times", None), ("force_dark_status", None),
         )),
     )
 }

@@ -94,8 +94,8 @@ class ComponentsA11yTest {
     @Test
     fun keyValueRowMergesKeyAndValue() {
         renderComponents()
-        // Merged into one announcement: the tagged row node carries both the (uppercased) key and value.
-        compose.onNodeWithTag("kv_lux").assertTextContains("CURRENT LUX")
+        // Merged into one announcement: the tagged row node carries both the key and the value.
+        compose.onNodeWithTag("kv_lux").assertTextContains("Current lux")
         compose.onNodeWithTag("kv_lux").assertTextContains("1234")
     }
 

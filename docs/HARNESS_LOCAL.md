@@ -2,9 +2,10 @@
 
 This repository runs the **Agentic Maintenance Harness**
 ([`faded-penguin021/AMH`](https://github.com/faded-penguin021/AMH)), adopted at **amh-v9.1.0**
-and upgraded to **amh-v18.0.0** in full — shipped scripts copied, and the hand-applied seed prose
-and adapter steps of 17.1.0 and 18.0.0 applied in the same commit (DE-069), on top of 17.0.0's
-(DE-042) and 15.1.0's (DD-066) — under the `full` profile.
+and upgraded to **amh-v18.0.1** in full — 18.0.1 copied its fixture suite and manifest and owed
+no prose (DF-001); the hand-applied seed prose and adapter steps of 17.1.0 and 18.0.0 landed with
+their scripts in one commit (DE-069), on top of 17.0.0's (DE-042) and 15.1.0's (DD-066) — under
+the `full` profile.
 `AGENTS.md` is the constitution, `docs/PROTOCOLS.md` the procedures every session is bound by,
 `docs/STATE.md` the working memory, `docs/LEDGER*.md` the permanent registry, `docs/RUNBOOK.md`
 the playbooks, `scripts/ladder.sh` the one verification entrypoint.
@@ -208,8 +209,9 @@ session while drifting against every upstream release.
   managed policy, `~/.codex`), or other in-tree keys that could switch hooks off or starve them,
   such as a Codex `[features]` flag or a Claude `env`.
 
-`scripts/tests/local-guards.sh` is their fixture suite — 170 cases, run by `scripts/verify.sh`.
-Nothing upstream knows these guards exist, so without it their failure paths never execute. Its
+`scripts/tests/local-guards.sh` is their fixture suite — 173 cases, run by `scripts/verify.sh`.
+Nothing upstream knows these guards exist, so without it their failure paths never execute. Three
+of its cases cover `verify.sh` itself, whose background rung could lose a verdict (DF-018). Its
 negative cases are the point: each was checked by mutating the guard it covers and confirming
 exactly one case turns red.
 
@@ -238,7 +240,7 @@ for exactly this shape of rule. The escape hatch is not a warning, it is the con
 guard's own header — raising one is visible in the diff and trips the rule-review tripwire, which
 is the reviewable version of the same flexibility.
 `doc-facts.sh` is the interesting one, and it is the only guard here that uses both tiers. Its
-drift anchors are deliberate approximations and *can* fire on a true claim (a fifth file naming
+drift anchors are deliberate approximations and *can* fire on a true claim (an extra file naming
 `ShizukuShell` without being a runtime dependency site, per that guard's own header). They stay
 fail-closed anyway, because reconciling the prose against the code is the work the anchor exists
 to force. Its one **warn** branch is the `AMH_PROSE_VERSION` split (DC-031), dormant while the keys
@@ -254,7 +256,7 @@ which you chose and why.
 
 | Key | Ours | Why |
 |---|---|---|
-| `AMH_PROSE_VERSION` | `18.0.0` (no stock key) | **Ours entirely.** The version whose binding prose the tree follows, against `AMH_VERSION` for the shipped scripts. The two are **equal today** — the 18.0.0 upgrade landed scripts and seed prose in one commit (DE-069), as 17.0.0 (DE-042) and 15.1.0 (DD-066) did and DC-036 had closed the earlier 9.2.0…14.0.0 split — so `doc-facts.sh` is silent on the pair. The key stays because the **Upgrading** section below reads the changelog forward from it, which is the reason it exists; while the two differ the guard warns every run and fails if `AGENTS.md` drops its disclosure sentence first. Set them equal only in the commit that lands the prose (DC-031, DC-036). |
+| `AMH_PROSE_VERSION` | `18.0.1` (no stock key) | **Ours entirely.** The version whose binding prose the tree follows, against `AMH_VERSION` for the shipped scripts. The two are **equal today** — the 18.0.0 upgrade landed scripts and seed prose in one commit (DE-069), as 17.0.0 (DE-042) and 15.1.0 (DD-066) did and DC-036 had closed the earlier 9.2.0…14.0.0 split, and 18.0.1 owed no prose (DF-001) — so `doc-facts.sh` is silent on the pair. The key stays because the **Upgrading** section below reads the changelog forward from it, which is the reason it exists; while the two differ the guard warns every run and fails if `AGENTS.md` drops its disclosure sentence first. Set them equal only in the commit that lands the prose (DC-031, DC-036). |
 | `BRANCH_PREFIX` | `claude` | Session branches are `claude/<topic>`, a short kebab-case name for the work; `AGENTS.md` **Git** overrules a harness-assigned name without the prefix (owner, DE-056). No rail reads the namespace. |
 | `MERGE_MODE` | `branch-train` | DA-002: branches are cut from the newest session branch, superseded ones deleted unmerged, only the final superset squash-merged. |
 | `REMOTE_FLAG` | `AAB_REMOTE` | Pre-existing neutral flag (D-176). See the adapter note below. |
@@ -304,8 +306,8 @@ it); this paragraph moved here from there (DE-056).
 ladder forwards nothing to Gradle, so the `--no-daemon --no-configuration-cache` pair that used
 to sit on the CI command line now lives in `scripts/verify.sh`, which adds it when `CI` is set
 (DA-017: CI's single invocation only ever pays the config-cache *store* cost). `verify.sh` runs
-both fixture suites as its first rungs, so `build.yml` runs them separately only after a failed
-ladder, to tell a red guard from a regressed one (DD-067).
+both fixture suites, the shipped one in the background beside Gradle (DF-018), so `build.yml` runs
+them separately only after a failed ladder, to tell a red guard from a regressed one (DD-067).
 The `ci.yml` that `amh-init` installs was deleted: `build.yml` already runs the ladder and
 carries this repo's JDK/SDK/cache setup.
 

@@ -1863,6 +1863,7 @@ the permanent registry — never compress or remove them.
   the parent while horizontal drags still scrub. The S13 "do not modify `ChartCanvas.kt`" fence is
   formally **lifted post-1.0 for generic engine improvements** (the keep-it-generic / no-per-chart
   special-casing rule still binds); doc updated in-file. Ships in 1.1.0.
+  Amended by DF-021.
 
 - D-105 [cited]: **ip-api.com geo-IP fallback is now opt-IN (default off), was opt-out (default on)
   (privacy; further deviation from Tasker).** The circadian location chain's last resort is a

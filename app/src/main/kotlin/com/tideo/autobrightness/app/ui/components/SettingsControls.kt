@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -15,6 +16,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,6 +26,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -35,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -50,18 +55,20 @@ import kotlin.math.roundToInt
 /** B1 (m3_audit §2.5): teal group label. Optional [divider] draws rule below. Defaults false. */
 @Composable
 fun SectionHeader(text: String, divider: Boolean = false) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        // D-156: headings let TalkBack users jump section-to-section instead of row-by-row.
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-    )
-    if (divider) {
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.padding(top = 4.dp),
+    Column {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            // D-156: headings let TalkBack users jump section-to-section instead of row-by-row.
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
         )
+        if (divider) {
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }
 
@@ -177,6 +184,13 @@ fun IntSliderSettingField(
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = (range.last - range.first - 1).coerceAtLeast(0),
             enabled = enabled,
+            // DF-044: no tick dots; `steps` stays for TalkBack.
+            colors = SliderDefaults.colors(
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+                disabledActiveTickColor = Color.Transparent,
+                disabledInactiveTickColor = Color.Transparent,
+            ),
             // D-156: name the slider so TalkBack announces "<label>, slider" instead of "percentage".
             modifier = modifier.fillMaxWidth().testTag(testTag).semantics { contentDescription = label },
         )
@@ -222,6 +236,21 @@ fun SwitchSettingRow(
     }
 }
 
+@Composable
+fun SelectableChip(selected: Boolean, onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        modifier = modifier,
+        // DF-022: secondaryContainer is the unselected look in dark.
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+    )
+}
+
 /** Read-only derived value (e.g. live form2A/form3A, throttle). D-156: label + value merge for TalkBack. */
 @Composable
 fun DerivedReadout(label: String, value: String, testTag: String = label) {
@@ -242,6 +271,7 @@ fun DraftApplyBar(
     onApply: () -> Unit,
     onDiscard: () -> Unit,
     criticalError: Boolean = false,
+    discardable: Boolean = dirty,
 ) {
     val toast = rememberToaster()
     Surface(tonalElevation = 3.dp) {
@@ -250,7 +280,8 @@ fun DraftApplyBar(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .readableWidth(),
         ) {
             if (criticalError) {
                 Text(
@@ -267,7 +298,7 @@ fun DraftApplyBar(
             ) {
                 OutlinedButton(
                     onClick = onDiscard,
-                    enabled = dirty,
+                    enabled = discardable,
                     modifier = Modifier.weight(1f).testTag("discard_settings"),
                 ) { Text(stringResource(R.string.action_discard)) }
                 Button(
@@ -291,11 +322,15 @@ fun DraftSettingsScaffold(
     onNavigateBack: () -> Unit,
     criticalError: Boolean = false,
     onReset: (() -> Unit)? = null,
+    edited: Boolean = dirty,
+    discardable: Boolean = dirty,
+    showApplyBar: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var showConfirm by remember { mutableStateOf(false) }
-    val attemptBack: () -> Unit = { if (dirty) showConfirm = true else onNavigateBack() }
-    BackHandler(enabled = true) { attemptBack() }
+    val attemptBack: () -> Unit = { if (edited) showConfirm = true else onNavigateBack() }
+    BackHandler(enabled = edited) { attemptBack() }
 
     // D-159: Scaffold-level imePadding() shrinks scaffold above keyboard; sticky bar sits just over it (no dead zone).
     Scaffold(
@@ -315,10 +350,11 @@ fun DraftSettingsScaffold(
                             Text(stringResource(R.string.action_reset))
                         }
                     }
+                    actions()
                 },
             )
         },
-        bottomBar = { DraftApplyBar(dirty, onApply, onDiscard, criticalError) },
+        bottomBar = { if (showApplyBar) DraftApplyBar(dirty, onApply, onDiscard, criticalError, discardable) },
         content = content,
     )
 

@@ -224,3 +224,16 @@ AAB's Flash action always draws over every app and has no switch. Tideo keeps th
 **On**, and adds **Off (outside Tideo)** and **Off (everywhere)** in Live Debug → Flashes; the
 owner waived AAB-first for it on #161. The state gates every flash in `AabFlash`, confirmations
 included, while the manual override keeps its heads-up notification.
+
+### dev-05 — the foreground app can be pushed instead of polled (DF-027, 1.18.0)
+
+Tasker's prof762 fires on its own App Changed event. Tideo polls UsageStats every 2.5 s, and with
+the experimental switch on, Shizuku running and Usage Access granted, its helper pushes each change
+instead, which is closer to Tasker. Two differences from the poll: SystemUI never counts as the app in
+front, and nothing re-evaluates while the app stays the same. Off by default.
+
+### dev-06 — "Disable HDR" can apply at once (DF-029, 1.18.0)
+
+AAB has no HDR control, so there is no Tasker behaviour to match. Tideo's own stores Android's HDR
+preferences, which may need a reboot; with the experimental switch on and Shizuku running, the helper
+also asks the display service to apply them live. Off by default.

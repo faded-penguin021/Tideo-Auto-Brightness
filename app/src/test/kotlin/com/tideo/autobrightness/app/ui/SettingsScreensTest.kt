@@ -603,8 +603,8 @@ class SettingsScreensTest {
             }
         }
         compose.onNodeWithTag("derived_form2A").performScrollTo().assertExists()
-        compose.onNodeWithText("ZONE 2 ALIGNMENT", substring = true).assertExists()
-        compose.onNodeWithText("ZONE 3 ALIGNMENT", substring = true).assertExists()
+        compose.onNodeWithText("Zone 2 alignment", substring = true).assertExists()
+        compose.onNodeWithText("Zone 3 alignment", substring = true).assertExists()
     }
 
     @Test
@@ -837,6 +837,38 @@ class SettingsScreensTest {
         assertEquals(null, overwritten, "overwrite must not fire before confirmation")
         compose.onNodeWithTag("confirm_overwrite_Mine").performClick()
         assertEquals("Mine", overwritten, "confirming the dialog overwrites")
+    }
+
+    @Test
+    fun loadManage_bothResets_requireConfirmation_D114() {
+        var restored = 0
+        var reset = 0
+        compose.setContent {
+            MaterialTheme {
+                com.tideo.autobrightness.app.ui.screens.LoadManageDialog(
+                    legacyEntries = emptyList(), onImport = {}, onChooseLegacyFolder = {}, onLoadLegacy = {},
+                    onRestoreFactory = { restored++ }, onReset = { reset++ },
+                    onExport = {}, onViewCurrent = {},
+                    onDismiss = { throw AssertionError("Cancel must return to Load & manage, not close it") },
+                )
+            }
+        }
+        fun check(button: String, count: () -> Int) {
+            compose.onNodeWithTag(button).performScrollTo().performClick()
+            compose.waitForIdle()
+            assertEquals(0, count(), "$button must not act before confirmation")
+            compose.onNodeWithText("Cancel").performClick()
+            compose.onNodeWithTag("confirm_$button").assertDoesNotExist()
+            assertEquals(0, count(), "cancelling $button must not act")
+            compose.onNodeWithTag(button).performScrollTo().performClick()
+            compose.onNodeWithTag("confirm_$button").performClick()
+            compose.waitForIdle()
+            assertEquals(1, count(), "confirming $button acts once")
+        }
+        check("restore_factory") { restored }
+        assertEquals(0, reset, "restoring the profiles leaves the settings alone")
+        check("reset_defaults") { reset }
+        assertEquals(1, restored, "resetting the settings leaves the profiles alone")
     }
 
     @Test

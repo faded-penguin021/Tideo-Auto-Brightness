@@ -97,8 +97,7 @@ fun ReactivityContent(
             ReactivityDiagnosticCardContent(live)
 
             // G2R-F82: threshold fields grouped by graph (G2R-F19/F20/F21).
-            GraphSettingsGroup(stringResource(R.string.react_graph_curve)) {
-                SectionHeader(stringResource(R.string.react_thresholds_header), divider = true)
+            GraphSettingsGroup(stringResource(R.string.react_graph_curve), stringResource(R.string.react_thresholds_header)) {
                 NumberSettingField(
                     stringResource(R.string.react_dark), draft.thresholdDark, { onEdit { s -> s.copy(thresholdDark = it.toFloat()) } },
                     epoch = epoch, committed = committed.thresholdDark, isInt = false,
@@ -127,8 +126,7 @@ fun ReactivityContent(
             }
             // G2R-F85: %AAB_ThreshDynamic is computed only (task544), not editable.
             // G2R-F19/F20: "Delta factor" (smoothing) help was wrong; fixed to task570 verbatim.
-            GraphSettingsGroup(stringResource(R.string.react_graph_alpha)) {
-                SectionHeader(stringResource(R.string.react_smoothing_header), divider = true)
+            GraphSettingsGroup(stringResource(R.string.react_graph_alpha), stringResource(R.string.react_smoothing_header)) {
                 NumberSettingField(
                     stringResource(R.string.react_smoothing_delta), draft.deltaFactor, { onEdit { s -> s.copy(deltaFactor = it.toFloat()) } },
                     epoch = epoch, committed = committed.deltaFactor, isInt = false,

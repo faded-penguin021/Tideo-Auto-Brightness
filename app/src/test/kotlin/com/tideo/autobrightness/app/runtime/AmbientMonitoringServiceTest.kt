@@ -12,13 +12,17 @@ import androidx.test.core.app.ApplicationProvider
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.storage.settingsDataStore
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowToast
 import java.time.Duration
 import kotlin.test.assertEquals
@@ -30,10 +34,21 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 class AmbientMonitoringServiceTest {
 
+    private val controllers = mutableListOf<ServiceController<AmbientMonitoringService>>()
+
+    private fun buildService(intent: Intent? = null): ServiceController<AmbientMonitoringService> =
+        Robolectric.buildService(AmbientMonitoringService::class.java, intent).also { controllers += it }
+
+    @After
+    fun awaitServiceScopes_beforeRobolectricTearsDown_DF034() {
+        controllers.filter { it.get().scope.isActive }.forEach { it.destroy() }
+        waitUntil { controllers.all { it.get().scope.coroutineContext.job.isCompleted } }
+    }
+
     @Test
     fun configurationChange_renamesBothChannelsWithoutChangingTheirSettings() {
         RuntimeEnvironment.setQualifiers("en")
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             val manager = service.getSystemService(NotificationManager::class.java)
@@ -67,7 +82,7 @@ class AmbientMonitoringServiceTest {
     @Test
     fun disabledStickyRestart_stopsWithoutStartingRuntimeOrWriters() {
         val gate = CompletableDeferred<Unit>()
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.stickyRestartEnabledReader = { gate.await(); false }
@@ -87,7 +102,7 @@ class AmbientMonitoringServiceTest {
     @Test
     fun enabledStickyRestart_startsRuntimeExactlyOnce() {
         val gate = CompletableDeferred<Unit>()
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.stickyRestartEnabledReader = { gate.await(); true }
@@ -104,7 +119,7 @@ class AmbientMonitoringServiceTest {
 
     @Test
     fun failedStickyRestartRead_failsClosedWithoutRuntimeStartup() {
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.stickyRestartEnabledReader = { error("unreadable settings") }
@@ -121,7 +136,7 @@ class AmbientMonitoringServiceTest {
     @Test
     fun destructionWhileStickyRestartGatePending_preventsLateRuntimeStartup() {
         val readerReturned = CompletableDeferred<Unit>()
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         val service = controller.get()
         service.stickyRestartEnabledReader = {
             readerReturned.complete(Unit)
@@ -140,7 +155,7 @@ class AmbientMonitoringServiceTest {
     @Test
     fun explicitStartWhileStickyRestartGatePending_supersedesGateAndStartsOnce() {
         val readerReturned = CompletableDeferred<Unit>()
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.stickyRestartEnabledReader = {
@@ -174,7 +189,7 @@ class AmbientMonitoringServiceTest {
     fun onStartCommand_postsForegroundNotification() {
         // ACTION_START: D-140 stops service on PAUSE, so assertions ride the real start action.
         val intent = Intent().setAction(AmbientMonitoringService.ACTION_START)
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java, intent).create()
+        val controller = buildService(intent).create()
         try {
             val service = controller.startCommand(0, 0).get()
 
@@ -188,7 +203,7 @@ class AmbientMonitoringServiceTest {
     // S12.7b/G2R-F35/F40: high-priority notification with Resume action + toast.
     @Test
     fun manualOverride_postsHighPriorityNotificationWithResumeAndToast() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
 
         service.notifyManualOverride()
         shadowOf(Looper.getMainLooper()).idle() // run the posted Toast
@@ -217,7 +232,7 @@ class AmbientMonitoringServiceTest {
         }
         AabFlash.register(presenter)
         try {
-            val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+            val service = buildService().create().get()
             service.notifyManualOverride()
             shadowOf(Looper.getMainLooper()).idle()
             assertTrue(
@@ -234,7 +249,7 @@ class AmbientMonitoringServiceTest {
     fun ongoingNotification_hasNoPauseAction() {
         // ACTION_START for D-140.
         val intent = Intent().setAction(AmbientMonitoringService.ACTION_START)
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java, intent).create()
+        val controller = buildService(intent).create()
         try {
             val service = controller.startCommand(0, 0).get()
 
@@ -251,7 +266,7 @@ class AmbientMonitoringServiceTest {
 
     @Test
     fun overridePause_offersDiscardResumeDisable_andOnlyWhileAPointIsDiscardable() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
         fun actionsOf(state: PipelineState) =
             service.foregroundNotification(state, null).actions.orEmpty().map { it.title.toString() }
 
@@ -267,7 +282,7 @@ class AmbientMonitoringServiceTest {
 
     @Test
     fun handedOff_notificationNamesAndroid_andAPauseStillWins() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
         fun textFor(state: PipelineState) = textOf(service.foregroundNotification(state, null))
 
         val owned = PipelineState(serviceOn = true, handedOff = true, smoothedLux = 30_123.6, targetBrightness = 200)
@@ -279,7 +294,7 @@ class AmbientMonitoringServiceTest {
     // D-140: PAUSE/REAPPLY on fresh instance (created by startForegroundService) must stop, not zombie.
     @Test
     fun pause_whenPipelineNotRunning_stopsSelfInsteadOfZombieing() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
 
         val result = service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_PAUSE), 0, 1)
 
@@ -289,7 +304,7 @@ class AmbientMonitoringServiceTest {
 
     @Test
     fun reapply_whenPipelineNotRunning_stopsSelfInsteadOfStartingThePipeline() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
 
         val result = service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_REAPPLY), 0, 1)
 
@@ -301,7 +316,7 @@ class AmbientMonitoringServiceTest {
     // the D-140 not-running gate that stops PAUSE/REAPPLY/RESUME_CONTEXT, so it runs here.
     @Test
     fun panicByIntent_vibratesSosOnce_andIsNotRefusedByTheNotRunningGate() {
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             assertEquals(0, service.sosCount)
@@ -322,7 +337,7 @@ class AmbientMonitoringServiceTest {
     fun panic_twice_buzzesOnce() {
         // Double-tapping the notification's Reset used to run the whole recovery twice; silent
         // before, an audible double buzz once every path confirms.
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             val panic = Intent().setAction(AmbientMonitoringService.ACTION_PANIC)
@@ -341,7 +356,7 @@ class AmbientMonitoringServiceTest {
     @Test
     fun resumeContext_whenPipelineNotRunning_stopsSelfInsteadOfStartingThePipeline() {
         // DA-018: RESUME_CONTEXT shares D-140 not-running gate; must not birth zombie FGS.
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
 
         val result = service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_RESUME_CONTEXT), 0, 1)
 
@@ -355,7 +370,7 @@ class AmbientMonitoringServiceTest {
     fun pauseAndReapply_whilePipelineRunning_keepTheServiceUp() {
         val app = ApplicationProvider.getApplicationContext<Context>()
         runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
@@ -372,7 +387,7 @@ class AmbientMonitoringServiceTest {
         val app = ApplicationProvider.getApplicationContext<Context>()
         runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
         shadowOf(app.getSystemService(PowerManager::class.java)).turnScreenOn(false)
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
@@ -389,7 +404,7 @@ class AmbientMonitoringServiceTest {
     fun repeatedStart_whileRunning_keepsTheLiveModelPosted() {
         val app = ApplicationProvider.getApplicationContext<Context>()
         runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
@@ -415,7 +430,7 @@ class AmbientMonitoringServiceTest {
     fun repeatedStart_whilePaused_keepsThePausedTitleAndResume() {
         val app = ApplicationProvider.getApplicationContext<Context>()
         runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
@@ -432,7 +447,7 @@ class AmbientMonitoringServiceTest {
 
     @Test
     fun foregroundNotification_mapsTheLiveModelOnlyWhileRunning() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
         val monitoring = service.getString(R.string.notif_text_monitoring)
         val running = PipelineState(serviceOn = true, smoothedLux = 42.7, targetBrightness = 30)
 
@@ -446,7 +461,7 @@ class AmbientMonitoringServiceTest {
 
     @Test
     fun foregroundNotification_fallsBackToTheAppliedBaseline_withoutATarget() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
         val noTarget = PipelineState(serviceOn = true, smoothedLux = 42.7, lastAppliedBrightness = 30)
         assertEquals(service.getString(R.string.notif_text_lux_brightness, 42, 30), textOf(service.foregroundNotification(noTarget, null)))
     }
@@ -457,7 +472,7 @@ class AmbientMonitoringServiceTest {
         LiveRuntimeState.reset()
         val app = ApplicationProvider.getApplicationContext<Context>()
         runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         try {
             val service = controller.get()
             service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
@@ -479,7 +494,7 @@ class AmbientMonitoringServiceTest {
         LiveRuntimeState.reset()
         val app = ApplicationProvider.getApplicationContext<Context>()
         runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         val service = controller.get()
         service.onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
         waitUntil { LiveRuntimeState.serviceRunning.value }
@@ -499,14 +514,14 @@ class AmbientMonitoringServiceTest {
         LiveRuntimeState.reset()
         val app = ApplicationProvider.getApplicationContext<Context>()
         runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
-        val first = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val first = buildService().create()
         first.get().onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
         waitUntil { LiveRuntimeState.serviceRunning.value }
         first.destroy()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         val successorStart = System.currentTimeMillis()
 
-        val second = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val second = buildService().create()
         try {
             second.get().onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
             waitUntil { (LiveRuntimeState.pipeline.value.lastPublishMs ?: 0L) >= successorStart }
@@ -522,14 +537,14 @@ class AmbientMonitoringServiceTest {
         LiveRuntimeState.reset()
         val app = ApplicationProvider.getApplicationContext<Context>()
         runBlocking { app.settingsDataStore.updateData { it.copy(serviceEnabled = true) } }
-        val first = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val first = buildService().create()
         first.get().onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
         waitUntil { LiveRuntimeState.serviceRunning.value }
         first.destroy()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         val successorStart = System.currentTimeMillis()
 
-        val second = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val second = buildService().create()
         second.get().onStartCommand(Intent().setAction(AmbientMonitoringService.ACTION_START), 0, 1)
         waitUntil { (LiveRuntimeState.pipeline.value.lastPublishMs ?: 0L) >= successorStart }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
@@ -552,7 +567,7 @@ class AmbientMonitoringServiceTest {
     // Publisher emits only while opted-in AND running; OFF is onDestroy's job.
     @Test
     fun outboundSnapshot_isNullWhenOptedOutOrNotRunning() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
         assertNull(
             service.outboundSnapshot(enabled = false, state = PipelineState(serviceOn = true), profile = "Night"),
             "opted out → publish nothing",
@@ -565,7 +580,7 @@ class AmbientMonitoringServiceTest {
 
     @Test
     fun outboundSnapshot_reflectsRunningPausedAndProfile() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
 
         val active = service.outboundSnapshot(true, PipelineState(serviceOn = true, paused = false), "Night")!!
         assertEquals(true, active.enabled)
@@ -582,7 +597,7 @@ class AmbientMonitoringServiceTest {
 
     @Test
     fun buildStateChangedIntent_carriesTheFullPublicContract() {
-        val service = Robolectric.buildService(AmbientMonitoringService::class.java).create().get()
+        val service = buildService().create().get()
 
         val intent = service.buildStateChangedIntent(enabled = true, running = false, paused = true, profile = "Night")
 
@@ -599,7 +614,7 @@ class AmbientMonitoringServiceTest {
     @Test
     fun onDestroy_broadcastsFinalOffEvent_whenOptedIn() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         controller.get().externalControlEnabled = true
 
         controller.destroy()
@@ -615,7 +630,7 @@ class AmbientMonitoringServiceTest {
     @Test
     fun onDestroy_emitsNothing_whenExternalControlNeverEnabled() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        val controller = buildService().create()
         controller.destroy()
 
         assertTrue(
@@ -627,7 +642,7 @@ class AmbientMonitoringServiceTest {
     @Test
     fun lifecycle_createStartDestroy_doesNotThrow() {
         val intent = Intent().setAction(AmbientMonitoringService.ACTION_PAUSE)
-        val controller = Robolectric.buildService(AmbientMonitoringService::class.java, intent).create()
+        val controller = buildService(intent).create()
         controller.startCommand(0, 0).get()
         controller.destroy()
     }

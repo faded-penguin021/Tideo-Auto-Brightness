@@ -1,7 +1,9 @@
 package com.tideo.autobrightness.app.ui.graph
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
@@ -48,6 +50,49 @@ class ChartCanvasTest {
         val pts = listOf(Offset(0f, 0f), Offset(100f, 100f), Offset(200f, 50f))
         assertEquals(1, nearestIndex(pts, Offset(105f, 95f), maxDist = 20f))
         assertEquals(-1, nearestIndex(pts, Offset(500f, 500f), maxDist = 20f))
+    }
+
+    private val plot = Rect(0f, 16f, 700f, 416f)
+    private fun label(x: Float, length: Float) = MarkerLabel(x, length, thickness = 22f)
+
+    private fun assertReadable(labels: List<MarkerLabel>, horizontalLines: List<Float> = emptyList()): List<Rect> {
+        val placed = placeMarkerLabels(labels, horizontalLines, plot)
+        assertEquals(labels.size, placed.size)
+        val problems = buildList {
+            placed.forEachIndexed { i, r ->
+                val lineX = labels[i].lineX
+                if (lineX in r.left..r.right) add("label $i is crossed by its own line")
+                if (minOf(abs(r.left - lineX), abs(r.right - lineX)) > 6f) add("label $i is away from its line")
+                if (r.left < plot.left || r.right > plot.right || r.top < plot.top || r.bottom > plot.bottom) {
+                    add("label $i leaves the plot")
+                }
+                if (horizontalLines.any { it in r.top..r.bottom }) add("label $i is crossed by a horizontal line")
+                for (j in 0 until i) if (r.overlaps(placed[j])) add("label $i is drawn over label $j")
+            }
+        }
+        assertEquals(emptyList(), problems, "placed at $placed")
+        return placed
+    }
+
+    private fun sunEventsAndNow(now: Float) = listOf(
+        label(130f, 40f), label(148f, 52f), label(350f, 38f), label(552f, 48f), label(570f, 36f), label(now, 32f),
+    )
+
+    @Test
+    fun markerLabels_nowBetweenDawnAndSunrise() { assertReadable(sunEventsAndNow(139f)) }
+
+    @Test
+    fun markerLabels_nowOnNoon() { assertReadable(sunEventsAndNow(350f)) }
+
+    @Test
+    fun markerLabels_nowBesideSunset() { assertReadable(sunEventsAndNow(546f)) }
+
+    @Test
+    fun markerLabels_atTheRightEdge_andAcrossAHorizontalLine() {
+        val (first, second, _) = assertReadable(
+            listOf(label(695f, 40f), label(690f, 32f), label(200f, 32f)), horizontalLines = listOf(30f, 90f),
+        )
+        assertTrue(first.right < 695f && second.right < 690f, "labels at the edge sit left of their lines")
     }
 
     // DC-001: Graph Metrics (re)draw dedupe — equal inputs must not re-time; a real data change must.

@@ -44,6 +44,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.tideo.autobrightness.R
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -58,11 +59,15 @@ import com.tideo.autobrightness.app.state.ControlPrefsViewModel
 import com.tideo.autobrightness.app.state.CurveSuggestionPreview
 import com.tideo.autobrightness.app.state.PowerDrawViewModel
 import com.tideo.autobrightness.app.state.SettingsViewModel
+import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
+import com.tideo.autobrightness.app.state.ShizukuGrantsViewModel
 import com.tideo.autobrightness.app.ui.components.AabCard
+import com.tideo.autobrightness.app.ui.components.GrantMessageText
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SettingsColumn
 import com.tideo.autobrightness.app.ui.components.SwitchSettingRow
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.rememberToaster
 import com.tideo.autobrightness.app.ui.graph.PowerDrawChart
 import com.tideo.autobrightness.app.ui.theme.AabTeal
@@ -72,6 +77,7 @@ import com.tideo.autobrightness.domain.wizard.CurveSuggestionInput
 import com.tideo.autobrightness.domain.wizard.CurveSuggestionResult
 import com.tideo.autobrightness.domain.wizard.OverridePoint
 import com.tideo.autobrightness.platform.display.ForceDarkController
+import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,7 +89,13 @@ fun ToolsScreen(
     vm: SettingsViewModel = viewModel(),
     powerVm: PowerDrawViewModel = viewModel(),
     controlVm: ControlPrefsViewModel = viewModel(),
+    grantsVm: ShizukuGrantsViewModel = viewModel(),
 ) {
+    val grants by grantsVm.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(grantsVm) {
+        grantsVm.refresh()
+        onPauseOrDispose {}
+    }
     val settings by vm.settings.collectAsStateWithLifecycle()
     val externalControlEnabled by controlVm.externalControlEnabled.collectAsStateWithLifecycle()
     val overridePoints by vm.overridePoints.collectAsStateWithLifecycle()
@@ -139,6 +151,8 @@ fun ToolsScreen(
         onCalibratePower = { showPrep = true },
         externalControlEnabled = externalControlEnabled,
         onSetExternalControlEnabled = controlVm::setExternalControlEnabled,
+        grants = grants,
+        onRequestGrant = grantsVm::request,
         forceDarkEnabled = forceDarkEnabled,
         forceDarkLiveState = forceDarkLive,
         forceDarkProbed = forceDarkProbed,
@@ -228,7 +242,7 @@ private fun PowerCalibrationOverlay(
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 40.dp),
+                modifier = Modifier.padding(horizontal = 40.dp).readableWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
@@ -299,6 +313,8 @@ fun ToolsContent(
     forceDarkLiveState: Boolean? = null,
     forceDarkProbed: Boolean = false,
     onSetForceDarkEnabled: (Boolean) -> Unit = {},
+    grants: ShizukuGrantsUiState = ShizukuGrantsUiState(),
+    onRequestGrant: (ShizukuGrant) -> Unit = {},
 ) {
     SettingsScaffold(stringResource(R.string.title_tools), onBack) { padding ->
         SettingsColumn(padding) {
@@ -334,6 +350,8 @@ fun ToolsContent(
             ForceDarkCard(forceDarkEnabled, forceDarkLiveState, forceDarkProbed, onSetForceDarkEnabled)
 
             DiagnosticsCard(latestCrashLog)
+
+            BatteryOptimizationCard(grants, onRequestGrant)
 
             AutomationControlCard(externalControlEnabled, onSetExternalControlEnabled)
         }
@@ -442,6 +460,41 @@ private fun AutomationControlCard(enabled: Boolean, onSetEnabled: (Boolean) -> U
     }
 }
 
+@Composable
+private fun BatteryOptimizationCard(grants: ShizukuGrantsUiState, onRequestGrant: (ShizukuGrant) -> Unit) {
+    val canChange = grants.shizukuRunning || grants.rootGranted
+    AabCard(Modifier.testTag("battery_card")) {
+        SectionHeader(stringResource(R.string.tools_battery_header), divider = true)
+        Text(
+            stringResource(R.string.tools_battery_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SwitchSettingRow(
+            label = stringResource(R.string.tools_battery_toggle_label),
+            checked = ShizukuGrant.BATTERY_EXEMPTION in grants.inEffect,
+            onCheckedChange = { on ->
+                onRequestGrant(if (on) ShizukuGrant.BATTERY_EXEMPTION else ShizukuGrant.BATTERY_EXEMPTION_OFF)
+            },
+            help = R.string.help_tools_battery,
+            enabled = canChange && grants.message?.isPending != true,
+            testTag = "battery_exempt",
+        )
+        if (!canChange) {
+            Text(
+                stringResource(R.string.tools_battery_needs_shizuku),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("battery_needs_shizuku"),
+            )
+        } else {
+            GrantMessageText(
+                grants.messageFor(ShizukuGrant.BATTERY_EXEMPTION) ?: grants.messageFor(ShizukuGrant.BATTERY_EXEMPTION_OFF),
+            )
+        }
+    }
+}
+
 /**
  * D-158: local crash-log capture. [AabApplication][com.tideo.autobrightness.app.AabApplication]
  * writes the last few uncaught-exception traces under `filesDir/crash`; this row lets the owner copy
@@ -498,10 +551,11 @@ private fun WizardCard(
     val context = LocalContext.current
 
     AabCard(Modifier.testTag("wizard_card")) {
-            Text(stringResource(R.string.tools_wizard_title), style = MaterialTheme.typography.titleMedium)
+            SectionHeader(stringResource(R.string.tools_wizard_title), divider = true)
             Text(
                 stringResource(R.string.tools_wizard_desc),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(stringResource(R.string.tools_recorded_points, recorded.size), style = MaterialTheme.typography.bodyMedium)
             // τ (inertia) control: lower = follow my points, higher = stay near the current curve.
@@ -540,7 +594,7 @@ private fun WizardCard(
                         }
                     }
                 },
-                modifier = Modifier.testTag("run_wizard"),
+                modifier = Modifier.fillMaxWidth().testTag("run_wizard"),
             ) { Text(stringResource(R.string.tools_run_wizard)) }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }

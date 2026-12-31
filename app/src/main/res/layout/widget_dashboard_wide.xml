@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The medium widget with Reset beside the on/off button, where there is width for both. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <include layout="@layout/widget_part_status" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_brightness"
+            style="@style/WidgetFigure"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/widget_toggle"
+            style="@style/WidgetButton"
+            android:layout_width="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:minWidth="80dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/widget_turn_on" />
+
+        <Button
+            android:id="@+id/widget_reset"
+            style="@style/WidgetButton"
+            android:layout_width="wrap_content"
+            android:minWidth="80dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/widget_reset" />
+    </LinearLayout>
+
+    <include layout="@layout/widget_part_readouts" />
+</LinearLayout>

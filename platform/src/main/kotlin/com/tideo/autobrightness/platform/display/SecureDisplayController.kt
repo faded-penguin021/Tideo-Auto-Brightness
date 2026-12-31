@@ -41,6 +41,7 @@ interface SecureDisplayController {
     /** DB-045: null when unavailable or the stored HDR preference is not Boolean-representable. */
     fun readHdrForceSdr(): Boolean?
     fun setHdrForceSdr(on: Boolean): Result<Unit>
+    val hdrAppliesLive: Boolean get() = false
 
     val nightLightRange: NightLightKelvinRange get() = NightLightKelvinRange.AOSP
 
@@ -106,6 +107,7 @@ class AndroidSecureDisplayController(
     override val alwaysOnDisplayAvailable: Boolean = context.frameworkDisplayCapabilities().alwaysOnDisplayAvailable,
     override val nightLightRange: NightLightKelvinRange = context.frameworkDisplayCapabilities().nightLightRange,
     private val settingsWrite: ((key: String, value: String) -> Boolean)? = null,
+    private val hdrLive: HdrLivePath = ShizukuHdrLivePath(context),
 ) : SecureDisplayController {
     // DB-041: backing rows do not establish display-feature support or a live service update path.
     private val resolver: ContentResolver get() = context.contentResolver
@@ -214,16 +216,25 @@ class AndroidSecureDisplayController(
             if (!hdrForceSdrAvailable) {
                 throw UnsupportedOperationException("HDR format control needs Android 14+")
             }
-            // DB-044 TODO: use DisplayManager if a safe, non-hidden live API becomes available.
-            if (on) {
-                putGlobal(KEY_HDR_DISABLED_FORMATS, ALL_HDR_FORMATS)
-                putGlobal(KEY_HDR_FORMATS_ALLOWED, 0)
-            } else {
-                putGlobal(KEY_HDR_FORMATS_ALLOWED, 1)
-                putGlobal(KEY_HDR_DISABLED_FORMATS, "")
+            // DB-044: always stored directly; the live path only adds to it.
+            synchronized(HDR_WRITES) {
+                storeHdr(on)
+                hdrLive.request(on) { storeHdr(on) }
             }
         }
     }
+
+    private fun storeHdr(on: Boolean) = synchronized(HDR_WRITES) {
+        if (on) {
+            putGlobal(KEY_HDR_DISABLED_FORMATS, ALL_HDR_FORMATS)
+            putGlobal(KEY_HDR_FORMATS_ALLOWED, 0)
+        } else {
+            putGlobal(KEY_HDR_FORMATS_ALLOWED, 1)
+            putGlobal(KEY_HDR_DISABLED_FORMATS, "")
+        }
+    }
+
+    override val hdrAppliesLive: Boolean get() = hdrForceSdrAvailable && hdrLive.isUsable()
 
     private companion object {
         const val KEY_NIGHT_DISPLAY_ACTIVATED = "night_display_activated"
@@ -246,6 +257,7 @@ class AndroidSecureDisplayController(
         const val HDR_FORMATS_ALLOWED_DEFAULT = 1
         const val ALL_HDR_FORMATS = "1,2,3,4"
         val ALL_HDR_FORMAT_SET = ALL_HDR_FORMATS.split(',').toSet()
+        val HDR_WRITES = Any()
     }
 
     private inline fun capabilityWrite(available: Boolean, crossinline write: () -> Unit): Result<Unit> =

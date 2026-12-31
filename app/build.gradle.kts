@@ -19,8 +19,8 @@ android {
         // the change — RUNBOOK §6 "Cutting a release". `release-preflight.yml` (D-124) enforces this on PRs.
         // Per-version history is NOT kept here — see the docs/STATE.md Changelog, docs/LEDGER.md, and
         // fastlane/.../changelogs/<versionCode>.txt.
-        versionCode = 35
-        versionName = "1.17.0"
+        versionCode = 36
+        versionName = "1.18.0"
         manifestPlaceholders["appLabel"] = "Tideo Auto Brightness"
     }
 
@@ -104,7 +104,9 @@ android {
 // lints the release variant).
 androidComponents {
     beforeVariants(selector().withBuildType("release")) { variant ->
-        (variant as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest = false
+        // DF-053: only the store screenshots need the release colours; the property changes no APK.
+        (variant as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest =
+            providers.gradleProperty("storeScreenshots").isPresent
     }
 }
 

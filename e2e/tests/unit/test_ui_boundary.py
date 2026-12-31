@@ -71,6 +71,8 @@ def test_resolution_ignores_other_packages():
 @pytest.mark.parametrize("kwargs", [
     dict(name="x", package=DEBUG_PKG, action="click"),                          # no locator
     dict(name="x", package=DEBUG_PKG, action="click", resource_id="restore_factory"),
+    dict(name="x", package=DEBUG_PKG, action="click", resource_id="confirm_restore_factory"),
+    dict(name="x", package=DEBUG_PKG, action="click", resource_id="confirm_reset_defaults"),
     dict(name="x", package=DEBUG_PKG, action="click", resource_id="delete_profile_Night"),
     dict(name="x", package=DEBUG_PKG, action="click", resource_id="rule_editor_modal"),
     dict(name="x", package=DEBUG_PKG, action="click", resource_id="load_Outdoor"),

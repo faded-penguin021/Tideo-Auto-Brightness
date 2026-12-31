@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.tideo.autobrightness.R
@@ -40,12 +41,9 @@ class DashboardWidgetProvider : AppWidgetProvider() {
                 .getAppWidgetIds(provider(context)).isNotEmpty()
         }.getOrDefault(false)
 
-        // Repaint all widgets; battery-efficient no-op when none placed.
-
         fun refresh(context: Context) {
             val appContext = context.applicationContext
-            // Battery: skip DataStore read if no widget placed.
-            if (!hasInstances(appContext)) return
+            if (!hasInstances(appContext)) return // Battery: skip the DataStore read.
             AppProcessScope.launch {
                 val enabled = runCatching {
                     SettingsStore(appContext.settingsDataStore).readRawSettings().serviceEnabled
@@ -76,9 +74,25 @@ class DashboardWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(ids, views)
         }
 
-        private fun renderViews(context: Context, model: WidgetModel): RemoteViews {
+        // The launcher shows the closest entry that fits, so full is listed twice (DF-055); sizes grow with the text (DF-052).
+        internal fun renderViews(context: Context, model: WidgetModel): RemoteViews {
+            val text = context.resources.configuration.fontScale.coerceAtLeast(1f)
+            val (narrow, wide) = 100f + 80f * text to 180f + 100f * text
+            val (medium, full) = 96f + 44f * text to 110f + 80f * text
+            return RemoteViews(
+                mapOf(
+                    SizeF(180f, 110f) to renderLayout(context, model, R.layout.widget_dashboard_small),
+                    SizeF(narrow, medium) to renderLayout(context, model, R.layout.widget_dashboard_medium),
+                    SizeF(wide, medium) to renderLayout(context, model, R.layout.widget_dashboard_wide),
+                    SizeF(narrow, full) to renderLayout(context, model, R.layout.widget_dashboard),
+                    SizeF(wide, full) to renderLayout(context, model, R.layout.widget_dashboard),
+                ),
+            )
+        }
+
+        private fun renderLayout(context: Context, model: WidgetModel, layout: Int): RemoteViews {
             val languageContext = ContextCompat.getContextForLanguage(context)
-            val views = RemoteViews(context.packageName, R.layout.widget_dashboard)
+            val views = RemoteViews(context.packageName, layout)
             views.setTextViewText(R.id.widget_title, languageContext.getString(R.string.widget_title))
             views.setTextViewText(R.id.widget_caption_brightness, languageContext.getString(R.string.widget_caption_brightness))
             views.setTextViewText(R.id.widget_caption_lux, languageContext.getString(R.string.widget_caption_lux))
@@ -86,6 +100,7 @@ class DashboardWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_caption_context, languageContext.getString(R.string.widget_caption_context))
             views.setTextViewText(R.id.widget_reset, languageContext.getString(R.string.widget_reset))
             views.setTextViewText(R.id.widget_status, languageContext.getString(statusLabelRes(model)))
+            views.setColor(R.id.widget_status_dot, "setColorFilter", statusDotRes(model))
             views.setTextViewText(R.id.widget_brightness, model.brightness?.toString() ?: DASH)
             views.setTextViewText(R.id.widget_lux, model.lux?.let { "%.0f".format(it) } ?: DASH)
             views.setTextViewText(R.id.widget_profile, model.profile ?: DASH)
@@ -131,6 +146,13 @@ class DashboardWidgetProvider : AppWidgetProvider() {
             model.running && model.handedOff -> R.string.widget_status_android
             model.running -> R.string.widget_status_active
             else -> R.string.widget_status_starting
+        }
+
+        internal fun statusDotRes(model: WidgetModel): Int = when (statusLabelRes(model)) {
+            R.string.widget_status_off -> R.color.widget_dot_off
+            R.string.widget_status_active -> R.color.widget_dot_active
+            R.string.widget_status_android -> R.color.widget_teal
+            else -> R.color.widget_value
         }
 
         private const val DASH = "—"

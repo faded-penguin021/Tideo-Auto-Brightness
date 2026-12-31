@@ -21,7 +21,6 @@ import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.settings.AabSettings
 import com.tideo.autobrightness.app.settings.changedCount
 import com.tideo.autobrightness.app.settings.displayRows
-import com.tideo.autobrightness.app.ui.theme.AabGold
 
 // Settings list with changed values highlighted in gold (S12.7h / G2R-F38).
 @Composable
@@ -53,13 +52,13 @@ fun SettingsDiffList(
                     Text(
                         stringResource(row.labelRes),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (row.changed) AabGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (row.changed) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = if (row.changed) FontWeight.SemiBold else FontWeight.Normal,
                     )
                     Text(
-                        row.value,
+                        row.valueRes?.let { stringResource(it) } ?: row.value,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (row.changed) AabGold else MaterialTheme.colorScheme.onSurface,
+                        color = if (row.changed) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
                         fontWeight = if (row.changed) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.testTag("diffval_${row.taskerVariable}"),
                     )

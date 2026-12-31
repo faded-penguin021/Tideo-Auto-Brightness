@@ -7,12 +7,18 @@
 This document is the *plan*; the tokens are the *foundation*. S13b builds the components the plan
 names; S13c applies them screen-by-screen and checks off the rows here.
 
+**§7 (2026-12-29) wins over every older section.** It and the colour table of §2.4 bind new work now;
+existing code reaches them unit by unit under the redesign in `docs/STATE.md` → Active work, so code
+that still shows the older look there is pending, not a precedent.
+
 ---
 
 ## 1. Binding constraints (from the S13 brief — carried into every later sub-segment)
 
 - **Color is fixed.** The teal+gold `AabLightColorScheme`/`AabDarkColorScheme` (S12.5a, `Color.kt`)
-  stay. The restyle is **layout / spacing / elevation / typography / motion**, never recoloring.
+  stay. The restyle is **layout / spacing / elevation / typography / motion**, never recoloring. The
+  owner approved two exceptions, both in §2.4's table: darker `secondary` and `tertiary` in light
+  theme, and the app's own neutrals for the container roles (DF-046). Any other recolour needs the owner.
 - **No new dependencies** — Compose M3 + foundation only.
 - **Hard fence (do not modify):** `ChartCanvas.kt`, `domain/`, golden vectors, `runtime/`, gradle,
   manifest, `SettingsValidator`. Charts (S13d) build *on top of* `ChartCanvas`.
@@ -70,29 +76,41 @@ UI renders today are restated with standard metrics; the rest inherit M3 default
 | `bodySmall` (12) | helper / validation / long-press help | — |
 | `labelLarge` (14, Medium) | button text | M3 button default |
 
-### 2.4 ColorScheme role-mapping (S13a deliverable — documents the *fixed* S12.5a scheme)
+### 2.4 ColorScheme role-mapping (the S12.5a scheme, with the owner's 2026-12-29 changes, DF-046)
 
-The palette is frozen; this is the contract for *which semantic role* carries *which brand colour*,
-so S13b/S13c reach for `MaterialTheme.colorScheme.*` and never a raw `AabTeal`/`AabGold` literal
-(two sanctioned raw uses remain: the hero-card icon tint and chart series — see notes).
+The palette is frozen but for §1's two exceptions; this is the contract for *which semantic role*
+carries *which brand colour*, so UI code reaches for `MaterialTheme.colorScheme.*` and never a raw
+`AabTeal`/`AabGold` literal outside the sanctioned uses below the table.
 
 | M3 role | Dark value | Light value | Semantic use in AAB |
 |---|---|---|---|
 | `primary` | `AabTeal` #007C63 | `AabTeal` | brand teal: app bars, primary buttons, section headers, "on" indicators, switches |
 | `onPrimary` | `AabOnTeal` #FFFFFF | #FFFFFF | text/icons on teal |
 | `primaryContainer` | `AabTeal` | `AabTealAccent` #00A986 | hero/prominent cards (Menu) |
-| `secondary` | `AabGold` #FFC107 | `AabGold` | gold "strong" accent, warnings, emphasis |
-| `onSecondary` | `AabOnGold` #2A2000 | `AabOnGold` | dark text on gold |
-| `tertiary` | `AabTealAccent` #00A986 | `AabTealAccent` | lighter teal accent headings |
+| `secondary` | `AabGold` #FFC107 | dark amber #7A5900 | gold "strong" accent, warnings, emphasis |
+| `onSecondary` | `AabOnGold` #2A2000 | #FFFFFF | text on `secondary` |
+| `secondaryContainer` | `AabPanelDark` #404040 | `AabSurfaceVariantLight` #DCE5E1 | unused slider track, tonal buttons |
+| `onSecondaryContainer` | `AabOnDark` #ECECEC | `AabOnLight` #1A1C1B | text on those |
+| `tertiary` | `AabTealAccent` #00A986 | `AabTeal` #007C63 | teal accent headings |
 | `background` | `AabBackgroundDark` #333333 | `AabBackgroundLight` #F6F8F7 | scene background |
 | `surface` | `AabSurfaceDark` #383838 | `AabSurfaceLight` #FFFFFF | cards, sheets, fields |
 | `surfaceVariant` | `AabPanelDark` #404040 | `AabSurfaceVariantLight` #DCE5E1 | decorative panels, dividers, disabled text |
+| `surfaceContainerLowest` | #333333 | #FFFFFF | Material's own components |
+| `surfaceContainerLow` | #383838 | #FFFFFF | Material's own components |
+| `surfaceContainer` | #404040 | #F6F8F7 | menus |
+| `surfaceContainerHigh` | #404040 | #F6F8F7 | dialogs |
+| `surfaceContainerHighest` | #404040 | #DCE5E1 | switch off state, raw `Card`s; no teal text on it in light |
 | `onSurface` / `onSurfaceVariant` | `AabOnDark` #ECECEC | `AabOnLight` #1A1C1B | body / secondary text |
 | `error` | `AabError` #D32F2F | `AabError` | invalid-field red (`_RedInvalidFormulae` family) |
 
-Sanctioned raw-colour uses (NOT recolored by S13c): `AabGold` for the Menu hero-card icon tint
-(Tasker gold-sun), and the `AabChartBlue`/`AabGold`/`AabTeal` **chart series** colours (Chart.js
-dataset parity, S13d) — these are data-encoding colours, not theme roles.
+Sanctioned raw-colour uses, the same in both themes:
+- **Chart series:** `AabChartBlue`/`AabGold`/`AabTeal` (Chart.js dataset parity, S13d). These encode
+  data and are not theme roles.
+- **Gold as a fill, and gold on a dark ground:** the `AabGold`/`AabOnGold` banners and their Resume
+  buttons, and the Menu's sun and wordmark; also the Menu card's icon tint (Tasker gold-sun).
+
+Gold **text or a gold border on a normal surface** is always `secondary`, never a raw `AabGold`: raw
+gold is too pale to read there in light theme (owner, 2026-12-23).
 
 ### 2.5 Component blueprints for S13b (owner UI-overhaul direction, 2026-06-20)
 
@@ -103,6 +121,9 @@ AAB palette (S12.5a, Tasker-provenanced), since "color scheme is fixed — NOT r
 S13 guardrail. The structure, contrast intent, and gold-for-data emphasis are all honoured; only the
 exact hex values defer to the existing scheme (dark surface `#383838`, data accent = `secondary`
 `AabGold`, not a new `tertiary`). S13b builds these as the reusable "Lego blocks"; S13c applies them.
+
+**Superseded by §7:** B2's teal left edge; B1's divider where the header opens a `GraphSettingsGroup`;
+B4's key style. **Still standing:** B4's gold values (`secondary`, so amber in light theme).
 
 | # | Component (S13b) | Spec | Palette/token mapping |
 |---|---|---|---|
@@ -155,7 +176,7 @@ help · **`AabCard`** = elevated section container (medium shape, `cardElevation
 - **7 Misc** — Brightness-range / Animation / Notifications each in an `AabCard`; derived throttle + auto-scale readouts → gold `KeyValueRow` (B4).
 - **8 Tools** — `WizardCard`, the diagnostics report, and the power-draw section → `AabCard`.
 - **9 Live Debug** — already fully component-consistent via the glass-box `DiagnosticCard` (surfaceVariant + teal title + gold values); left as the right semantic component rather than flattening to a generic `AabCard`. No log list exists yet, so no `EmptyState` was needed. Longer help opens from a title ⓘ (`DiagnosticCard`'s `help`) or a switch's ⓘ, and help and notes are `bodySmall` through `HelperText` (DE-078).
-- **10 Profiles & Contexts** — profile/rule/legacy rows → `AabCard`; "no profiles"/"no rules" inline hints → `EmptyState`; rule-editor modal gains `tonalElevation`. **Deferred:** the 3-dot overflow for a row's secondary actions and dropping the app-picker `heightIn(max=400.dp)` — both kept as-is because the existing screen tests find `apply/overwrite/delete_*` directly (an overflow menu hides them until expanded) and the picker lives inside a `verticalScroll` parent (a `weight` child is illegal there). Recorded for S14.
+- **10 Profiles & Contexts** — profile/rule/legacy rows → `AabCard`; "no profiles"/"no rules" inline hints → `EmptyState`; rule-editor modal gains `tonalElevation`, and each trigger its own `AabCard`. **Deferred:** the 3-dot overflow for a row's secondary actions and dropping the app-picker `heightIn(max=400.dp)` — both kept as-is because the existing screen tests find `apply/overwrite/delete_*` directly (an overflow menu hides them until expanded) and the picker lives inside a `verticalScroll` parent (a `weight` child is illegal there). Recorded for S14.
 - **Cross-cutting motion (§4):** app-wide screen enter/exit wired via `AabMotion.screenEnter/Exit` on the `AppNavGraph` `NavHost`; hero press-scale via `HeroNavCard`.
 
 **Not in S13c (handled in S13d):** About + User-Guide static screens, the six remaining charts
@@ -200,6 +221,10 @@ filling the `ChartSlot.content` swap points, and removing `PlaceholderScreen.kt`
 S13c made the app *consistent*; S13c' makes the instrument *land*. Palette frozen; type, layout, depth
 and motion only. No `domain`/`runtime`/`ChartCanvas`/golden/gradle/manifest edits.
 
+**Superseded by §7:** the `Hero` accent edge and its `accentEdge` token, the tracked mono uppercase
+captions, the status pill's capsule and the banner's tagline. **Still standing:** the hairline and shadow, the
+gold tabular values, and the rest.
+
 - [x] **Typography (§03, the big lever).** Bundled **IBM Plex Sans** (UI) + **IBM Plex Mono** (readouts)
       as SIL-OFL `.ttf` in `res/font` (licence `docs/licenses/IBM-Plex-OFL.txt`; not a gradle dep).
       `Type.kt` now drives `AabSans`/`AabMono`, two new instrument roles (`AabDataDisplay` tabular +
@@ -225,3 +250,69 @@ and motion only. No `domain`/`runtime`/`ChartCanvas`/golden/gradle/manifest edit
 - [x] Build green (`:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :domain:test :platform:test`);
       `HardcodedStringCheckTest` ceiling 92 unchanged (count held at 89). Tests touched: only layout/casing
       assertions (KeyValueRow uppercase captions; the profile overflow menu).
+
+---
+
+## 7. Slop or good design (owner, 2026-12-29, DF-043…DF-046)
+
+Binding for every UI change, and held by prose only: no guard or test checks it as a whole. This file
+is not in `RULE_FILES`, so the ladder does not warn when it changes; changing §7 or §2.4 still owes the
+rule-review protocol.
+
+### 7.1 The test
+
+Before adding a visual pattern, or removing one because AI output often uses it, ask **what the user
+loses if it disappears**.
+
+- **Nothing:** remove it, or do not add it. It is decoration that carries no information.
+- **Something, but it hurts reading, i18n or accessibility:** fix how it does its job.
+- **Something:** keep it, however often AI output has it too.
+
+A match in a catalogue of AI design tells is not a verdict, and neither is a computed contrast ratio:
+each is a reason to look at a render. A change to the look is shown to the owner as before-and-after
+pictures.
+
+### 7.2 Removed or fixed: do not bring back
+
+- **An accent stripe on a card's edge.** The User Guide's striped callouts stay: they follow Tasker's
+  guide (D-085), and the stripe tells a tip from a warning.
+- **Uppercase, tracked, monospaced labels.** See the label rules.
+- **A capsule around the status.** The status is a 6 dp dot in the state's colour, then the word in
+  `onSurfaceVariant` in every state.
+- **The Menu tagline.**
+- **More than one header for one group.** A `GraphSettingsGroup` shows its title, then "Affects the X
+  graph" as a `bodySmall` line, with no divider under that title. A later section in the same group
+  keeps its divider. A single card or button gets no heading that repeats its own title.
+- **Tick dots on a slider with too many steps to count.** Panic Sensitivity's 11 stay.
+
+### 7.3 Keep
+
+- The big brightness figure: it is the app's main output.
+- Tabular Plex Mono for live numbers, so a changing value does not jitter.
+- The Dashboard's 2×2 strip of the inputs behind that figure.
+- The hairline edge and the shadow on cards.
+- Gold data values (§2.5 B4).
+- The ⓘ help on every field.
+- `tween`-only motion, 12–16 dp corners, Plex Sans and Plex Mono, and the Tasker palette.
+- Text that is the Tasker project's own, "intelligent" and "smart" included, and em dashes in strings.
+
+### 7.4 Label rules (i18n and accessibility)
+
+1. **Casing comes from the string, never from code.** No `.uppercase()` on display text: the string is
+   what is drawn and what TalkBack reads, in every language. Labels are sentence case.
+2. **No added letter spacing on text that may be Chinese.** Labels are `labelMedium` with its own spacing,
+   in `onSurfaceVariant`.
+3. **Labels in Plex Sans; changing numbers and their unit marks (`/ 255`) in Plex Mono,** without tracking.
+4. **A style change changes no string.**
+5. **A removed key goes from every language's file in the same commit,** or lint fails on the extra
+   translation.
+6. **TalkBack output is tested.** A Robolectric test checks that a changed label's semantics text equals its
+   string, that `KeyValueRow` still merges label and value (D-156), and that the status is announced
+   in every state.
+7. **Large text.** At font scale 2 no changed label clips or overlaps, checked in Robolectric where it
+   can see that and on the owner's phone otherwise.
+8. **Colour is never the only cue.** The status reads from its word alone.
+9. **Tests and renders of a changed label cover every language in `locales_config.xml`.** The two Chinese scripts differ in
+   wording and length, so one does not stand for the other.
+10. **A new key is added to `values/`** and shows in English in both Chinese apps until translated;
+    the commit body says so.

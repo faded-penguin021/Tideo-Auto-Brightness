@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -63,13 +64,17 @@ import com.tideo.autobrightness.app.settings.SavedProfile
 import com.tideo.autobrightness.app.state.AppEntry
 import com.tideo.autobrightness.app.state.ContextsViewModel
 import com.tideo.autobrightness.app.state.SettingsViewModel
+import com.tideo.autobrightness.app.state.ShizukuGrantsViewModel
 import com.tideo.autobrightness.app.ui.components.EmptyState
 import com.tideo.autobrightness.app.ui.components.SectionHeader
 import com.tideo.autobrightness.app.ui.components.SettingsScaffold
+import com.tideo.autobrightness.app.ui.components.ShizukuGrantAction
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.rememberToaster
 import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.platform.context.LocationResult
 import com.tideo.autobrightness.platform.context.SsidResult
+import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import kotlinx.coroutines.launch
 
 /** D-070: unified Profiles & Contexts screen (S12.9f IA merge). Profiles UI above Context rules editor; no backend changes. */
@@ -79,7 +84,13 @@ fun ProfilesContextsScreen(
     navController: NavHostController,
     settingsVm: SettingsViewModel = viewModel(),
     contextsVm: ContextsViewModel = viewModel(),
+    grantsVm: ShizukuGrantsViewModel = viewModel(),
 ) {
+    val grants by grantsVm.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(grantsVm) {
+        grantsVm.refresh()
+        onPauseOrDispose {}
+    }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val toast = rememberToaster()
@@ -207,7 +218,8 @@ fun ProfilesContextsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimens.screenPaddingHorizontal),
+                    .padding(horizontal = Dimens.screenPaddingHorizontal)
+                    .readableWidth(),
                 verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
             ) {
                 if (settings.contextOverride) {
@@ -240,7 +252,6 @@ fun ProfilesContextsScreen(
         )
     }
 
-    // Load & manage: import/legacy/restore/reset/export/view
     if (showLoad) {
         LoadManageDialog(
             legacyEntries = legacyEntries,
@@ -290,7 +301,10 @@ fun ProfilesContextsScreen(
             onDismissRequest = { ssidHelp = null },
             title = { Text(stringResource(R.string.ssid_help_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.rowGap)) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.rowGap),
+                ) {
                     Text(lead)
                     Text(stringResource(R.string.ssid_help_options))
                     Surface(
@@ -303,6 +317,12 @@ fun ProfilesContextsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(Dimens.rowGap).testTag("ssid_dump_command"),
                         )
+                    }
+                    ShizukuGrantAction(
+                        grants, ShizukuGrant.DUMP, R.string.shizuku_grant_action, "grant_dump_shizuku", grantsVm::request,
+                    )
+                    if (ShizukuGrant.DUMP in grants.inEffect) {
+                        Text(stringResource(R.string.onboarding_granted), color = MaterialTheme.colorScheme.tertiary)
                     }
                     Text(
                         stringResource(R.string.ssid_help_dump_security),
@@ -386,12 +406,12 @@ fun ProfilesContextsScreen(
 
 /** D-111: pinned Load / Save / Contexts action bar (m3_audit B5 pattern). Each opens its own modal. */
 @Composable
-private fun ProfilesActionBar(onLoad: () -> Unit, onSave: () -> Unit, onContexts: () -> Unit) {
+internal fun ProfilesActionBar(onLoad: () -> Unit, onSave: () -> Unit, onContexts: () -> Unit) {
     val pad = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.screenPaddingHorizontal, vertical = Dimens.sectionSpacing),
+            .padding(horizontal = Dimens.screenPaddingHorizontal, vertical = Dimens.sectionSpacing)
+            .readableWidth(),
         horizontalArrangement = Arrangement.spacedBy(Dimens.rowGap),
     ) {
         Button(
@@ -422,7 +442,7 @@ private fun ActionButtonContent(icon: Int, label: Int) {
 
 /** D-111: "Load & manage" modal (import/legacy/housekeeping). Saving/applying are separate. */
 @Composable
-private fun LoadManageDialog(
+internal fun LoadManageDialog(
     legacyEntries: List<LegacyConfigEntry>,
     onImport: () -> Unit,
     onChooseLegacyFolder: () -> Unit,
@@ -433,6 +453,33 @@ private fun LoadManageDialog(
     onViewCurrent: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // D-114: both resets ask first; the question takes this dialog's place, and Cancel returns here.
+    var confirmRestore by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
+    if (confirmRestore) {
+        ConfirmDialog(
+            title = stringResource(R.string.profiles_restore_factory),
+            message = stringResource(R.string.confirm_restore_factory_msg),
+            confirmLabel = stringResource(R.string.confirm_restore),
+            confirmTag = "confirm_restore_factory",
+            destructive = false,
+            onConfirm = { confirmRestore = false; onRestoreFactory() },
+            onDismiss = { confirmRestore = false },
+        )
+        return
+    }
+    if (confirmReset) {
+        ConfirmDialog(
+            title = stringResource(R.string.profiles_reset_defaults),
+            message = stringResource(R.string.confirm_reset_defaults_msg),
+            confirmLabel = stringResource(R.string.action_reset),
+            confirmTag = "confirm_reset_defaults",
+            destructive = false,
+            onConfirm = { confirmReset = false; onReset() },
+            onDismiss = { confirmReset = false },
+        )
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.profiles_load_title)) },
@@ -460,10 +507,16 @@ private fun LoadManageDialog(
                         modifier = Modifier.fillMaxWidth().testTag("load_${entry.name}"),
                     ) { Text(stringResource(R.string.profiles_load_legacy_entry, entry.name)) }
                 }
-                OutlinedButton(onClick = onRestoreFactory, modifier = Modifier.fillMaxWidth().testTag("restore_factory")) {
+                OutlinedButton(
+                    onClick = { confirmRestore = true },
+                    modifier = Modifier.fillMaxWidth().testTag("restore_factory"),
+                ) {
                     Text(stringResource(R.string.profiles_restore_factory))
                 }
-                OutlinedButton(onClick = onReset, modifier = Modifier.fillMaxWidth().testTag("reset_defaults")) {
+                OutlinedButton(
+                    onClick = { confirmReset = true },
+                    modifier = Modifier.fillMaxWidth().testTag("reset_defaults"),
+                ) {
                     Text(stringResource(R.string.profiles_reset_defaults))
                 }
                 Button(onClick = onExport, modifier = Modifier.fillMaxWidth().testTag("export_profile")) {
@@ -483,7 +536,7 @@ private fun LoadManageDialog(
 /** D-111: full-screen modal host for context-rules editor (too tall for AlertDialog). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ContextsModal(onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun ContextsModal(onClose: () -> Unit, content: @Composable () -> Unit) {
     // D-118: edge-to-edge; bottom handled by trailing Spacer (D-098)
     Dialog(
         onDismissRequest = onClose,
@@ -504,7 +557,9 @@ private fun ContextsModal(onClose: () -> Unit, content: @Composable () -> Unit) 
                         .weight(1f)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Dimens.screenPaddingHorizontal),
+                        .padding(horizontal = Dimens.screenPaddingHorizontal)
+                        .padding(top = Dimens.screenPaddingVertical)
+                        .readableWidth(),
                     verticalArrangement = Arrangement.spacedBy(Dimens.fieldSpacing),
                 ) {
                     content()

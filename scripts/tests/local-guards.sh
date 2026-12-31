@@ -65,6 +65,20 @@ expect_fail() { # <label> [substring the diagnostic must contain]
 	ok
 }
 
+# A directory holding only the named tools, for a PATH that leaves one out. Each is a script that
+# execs the real tool by absolute path, never a link: Windows loads an executable's DLLs from the
+# directory it was started from, so a linked bash.exe there dies silently with 127 (DF-002).
+tool_dir() { # <dir> <tool>...
+	local d=$1 t real
+	shift
+	mkdir -p "$d"
+	for t in "$@"; do
+		real=$(type -P "$t") || return 1
+		printf '#!%s\nexec %q "$@"\n' "$BASH" "$real" >"$d/$t"
+		chmod +x "$d/$t"
+	done
+}
+
 # =============================================================================
 printf '\n· fdroid-changelog\n'
 
@@ -136,17 +150,17 @@ shizuku_tree() { # <dir> <consumer-count>
 	done
 }
 
-shizuku_tree df-ok 4
+shizuku_tree df-ok 6
 run_guard df-ok doc-facts
-expect_pass "exactly four ShizukuShell consumers passes"
+expect_pass "exactly six ShizukuShell consumers passes"
+
+shizuku_tree df-seven 7
+run_guard df-seven doc-facts
+expect_fail "a seventh consumer fails — the docs claim exactly six" "doc-fact drift"
 
 shizuku_tree df-five 5
 run_guard df-five doc-facts
-expect_fail "a fifth consumer fails — the docs claim exactly four" "doc-fact drift"
-
-shizuku_tree df-three 3
-run_guard df-three doc-facts
-expect_fail "dropping to three consumers fails too — drift is bidirectional" "doc-fact drift"
+expect_fail "dropping to five consumers fails too — drift is bidirectional" "doc-fact drift"
 
 # The definition file itself must never be counted as a consumer, or removing the last real
 # consumer would still read as one site.
@@ -156,18 +170,18 @@ expect_fail "the definition file alone is zero consumers, not one" "0 file(s)"
 
 # Sub-item citation form (DB-022). The bare-suffixed spelling resolves to no ledger row under
 # the whole-word matcher, so the shipped citation rung cannot see it — only this guard can.
-shizuku_tree df-cite-ok 4
+shizuku_tree df-cite-ok 6
 printf '// parity note, see D-042(c) and D-010(a)/(b)\n' >"$SANDBOX/df-cite-ok/app/src/main/Cite.kt"
 run_guard df-cite-ok doc-facts
 expect_pass "parenthesised sub-item citations pass"
 
-shizuku_tree df-cite-bad 4
+shizuku_tree df-cite-bad 6
 printf '// parity note, see D-042c\n' >"$SANDBOX/df-cite-bad/app/src/main/Cite.kt"
 run_guard df-cite-bad doc-facts
 expect_fail "a bare-suffixed sub-item citation fails" "Cite.kt"
 
 # The exclusions must hold, or the guard fires on the synthetic ids its own sibling suites use.
-shizuku_tree df-cite-excluded 4
+shizuku_tree df-cite-excluded 6
 mkdir -p "$SANDBOX/df-cite-excluded/scripts/tests"
 printf '// fixture id D-999z\n' >"$SANDBOX/df-cite-excluded/scripts/tests/fixtures.sh"
 printf '// fixture id D-998y\n' >"$SANDBOX/df-cite-excluded/scripts/test-ladder-guards.sh"
@@ -175,14 +189,14 @@ run_guard df-cite-excluded doc-facts
 expect_pass "synthetic ids in the excluded fixture paths are not citations"
 
 # Version pair (DB-019). amh.conf is the authority; the constitution must state the same number.
-shizuku_tree df-ver-drift 4
+shizuku_tree df-ver-drift 6
 printf 'AMH_VERSION=4.2.0\n' >"$SANDBOX/df-ver-drift/amh.conf"
 run_guard df-ver-drift doc-facts
 expect_fail "a constitution version behind amh.conf fails" "records AMH 4.1.0 but amh.conf sets AMH_VERSION=4.2.0"
 
 # The absent-version case is the one that actually happened (DB-019): amh.conf said 3.0.0 and
 # the constitution named no version at all, so nothing could be compared.
-shizuku_tree df-ver-absent 4
+shizuku_tree df-ver-absent 6
 printf '`AMH_VERSION` in `amh.conf` is the authority on which release.\n' >"$SANDBOX/df-ver-absent/AGENTS.md"
 run_guard df-ver-absent doc-facts
 expect_fail "a constitution stating no version fails rather than passing vacuously" "states no"
@@ -191,7 +205,7 @@ expect_fail "a constitution stating no version fails rather than passing vacuous
 # rules the tree actually follows; a split upgrade makes them differ. Every branch is fixtured
 # because the TIER is the design: warn keeps an owner-directed split legal, fail is what stops the
 # disclosure being dropped while the debt stands, and silence is what must happen once it is paid.
-shizuku_tree df-prose-warn 4
+shizuku_tree df-prose-warn 6
 printf 'AMH_VERSION=4.1.0\nAMH_PROSE_VERSION=3.0.0\n' >"$SANDBOX/df-prose-warn/amh.conf"
 printf 'This constitution records **AMH 4.1.0**; the binding prose is AMH 3.0.0.\n' \
 	>"$SANDBOX/df-prose-warn/AGENTS.md"
@@ -209,21 +223,21 @@ esac
 # because AMH_VERSION has already advanced past the notes nobody applied.
 expect_rc "the warning names the prose version as the changelog starting point" 2 "forward from 3.0.0"
 
-shizuku_tree df-prose-undisclosed 4
+shizuku_tree df-prose-undisclosed 6
 printf 'AMH_VERSION=4.1.0\nAMH_PROSE_VERSION=3.0.0\n' >"$SANDBOX/df-prose-undisclosed/amh.conf"
 run_guard df-prose-undisclosed doc-facts
 expect_rc "keys differing WITHOUT the disclosure FAILS, not warns" 1 "carries no \"binding prose is AMH 3.0.0\" disclosure"
 
 # A disclosure naming the WRONG version is not a disclosure. Without this case the guard could be
 # satisfied by any stale paragraph left over from an earlier split.
-shizuku_tree df-prose-stale 4
+shizuku_tree df-prose-stale 6
 printf 'AMH_VERSION=4.1.0\nAMH_PROSE_VERSION=3.0.0\n' >"$SANDBOX/df-prose-stale/amh.conf"
 printf 'This constitution records **AMH 4.1.0**; the binding prose is AMH 2.0.0.\n' \
 	>"$SANDBOX/df-prose-stale/AGENTS.md"
 run_guard df-prose-stale doc-facts
 expect_rc "a disclosure naming a DIFFERENT prose version does not satisfy the requirement" 1 "carries no"
 
-shizuku_tree df-prose-equal 4
+shizuku_tree df-prose-equal 6
 printf 'AMH_VERSION=4.1.0\nAMH_PROSE_VERSION=4.1.0\n' >"$SANDBOX/df-prose-equal/amh.conf"
 run_guard df-prose-equal doc-facts
 expect_pass "keys EQUAL passes silently — nothing owed, no disclosure required"
@@ -233,7 +247,7 @@ case $OUT in
 esac
 
 # Absent is the stock state, and every adopter without a split upgrade is in it.
-shizuku_tree df-prose-absent 4
+shizuku_tree df-prose-absent 6
 run_guard df-prose-absent doc-facts
 expect_pass "AMH_PROSE_VERSION absent entirely passes — the key is ours and optional"
 
@@ -244,12 +258,12 @@ agents_pad() { # <dir> <total bytes>
 	have=$(wc -c <"$f" | tr -d ' ')
 	head -c "$(($2 - have))" /dev/zero | tr '\0' 'x' >>"$f"
 }
-shizuku_tree df-size-cap 4
+shizuku_tree df-size-cap 6
 agents_pad df-size-cap 24000
 run_guard df-size-cap doc-facts
 expect_pass "AGENTS.md at exactly 24,000 bytes passes — the cap is inclusive"
 
-shizuku_tree df-size-over 4
+shizuku_tree df-size-over 6
 agents_pad df-size-over 24001
 run_guard df-size-over doc-facts
 expect_fail "AGENTS.md one byte over 24,000 fails" "AGENTS.md is 24001 bytes"
@@ -1564,9 +1578,9 @@ run_guard rw-claude-list redaction-wiring
 expect_fail "a Claude settings file that is not an object fails" "top level is not an object"
 
 rw_tree rw-nopython
-mkdir -p "$SANDBOX/rw-nopython/scripts/guards" "$SANDBOX/rw-nopath"
+mkdir -p "$SANDBOX/rw-nopython/scripts/guards"
 cp "$ROOT/scripts/guards/redaction-wiring.sh" "$SANDBOX/rw-nopython/scripts/guards/redaction-wiring.sh"
-for t in bash dirname; do ln -sf "$(command -v "$t")" "$SANDBOX/rw-nopath/$t"; done
+tool_dir "$SANDBOX/rw-nopath" bash dirname || bad "rw-nopath: a tool is not on PATH"
 OUT=$( (cd "$SANDBOX/rw-nopython" && PATH=$SANDBOX/rw-nopath bash scripts/guards/redaction-wiring.sh 2>&1) )
 RC=$?
 expect_fail "no python3 on PATH fails and names it" "python3 is not on PATH"
@@ -1628,12 +1642,37 @@ expect_fail "a malformed features.toml fails" "invalid TOML"
 # A PATH holding the guard's other tools and no python3. Built by hand, since run_guard's own
 # mkdir and cp would not survive that PATH.
 codemap_tree cm-nopython
-mkdir -p "$SANDBOX/cm-nopython/scripts/guards" "$SANDBOX/cm-nopath"
+mkdir -p "$SANDBOX/cm-nopython/scripts/guards"
 cp "$ROOT/scripts/guards/codemap.sh" "$SANDBOX/cm-nopython/scripts/guards/codemap.sh"
-for t in bash dirname git; do ln -sf "$(command -v "$t")" "$SANDBOX/cm-nopath/$t"; done
+tool_dir "$SANDBOX/cm-nopath" bash dirname git || bad "cm-nopath: a tool is not on PATH"
 OUT=$( (cd "$SANDBOX/cm-nopython" && PATH=$SANDBOX/cm-nopath bash scripts/guards/codemap.sh 2>&1) )
 RC=$?
 expect_fail "no python3 on PATH fails and names it" "python3 is not on PATH"
+
+# verify.sh runs the shipped suite in the background beside Gradle (DF-018), so its verdict and its
+# log have to be collected by hand; a lost one would leave the ladder green. Stubs stand in for
+# every rung.
+verify_tree() { # <sandbox-subdir> <shipped-suite body> <gradlew body>
+	local d=$SANDBOX/$1
+	mkdir -p "$d/scripts/tests/codemap"
+	cp "$ROOT/scripts/verify.sh" "$d/scripts/verify.sh"
+	printf '#!/usr/bin/env bash\n%s\n' "$2" >"$d/scripts/test-ladder-guards.sh"
+	printf '#!/usr/bin/env bash\nexit 0\n' >"$d/scripts/tests/local-guards.sh"
+	printf 'import unittest\nclass T(unittest.TestCase):\n    def test_ok(self): pass\n' \
+		>"$d/scripts/tests/codemap/test_stub.py"
+	printf '#!/usr/bin/env bash\n%s\n' "$3" >"$d/gradlew"
+	chmod +x "$d/gradlew"
+	OUT=$( (cd "$d" && bash scripts/verify.sh 2>&1) )
+	RC=$?
+}
+# Each stub passes only if the other starts while it is still running, so neither order alone does.
+meet='touch "$0.started"; for _ in $(seq 300); do [ -e "$other.started" ] && exit 0; sleep 0.1; done; exit 1'
+verify_tree vf-overlap "other=./gradlew; $meet" "other=scripts/test-ladder-guards.sh; $meet"
+expect_pass "verify.sh runs the shipped suite beside Gradle, and is green when both are"
+verify_tree vf-suite-red 'echo "planted suite failure"; exit 1' 'exit 0'
+expect_rc "a red shipped suite turns verify.sh red and shows its log" 1 "planted suite failure"
+verify_tree vf-gradle-red 'exit 0' 'exit 1'
+expect_rc "a red Gradle set turns verify.sh red" 1 "FAIL Gradle verification set"
 
 # Every guard AND this suite must be executable. python-edit.sh needs it because the ladder runs
 # it with bash but the PreToolUse hook does not; this suite needs it because .claude/settings.json

@@ -2,12 +2,14 @@ package com.tideo.autobrightness.app.settings
 
 import androidx.annotation.StringRes
 import com.tideo.autobrightness.R
+import com.tideo.autobrightness.platform.display.DaltonizerMode
 
 /** One row of the full settings list (profiles.md elements0): compares vs factory defaults, gold highlight (S12.7h, G2R-F38). */
 data class SettingDisplayRow(
     @StringRes val labelRes: Int,
     val taskerVariable: String,
     val value: String,
+    @StringRes val valueRes: Int?,
     val changed: Boolean,
 )
 
@@ -23,9 +25,27 @@ fun AabSettings.displayRows(reference: AabSettings = AabSettings()): List<Settin
                 labelRes = SETTING_LABELS.getValue(rule.key),
                 taskerVariable = rule.taskerVariable,
                 value = mine,
+                valueRes = valueResFor(rule),
                 changed = mine != theirs,
             )
         }
+
+private fun AabSettings.valueResFor(rule: AabSettingRule): Int? = when {
+    rule.type == AabValueType.Boolean ->
+        if (valueFor(rule.key).toBoolean()) R.string.debug_night_light_on else R.string.debug_night_light_off
+    rule.key == "daltonizerMode" -> DaltonizerMode.entries.firstOrNull { it.name == daltonizerMode }?.labelRes()
+    rule.key == "nightLightTemperature" && nightLightTemperature == null -> R.string.debug_night_light_device_default
+    else -> null
+}
+
+@StringRes
+internal fun DaltonizerMode.labelRes(): Int = when (this) {
+    DaltonizerMode.OFF -> R.string.pd_daltonizer_off
+    DaltonizerMode.GRAYSCALE -> R.string.pd_daltonizer_grayscale
+    DaltonizerMode.PROTANOMALY -> R.string.pd_daltonizer_protan
+    DaltonizerMode.DEUTERANOMALY -> R.string.pd_daltonizer_deutan
+    DaltonizerMode.TRITANOMALY -> R.string.pd_daltonizer_tritan
+}
 
 /** The number of settings that differ from [reference] (factory default) — the dashboard summary. */
 fun AabSettings.changedCount(reference: AabSettings = AabSettings()): Int =

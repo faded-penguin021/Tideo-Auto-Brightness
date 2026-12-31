@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -15,11 +16,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,17 +30,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -50,6 +57,7 @@ import com.tideo.autobrightness.app.runtime.PipelineState
 import com.tideo.autobrightness.app.runtime.SensorCallback
 import com.tideo.autobrightness.app.runtime.SensorCallbacks
 import com.tideo.autobrightness.app.runtime.SensorDiagnostics
+import com.tideo.autobrightness.app.state.ExperimentalIssueForm
 import com.tideo.autobrightness.app.state.GlobalFlashStatus
 import com.tideo.autobrightness.app.state.LiveDebugUiState
 import com.tideo.autobrightness.app.state.LiveDebugViewModel
@@ -65,7 +73,13 @@ import com.tideo.autobrightness.app.ui.components.fmtInt
 import com.tideo.autobrightness.app.ui.components.fmtLux
 import com.tideo.autobrightness.app.ui.components.fmtPercent
 import com.tideo.autobrightness.app.ui.components.goldValue
+import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
+import com.tideo.autobrightness.app.ui.components.rememberToaster
+import com.tideo.autobrightness.app.ui.theme.Dimens
+import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
+import com.tideo.autobrightness.platform.privilege.ShizukuHelperStats
+import kotlinx.coroutines.launch
 
 /**
  * Live Debug Info scene (S12.6b, G2R-F6): glass-box readout of runtime vars, grouped as in Tasker original.
@@ -75,6 +89,9 @@ import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
 fun LiveDebugScreen(navController: NavHostController, vm: LiveDebugViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val toast = rememberToaster()
+    val scope = rememberCoroutineScope()
 
     // Re-poll AccessibilityService enablement on resume (toggled in system Settings, G2R-F50).
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -105,6 +122,16 @@ fun LiveDebugScreen(navController: NavHostController, vm: LiveDebugViewModel = v
         onSetFlashVisibility = vm::setFlashVisibility,
         onSetUseDeviceScale = vm::setUseDeviceScale,
         onSetProximityEnabled = vm::setProximityEnabled,
+        onSetExperimentalPaths = vm::setExperimentalPaths,
+        onCopyExperimentalReport = {
+            scope.launch {
+                clipboard.setText(AnnotatedString(vm.experimentalReport()))
+                toast(R.string.toast_experimental_report_copied)
+            }
+        },
+        onReportOnGitHub = { form ->
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(form.url))) }
+        },
         onBack = { navController.popBackStack() },
     )
 }
@@ -121,6 +148,9 @@ fun LiveDebugContent(
     onSetFlashVisibility: (FlashVisibility) -> Unit = {},
     onSetUseDeviceScale: (Boolean) -> Unit = {},
     onSetProximityEnabled: (Boolean) -> Unit = {},
+    onSetExperimentalPaths: (Boolean) -> Unit = {},
+    onCopyExperimentalReport: () -> Unit = {},
+    onReportOnGitHub: (ExperimentalIssueForm) -> Unit = {},
 ) {
     val p = state.pipeline
     Scaffold(topBar = { AabTopBar(title = stringResource(R.string.title_live_debug), onBack = onBack) }) { padding ->
@@ -129,7 +159,8 @@ fun LiveDebugContent(
                 .padding(padding)
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState())
-                .testTag("live_debug_screen"),
+                .testTag("live_debug_screen")
+                .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             DiagnosticCard(stringResource(R.string.debug_core_metrics_title), "debug_core_metrics") {
@@ -184,6 +215,15 @@ fun LiveDebugContent(
                 Metric(stringResource(R.string.debug_last_sample), relativeAgeLabel(p.lastSampleMs), "debug_last_sample")
             }
 
+            ShizukuHelperCard(state.shizukuHelper, state.experimental)
+
+            ExperimentalPathsCard(
+                state.experimental.enabled,
+                onSetExperimentalPaths,
+                onCopyExperimentalReport,
+                onReportOnGitHub,
+            )
+
             LightSensorCard(p.sensor, state.sensorCallbacks)
 
             if (state.hasProximitySensor) {
@@ -213,7 +253,6 @@ fun LiveDebugContent(
 
 /**
  * Global %AAB_PanicSensitivity slider (D-116): 0=pass-through, higher=longer/harder shake required.
- * Writes directly to DataStore (global pref, not profile/draft).
  */
 @Composable
 private fun PanicSensitivityCard(
@@ -243,6 +282,8 @@ private fun PanicSensitivityCard(
             onValueChangeFinished = { onSet(position.roundToInt()) },
             valueRange = 0f..10f,
             steps = 9, // 9 interior stops → 11 discrete positions (0..10)
+            // The default track colour is this card's own colour.
+            colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier.fillMaxWidth().testTag("panic_sensitivity_slider")
                 .semantics { contentDescription = sliderLabel },
         )
@@ -274,16 +315,7 @@ private fun FlashesCard(
     ) {
         Column(Modifier.selectableGroup()) {
             FLASH_OPTIONS.forEach { (state, label, tag) ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(selected = visibility == state, role = Role.RadioButton) { onSelect(state) }
-                        .testTag(tag),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = visibility == state, onClick = null)
-                    Text(stringResource(label), modifier = Modifier.padding(start = 8.dp))
-                }
+                RadioOptionRow(stringResource(label), selected = visibility == state, testTag = tag) { onSelect(state) }
             }
         }
         HelperText(
@@ -304,9 +336,10 @@ private fun FlashesCard(
                 GlobalFlashStatus.OFF -> R.string.livedebug_flash_off
             },
         )
+        val gold = MaterialTheme.colorScheme.secondary
         DiagnosticLine("global_flash_status") {
             append("$statusLabel: ")
-            goldValue(statusValue)
+            goldValue(statusValue, gold)
         }
         OutlinedButton(
             onClick = onEnable,
@@ -315,6 +348,27 @@ private fun FlashesCard(
         ) {
             Text(stringResource(if (status != GlobalFlashStatus.OFF) R.string.livedebug_flash_open_settings else R.string.livedebug_flash_enable_settings))
         }
+    }
+}
+
+@Composable
+private fun RadioOptionRow(
+    label: String,
+    selected: Boolean,
+    testTag: String,
+    enabled: Boolean = true,
+    onSelect: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.touchTarget)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
+            .testTag(testTag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
+        Text(label, modifier = Modifier.padding(start = 8.dp))
     }
 }
 
@@ -364,18 +418,7 @@ private fun BrightnessScaleCard(
                 Triple(false, stringResource(R.string.brightness_scale_standard), "brightness_scale_standard"),
                 Triple(true, stringResource(R.string.brightness_scale_device, deviceMaximum), "brightness_scale_device"),
             ).forEach { (device, label, tag) ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(selected = useDevice == device, enabled = enabled, role = Role.RadioButton) {
-                            onSelect(device)
-                        }
-                        .testTag(tag),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = useDevice == device, onClick = null, enabled = enabled)
-                    Text(label, modifier = Modifier.padding(start = 8.dp))
-                }
+                RadioOptionRow(label, selected = useDevice == device, testTag = tag, enabled = enabled) { onSelect(device) }
             }
         }
     }
@@ -468,6 +511,85 @@ private fun NightLightCard(n: NightLightDebug, serviceRunning: Boolean) {
 }
 
 @Composable
+private fun ExperimentalPathsCard(
+    enabled: Boolean,
+    onSet: (Boolean) -> Unit,
+    onCopyReport: () -> Unit,
+    onReport: (ExperimentalIssueForm) -> Unit,
+) {
+    var choosing by remember { mutableStateOf(false) }
+    fun report(form: ExperimentalIssueForm) {
+        choosing = false
+        onReport(form)
+    }
+    DiagnosticCard(stringResource(R.string.experimental_title), "experimental_paths_card") {
+        SwitchSettingRow(
+            label = stringResource(R.string.experimental_switch),
+            checked = enabled,
+            onCheckedChange = onSet,
+            help = R.string.experimental_help,
+            testTag = "switch_experimentalPaths",
+        )
+        OutlinedButton(
+            onClick = onCopyReport,
+            modifier = Modifier.fillMaxWidth().testTag("experimental_copy_report"),
+        ) { Text(stringResource(R.string.experimental_copy_report)) }
+        Box {
+            OutlinedButton(
+                onClick = { choosing = true },
+                modifier = Modifier.fillMaxWidth().testTag("experimental_report_github"),
+            ) { Text(stringResource(R.string.experimental_report_github)) }
+            DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.experimental_report_works)) },
+                    onClick = { report(ExperimentalIssueForm.WORKS) },
+                    modifier = Modifier.testTag("experimental_report_works"),
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.experimental_report_broke)) },
+                    onClick = { report(ExperimentalIssueForm.BROKE) },
+                    modifier = Modifier.testTag("experimental_report_broke"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShizukuHelperCard(s: ShizukuHelperStats, experimental: ExperimentalPaths) {
+    DiagnosticCard(
+        stringResource(R.string.debug_shizuku_helper_title),
+        "shizuku_helper_card",
+        help = stringResource(R.string.debug_shizuku_helper_help),
+    ) {
+        Metric(stringResource(R.string.debug_shizuku_helper_starts), "${s.binds} / ${s.starts}", "debug_shizuku_helper_starts")
+        Metric(
+            stringResource(R.string.debug_shizuku_helper_calls),
+            "${s.answered} / ${s.failures} / ${s.timeouts}",
+            "debug_shizuku_helper_calls",
+        )
+        val last = s.lastMs
+        val mean = s.meanMs
+        val max = s.maxMs
+        Metric(
+            stringResource(R.string.debug_shizuku_helper_times),
+            if (last != null && mean != null && max != null) {
+                stringResource(R.string.debug_shizuku_helper_ms, last, mean, max)
+            } else {
+                stringResource(R.string.debug_write_absent)
+            },
+            "debug_shizuku_helper_times",
+        )
+        val onOff = stringResource(if (experimental.enabled) R.string.debug_night_light_on else R.string.debug_night_light_off)
+        Metric(
+            stringResource(R.string.experimental_title),
+            if (experimental.choice == null) stringResource(R.string.experimental_state_default, onOff) else onOff,
+            "debug_experimental_paths",
+        )
+    }
+}
+
+@Composable
 private fun LightSensorCard(d: SensorDiagnostics, callbacks: SensorCallbacks) {
     val dash = stringResource(R.string.debug_write_absent)
     @Composable
@@ -548,9 +670,10 @@ private fun LightSensorCard(d: SensorDiagnostics, callbacks: SensorCallbacks) {
 
 @Composable
 private fun Metric(label: String, value: String, testTag: String) {
+    val gold = MaterialTheme.colorScheme.secondary
     DiagnosticLine(testTag) {
         append("$label: ")
-        goldValue(value)
+        goldValue(value, gold)
     }
 }
 

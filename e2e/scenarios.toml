@@ -396,6 +396,11 @@ id = "s11_39d"
 status = "manual"
 reason = "needs a profile swap"
 
+[[scenario]]
+id = "s11_39e"
+status = "manual"
+reason = "needs a stored profile that differs from the device"
+
 # §12 Accessibility
 [[scenario]]
 id = "s12_40"
@@ -632,3 +637,56 @@ reason = "the sensor must stay covered by hand while the switch is tapped"
 id = "s22_78"
 status = "manual"
 reason = "the Near half needs the sensor covered by hand; restores the owner's Tasker profiles"
+
+# §23 Privileged fast paths
+[[scenario]]
+id = "s23_79"
+status = "auto"
+effects = ["ui_nav"]
+test = "tests/test_s23_fast_paths.py::test_s23_79_helper_card_counts_tools_force_dark_reads"
+note = "reads only; SKIPs unless Shizuku runs with Tideo (Debug) authorised"
+
+[[scenario]]
+id = "s23_80"
+status = "manual"
+reason = "the owner pastes the copied report and judges its contents; the GitHub link leaves the app for the browser"
+
+[[scenario]]
+id = "s23_81"
+status = "manual"
+reason = "the authorisation is removed in the Shizuku app and given back on Shizuku's own prompt"
+
+[[scenario]]
+id = "s23_82"
+status = "manual"
+reason = "needs a revoked permission, Location off and Shizuku's own prompt"
+
+[[scenario]]
+id = "s23_83"
+status = "manual"
+reason = "changes an app-op the suite does not journal"
+
+[[scenario]]
+id = "s23_84"
+status = "manual"
+reason = "changes the device-idle allowlist, which the suite does not journal"
+
+[[scenario]]
+id = "s23_85"
+status = "manual"
+reason = "needs a context rule for a third-party app, split screen and picture-in-picture"
+
+[[scenario]]
+id = "s23_86"
+status = "manual"
+reason = "Shizuku is stopped and started in its own app"
+
+[[scenario]]
+id = "s23_87"
+status = "manual"
+reason = "needs an HDR video and an eye on whether it shows in HDR"
+
+[[scenario]]
+id = "s23_88"
+status = "manual"
+reason = "needs an HDR video, and Shizuku is stopped in its own app"

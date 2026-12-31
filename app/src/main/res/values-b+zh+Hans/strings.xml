@@ -3,7 +3,7 @@
     <string name="app_name">Tideo 自动亮度</string>
     <string name="app_wordmark_primary">Tideo</string>
     <string name="app_wordmark_secondary">自动亮度</string>
-    <string name="app_tagline">随环境光按确定规则调节亮度</string>
+    <string name="app_language_tag">zh-Hans</string>
 
     <!-- Foreground-service notification (AmbientMonitoringService) -->
     <string name="notif_channel_ambient">环境光监测</string>
@@ -124,7 +124,6 @@
     <string name="dashboard_active_context">生效情境</string>
     <string name="dashboard_service_health">服务运行状况</string>
     <string name="dashboard_degraded">功能受限：%1$s</string>
-    <string name="dashboard_quick_actions">快捷操作</string>
     <string name="dashboard_reset_auto">恢复自动亮度值</string>
     <string name="dashboard_reset_auto_hint">立即将屏幕恢复到自动计算的亮度，并清除手动调节</string>
     <string name="dashboard_add_tile">添加快捷设置磁贴</string>

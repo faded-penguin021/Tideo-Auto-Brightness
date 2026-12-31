@@ -421,8 +421,9 @@ E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
 27. **Tools → Calibrate power draw** (Airplane Mode on, unplugged). **Expected:** the prep dialog → a
     brightness sweep (~1–2 min) → the **Power Draw chart** fills with the measured curve; "Recalibrate"
     re-runs it. Unplugged/charging and no-current-sensor are handled with a message.
-28. Save / overwrite / restore-factory profiles; **export** then **import** (JSON and a legacy Tasker
-    config). **Expected:** round-trips faithfully; invalid files show an error card.
+28. Save / overwrite / restore-factory profiles, and reset the settings to defaults; **export** then
+    **import** (JSON and a legacy Tasker config). **Expected:** restore and reset ask first, and Cancel
+    changes nothing; round-trips faithfully; invalid files show an error card.
 29. Enter an out-of-range value on a settings screen and **Apply**. **Expected:** it is **clamped** to a
     safe value on commit (S14 — no unsafe value reaches the engine); critical form errors block Apply.
 
@@ -431,7 +432,9 @@ E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
 E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
 
 30. Add the **QS tile** and the **home-screen widget** (Dashboard quick actions). **Expected:** both
-    reflect Off/Active/Paused and toggle the service; the widget repaints on state changes.
+    reflect Off/Active/Paused and toggle the service; the widget repaints on state changes. Resize the
+    widget to its smallest and back, in light and dark theme: the figure, status and on/off button always
+    show whole, and the card follows the theme (DF-052). At two rows and full width, Reset shows too (DF-055).
 31. **24 h soak:** leave the service running a full day across doze/charging/locations. **Expected:**
     survives doze (service not killed — exempt from battery optimization if needed, see dontkillmyapp),
     acceptable battery drain, **no ANRs/crashes**, brightness stays sensible.
@@ -484,7 +487,8 @@ Apply writes the device directly (`applyNow`). Debug builds need their own grant
       `user_disabled_hdr_formats=1,2,3,4` and
       `are_user_disabled_hdr_formats_allowed=0`; off → allowed returns `1` and formats clears.
       This writes stored preferences, not Android's Force-SDR service API. Either direction may
-      require a reboot, and HDR/display-mode changes may briefly blank the screen (DB-044).
+      require a reboot, and HDR/display-mode changes may briefly blank the screen (DB-044); steps
+      87–88 cover the experimental path that needs none.
 32a. **Stay awake writes AOSP's whole mask, and says so when the device holds another
     (DB-065/DB-068/DB-070/DB-077/DB-078).** Start from OFF or this proves nothing — Apply skips a
     write the device does not need: `adb shell settings put global stay_on_while_plugged_in 0`,
@@ -629,15 +633,17 @@ Apply writes the device directly (`applyNow`). Debug builds need their own grant
     the first read-back makes the draft differ from the profile, and the original gate refused every
     change after that, so the feature worked exactly once per screen entry. Now change a toggle
     WITHOUT applying, background the app and return.
-    **Expected:** your uncommitted edit survives — a read-back never overwrites a dirty draft.
+    **Expected:** your uncommitted edit survives — a read-back never overwrites a dirty draft. Press
+    back: "Discard changes?" appears (DF-023). Discard, flip only the tile and reopen the screen:
+    Apply is available, Discard is greyed out (DF-024), and back leaves without asking.
     Finally enable **Follow circadian scaling** + Apply, service ON, and reopen the screen.
     **Expected:** the temperature slider still shows YOUR value, not the ramp's current Kelvin (the
     ticker owns that key while tracking is on; reading it back would freeze one sample).
 39b. **Apply does not undo itself, on either path (DB-047/DB-048).** Service **ON**: open Privileged
     Display, flip Night Light (or inversion), **Apply**. **Expected:** the toggle stays where you put
-    it and the Apply bar goes away. A toggle that flips back a moment later — with Apply becoming
-    available again — is the read-back rollback: with the service on, the screen does not write the
-    device itself, so a pre-Apply snapshot that stayed mergeable replayed over your change. Repeat
+    it and Apply greys out to "Applied". A toggle that flips back a moment later — with Apply becoming
+    available again — is the read-back rollback: with the service on, the service writes the device a
+    moment later, so a pre-Apply snapshot that stayed mergeable replayed over your change. Repeat
     with the service **OFF** (the direct-write path) to cover both halves.
 39c. **Apply writes only what differs (DB-068).** Service OFF. Leave Night Light ON in system
     Settings *and* in the app, then change only stay-awake and Apply. **Expected:** Night Light does
@@ -663,6 +669,13 @@ Apply writes the device directly (`applyNow`). Debug builds need their own grant
     correct, and what must not happen is `7` → `15`. Untouched on purpose: **Use Tideo's setting
     instead** (DB-078) and panic reset still replace the mask outright, so an unexpected `15` is
     worth blaming on an Apply or a panic before the coordinator.
+39e. **A switch goes back to the profile's value and reaches the phone (DF-024).** Service **ON**,
+    Night Light off in the profile and applied. Turn Night Light on from the system tile, or with
+    `adb shell settings put secure night_display_activated 1` where the phone has none, and reopen
+    Privileged Display, which shows it on. Switch it off there. **Expected:** it stays off, also after
+    leaving the app and returning, and Apply and Discard are both available. Tap **Apply**.
+    **Expected:** the screen loses its tint, and the switch is still off after leaving the app and
+    returning. Repeat with the service **OFF**.
 
 ## 12. Accessibility — TalkBack & touch targets (D-156)
 
@@ -823,7 +836,7 @@ N lx". Watch Live Debug's Light Sensor card for smoothed lux.
     light, then back. Sample `screen_brightness_mode` about once a second throughout.
     **Expected:** the mode reads 1 only once smoothed lux is above the hand-off lux, the flash
     "Adaptive Brightness on — Tideo handed control to Android" shows once, the notification reads
-    "Android is controlling brightness · N lx", and the dashboard pill, widget and tile read
+    "Android is controlling brightness · N lx", and the dashboard status, widget and tile read
     "Android". Between the two levels nothing changes. Once smoothed lux is below the hand-off lux
     × the hand-back level, exactly (the card's "Takes back control below N lx" shows it floored,
     so a reading between N and N + 1 may already count as below), the mode reads 0 again, "Adaptive Brightness off — Tideo is back in control" shows once, and
@@ -993,7 +1006,9 @@ Setup **[BASIC]**: a phone with a proximity sensor (Live Debug shows a **Proximi
 it is absent without one), service running, screen on, changing light. No other app may hold the
 sensor: in Tasker, disable every profile with a Proximity Sensor state, AAB's prof759 included
 (DE-074). `adb shell dumpsys sensorservice` lists active connections by package; the debug build's
-is `com.tideo.autobrightness.debug`.
+is `com.tideo.autobrightness.debug`. An Elliptic Labs ultrasonic sensor, as on #170's POCO, lists
+as `Elliptic Proximity`, and there step 76 also lets "Hey Google" work on the unlocked screen
+(DF-014).
 
 75. **On by default, Tideo listens.** Live Debug → **Proximity sensor**: **Use the proximity
     sensor** is on. **Expected:** `dumpsys sensorservice` shows Tideo's package on the proximity
@@ -1011,6 +1026,88 @@ is `com.tideo.autobrightness.debug`.
 78. **On again listens again.** Switch it on, uncovered. **Expected:** within a second Tideo is
     back on the proximity sensor in `dumpsys sensorservice`, and covering reads **Near**. Restore
     any Tasker profile disabled in the setup.
+
+## 23. Privileged fast paths (DF-012)
+
+E2E auto: `s23_79`.
+
+Setup **[any tier]**: Shizuku running with Tideo authorised in the Shizuku app.
+
+79. **The Shizuku helper card counts calls.** Live Debug → **Shizuku helper**: note the first
+    three lines. Open Tools three times, each time waiting for its force-dark status (the read through
+    the helper), then Live Debug again. **Expected:** **Answered** rose by at least three (the
+    service may call the helper too), **failed** and **timed out** did not change, **binds** and
+    **helper starts** rose by at most one (DE-001 keeps the helper resident) and **Call time**
+    shows three numbers in ms. Until a call is answered the times read **—**. For a baseline,
+    also record `adb shell dumpsys meminfo <package>:aab_shell` TOTAL PSS.
+80. **The experimental switch and its report (DF-015).** Live Debug → **Experimental fast paths**:
+    the switch is off, and the helper card reads **Off (default)**. Turn it on, force-stop and
+    reopen Tideo: still on; turn it off: the helper card reads **Off**. Tap **Copy report** and
+    paste it into a note. **Expected:** the device lines match `getprop` (`ro.product.model`,
+    `ro.build.display.id`, `ro.build.version.sdk_full`), the tier and Shizuku line are right, the
+    switch reads **off**, and there is no Wi-Fi name, app name, location or rule name. **Report on
+    GitHub** offers two choices; each opens the browser at this repository (the forms themselves
+    render only once they are on `main`).
+
+Steps 81–84 (DF-017) use the debug build; `<package>` is `com.tideo.autobrightness.debug`,
+which must hold WRITE_SECURE_SETTINGS.
+
+81. **Shizuku is offered at ELEVATED (DE-017).** In the Shizuku app, remove Tideo's
+    authorisation, then open Privileged Display. **Expected:** a **Shizuku is running** card above
+    the toggles. Tap **Use Shizuku** and allow it: the card goes away. Open Tools, then Live Debug:
+    **Shizuku helper** counts an answered call. **Fail:** the card stays, or no call is counted.
+82. **DUMP in one tap.** `adb shell pm revoke <package> android.permission.DUMP`, remove Tideo's
+    authorisation again and switch Location off, staying on Wi-Fi. In a Wi-Fi rule tap **Use
+    current Wi-Fi**, then
+    **Grant with Shizuku** and allow it. **Expected:** **Granted ✓**, and
+    `adb shell dumpsys package <package> | grep DUMP` shows `granted=true`.
+83. **Usage access in one tap.** With usage access off, Setup → **Allow with Shizuku**.
+    **Expected:** the step reads **Granted ✓** and
+    `adb shell cmd appops get <package> GET_USAGE_STATS` prints `allow`.
+84. **Battery exemption, straight back, and what it is for.** Open Tools and wait for its
+    force-dark status, so the resident helper is up. Under **Battery optimization** switch the
+    exemption on, off and on again. **Expected:** each lands within a few seconds and
+    `adb shell dumpsys deviceidle whitelist | grep <package>` follows it. Leave Tools, open it again,
+    then Live Debug: the helper card's **failed** and **timed out** did not rise. Then, with
+    **Allow external control** on and Tideo stopped, `SERVICE_ON` starts the service. Switch the
+    exemption off afterwards.
+85. **An app rule reacts at once (DF-027).** The service on, usage access granted and Shizuku
+    running, make a rule for one app with an obvious profile. With **Experimental fast paths** off, open the app from
+    the home screen a few times: the profile follows within 2.5 s. Turn the switch on and repeat.
+    **Expected:** it follows within about 1 s, both into and out of the app, also from a
+    notification, from Recents, and when that app takes the focus in split screen; a
+    picture-in-picture window and the notification shade never change it. **Copy report**
+    reads **works**, **the helper**, **agree**, and names no app. Lock and unlock inside the app:
+    the profile holds.
+86. **The fallback.** Still with step 85's rule and the switch on, stop Shizuku: the rule still
+    works, at the old pace, and the report reads **UsageStats polling** once the helper has gone. Start
+    Shizuku: within about 30 s the report reads **the helper** after the next app change. Turn the switch
+    off: the next report reads **UsageStats polling**, with no screen cycle. Revoking Tideo's access
+    in Shizuku is a different case: Shizuku force-stops Tideo, service included (seen on ColorOS 17,
+    2026-12-23). Reopen Tideo and start the service: the rule works at the old pace. Remove the rule.
+87. **Disable HDR applies at once (DF-029).** Battery saver off (with it on, ColorOS 17 shows no HDR whatever
+    the switch says; owner, 2026-12-24), Shizuku running, **Experimental fast paths** on, the service
+    off, an HDR video playing in another app, or the first side-by-side photo on
+    `https://gregbenzphotography.com/hdr/` in the browser (with HDR one side has brighter, more vivid
+    lights; without it both sides look the same; the difference is hard to see at full brightness, so lower it a little). In Privileged Display switch **Disable HDR** on and Apply, then
+    return to it. **Expected:** it no longer shows in HDR, without a reboot (the screen may blank
+    briefly), and `adb shell dumpsys display | grep -o 'userDisabledHdrTypes[^,}]*'` lists the types. Switch it off and
+    Apply: HDR is back. **Copy report** reads **works**, **the helper** and **agree** both times.
+    Repeat both ways with the service on, then with **Disable HDR** on, use the panic reset: HDR is back.
+88. **The HDR fallback.** With the switch off, or Shizuku stopped, change **Disable HDR**: the ⓘ text says a
+    reboot may be needed, the two settings of step 32 change, the video does not, and the report reads
+    **the stored setting alone** and **disagree**. Turn the switch and Shizuku back on, then flip the control
+    on and off again: the display and the settings agree. On a rooted phone stop Shizuku only for step 89.
+89. **Disable HDR as root (DF-041; rooted phone only).** Shizuku stopped or not installed, **Experimental fast
+    paths** on, Tideo allowed in the root manager. Repeat step 87. **Expected:** the same, but **Copy report**
+    reads **works**, **root** and **agree**. Then deny Tideo in the root manager, force-stop and reopen it, open
+    Privileged Display and change the control twice: the report reads **the stored setting alone**, and the
+    root manager is asked once, when the screen opens, not at each change.
+90. **Usage access and the battery exemption as root (DF-042; rooted phone only).** Shizuku stopped or not
+    installed, elevated access granted, usage access off in Android's settings. Open Setup and allow Tideo in the
+    root manager. **Expected:** step 5 offers **Allow with root**; tapping it shows **Granted ✓** and Android's
+    usage access screen agrees. In Tools → Battery optimization, turn **Exempt Tideo** on and off: Android's own
+    battery setting for Tideo follows both times.
 
 ---
 

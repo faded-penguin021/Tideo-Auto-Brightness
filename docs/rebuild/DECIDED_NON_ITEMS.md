@@ -63,3 +63,8 @@ propose an item listed here unless the owner reopens it.
   R8 means no optimizer churn across toolchains), and readable stack traces in the logcat users
   send. Do not propose minification; if the owner ever
   reopens it, it is with `-dontobfuscate`.
+- **No manual point editing of the brightness curve, not even as an opt-in mode (owner,
+  2026-12-28; DF-040).** The three-zone model stays the only curve type in Tideo and AAB. A user who
+  wants another shape tunes the zone parameters, or uses the curve wizard, which fits them to recorded
+  overrides and is not meant to pass through every point. This does not bar changes to the wizard or
+  fixes within the three-zone model.

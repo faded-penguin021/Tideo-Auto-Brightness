@@ -92,13 +92,31 @@ Each: *when · read first · code to touch · parity obligations · acceptance �
 
 > **Design coherence — READ FIRST for ANY UI/visual change** (a new screen, but also a banner, card,
 > chip, color, icon, or spacing tweak — playbooks 3 *and* 4/5 when they touch Compose). Read
-> `design/m3_audit.md` before styling and conform to it: the teal+gold palette is **frozen** (never
-> recolor — reach for `MaterialTheme.colorScheme.*`; gold = `secondary` = warnings/emphasis); group
+> `design/m3_audit.md` before styling and conform to it. Its §7, which wins over its older sections, holds
+> the test for what counts as slop, the list of what stays, and the label rules (prose-only). The teal+gold palette is
+> **frozen** but for the changes the owner approved, listed in its §2.4 (never recolor beyond them —
+> reach for `MaterialTheme.colorScheme.*`; gold = `secondary` = warnings/emphasis, dark amber in light theme); group
 > content in `AabCard` (medium/large shape, `cardElevation`, `cardPadding`), never a flat list;
 > **colour-semantic banners (stale/override/resume) are tinted `Card`s** (`AabGold`/`AabOnGold` or a
-> `*Container` role), NOT `AabCard`; derived/live numerics use the gold `KeyValueRow` (B4); new strings
+> coloured `*Container` role, which `secondaryContainer` is not), NOT `AabCard`; derived/live numerics use the gold `KeyValueRow` (B4); new strings
 > go through `stringResource` (`HardcodedStringCheckTest` ratchet); use `Dimens.*` tokens, not raw `dp`.
 > When in doubt, mirror the nearest existing component (e.g. the dashboard `StaleBanner`/`OverrideCard`).
+>
+> **Render a changed Compose screen and look at it before calling the change done (owner, 2026-12-23;
+> DF-020; prose-only).** This adds to the ladder and never replaces it: semantics tests cannot see a
+> layout. In `app/src/test/kotlin/com/tideo/autobrightness/app/ui/ScreenRenderTest.kt`, have a case for
+> the screen in light and in dark, and each changed state in at least one of them, tall enough that the
+> last card's bottom edge shows. Run `./gradlew :app:testDebugUnitTest --tests '*ScreenRenderTest' --rerun`,
+> open the PNGs in `app/build/ui-renders/` and compare the changed part with its neighbours. The commit
+> body names the renders looked at, or says you cannot view images. What DF-020 says a render does not
+> show stays with the owner's phone.
+>
+> **The README's and F-Droid's screenshots are renders too (DF-053; prose-only).** When a change shows on
+> the Dashboard, Curve, Circadian or Menu screen, redo them once, when the train's look is final: git keeps
+> every version of an image. Run `./gradlew :app:testReleaseUnitTest -PstoreScreenshots --tests
+> '*StoreScreenshotsTest' --rerun` and open all eight images: nothing cut off that should show, and no
+> coordinates or other location. Then `cp -r app/build/store-screenshots/. .` and correct the numbers in the
+> README's captions. If you cannot view images, do not copy them: leave it to a session that can, or the owner.
 
 ### 1. Tasker profile added / changed / removed (a trigger context or pipeline gate)
 - **Read first:** `extraction/profiles.md` (+ `contexts_spec.md` for context watchers); the
@@ -261,6 +279,8 @@ so check it explicitly.
   `docs/rebuild/design/store_icon.svg`. No guard enforces the lockstep (the incident-only bar, DA-015:
   the drift itself hasn't happened yet); this bullet is the check. The icon only reaches the store
   when F-Droid builds a **new tagged release** — an existing release's listing never backfills.
+- **Screenshots (DF-053; prose-only):** if a change since the last tag shows on the Dashboard, Curve,
+  Circadian or Menu screen, redo them before tagging, as "Change-type playbooks" says.
 - **Check the F-Droid compatibility run before tagging (DA-027).** `fdroid-compat.yml` rebuilds the
   commit in F-Droid's own `fdroidserver:buildserver` image via `gradlew-fdroid`, runs `fdroid
   scanner`, checks the APK signing blocks (D-137) and the live fdroiddata recipe, and compares the
@@ -384,6 +404,15 @@ Do it in two reviewable commits; on-device verification is owner-only (no emulat
   below. Check the graph with
   `gh api repos/faded-penguin021/Tideo-Auto-Brightness/dependency-graph/sbom --jq '[.sbom.packages[].externalRefs[]?.referenceLocator | select(startswith("pkg:maven"))] | length'`
   (above 0 once a submission has run).
+- **The Gradle wrapper is bumped by hand (DE-108, DF-048):** Dependabot cannot edit it, and its alerts
+  for Gradle are not complete. Pick the lowest version in the current major line that OSV lists no
+  advisory for, where this prints `{}` (a new major version is a unit of its own):
+  `curl -s https://api.osv.dev/v1/query -d '{"version":"<N>","package":{"ecosystem":"Maven","name":"org.gradle:gradle-core"}}'`.
+  Its checksum, `https://services.gradle.org/distributions/gradle-<N>-bin.zip.sha256`, must equal the one
+  in F-Droid's `gradle-transparency-log`. Run `./gradlew wrapper --gradle-version <N>
+  --distribution-type bin --gradle-distribution-sha256-sum <that checksum>` twice, since only the
+  second run updates the jar. It counts as shipping, so playbook 6 applies. CI checks the jar and the
+  release version; nothing checks or prompts the OSV and F-Droid lookups.
 - **A Gradle library added or bumped, in this playbook or any other (DE-083):** the APK's
   third-party notices come from the AboutLibraries plugin, and `OpenSourceNoticesTest` fails when
   a library in the debug list, which holds every release library, has no license text. Fix it with

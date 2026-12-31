@@ -55,8 +55,8 @@ def app_locales(out: str) -> list[str]:
 
 def language_problem(app: list[str], system: list[str]) -> str | None:
     """Why Tideo may not render English, or None. Resolution walks the app's own list, then the
-    system's. Tideo ships English (values/) and zh-Hans, and library resources weigh in too, so
-    anything short of certain is refused: English first, or no Chinese anywhere, is certain.
+    system's. Tideo ships English (values/), zh-Hans and zh-Hant, and library resources weigh in
+    too, so anything short of certain is refused: English first, or no Chinese anywhere, is certain.
     SDK 31–32 has no `cmd locale`; that read fails and preflight stops, which is safe."""
     chain = [t.strip() for t in app + system]
     if not system or not all(re.fullmatch(r"[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*", t) for t in chain):

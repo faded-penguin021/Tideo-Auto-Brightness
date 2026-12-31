@@ -123,6 +123,7 @@
   BrightnessInfo source on a sunlight re-measurement under ColorOS 17, since on this build it
   would cap the readout at 255 and DD-081's flash would never fire.
   Its mode, AUTOMATIC under Tideo's hand-off: DE-008.
+  → Re-measured on ColorOS 17: BrightnessInfo's other field, `adjustedBrightness`, does pass 4095, see DF-033.
 - DE-008: **DE-007's probe ran with Tideo running and handed off to Adaptive Brightness above
   65 000 lx (owner, 2026-10-28), so Android was in AUTOMATIC under the hand-off (DD-073), the
   state in which the HBM readout runs (DD-077).** The setting that followed the panel up to 4095
@@ -236,7 +237,7 @@
   which, and no limit is raised without it. The review backed D1 (a), 0–255 for the app-facing
   setting, as Tideo's supported contract and Android's documented range rather than proof that
   every OEM build conforms.
-- DE-017: **The POCO F4 reporter filed the HyperOS scale report as issue #157 (2026-10-31, relayed
+- DE-017 [cited]: **The POCO F4 reporter filed the HyperOS scale report as issue #157 (2026-10-31, relayed
   by the owner); it confirms DE-014 and adds four facts.** At 0 lx in manual mode its dump shows
   `mCachedBrightnessInfo.brightnessMax=0.49975574`, equal to `hbmTransitionPoint` and to
   `mHbmData`'s transition with HBM from 6001 lx, the cap DE-005's Pixel shows at 0.63, while the
@@ -916,6 +917,7 @@
   Debug's Proximity sensor card (DE-072) and `DEVICE_TEST_SCRIPT.md` §22, passed on the owner's
   phone (DE-082). Parked: whether the switch brings "Hey Google" back on the reporter's MediaTek
   POCO; reopens on a report that it does not.
+  Corrected by DF-014.
 - DE-099: **Parked at #170's close: Tideo holds the proximity sensor through a pause, where
   Tasker releases it (task567 act21 → task551 act10).** Resume re-runs only the initial brightness
   and restarts no sensor, and the panic pocket guard reads the same flag. Reopens on a report with
@@ -957,3 +959,46 @@
   fixed: nothing shows it and DE-095 passed on the phone. Declined: the licenses screen's padding,
   which matches `SettingsScaffold`, and future-only cases (a tie in license group order, a clipped
   action target with no resource id).
+- DE-107: **The dependency and privacy follow-ups to DE-083 retire with Unit 5's `sbom` check
+  (2026-12-14): after #171's squash merge, `dependency-submission.yml` submitted `:app`'s release
+  runtime classpath and GitHub's SBOM listed 138 `pkg:maven` packages, up from 0 (DE-093).** The
+  first attempt failed while configuring the build, on 101 `429 Too Many Requests` answers from
+  Maven Central, with the job's cache off and three other workflows resolving at once; a re-run of
+  the failed job passed with no 429. Should the job hit 429 again, the owner approved (2026-12-14)
+  a CI-only init script that points it at Google's Maven Central mirror, as the cloud container's
+  `~/.gradle/init.d` does, leaving `settings.gradle.kts` and F-Droid's build on Maven Central. The
+  plan delivered DE-085, DE-086, DE-089, DE-090, DE-092, DE-093 and DE-095's phone checks and
+  raised no findings, so nothing is parked and its file is deleted. The graph's first two alerts
+  named Gradle itself (DE-108).
+- DE-108: **The Gradle wrapper moves from 8.14.3 to 8.14.4 for GHSA-w78c-w6vf-rw82
+  (CVE-2026-22816) and GHSA-mqwm-5m85-gmcv (CVE-2026-22865), both high and both fixed in 8.14.4
+  (2026-12-14).** They are the dependency graph's first alerts (DE-107), raised against
+  `org.gradle:gradle-core` in `settings.gradle.kts`: Gradle resolving from the next repository
+  when one does not answer or its host is unknown, a build-time risk. Dependabot's security update
+  failed with `security_update_dependency_not_found`, as the version lives in
+  `gradle-wrapper.properties`, which those updates do not edit, so the bump is by hand under
+  D-135's advisory-driven policy. `./gradlew wrapper` ran twice, the second time under 8.14.4:
+  only the distribution URL and its SHA-256 changed, and the unchanged wrapper jar matches the
+  SHA-256 services.gradle.org publishes for 8.14.4. It ships as 1.17.1 / vc36, as release
+  preflight counts wrapper files as shipping and the owner tagged v1.17.0 first (2026-12-14); no
+  source file differs from that tag, and whether the alerts close is the next submission's to show.
+- DE-109: **The harness self-test's no-hasher fixture loops forever in a hosted Claude Code
+  session (2026-12-14): its PATH shim runs the session's `rm` stand-in, which runs the shim again,
+  so a full ladder run here stalls until that process is ended.** It happened in both full runs
+  that day; ending the one process by hand, with the owner's approval the second time, let the
+  suite finish 372 passed, 0 failed. AMH 18.0.1 fixes it in `test-ladder-guards.sh` by chaining
+  each shim to the next real copy of its tool, but on 2026-12-14 that sat on AMH's unmerged
+  `session/dd169-replay` branch with no `amh-v18.0.1` tag. The script is upstream's (rule 27), so
+  this repository takes the fix with the 18.0.1 upgrade; the "800" flake of DE-091 is unchanged
+  there.
+- DE-110: **`AndroidContextSignalSourceTest.batteryFlow_mapsPluggedAndPercent_DD025` failed once
+  in a full ladder run (2026-12-14) with `UncaughtExceptionsBeforeTest`, an exception leaked from
+  an earlier Robolectric test in the same JVM.** Its suppressed causes were a
+  `NullPointerException` on a null `ActivityThread` and Robolectric's warning that the main looper
+  held unexecuted runnables, so an earlier test left work that ran after its teardown. The class
+  passed alone, and the full `:app` suite passed 1048 of 1048 on a rerun; which test leaks was not
+  identified. Changing a test is the owner's call (P21), so it is queued.
+- DE-111: **The owner chose to wait for a second failure before hunting the Robolectric test that
+  leaked work into `AndroidContextSignalSourceTest` (DE-110's option b, owner, 2026-12-14).** One
+  `UncaughtExceptionsBeforeTest` does not justify changing tests; if it recurs, record the run and
+  re-queue option (a), finding and fixing the leaking test, under P21's fresh-context pass.

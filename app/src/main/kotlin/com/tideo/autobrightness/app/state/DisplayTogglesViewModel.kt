@@ -1,7 +1,6 @@
 package com.tideo.autobrightness.app.state
 
 import android.app.Application
-import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tideo.autobrightness.R
@@ -9,13 +8,12 @@ import com.tideo.autobrightness.app.AppModule
 import com.tideo.autobrightness.app.runtime.NightLightTemperatureRoute
 import com.tideo.autobrightness.app.settings.AabSettings
 import com.tideo.autobrightness.platform.display.AndroidSecureDisplayController
-import com.tideo.autobrightness.platform.display.DaltonizerMode
 import com.tideo.autobrightness.platform.display.NightLightAutoMode
 import com.tideo.autobrightness.platform.display.NightLightKelvinRange
 import com.tideo.autobrightness.platform.display.SecureDisplayController
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
-import com.tideo.autobrightness.platform.privilege.ShizukuGrantGateway
+import com.tideo.autobrightness.platform.privilege.ShizukuGrant
 import com.tideo.autobrightness.platform.privilege.Tier
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -38,19 +36,27 @@ data class PrivilegedDisplayUiState(
     val alwaysOnDisplayAvailable: Boolean = false,
     val hdrAvailable: Boolean = false,
     val hdrPreferenceCustom: Boolean = false,
+    val hdrAppliesLive: Boolean = false,
     val daltonizerPreferenceCustom: Boolean = false,
     val stayAwakePreferenceCustom: Boolean = false,
     val adbCommand: String = "",
     val shizukuAvailability: ShizukuAvailability = ShizukuAvailability.NOT_INSTALLED,
-    @StringRes val grantMessageRes: Int? = null,
-    val grantFailureReason: String? = null,
+    val grantMessage: GrantMessage? = null,
+    val authorizationMessage: GrantMessage? = null,
     val writeFailed: Boolean = false,
-    val nightLightNeedsShizuku: Boolean = false,
+    val nightLightKeyIgnored: Boolean = false,
     val shizukuUsable: Boolean = false,
     val rootAvailable: Boolean = false,
 ) {
     val extendedRouteAvailable: Boolean
         get() = shizukuUsable || rootAvailable
+
+    val nightLightNeedsShizuku: Boolean
+        get() = nightLightKeyIgnored && !extendedRouteAvailable
+
+    /** DE-017: elevated over adb or root, so the grant card, which also authorises, never showed. */
+    val offersShizukuAuthorization: Boolean
+        get() = tier == Tier.ELEVATED && shizukuAvailability == ShizukuAvailability.RUNNING && !shizukuUsable
 }
 
 /** DB-078: preserved fields whose control stays visible, so an overwrite has something to show. */
@@ -59,7 +65,7 @@ enum class PreservedDisplayField { DALTONIZER, STAY_AWAKE }
 /**
  * Privileged Display screen driver (D-149/D-152): grant card, tier, device facts.
  * The screen's Apply enters at [applyDraft]: [applyNow] writes directly when the service is OFF;
- * with it ON, Apply flows through the coordinator and only the read-back is invalidated (DB-048).
+ * with it ON, the coordinator writes what the profile moves on and this the rest (DB-048, DF-024).
  */
 class DisplayTogglesViewModel @JvmOverloads constructor(
     application: Application,
@@ -97,21 +103,13 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
     private var deviceRequestGeneration = 0L
     private var deviceOperationTail: Job? = null
 
-    @Volatile private var keyIgnored = false
-
-    private fun PrivilegedDisplayUiState.withShizukuNeed() =
-        copy(nightLightNeedsShizuku = keyIgnored && shizukuAvailability != ShizukuAvailability.RUNNING)
-
     init {
         // Live tier: in-app Shizuku/root grant flips screen from grant card to toggles without leaving.
         viewModelScope.launch {
             privilegeManager.tierFlow().collect { tier -> _state.update { it.copy(tier = tier) } }
         }
         viewModelScope.launch {
-            keyNotHonoured.collect { ignored ->
-                keyIgnored = ignored
-                _state.update { it.withShizukuNeed() }
-            }
+            keyNotHonoured.collect { ignored -> _state.update { it.copy(nightLightKeyIgnored = ignored) } }
         }
         refresh()
         // DD-050: root once per screen open, and only where Shizuku cannot already carry the range.
@@ -119,7 +117,10 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             !_state.value.shizukuUsable
         ) {
             viewModelScope.launch(io) {
-                if (rootProbe()) _state.update { it.copy(rootAvailable = true) }
+                val root = rootProbe()
+                _state.update {
+                    it.copy(rootAvailable = it.rootAvailable || root, hdrAppliesLive = display.hdrAppliesLive)
+                }
             }
         }
     }
@@ -131,7 +132,7 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             it.copy(
                 shizukuAvailability = privilegeManager.shizukuAvailability(),
                 shizukuUsable = privilegeManager.shizukuUsable(),
-            ).withShizukuNeed()
+            )
         }
         scheduleDeviceOperation { generation ->
             deviceLock.withLock {
@@ -142,6 +143,7 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
                         nightLightAutoMode = nightLightAutoMode,
                         nightLightAvailable = display.nightLightAvailable,
                         alwaysOnDisplayAvailable = display.alwaysOnDisplayAvailable,
+                        hdrAppliesLive = display.hdrAppliesLive,
                     )
                 }
             }
@@ -170,16 +172,16 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
      * being mergeable before the draft epoch advances — otherwise DB-047's rollback simply moves to
      * the service-ON path. The coordinator path re-reads on the next ON_RESUME, not here: a read
      * scheduled now would race the coordinator's own write and republish the same stale truth.
+     * DF-024: a field put back to the profile's value, which the coordinator skips, is written here.
      */
     fun applyDraft(settings: AabSettings, committed: AabSettings) {
-        if (committed.serviceEnabled) invalidateDeviceSnapshot() else applyNow(settings, committed)
-    }
-
-    /** DB-048: drop the snapshot and suppress any in-flight operation still holding an older one. */
-    private fun invalidateDeviceSnapshot() {
-        synchronized(deviceScheduleLock) {
-            deviceRequestGeneration++
-            _deviceSnapshot.value = null
+        if (!committed.serviceEnabled) return applyNow(settings, committed)
+        val shown = _deviceSnapshot.value?.withProfileMoves(settings, committed)
+        scheduleDeviceOperation(invalidateSnapshot = true) { generation ->
+            if (shown != null) deviceLock.withLock {
+                val failed = writeDiffLocked(settings.copy(nightLightTemperature = null), shown, committed.daltonizerMode)
+                publishIfCurrent(generation) { _state.update { it.copy(writeFailed = failed) } }
+            }
         }
     }
 
@@ -191,50 +193,59 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
         val unpickedDaltonizer = _deviceSnapshot.value?.daltonizer?.name ?: committed.daltonizerMode
         scheduleDeviceOperation(invalidateSnapshot = true) { generation ->
             deviceLock.withLock {
-                val device = readSnapshotLocked()
-                val daltonizerPick = settings.daltonizerPick()
-                val deviceDaltonizer = device?.daltonizer
-                val writeDaltonizer = when {
-                    device == null -> true
-                    deviceDaltonizer != null -> deviceDaltonizer != daltonizerPick
-                    else -> settings.daltonizerMode != unpickedDaltonizer
-                }
-                val switchNightLight = device == null ||
-                    (device.nightLight != null && device.nightLight != settings.nightLightEnabled)
-                val results = buildList {
-                    if (switchNightLight && !settings.nightLightEnabled) add(display.setNightLight(false))
-                    settings.nightLightTemperature?.let {
-                        val extended = settings.extendedNightLightEnabled
-                        if (device == null || extended || keyIgnored ||
-                            device.temperatureK != display.nightLightRange(extended).clamp(it)
-                        ) {
-                            add(temperatureRoute.writeClamped(it, extended).map { })
-                        }
-                    }
-                    if (switchNightLight && settings.nightLightEnabled) add(display.setNightLight(true)) // DD-091
-                    if (writeDaltonizer) add(display.setDaltonizer(daltonizerPick))
-                    if (device == null || device.inversion != settings.inversionEnabled) {
-                        add(display.setInversion(settings.inversionEnabled))
-                    }
-                    if (device == null || (device.alwaysOn != null && device.alwaysOn != settings.alwaysOnDisplayEnabled)) {
-                        add(display.setAlwaysOnDisplay(settings.alwaysOnDisplayEnabled))
-                    }
-                    if (device == null ||
-                        (device.stayAwake != null && device.stayAwake != settings.stayAwakeChargingEnabled)
-                    ) {
-                        add(display.setStayAwakePlugged(settings.stayAwakeChargingEnabled))
-                    }
-                    if (display.hdrForceSdrAvailable &&
-                        (device == null || (device.hdrForceSdr != null && device.hdrForceSdr != settings.hdrForceSdrEnabled))
-                    ) {
-                        add(display.setHdrForceSdr(settings.hdrForceSdrEnabled))
-                    }
-                }
+                val failed = writeDiffLocked(settings, readSnapshotLocked(), unpickedDaltonizer)
                 // DB-047: publish the post-write device truth; retaining the pre-Apply snapshot
                 // makes the draft merge immediately undo the visible toggle.
-                publish(generation, readSnapshotLocked(), results.any { r -> r.isFailure })
+                publish(generation, readSnapshotLocked(), failed)
             }
         }
+    }
+
+    /** Writes each field of [settings] that differs from [device], all of them when null; true if one failed. */
+    private suspend fun writeDiffLocked(
+        settings: AabSettings,
+        device: DeviceDisplaySnapshot?,
+        unpickedDaltonizer: String,
+    ): Boolean {
+        val daltonizerPick = settings.daltonizerPick()
+        val deviceDaltonizer = device?.daltonizer
+        val writeDaltonizer = when {
+            device == null -> true
+            deviceDaltonizer != null -> deviceDaltonizer != daltonizerPick
+            else -> settings.daltonizerMode != unpickedDaltonizer
+        }
+        val switchNightLight = device == null ||
+            (device.nightLight != null && device.nightLight != settings.nightLightEnabled)
+        val results = buildList {
+            if (switchNightLight && !settings.nightLightEnabled) add(display.setNightLight(false))
+            settings.nightLightTemperature?.let {
+                val extended = settings.extendedNightLightEnabled
+                if (device == null || extended || _state.value.nightLightKeyIgnored ||
+                    device.temperatureK != display.nightLightRange(extended).clamp(it)
+                ) {
+                    add(temperatureRoute.writeClamped(it, extended).map { })
+                }
+            }
+            if (switchNightLight && settings.nightLightEnabled) add(display.setNightLight(true)) // DD-091
+            if (writeDaltonizer) add(display.setDaltonizer(daltonizerPick))
+            if (device == null || device.inversion != settings.inversionEnabled) {
+                add(display.setInversion(settings.inversionEnabled))
+            }
+            if (device == null || (device.alwaysOn != null && device.alwaysOn != settings.alwaysOnDisplayEnabled)) {
+                add(display.setAlwaysOnDisplay(settings.alwaysOnDisplayEnabled))
+            }
+            if (device == null ||
+                (device.stayAwake != null && device.stayAwake != settings.stayAwakeChargingEnabled)
+            ) {
+                add(display.setStayAwakePlugged(settings.stayAwakeChargingEnabled))
+            }
+            if (display.hdrForceSdrAvailable &&
+                (device == null || (device.hdrForceSdr != null && device.hdrForceSdr != settings.hdrForceSdrEnabled))
+            ) {
+                add(display.setHdrForceSdr(settings.hdrForceSdrEnabled))
+            }
+        }
+        return results.any { it.isFailure }
     }
 
     /** DB-078: overwrite ONE preserved field with what its control shows; Apply cannot reach it. */
@@ -273,10 +284,6 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
         }
     }
 
-    /** Fallback for un-validated input, as `DisplayToggleState.of` does on the coordinator side. */
-    private fun AabSettings.daltonizerPick(): DaltonizerMode =
-        DaltonizerMode.entries.firstOrNull { it.name == daltonizerMode } ?: DaltonizerMode.OFF
-
     private fun scheduleDeviceOperation(
         invalidateSnapshot: Boolean = false,
         operation: suspend (Long) -> Unit,
@@ -299,16 +306,18 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
     }
 
     fun requestShizukuGrant() {
-        _state.update { it.copy(grantMessageRes = R.string.pd_grant_requesting, grantFailureReason = null) }
-        privilegeManager.requestShizukuGrant { result ->
-            _state.update {
-                it.copy(
-                    grantMessageRes = result.toMessageRes(),
-                    grantFailureReason = (result as? ShizukuGrantGateway.Result.Failed)?.reason,
-                    shizukuAvailability = privilegeManager.shizukuAvailability(),
-                )
-            }
-            if (result is ShizukuGrantGateway.Result.Success) refresh()
+        _state.update { it.copy(grantMessage = GrantMessage(R.string.pd_grant_requesting)) }
+        privilegeManager.requestShizukuGrant(ShizukuGrant.WRITE_SECURE_SETTINGS) { result ->
+            _state.update { it.copy(grantMessage = result.toGrantMessage()) }
+            refresh()
+        }
+    }
+
+    fun requestShizukuAuthorization() {
+        _state.update { it.copy(authorizationMessage = GrantMessage(R.string.pd_grant_requesting)) }
+        privilegeManager.requestShizukuAuthorization { result ->
+            _state.update { it.copy(authorizationMessage = result.toFailureMessage()) }
+            refresh()
         }
     }
 
@@ -317,20 +326,11 @@ class DisplayTogglesViewModel @JvmOverloads constructor(
             val granted = privilegeManager.tryGrantViaRoot()
             _state.update {
                 it.copy(
-                    grantMessageRes = if (granted) R.string.pd_grant_root_ok else R.string.pd_grant_root_failed,
-                    grantFailureReason = null,
+                    grantMessage = GrantMessage(if (granted) R.string.pd_grant_root_ok else R.string.pd_grant_root_failed),
                     rootAvailable = it.rootAvailable || granted,
                 )
             }
             if (granted) refresh()
         }
-    }
-
-    @StringRes
-    private fun ShizukuGrantGateway.Result.toMessageRes(): Int = when (this) {
-        ShizukuGrantGateway.Result.Success -> R.string.pd_grant_shizuku_ok
-        ShizukuGrantGateway.Result.Unavailable -> R.string.pd_grant_shizuku_unavailable
-        ShizukuGrantGateway.Result.PermissionDenied -> R.string.pd_grant_shizuku_denied
-        is ShizukuGrantGateway.Result.Failed -> R.string.pd_grant_shizuku_failed
     }
 }

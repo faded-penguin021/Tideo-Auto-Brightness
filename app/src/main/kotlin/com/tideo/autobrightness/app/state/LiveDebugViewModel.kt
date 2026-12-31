@@ -19,7 +19,11 @@ import com.tideo.autobrightness.app.storage.controlPrefsDataStore
 import com.tideo.autobrightness.app.storage.flashPrefsDataStore
 import com.tideo.autobrightness.app.storage.settingsDataStore
 import com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs
+import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
+import com.tideo.autobrightness.platform.experimental.ExperimentalPathsPrefs
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
+import com.tideo.autobrightness.platform.privilege.ShizukuHelperStats
+import com.tideo.autobrightness.platform.privilege.ShizukuHelperMonitor
 import com.tideo.autobrightness.platform.privilege.Tier
 import com.tideo.autobrightness.platform.sensor.hasProximitySensor
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +58,15 @@ data class LiveDebugUiState(
     val calibrating: Boolean = false,
     val hasProximitySensor: Boolean = false,
     val proximityEnabled: Boolean = true,
+    val shizukuHelper: ShizukuHelperStats = ShizukuHelperStats(),
+    val experimental: ExperimentalPaths = ExperimentalPaths(),
+)
+
+private data class LocalSwitches(
+    val deviceScale: Boolean,
+    val calibrating: Boolean,
+    val proximity: Boolean,
+    val experimental: ExperimentalPaths,
 )
 
 data class NightLightDebug(
@@ -98,23 +111,26 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
     private val flashStore = FlashPrefsStore(app.flashPrefsDataStore)
     private val scalePrefs = BrightnessScalePrefs(app)
     private val useDeviceScale = MutableStateFlow(scalePrefs.useDeviceMaximum)
+    private val experimentalPrefs = ExperimentalPathsPrefs(app)
+    private val experimental = MutableStateFlow(experimentalPrefs.read())
     private val controlPrefs = ControlPrefsStore(app.controlPrefsDataStore)
     private val hasProximity = hasProximitySensor(app)
 
     val state: StateFlow<LiveDebugUiState> = combine(
         combine(LiveRuntimeState.pipeline, LiveRuntimeState.sensorCallbacks.state, ::Pair),
         combine(LiveRuntimeState.activeContext, LiveRuntimeState.serviceRunning, ::Pair),
-        combine(LiveRuntimeState.nightLightRampKelvin, privilegeManager.tierFlow(), ::Pair),
+        combine(LiveRuntimeState.nightLightRampKelvin, privilegeManager.tierFlow(), ShizukuHelperMonitor.stats, ::Triple),
         settingsFlow,
         combine(
             globalToasts,
             flashStore.visibility,
-            combine(useDeviceScale, LiveRuntimeState.calibrating, controlPrefs.proximityEnabled, ::Triple),
+            combine(
+                useDeviceScale, LiveRuntimeState.calibrating, controlPrefs.proximityEnabled, experimental, ::LocalSwitches,
+            ),
             ::Triple,
         ),
-    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier), settings,
+    ) { (pipeline, callbacks), (context, running), (rampKelvin, tier, helper), settings,
         (global, visibility, local) ->
-        val (deviceScale, calibrating, proximity) = local
         LiveDebugUiState(
             pipeline = pipeline,
             sensorCallbacks = callbacks,
@@ -135,12 +151,18 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
                 elevated = tier >= Tier.ELEVATED,
             ),
             scaleOfferedMaximum = scalePrefs.offeredMaximum,
-            useDeviceScale = deviceScale,
-            calibrating = calibrating,
+            useDeviceScale = local.deviceScale,
+            calibrating = local.calibrating,
             hasProximitySensor = hasProximity,
-            proximityEnabled = proximity,
+            proximityEnabled = local.proximity,
+            shizukuHelper = helper,
+            experimental = local.experimental,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveDebugUiState())
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        LiveDebugUiState(shizukuHelper = ShizukuHelperMonitor.stats.value, experimental = experimental.value),
+    )
 
     fun setDebugLevel(level: Int) {
         viewModelScope.launch {
@@ -179,6 +201,15 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun setProximityEnabled(value: Boolean) {
         viewModelScope.launch { controlPrefs.setProximityEnabled(value) }
+    }
+
+    fun setExperimentalPaths(enabled: Boolean) {
+        experimental.value = experimentalPrefs.choose(enabled)
+    }
+
+    suspend fun experimentalReport(): String = withContext(Dispatchers.IO) {
+        privilegeManager.refresh()
+        ExperimentalReport.collect(app, privilegeManager, experimentalPrefs.read()).render()
     }
 
     fun refreshGlobalToastStatus() {

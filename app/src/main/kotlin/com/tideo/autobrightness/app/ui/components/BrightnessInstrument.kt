@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -40,7 +38,7 @@ import com.tideo.autobrightness.app.ui.theme.AabDataCaption
 import com.tideo.autobrightness.app.ui.theme.AabMono
 import com.tideo.autobrightness.app.ui.theme.Dimens
 
-/** S13c' §06 — Dashboard hero instrument: brightness readout, teal track, and status pill. Greys out
+/** S13c' §06 — Dashboard hero instrument: brightness readout, teal track, and status. Greys out
  *  when off. Test contract: dashboard_brightness, dashboard_status, service_switch tags. */
 @Composable
 fun BrightnessInstrument(
@@ -70,14 +68,15 @@ fun BrightnessInstrument(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.space3),
         ) {
             Text(
-                stringResource(R.string.dashboard_perceived_brightness).uppercase(),
-                style = AabDataCaption,
+                stringResource(R.string.dashboard_perceived_brightness),
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
             )
-            StatusPill(state)
+            StatusText(state)
         }
 
         Row(verticalAlignment = Alignment.Bottom) {
@@ -106,7 +105,6 @@ fun BrightnessInstrument(
     }
 }
 
-/** A small high-emphasis variant of the data-display role for the hero's single large figure. */
 private val AabDataDisplayLarge = androidx.compose.ui.text.TextStyle(
     fontFamily = AabMono,
     fontWeight = FontWeight.Medium,
@@ -149,7 +147,7 @@ private fun BrightnessTrack(shown: Int?, enabled: Boolean) {
 }
 
 @Composable
-private fun StatusPill(state: DashboardUiState) {
+private fun StatusText(state: DashboardUiState) {
     val (label, dot) = when {
         !state.serviceEnabled -> stringResource(R.string.dashboard_pill_off) to MaterialTheme.colorScheme.error
         !state.serviceRunning -> stringResource(R.string.dashboard_pill_starting) to MaterialTheme.colorScheme.secondary
@@ -159,19 +157,14 @@ private fun StatusPill(state: DashboardUiState) {
         else -> stringResource(R.string.dashboard_pill_active) to MaterialTheme.colorScheme.tertiary
     }
     Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .border(Dimens.dividerThickness, Color.White.copy(alpha = 0.10f), CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = Dimens.space3, vertical = Dimens.space1),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.statusDot),
     ) {
-        Box(Modifier.size(Dimens.space2).clip(CircleShape).background(dot))
+        Box(Modifier.size(Dimens.statusDot).clip(CircleShape).background(dot).testTag("dashboard_status_dot"))
         Text(
             label,
-            style = AabDataCaption,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             softWrap = false,
             modifier = Modifier.testTag("dashboard_status"),

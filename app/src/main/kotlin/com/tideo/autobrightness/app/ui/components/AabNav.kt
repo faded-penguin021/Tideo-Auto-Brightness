@@ -1,21 +1,15 @@
 package com.tideo.autobrightness.app.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.CardDefaults
@@ -45,7 +39,7 @@ import com.tideo.autobrightness.app.ui.theme.Dimens
  */
 
 /**
- * B2 — prominent navigation card with teal left edge, gold icon, title/subtitle, and chevron.
+ * B2 — prominent navigation card with gold icon, title/subtitle, and chevron.
  * Subtle scale press feedback (m3_audit §2.4/§4).
  */
 @Composable
@@ -56,7 +50,7 @@ fun HeroNavCard(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     testTag: String = title,
-    // G3-F14: when false, toned down to quiet hero (no teal edge, resting elevation, smaller title).
+    // G3-F14: when false, toned down to quiet hero (resting elevation, smaller title).
     prominent: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -86,40 +80,26 @@ fun HeroNavCard(
         ),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            modifier = Modifier.fillMaxWidth().padding(Dimens.heroCardPadding),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.rowGapWide),
         ) {
-            // Teal left-edge accent bar (m3_audit §2.5 B2) — only on the prominent variant.
-            if (prominent) {
-                Box(
-                    modifier = Modifier
-                        .width(Dimens.space2)
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.primary),
+            Icon(icon, contentDescription = null, tint = AabGold)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = if (prominent) {
+                        MaterialTheme.typography.titleLarge
+                    } else {
+                        MaterialTheme.typography.titleMedium
+                    },
+                    fontWeight = if (prominent) FontWeight.Bold else FontWeight.SemiBold,
                 )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(Dimens.heroCardPadding),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.rowGapWide),
-            ) {
-                Icon(icon, contentDescription = null, tint = AabGold)
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        title,
-                        style = if (prominent) {
-                            MaterialTheme.typography.titleLarge
-                        } else {
-                            MaterialTheme.typography.titleMedium
-                        },
-                        fontWeight = if (prominent) FontWeight.Bold else FontWeight.SemiBold,
-                    )
-                    if (subtitle != null) {
-                        Text(subtitle, style = MaterialTheme.typography.bodyMedium)
-                    }
+                if (subtitle != null) {
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium)
                 }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
     }
 }

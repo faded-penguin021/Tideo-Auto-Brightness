@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,16 +41,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.settings.AabSettings
+import com.tideo.autobrightness.app.settings.labelRes
 import com.tideo.autobrightness.app.settings.validate
 import com.tideo.autobrightness.app.state.DisplayTogglesViewModel
 import com.tideo.autobrightness.app.state.DraftSettingsViewModel
+import com.tideo.autobrightness.app.state.GrantMessage
 import com.tideo.autobrightness.app.state.PreservedDisplayField
 import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
+import com.tideo.autobrightness.app.state.withDeviceSnapshot
 import com.tideo.autobrightness.app.ui.components.AabCard
-import com.tideo.autobrightness.app.ui.components.DraftApplyBar
+import com.tideo.autobrightness.app.ui.components.DraftSettingsScaffold
+import com.tideo.autobrightness.app.ui.components.GrantMessageText
 import com.tideo.autobrightness.app.ui.components.SectionHeader
+import com.tideo.autobrightness.app.ui.components.SelectableChip
 import com.tideo.autobrightness.app.ui.components.SettingsColumn
-import com.tideo.autobrightness.app.ui.components.SettingsScaffold
 import com.tideo.autobrightness.app.ui.components.SwitchSettingRow
 import com.tideo.autobrightness.app.ui.components.rememberToaster
 import com.tideo.autobrightness.app.ui.theme.Dimens
@@ -75,6 +78,7 @@ fun PrivilegedDisplayScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val draft by draftVm.draft.collectAsStateWithLifecycle()
     val dirty by draftVm.dirty.collectAsStateWithLifecycle()
+    val edited by draftVm.displayEdited.collectAsStateWithLifecycle()
     val committed by draftVm.committed.collectAsStateWithLifecycle()
     val deviceSnapshot by vm.deviceSnapshot.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
@@ -84,7 +88,7 @@ fun PrivilegedDisplayScreen(
     // everything the decision reads — the snapshot alone missed the gate RE-OPENING (Discard, or the
     // post-seed epoch), which left the screen stale exactly as the original `dirty` gate did.
     val epoch by draftVm.epoch.collectAsStateWithLifecycle()
-    LaunchedEffect(deviceSnapshot, draft, committed, epoch) {
+    LaunchedEffect(deviceSnapshot, draft, epoch) {
         deviceSnapshot?.let { draftVm.mergeDeviceReadBack(it) }
     }
 
@@ -106,9 +110,13 @@ fun PrivilegedDisplayScreen(
             toast(R.string.pd_adb_copied)
         },
         onRequestShizuku = vm::requestShizukuGrant,
+        onAuthorizeShizuku = vm::requestShizukuAuthorization,
         onTryRoot = vm::tryRootGrant,
         draft = draft,
         draftDirty = dirty,
+        draftEdited = edited,
+        // DF-024: the read-back follows a Discard, so it changes nothing while only the device differs.
+        draftDiscardable = edited || draft != (deviceSnapshot?.let(committed::withDeviceSnapshot) ?: committed),
         onEditDraft = draftVm::edit,
         onApplyDraft = {
             // D-152: service off → write directly; service on → reapply via coordinator. DB-048:
@@ -128,9 +136,12 @@ fun PrivilegedDisplayContent(
     onBack: () -> Unit,
     onCopyAdb: () -> Unit = {},
     onRequestShizuku: () -> Unit = {},
+    onAuthorizeShizuku: () -> Unit = {},
     onTryRoot: () -> Unit = {},
     draft: AabSettings = AabSettings(),
     draftDirty: Boolean = false,
+    draftEdited: Boolean = false,
+    draftDiscardable: Boolean = draftEdited,
     onEditDraft: ((AabSettings) -> AabSettings) -> Unit = {},
     onApplyDraft: () -> Unit = {},
     onDiscardDraft: () -> Unit = {},
@@ -138,9 +149,16 @@ fun PrivilegedDisplayContent(
 ) {
     // AOSP-keys / OEM-variance note behind ⓘ in top bar (always reachable).
     var showInfo by remember { mutableStateOf(false) }
-    SettingsScaffold(
+    val elevated = state.tier == Tier.ELEVATED
+    DraftSettingsScaffold(
         title = stringResource(R.string.title_privileged_display),
-        onBack = onBack,
+        dirty = draftDirty || draftEdited,
+        onApply = onApplyDraft,
+        onDiscard = onDiscardDraft,
+        onNavigateBack = onBack,
+        edited = elevated && draftEdited,
+        discardable = draftDiscardable,
+        showApplyBar = elevated,
         actions = {
             IconButton(
                 onClick = { showInfo = true },
@@ -151,9 +169,10 @@ fun PrivilegedDisplayContent(
         },
     ) { padding ->
         SettingsColumn(padding) {
-            if (state.tier != Tier.ELEVATED) {
+            if (!elevated) {
                 GrantChannelsCard(state, onCopyAdb, onRequestShizuku, onTryRoot)
             } else {
+                if (state.offersShizukuAuthorization) AuthorizeShizukuCard(state.authorizationMessage,onAuthorizeShizuku)
                 if (state.writeFailed) {
                     Text(
                         stringResource(R.string.pd_write_error),
@@ -272,7 +291,8 @@ fun PrivilegedDisplayContent(
                         SwitchSettingRow(
                             stringResource(R.string.pd_hdr_force_sdr), draft.hdrForceSdrEnabled,
                             { on -> onEditDraft { it.copy(hdrForceSdrEnabled = on) } },
-                            help = R.string.pd_hdr_help, testTag = "switch_hdrForceSdr",
+                            help = if (state.hdrAppliesLive) R.string.pd_hdr_help_live else R.string.pd_hdr_help,
+                            testTag = "switch_hdrForceSdr",
                         )
                     }
                 } else if (state.hdrPreferenceCustom) {
@@ -285,8 +305,6 @@ fun PrivilegedDisplayContent(
                         )
                     }
                 }
-
-                DraftApplyBar(dirty = draftDirty, onApply = onApplyDraft, onDiscard = onDiscardDraft)
             }
             Spacer(Modifier.height(Dimens.sectionSpacing))
         }
@@ -315,6 +333,7 @@ fun PrivilegedDisplayContent(
 }
 
 /** Below-ELEVATED guard card: all three grant channels, mirroring Onboarding's ElevatedStepCard. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GrantChannelsCard(
     state: PrivilegedDisplayUiState,
@@ -335,12 +354,16 @@ private fun GrantChannelsCard(
                 modifier = Modifier.testTag("pd_shizuku_start_prompt"),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.rowGap)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.rowGap)) {
             OutlinedButton(onClick = onCopyAdb, modifier = Modifier.testTag("pd_copy_adb")) {
                 Text(stringResource(R.string.onboarding_copy_command))
             }
             if (state.shizukuAvailability == ShizukuAvailability.RUNNING) {
-                OutlinedButton(onClick = onRequestShizuku, modifier = Modifier.testTag("pd_grant_shizuku")) {
+                OutlinedButton(
+                    onClick = onRequestShizuku,
+                    enabled = state.grantMessage?.isPending != true,
+                    modifier = Modifier.testTag("pd_grant_shizuku"),
+                ) {
                     Text(stringResource(R.string.onboarding_use_shizuku))
                 }
             }
@@ -348,14 +371,23 @@ private fun GrantChannelsCard(
                 Text(stringResource(R.string.onboarding_try_root))
             }
         }
-        state.grantMessageRes?.let { messageRes ->
-            val message = if (messageRes == R.string.pd_grant_shizuku_failed) {
-                stringResource(messageRes, state.grantFailureReason.orEmpty())
-            } else {
-                stringResource(messageRes)
-            }
-            Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+        GrantMessageText(state.grantMessage)
+    }
+}
+
+@Composable
+private fun AuthorizeShizukuCard(message: GrantMessage?, onAuthorize: () -> Unit) {
+    AabCard(modifier = Modifier.testTag("pd_authorize_card")) {
+        Text(stringResource(R.string.pd_authorize_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.pd_authorize_body), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(
+            onClick = onAuthorize,
+            enabled = message?.isPending != true,
+            modifier = Modifier.testTag("pd_authorize_shizuku"),
+        ) {
+            Text(stringResource(R.string.onboarding_use_shizuku))
         }
+        GrantMessageText(message)
     }
 }
 
@@ -439,10 +471,10 @@ private fun DaltonizerPicker(
         Text(stringResource(R.string.pd_daltonizer_label), style = MaterialTheme.typography.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.space2)) {
             DaltonizerMode.entries.forEach { mode ->
-                FilterChip(
+                SelectableChip(
                     selected = selected == mode,
                     onClick = { onSelect(mode) },
-                    label = { Text(stringResource(mode.labelRes())) },
+                    label = stringResource(mode.labelRes()),
                     modifier = Modifier.testTag("daltonizer_${mode.name.lowercase()}"),
                 )
             }
@@ -455,12 +487,4 @@ private fun DaltonizerPicker(
             )
         }
     }
-}
-
-private fun DaltonizerMode.labelRes(): Int = when (this) {
-    DaltonizerMode.OFF -> R.string.pd_daltonizer_off
-    DaltonizerMode.GRAYSCALE -> R.string.pd_daltonizer_grayscale
-    DaltonizerMode.PROTANOMALY -> R.string.pd_daltonizer_protan
-    DaltonizerMode.DEUTERANOMALY -> R.string.pd_daltonizer_deutan
-    DaltonizerMode.TRITANOMALY -> R.string.pd_daltonizer_tritan
 }

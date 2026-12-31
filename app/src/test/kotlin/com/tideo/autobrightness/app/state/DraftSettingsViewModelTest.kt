@@ -216,6 +216,105 @@ class DraftSettingsViewModelTest {
     }
 
     @Test
+    fun displayEdited_ignoresADeviceReadBack_andFollowsTheUsersOwnEdit_DF023() {
+        setBaseline(AabSettings())
+        val vm = seededVm()
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+        idle()
+        assertTrue(vm.dirty.value, "the device differs from the profile, so Apply is offered")
+        assertFalse(vm.displayEdited.value, "the device read-back is not the user's edit")
+
+        vm.edit { it.copy(inversionEnabled = true) }
+        idle()
+        assertTrue(vm.displayEdited.value, "the user's own edit counts")
+
+        vm.edit { it.copy(inversionEnabled = false) }
+        idle()
+        assertTrue(vm.dirty.value, "still showing the device's Night Light")
+        assertFalse(vm.displayEdited.value, "an edit undone by hand leaves nothing to discard")
+    }
+
+    @Test
+    fun displayEdited_ignoresAProfileLoadedUnderTheOpenScreen_DF023() {
+        setBaseline(AabSettings())
+        val vm = seededVm()
+        vm.mergeDeviceReadBack(deviceSnapshot())
+
+        setBaseline(AabSettings(stayAwakeChargingEnabled = true)) // a context rule or the tile loads a profile
+        awaitVm(vm) { it.dirty.value }
+        assertTrue(vm.dirty.value)
+        assertFalse(vm.displayEdited.value, "the user touched nothing")
+    }
+
+    @Test
+    fun displayEdited_clearsOnApplyAndOnDiscard_DF023() {
+        setBaseline(AabSettings())
+        val vm = seededVm()
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+
+        vm.edit { it.copy(inversionEnabled = true) }
+        idle()
+        assertTrue(vm.displayEdited.value)
+        vm.discard()
+        setBaseline(AabSettings(stayAwakeChargingEnabled = true)) // no read-back: a merge clears the edit itself
+        awaitVm(vm) { it.dirty.value }
+        assertTrue(vm.dirty.value, "a profile loaded after the Discard")
+        assertFalse(vm.displayEdited.value, "discarded")
+
+        vm.edit { it.copy(inversionEnabled = true) }
+        vm.apply()
+        awaitCommitted { it.inversionEnabled }
+        awaitVm(vm) { !it.dirty.value }
+        setBaseline(AabSettings(stayAwakeChargingEnabled = true))
+        awaitVm(vm) { it.dirty.value }
+        assertTrue(vm.dirty.value, "a profile loaded after the Apply")
+        assertFalse(vm.displayEdited.value, "applied")
+    }
+
+    @Test
+    fun readBack_keepsAnEditBackToTheProfilesValue_DF024() {
+        setBaseline(AabSettings(nightLightEnabled = false))
+        val vm = seededVm()
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+
+        vm.edit { it.copy(nightLightEnabled = false) }
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+        idle()
+        assertFalse(vm.draft.value.nightLightEnabled, "the user switched it off")
+        assertTrue(vm.displayEdited.value, "the device still has it on, so there is an edit to apply or lose")
+    }
+
+    @Test
+    fun readBack_keepsAnEditBackToAnEarlierReadBack_afterApply_DF024() {
+        setBaseline(AabSettings())
+        val vm = seededVm()
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+        vm.edit { it.copy(inversionEnabled = true) }
+        vm.apply()
+        awaitCommitted { it.inversionEnabled }
+        awaitVm(vm) { !it.dirty.value }
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true, inversion = true))
+
+        vm.edit { it.copy(inversionEnabled = false) }
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true, inversion = true))
+        assertFalse(vm.draft.value.inversionEnabled, "the draft equals the read-back from before the Apply")
+    }
+
+    @Test
+    fun readBack_afterAnEditUndoneByHand_leavesNoEditBehind_DF024() {
+        setBaseline(AabSettings())
+        val vm = seededVm()
+        vm.edit { it.copy(inversionEnabled = true) }
+        vm.edit { it.copy(inversionEnabled = false) }
+
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = true))
+        idle()
+        assertFalse(vm.displayEdited.value, "only the device moved")
+        vm.mergeDeviceReadBack(deviceSnapshot(nightLight = false))
+        assertFalse(vm.draft.value.nightLightEnabled, "the screen still follows the device")
+    }
+
+    @Test
     fun edit_marksDirty_thenDiscardReverts() {
         setBaseline(AabSettings(minBrightness = 10))
         val vm = seededVm()

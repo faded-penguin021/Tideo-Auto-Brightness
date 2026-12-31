@@ -1,5 +1,6 @@
 package com.tideo.autobrightness.app.ui.components
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,7 +21,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,12 +31,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -45,14 +49,15 @@ import androidx.compose.ui.unit.dp
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.settings.ContextTriggers
 import com.tideo.autobrightness.app.state.AppEntry
-import com.tideo.autobrightness.app.ui.theme.AabGold
+import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.domain.context.SolarTimeTokens
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
 
 /** Shared trigger-editor building blocks (D-150/D-151 extraction; ContextsScreen sole user). */
 
-internal val DAY_LABELS = listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")
-
-/** Collapsible trigger block (G3 owner finding; enable to reveal). */
+/** Collapsible trigger card (G3 owner finding; enable to reveal). */
 @Composable
 fun TriggerSection(
     title: String,
@@ -61,9 +66,12 @@ fun TriggerSection(
     key: String,
     content: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AabCard(
+        contentPadding = PaddingValues(horizontal = Dimens.cardPadding, vertical = Dimens.space3),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -87,11 +95,12 @@ fun TriggerSection(
 fun TimeField(label: String, value: String, tag: String, onSet: (String) -> Unit) {
     var showPicker by remember { mutableStateOf(false) }
     val (initialH, initialM) = remember(value) { parseHhMm(value) ?: (8 to 0) }
+    val shown = timeText(value, currentResources()).ifBlank { "—" }
 
     OutlinedButton(
         onClick = { showPicker = true },
         modifier = Modifier.fillMaxWidth().testTag("rule_$tag"),
-    ) { Text(stringResource(R.string.contexts_picker_value, label, value.ifBlank { "—" })) }
+    ) { Text(stringResource(R.string.contexts_picker_value, label, shown)) }
 
     if (showPicker) {
         val state = rememberTimePickerState(initialHour = initialH, initialMinute = initialM, is24Hour = true)
@@ -117,17 +126,18 @@ private fun parseHhMm(value: String): Pair<Int, Int>? {
     return if (h in 0..23 && m in 0..59) h to m else null
 }
 
-/** SUNRISE/SUNSET tokens for time fields (G2-F14). G2R-F68: show resolved time in gold (one-line layout). */
+/** SUNRISE/SUNSET tokens for time fields (G2-F14). G2R-F68: show resolved time in gold. */
 @Composable
 fun TimeTokenRow(which: String, solarTimes: Pair<Long, Long>?, onPick: (String) -> Unit) {
+    val resources = currentResources()
     Column {
         TextButton(
             onClick = { onPick(SolarTimeTokens.SUNRISE) },
             modifier = Modifier.fillMaxWidth().testTag("${which}_sunrise"),
         ) {
             Text(
-                buildString { append("Sunrise"); solarTimes?.first?.let { append(" (${formatSecondsOfDay(it)})") } },
-                color = AabGold, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(),
+                sunEventName(SolarTimeTokens.SUNRISE, resources) + solarTimes?.first?.let { " (${formatSecondsOfDay(it)})" }.orEmpty(),
+                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.fillMaxWidth(),
             )
         }
         TextButton(
@@ -135,8 +145,8 @@ fun TimeTokenRow(which: String, solarTimes: Pair<Long, Long>?, onPick: (String) 
             modifier = Modifier.fillMaxWidth().testTag("${which}_sunset"),
         ) {
             Text(
-                buildString { append("Sunset"); solarTimes?.second?.let { append(" (${formatSecondsOfDay(it)})") } },
-                color = AabGold, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(),
+                sunEventName(SolarTimeTokens.SUNSET, resources) + solarTimes?.second?.let { " (${formatSecondsOfDay(it)})" }.orEmpty(),
+                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -166,7 +176,7 @@ fun SolarOffsetField(
         val minutes = SolarTimeTokens.commit(event, offset)?.let(SolarTimeTokens::offsetMinutes) ?: 0L
         Text(
             formatSecondsOfDay(SolarTimeTokens.resolve(base, minutes)),
-            color = AabGold,
+            color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.testTag("${which}_offset_preview"),
         )
     }
@@ -174,17 +184,17 @@ fun SolarOffsetField(
 
 internal fun formatSecondsOfDay(s: Long): String = "%02d:%02d".format(s / 3600, (s % 3600) / 60)
 
-/** Day-of-week multi-select (G2R-F67). None selected = every day. */
+/** Day-of-week multi-select (G2R-F67), numbered from 1 = Sunday. None selected = every day. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DayPicker(selected: Set<Int>, onToggle: (Int) -> Unit) {
+    val resources = currentResources()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        DAY_LABELS.forEachIndexed { index, label ->
-            val day = index + 1
-            FilterChip(
+        (1..7).forEach { day ->
+            SelectableChip(
                 selected = day in selected,
                 onClick = { onToggle(day) },
-                label = { Text(label) },
+                label = dayName(day, resources).take(2),
                 modifier = Modifier.testTag("day_$day"),
             )
         }
@@ -250,15 +260,50 @@ fun AppPickerList(
     }
 }
 
-internal fun ContextTriggers.summary(): String {
+@Composable
+@ReadOnlyComposable
+internal fun currentResources(): Resources {
+    LocalConfiguration.current // DF-049: recompose when the language changes in place.
+    return LocalContext.current.resources
+}
+
+internal fun ContextTriggers.summary(resources: Resources): String {
     val parts = buildList {
-        apps?.takeIf { it.isNotEmpty() }?.let { add("${it.size} app(s)") }
-        wifi?.takeIf { it.isNotEmpty() }?.let { add("Wi-Fi ${it.joinToString()}") }
-        timeRange?.takeIf { it.size == 2 }?.let { add("${it[0]}–${it[1]}") }
-        days?.takeIf { it.isNotEmpty() }?.let { add(it.sorted().joinToString("") { d -> DAY_LABELS.getOrElse(d - 1) { "?" } }) }
-        battery?.let { add(if (it.onPower == true) "plugged in" else if (it.onPower == false) "on battery" else "battery ${it.min}-${it.max}%") }
+        apps?.takeIf { it.isNotEmpty() }
+            ?.let { add(resources.getQuantityString(R.plurals.contexts_summary_apps, it.size, it.size)) }
+        wifi?.takeIf { it.isNotEmpty() }
+            ?.let { add("${resources.getString(R.string.contexts_trigger_wifi)} ${it.joinToString()}") }
+        timeRange?.takeIf { it.size == 2 }?.let { add("${timeText(it[0], resources)}–${timeText(it[1], resources)}") }
+        days?.takeIf { it.isNotEmpty() }?.let { add(it.sorted().joinToString { day -> dayName(day, resources) }) }
+        battery?.let {
+            when (it.onPower) {
+                true -> add(resources.getString(R.string.contexts_summary_plugged_in))
+                false -> add(resources.getString(R.string.contexts_summary_on_battery))
+                null -> Unit
+            }
+            if (it.onPower == null || it.min > 0 || it.max < 100) {
+                add("${resources.getString(R.string.contexts_trigger_battery)} ${it.min}-${it.max}%")
+            }
+        }
         // DB-061: name the circle; "near location" read identically for every rule.
-        location?.let { add("near ${formatCoord(it.lat)}, ${formatCoord(it.lon)} (${it.radius.toInt()} m)") }
+        location?.let {
+            add(resources.getString(R.string.contexts_summary_near, formatCoord(it.lat), formatCoord(it.lon), it.radius.toInt()))
+        }
     }
-    return if (parts.isEmpty()) "Always active" else parts.joinToString(" · ")
+    return if (parts.isEmpty()) resources.getString(R.string.contexts_summary_always) else parts.joinToString(" · ")
+}
+
+private fun timeText(token: String, resources: Resources): String {
+    val event = SolarTimeTokens.eventOf(token) ?: return token
+    val minutes = SolarTimeTokens.offsetMinutes(token)
+    return sunEventName(event, resources) + if (minutes > 0) "+$minutes" else if (minutes < 0) "$minutes" else ""
+}
+
+private fun sunEventName(event: String, resources: Resources): String =
+    resources.getStringArray(R.array.circadian_event_labels)[if (event == SolarTimeTokens.SUNRISE) 1 else 3]
+
+private fun dayName(calendarDay: Int, resources: Resources): String {
+    if (calendarDay !in 1..7) return "?"
+    val locale = Locale.forLanguageTag(resources.getString(R.string.app_language_tag))
+    return DayOfWeek.SUNDAY.plus(calendarDay - 1L).getDisplayName(TextStyle.SHORT, locale)
 }
