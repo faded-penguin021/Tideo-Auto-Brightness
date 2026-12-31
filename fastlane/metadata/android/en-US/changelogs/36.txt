@@ -7,6 +7,7 @@ Fixes:
 - chart labels no longer overlap
 - "Try root" shows on narrow screens
 - selected chips stand out in dark theme
-- readable gold text in light theme
+- readable gold and red text
+- widget Reset ends a manual change
 - Privileged Display pins Apply, asks before dropping edits, and no longer flips a switch back
-- Gradle 8.14.9, for security fixes
+- Gradle 8.14.9

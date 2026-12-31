@@ -4,4 +4,5 @@
     <color name="widget_text">#ECECEC</color>
     <color name="widget_value">#FFC107</color>
     <color name="widget_dot_active">#00A986</color>
+    <color name="widget_dot_off">#FF8A80</color>
 </resources>

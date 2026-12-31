@@ -407,3 +407,11 @@
   maximum from one ordinary whole write (2026-12-31).** On DF-054's phone setting 2 read 13.69 % and 3 read 19.36 %: each gives
   0.630 and predicts the other to 0.01 points. A maximum that shifts the setting by one level or less goes unseen. A user's change needs both a whole setting
   more than one level off (DC-005) and a slider more than 1 point off, so small moves in the darkest levels stay unnoticed (owner).
+- DF-057 [cited]: **The widget's Reset did nothing after a manual change, because it sent REAPPLY, which leaves a pause in place
+  (owner's phone, 2026-12-31; also in v1.17.0).** D-091's G3-F11 moved the Dashboard's "Reset to auto" to RESUME for the same
+  reason and missed the widget. Reset now sends RESUME, only while the service is switched on, because RESUME starts a stopped
+  service (D-140, D-160).
+- DF-058 [cited]: **Three colour fixes from the owner's phone check, chosen on pictures (2026-12-31).** `error` becomes #FF8A80 in
+  dark theme and #B3261E in light, everywhere the role is used and in the widget's copy, since #D32F2F did not read on dark cards. The rule
+  editor takes the screens' `background`: its tonal elevation mixed in the accent, blue in debug and greenish in release, and hid
+  the trigger cards in light theme. The taper graph's night line is dashed, as debug draws both lines blue.

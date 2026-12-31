@@ -66,11 +66,11 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
    the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
    grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
-2. **[2026-12-31] Check the redesign on your phone, then merge it in this order.** The steps are in
-   `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`, your results go in `docs/plans/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`. After a
-   pass, a session archives the redesign plan with both files, runs the phone E2E suite and then the Carbon review;
-   you deferred all three on 2026-12-31, and you merge after them. Do not tag 1.18.0 before the finer steps are merged too:
-   their version check compares with the last tag. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
+2. **[2026-12-31] Recheck four things on your phone, then merge the redesign.** With a build of
+   `claude/finer-brightness-steps`, which holds the fixes instead of the redesign's PR, repeat A7, B4 and E5 of `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`
+   (E5: change the brightness by hand before Reset) and look at Circadian's taper graph. After a pass, a session archives the
+   plan, runs the phone E2E suite and the Carbon review, and you merge. Do not tag 1.18.0 before that branch
+   is merged too. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
    prints a line once it is merged.
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
@@ -102,6 +102,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-31 — **The owner's redesign phone check is in (`docs/plans/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`), and its findings are fixed here: the widget's Reset (DF-057), readable
+  red, an untinted rule editor and a dashed night line (DF-058).**
 - 2026-12-31 — **Finer steps Unit 1: the calculation and its rules, in `FinerBrightness` (DF-056). Nothing uses them yet.**
 - 2026-12-31 — **The owner's go for finer brightness steps: in 1.18.0, as a second merge after the redesign. Small slider
   moves in the darkest levels stay unnoticed, as today, and the README will say so. The redesign's phone check has a script and a results form.**

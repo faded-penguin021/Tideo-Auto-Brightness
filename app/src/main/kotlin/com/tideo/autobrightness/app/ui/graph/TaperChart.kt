@@ -35,13 +35,12 @@ fun TaperChart(
         nightPoints += Offset(b, engine.compressedDynamicScale(b.toDouble(), nightScale, curve).effectiveScale.toFloat())
     }
 
-    // Y-axis framed around 1.0 with headroom.
     val ys = (dayPoints + nightPoints).map { it.y } + 1f
     val yMin = ys.min() - 0.05f
     val yMax = ys.max() + 0.05f
 
     val series = listOf(
-        ChartSeries(stringResource(R.string.chart_night), nightPoints, AabChartBlue, strokeWidthPx = 3f),
+        ChartSeries(stringResource(R.string.chart_night), nightPoints, AabChartBlue, dashed = true),
         ChartSeries(stringResource(R.string.chart_day), dayPoints, MaterialTheme.colorScheme.primary),
     )
 

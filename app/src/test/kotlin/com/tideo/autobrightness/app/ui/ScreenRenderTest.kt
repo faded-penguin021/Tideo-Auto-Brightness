@@ -39,6 +39,7 @@ import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
 import com.tideo.autobrightness.app.ui.components.BrightnessInstrument
 import com.tideo.autobrightness.app.ui.components.SettingsDiffList
 import com.tideo.autobrightness.app.ui.graph.CircadianScaleChart
+import com.tideo.autobrightness.app.ui.graph.TaperChart
 import com.tideo.autobrightness.app.ui.graph.nowUtcHour
 import com.tideo.autobrightness.app.ui.onboarding.OnboardingContent
 import com.tideo.autobrightness.app.ui.onboarding.OnboardingUiState
@@ -63,6 +64,7 @@ import com.tideo.autobrightness.app.ui.screens.RuleEditor
 import com.tideo.autobrightness.app.ui.screens.SuperDimmingContent
 import com.tideo.autobrightness.app.ui.screens.ToolsContent
 import com.tideo.autobrightness.app.ui.theme.TideoTheme
+import com.tideo.autobrightness.domain.brightness.BrightnessCurveConfig
 import com.tideo.autobrightness.domain.wizard.OverridePoint
 import com.tideo.autobrightness.platform.display.NightLightAutoMode
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
@@ -101,6 +103,17 @@ class ScreenRenderTest {
             TideoTheme { LoadManageDialog(emptyList(), {}, {}, {}, {}, {}, {}, {}, {}) }
         }
         button?.let { compose.onNodeWithTag(it).performScrollTo().performClick() }
+        compose.waitForIdle()
+        draw(name, ShadowDialog.getLatestDialog().window!!.decorView)
+    }
+
+    private fun addRuleWindow(name: String) {
+        compose.setContent {
+            TideoTheme {
+                Column { ContextRulesSection(emptyList(), listOf("Default"), emptyList(), onSave = {}, onDelete = {}) }
+            }
+        }
+        compose.onNodeWithTag("add_context_rule").performClick()
         compose.waitForIdle()
         draw(name, ShadowDialog.getLatestDialog().window!!.decorView)
     }
@@ -180,6 +193,10 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = "b+zh+Hant-$PHONE") fun restoreQuestion_zhHant() = loadManage("restore-question-zh-hant", "restore_factory")
     @Test @Config(qualifiers = NARROW, fontScale = 2f) fun restoreQuestion_largeText() =
         loadManage("restore-question-large-text", "restore_factory")
+    @Test @Config(qualifiers = PHONE) fun addRule_light() = addRuleWindow("add-rule-window-light")
+    @Test @Config(qualifiers = PHONE_DARK) fun addRule_dark() = addRuleWindow("add-rule-window-dark")
+    @Test @Config(qualifiers = PHONE) fun taper_light() = screen("taper-light") { TaperChart(BrightnessCurveConfig(), 15) }
+    @Test @Config(qualifiers = PHONE_DARK) fun taper_dark() = screen("taper-dark") { TaperChart(BrightnessCurveConfig(), 15) }
     @Test @Config(qualifiers = LIGHT) fun ruleEditor_light()= screen("rule-editor-light") { Editor() }
     @Test @Config(qualifiers = DARK) fun ruleEditor_dark() = screen("rule-editor-dark") { Editor() }
     @Test @Config(qualifiers = LIGHT) fun ruleEditor_newRule_light() = screen("rule-editor-new-light") { Editor(NEW_RULE) }

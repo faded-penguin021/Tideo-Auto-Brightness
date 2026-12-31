@@ -58,8 +58,8 @@ internal val AabDarkColorScheme = darkColorScheme(
     surfaceContainer = AabPanelDark,
     surfaceContainerHigh = AabPanelDark,
     surfaceContainerHighest = AabPanelDark,
-    error = AabError,
-    onError = AabOnTeal,
+    error = AabErrorDark,
+    onError = AabBackgroundDark,
 )
 
 internal val AabLightColorScheme = lightColorScheme(
@@ -84,6 +84,6 @@ internal val AabLightColorScheme = lightColorScheme(
     surfaceContainer = AabBackgroundLight,
     surfaceContainerHigh = AabBackgroundLight,
     surfaceContainerHighest = AabSurfaceVariantLight,
-    error = AabError,
+    error = AabErrorLight,
     onError = AabOnTeal,
 )

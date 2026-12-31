@@ -35,6 +35,7 @@ val AabOnLight = Color(0xFF1A1C1B)
 val AabAmberLight = Color(0xFF7A5900)     // DF-046: `secondary` in light theme, where raw gold does not read
 
 // --- Shared semantics ---
-val AabError = Color(0xFFD32F2F)       // invalid-field red (the _RedInvalidFormulae family)
+val AabErrorDark = Color(0xFFFF8A80)   // DF-058: invalid-field red, one per theme
+val AabErrorLight = Color(0xFFB3261E)
 val AabOnTeal = Color(0xFFFFFFFF)
 val AabOnGold = Color(0xFF2A2000)      // dark text on the gold accent for contrast
