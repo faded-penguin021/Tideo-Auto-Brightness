@@ -403,3 +403,7 @@
   report, 2026-12-30).** Their OnePlus gives 5 × 2 cells 340 × 186 dp and lays the widget out at 402 × 179, under the 190 dp the full
   layout needs, so DF-052's widget dropped Reset there. Android picks the closest size that fits, not the largest, so the full
   layout is listed at both widths; otherwise the wide one would win on a tall widget.
+- DF-056 [cited]: **Finer brightness steps turn a level into a slider percentage with DE-006's curve, and work out the panel's
+  maximum from one ordinary whole write (2026-12-31).** On DF-054's phone setting 2 read 13.69 % and 3 read 19.36 %: each gives
+  0.630 and predicts the other to 0.01 points. A maximum that shifts the setting by one level or less goes unseen. A user's change needs both a whole setting
+  more than one level off (DC-005) and a slider more than 1 point off, so small moves in the darkest levels stay unnoticed (owner).

@@ -40,7 +40,7 @@ Every unit below runs on the owner's go-ahead.
   Findings: 0.
 - **Finer brightness steps** — `docs/plans/FINER_BRIGHTNESS_STEPS.md` (owner, 2026-12-30), a go since
   2026-12-31: in 1.18.0 without a bump of its own, as a second merge from `claude/finer-brightness-steps`.
-  [x] 0 plan · [ ] 1 calculation · 2 writing and reading · 3 the running service · 4 card, README, changelog ·
+  [x] 0 plan · 1 calculation · [ ] 2 writing and reading · 3 the running service · 4 card, README, changelog ·
   5 the owner's phone and close-out.
   Findings: 0.
 
@@ -102,6 +102,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-31 — **Finer steps Unit 1: the calculation and its rules, in `FinerBrightness` (DF-056). Nothing uses them yet.**
 - 2026-12-31 — **The owner's go for finer brightness steps: in 1.18.0, as a second merge after the redesign. Small slider
   moves in the darkest levels stay unnoticed, as today, and the README will say so. The redesign's phone check has a script and a results form.**
 - 2026-12-30 — **The Pixel reporter's test passed, so finer brightness steps have a plan: an opt-in switch that stays

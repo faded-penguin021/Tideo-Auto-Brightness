@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Approved, no unit has run.** The owner asked for this plan on 2026-12-30, after the Pixel
+- **Approved; Unit 1 is done (2026-12-31, DF-056).** The owner asked for this plan on 2026-12-30, after the Pixel
   reporter's test passed (AdvancedAutoBrightness issue 26), and gave the go on 2026-12-31.
 - **Decided by the owner, 2026-12-30:** a separate toggle, opt-in, and it stays opt-in; the README gets a
   troubleshooting bullet; build on the call the reporter already tested, and ask the reporter for no more tests.
@@ -277,7 +277,8 @@ level; the grid (D3); level to percentage and back; the maximum from a level and
   late sync. `git diff` shows no change to a golden file, a reference or an existing test.
 
 **2. Writing and reading (`:platform`).** The call, the stored switch, maximum and refusal, the choice of method inside
-`AndroidScreenBrightnessController`, and a separate whole-number write for panic and calibration. The
+`AndroidScreenBrightnessController`, and a separate whole-number write for panic and calibration. A stored maximum
+outside 0 to 1 counts as none. The
 write result gains the exact level as an extra field with a default, so existing tests compile unchanged.
 - Acceptance: with the switch off, existing tests pass and the new call is never made. A fake phone that works, refuses, silently drops
   to the minimum, changes its maximum, and syncs late gives D4's outcome each time. With the device scale chosen, no fraction is

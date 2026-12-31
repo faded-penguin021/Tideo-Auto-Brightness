@@ -121,6 +121,9 @@ class BrightnessEngine {
         // Tasker task661 act16-21: clamp [MinBright, MaxBright] AFTER scaling; Math.round (ties toward +∞); Long first, DD-012.
         val targetBrightness = Math.round(scaleResult.calculatedBrightness)
             .coerceIn(input.curve.minBrightness.toLong(), input.curve.maxBrightness.toLong()).toInt()
+        val exactBrightness = scaleResult.calculatedBrightness.takeUnless { it.isNaN() }
+            ?.coerceIn(input.curve.minBrightness.toDouble(), input.curve.maxBrightness.toDouble())
+            ?: targetBrightness.toDouble()
 
         val (steps, wait, throttle) = calculateAnimation(
             alpha = luxAlpha,
@@ -147,6 +150,7 @@ class BrightnessEngine {
             outcome = outcome,
             threshDynamicPercent = threshDynamicPercent,
             lastRawLux = lastRawLux,
+            exactBrightness = exactBrightness,
         )
     }
 
