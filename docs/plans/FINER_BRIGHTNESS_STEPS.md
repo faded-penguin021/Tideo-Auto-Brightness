@@ -2,8 +2,12 @@
 
 ## Status
 
-- **Approved; Unit 1 is done (2026-12-31, DF-056).** The owner asked for this plan on 2026-12-30, after the Pixel
-  reporter's test passed (AdvancedAutoBrightness issue 26), and gave the go on 2026-12-31.
+- **Approved.** The owner asked for this plan on 2026-12-30, after the Pixel reporter's test passed
+  (AdvancedAutoBrightness issue 26), and gave the go for Units 1 to 5 on 2026-12-31.
+- **Order: 1, 2, 3, 4, 5. Units 2, 3 and 4 run hands-off in the plan runner,** one fresh session each, with no further
+  approval. Unit 5 is the owner's, so the runner ends there. "Running it" under Units says how.
+- **Unit 1 is done (2026-12-31, DF-056):** the calculation and its rules, in `FinerBrightness`, and `exactBrightness` on the
+  engine's output. Nothing calls them yet. Unit 2 is next.
 - **Decided by the owner, 2026-12-30:** a separate toggle, opt-in, and it stays opt-in; the README gets a
   troubleshooting bullet; build on the call the reporter already tested, and ask the reporter for no more tests.
 - **Decided by the owner, 2026-12-31:** D3 (the switch covers every write), D4 (falling back) and D10 as written; D6 without
@@ -267,16 +271,43 @@ For Troubleshooting, landing with Unit 4 (final wording to match the card):
 
 ## Units
 
-One at a time, each ending as RUNBOOK playbook 5 says: STATE line, green ladder, commit, `--guards-only`, push. At most
-two code units per session. Units 1 to 3 change nothing for users, because nothing can turn the switch on before Unit 4.
+One at a time, each ending as RUNBOOK playbook 5 says: STATE line, green ladder, commit, `--guards-only`, push (in a runner
+session the runner pushes). Units 1 to 3 change nothing for users, because nothing can turn the switch on before Unit 4.
 
-**1. Calculation and rules (`:domain`).** As pure functions: the extra output (D5), also on the early return for a manual
+### Running it
+
+From the main checkout, on `claude/finer-brightness-steps` with a clean tree. A worktree has no `.orch/neon.sh`, and the runner
+refuses to start without a reviewer.
+
+```bash
+bash ~/.claude/plan-runner/bin/plan-runner.sh --dry-run docs/plans/FINER_BRIGHTNESS_STEPS.md
+bash ~/.claude/plan-runner/bin/plan-runner.sh --approve 2 docs/plans/FINER_BRIGHTNESS_STEPS.md
+```
+
+`--approve 2` is only the runner's confirmation of the first unit it starts. For each session it starts:
+
+- **The commit that finishes a unit** ticks its box below and adds a Status bullet that names it, as Unit 1's does:
+  "**Unit 2 is done (date, DF-NNN):** what it built, and what the next unit needs to know."
+- **The runner stops at certain words in that bullet:** parked, blocked, unreviewed, owner queue, "waits for the owner", "needs
+  the owner". Use them only if the unit really cannot finish.
+- **Do not split a unit.** If it does not fit in one session, commit what is coherent, leave the box open and write the
+  handoff note; the next session continues it.
+- **Comment budgets are full in all three modules** (2026-12-31), so a new comment line costs an old one. Unit 3's
+  `BrightnessPipelineController.kt` is also at its line limit.
+
+### The list
+
+- [x] **1 — Calculation and rules (`:domain`).**
+
+As pure functions: the extra output (D5), also on the early return for a manual
 level; the grid (D3); level to percentage and back; the maximum from a level and a percentage (D1); D4's two tables; D6's rule.
 - Acceptance: new tests cover the reporter's table (each whole setting predicts the others to 0.01), the step table,
   levels below 1 and above the maximum, every row of D4, both halves of D6, both OnePlus failures, a maximum that drops by 10 %, and a
   late sync. `git diff` shows no change to a golden file, a reference or an existing test.
 
-**2. Writing and reading (`:platform`).** The call, the stored switch, maximum and refusal, the choice of method inside
+- [ ] **2 — Writing and reading (`:platform`).**
+
+The call, the stored switch, maximum and refusal, the choice of method inside
 `AndroidScreenBrightnessController`, and a separate whole-number write for panic and calibration. A stored maximum
 outside 0 to 1 counts as none. The
 write result gains the exact level as an extra field with a default, so existing tests compile unchanged.
@@ -284,7 +315,9 @@ write result gains the exact level as an extra field with a default, so existing
   to the minimum, changes its maximum, and syncs late gives D4's outcome each time. With the device scale chosen, no fraction is
   written. Glue review.
 
-**3. The running service (`:app`).** Every place that treats the level as a whole number today: the cycle's starting level and its "did
+- [ ] **3 — The running service (`:app`).**
+
+Every place that treats the level as a whole number today: the cycle's starting level and its "did
 anything change" test, the fade, the write without animation, the initial brightness on wake, the settled level of an override,
 its training point and its diagnostics. Also D3's choice per cycle, D4's second check, D7 and the calibration.
 `BrightnessPipelineController.kt` is at its limit of 315 lines, which a test enforces, so new code goes in its own file.
@@ -293,13 +326,19 @@ its training point and its diagnostics. Also D3's choice per cycle, D4's second 
   pauses; a move from 1.4 to 2, a late sync, a whole setting lagging after a fast fade to 25, and a maximum that drops by 10 % at level 10, that do not; the switch
   changed mid-fade; waking at 1.4 without a dip; panic mid-fade with a call that throws. Glue review.
 
-**4. The card, README and changelog.** The card and its strings, both README bullets, the Live Debug decimal,
-`codemap/features.toml`, new steps in `DEVICE_TEST_SCRIPT.md` with their `e2e/scenarios.toml` rows, a line in the F-Droid
-changelog of vc36 (it has 483 of its 500 bytes, so another line gets shorter), the `MATH_EXPLAINED.md` check (DE-039), and the new strings added to the two translation items in the Owner queue.
+- [ ] **4 — The card, README and changelog.**
+
+The card and its strings, both README bullets, the Live Debug decimal,
+`codemap/features.toml`, new steps in `DEVICE_TEST_SCRIPT.md` with their `e2e/scenarios.toml` rows (then run
+`e2e/run.sh tests/unit`, which the ladder does not), a line in the F-Droid
+changelog of vc36 (it has 492 of its 500 bytes, so another line gets shorter), the `MATH_EXPLAINED.md` check (DE-039), and the new strings added to the two translation items in the Owner queue.
 - Acceptance: full ladder green, and the card rendered in both themes as off, on and untried, working, refused, failed for now, and disabled during
   calibration, then looked at beside its neighbours.
 
-**5. The owner's OnePlus and close-out.** It passes when all of these are a yes:
+- [ ] **5 — Owner: the OnePlus check, then the close-out.**
+
+The runner stops here. The owner does the phone check, and an ordinary session does the rest with the runner stopped. It
+passes when all of these are a yes:
 - the card is there; switching it on shows "this phone refused" after the light changes, with no flicker or dark screen;
 - brightness, override and panic then work as before;
 - switching off and on tries once more and refuses again.

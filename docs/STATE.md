@@ -36,7 +36,7 @@ Every unit below runs on the owner's go-ahead.
 - **Finer brightness steps** — `docs/plans/FINER_BRIGHTNESS_STEPS.md` (owner, 2026-12-30), a go since
   2026-12-31: in 1.18.0 without a bump of its own, as a second merge from `claude/finer-brightness-steps`.
   [x] 0 plan · 1 calculation · [ ] 2 writing and reading · 3 the running service · 4 card, README, changelog ·
-  5 the owner's phone and close-out.
+  5 the owner's phone and close-out. Units 2 to 4 run hands-off in the plan runner; the plan's "Running it" says how.
   Findings: 0.
 
 ## Owner queue
@@ -90,6 +90,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-31 — **The finer steps plan is laid out for the plan runner: Units 2 to 4 hands-off, Unit 5 the owner's. No decision in it changed.**
 - 2026-12-31 — **Both experimental report forms open correctly, checked by the owner (DF-064).**
 - 2026-12-31 — **The Carbon review of the redesign's merge: 11 findings, none blocks it (DF-062); its three small fixes, "Try
   root" in Setup, the guide and one Simplified Chinese line, are in 1.18.0 on the owner's go (DF-063).**
