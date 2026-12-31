@@ -61,17 +61,16 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (148 on 2026-12-31;
    the 38 newest, Live Debug's helper and experimental cards, the one-tap grants, the battery card's
    description, the live HDR help, Night Light's Shizuku line and item 6's, are not on #143 yet).
-2. **[2026-12-31] Merge the redesign.** Your phone check, the phone E2E suite (DF-061) and the Carbon review (DF-062) are done, and
-   nothing they found blocks it. Squash-merge the pull request from `claude/chart-labels-grant-button`, but do not tag: tag 1.18.0
-   only once `claude/finer-brightness-steps`, which holds the fixes, is merged too. Check: `gh pr list --head
-   claude/chart-labels-grant-button --state merged` prints a line once it is merged.
+2. **[2026-12-31] Do not tag 1.18.0 until `claude/finer-brightness-steps` is merged too.** You merged the redesign (#176) on
+   2026-12-31; the second merge brings the finer brightness steps and the three fixes from the Carbon review (DF-063). Check:
+   `gh pr list --head claude/finer-brightness-steps --state merged` prints a line once you can tag.
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
    them off. Options: the first release after 1.18.0, or once reports come in. Recommended: wait for
    working reports for both app rules and Disable HDR from three phone brands other than OnePlus,
    OPPO and realme, with no open breakage report (DF-038). Check: `gh issue list -R faded-penguin021/Tideo-Auto-Brightness --state all
    --label experimental-works`, and the same with `--state open --label experimental-broke`.
-4. **[2026-12-27] After this branch is merged, open both report forms once.** In Tideo: Live Debug →
+4. **[2026-12-27] Open both report forms once; #176, which holds them, is merged.** In Tideo: Live Debug →
    Experimental fast paths → Report on GitHub, then "It works" and "Something got worse". Each should
    open a form with a box for the pasted report; GitHub shows them only from `main`. No command
    settles it, only your look (DF-015).
