@@ -66,11 +66,10 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
    the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
    grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
-2. **[2026-12-31] Recheck four things on your phone, then merge the redesign.** With a build of
-   `claude/finer-brightness-steps`, which holds the fixes instead of the redesign's PR, repeat A7, B4 and E5 of `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`
-   (E5: change the brightness by hand before Reset) and look at Circadian's taper graph. After a pass, a session archives the
-   plan, runs the phone E2E suite and the Carbon review, and you merge. Do not tag 1.18.0 before that branch
-   is merged too. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
+2. **[2026-12-31] Say whether the Menu's Profiles & Contexts icon becomes bronze in light theme, then merge the redesign.**
+   Options: bronze in light theme only (recommended, gold is pale on that card), or keep the gold, which the redesign plan's D11 lists
+   as an exception. After your answer, a session archives the plan and `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`, runs the phone E2E suite and
+   the Carbon review, and you merge; tag 1.18.0 only once `claude/finer-brightness-steps`, which holds the fixes, is merged too. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
    prints a line once it is merged.
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
@@ -84,7 +83,7 @@ Every unit below runs on the owner's go-ahead.
    settles it, only your look (DF-015).
 5. **[2026-12-29] Once 1.18.0 is on your phone, check the teal text in dark theme.**
    Teal text on dark dialogs has slightly less contrast, because the approved grey is lighter than the old one.
-   The debug build draws blue instead of teal, so item 2's check covers only the red. Look at a dialog with teal
+   The debug build draws blue instead of teal, so the phone check covered only the red. Look at a dialog with teal
    buttons; it is fine if you read them without effort. No command settles it, only your look (DF-046).
 6. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
    the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:", the Dashboard's
@@ -102,6 +101,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-31 — **The four fixes from the redesign's phone check passed on the owner's phone.**
 - 2026-12-31 — **The owner's redesign phone check is in (`docs/plans/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`), and its findings are fixed here: the widget's Reset (DF-057), readable
   red, an untinted rule editor and a dashed night line (DF-058).**
 - 2026-12-31 — **Finer steps Unit 1: the calculation and its rules, in `FinerBrightness` (DF-056). Nothing uses them yet.**

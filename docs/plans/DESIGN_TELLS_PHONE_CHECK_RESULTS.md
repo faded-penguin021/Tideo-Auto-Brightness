@@ -41,3 +41,16 @@ Steps: `DESIGN_TELLS_PHONE_CHECK.md`. Write **P** (pass), **F** (fail) or **S** 
 **Anything else you noticed:** the night and day taper graph lines are almost the same color in the dark theme.
 
 **Verdict:** ready to merge / fix first: fix first.
+
+## Recheck of the fixes (DF-057, DF-058), 2026-12-31
+
+Same phone, debug build of `claude/finer-brightness-steps`.
+
+| Step | What | Result | Comment |
+|---|---|---|---|
+| A7 | Misc and the red error box | P | |
+| B4 | Light: no purple | P | |
+| E5 | Widget: buttons | P | |
+| – | Circadian's taper graph, dark theme | P | |
+
+**Anything else you noticed:** in light theme the icon in the Menu is still the old gold instead of bronze.
