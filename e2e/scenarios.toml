@@ -690,3 +690,13 @@ reason = "needs an HDR video and an eye on whether it shows in HDR"
 id = "s23_88"
 status = "manual"
 reason = "needs an HDR video, and Shizuku is stopped in its own app"
+
+[[scenario]]
+id = "s23_89"
+status = "manual"
+reason = "needs a rooted phone, an HDR video and the root manager's own prompt"
+
+[[scenario]]
+id = "s23_90"
+status = "manual"
+reason = "needs a rooted phone, the root manager's own prompt and Android's usage access screen"

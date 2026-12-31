@@ -424,3 +424,10 @@
   Display and the calibration card reopen when a unit edits those strings. The random failure of
   `apply_snapsDraftToValidatedCommit_soDirtyClears_D164`, which checks `dirty` without waiting for it, reopens when it next fails a
   ladder or CI run; the fix is the file's own `awaitVm`, and it owes the fresh-context pass.
+- DF-061: **RUNBOOK playbook 9 on 1.18.0-debug vc36 (72033d7's app code; the owner's CPH2653, Android 17, 2026-12-31), for the
+  redesign's merge: 20 pass, 4 skip by rule, 1 fail that is the phone's.** s11_36 fails as in DF-039: 48 samples of `dumpsys package`
+  during a rerun kept `WRITE_SECURE_SETTINGS: granted=true` after `pm revoke`. Recovery now counts a changed Night Light temperature as
+  the run's while Tideo's circadian tracking is on, since each tick moved it and the conflict blocked every later scenario. Most
+  scenarios ran one by one with `--recover` between, and s02_10a passed on its second run, the first having found no Discard button to
+  clean up with. Recovery still writes Night Light back while Tideo is stopped, so Tideo took the running value as the owner's own
+  (off, 2215 K became on, 2196 K); that and an s11_36 that skips when the revoke does not take are parked until before the next playbook 9 run.

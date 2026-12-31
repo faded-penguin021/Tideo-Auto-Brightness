@@ -123,6 +123,10 @@ Recorded rather than fixed, mostly from the final safety and vacuity review (S9)
   restored over. Recovery restores a Tideo preference through a whole-draft Apply, which can
   rewrite a Night Light temperature it marked as a conflict when Circadian tracking holds a
   different setpoint.
+- **A run can change Tideo's saved Night Light baseline** (DF-061). Recovery writes Night Light back
+  while Tideo is stopped, so with Tideo's Night Light on, Tideo takes the running value for the
+  owner's own. Afterwards the owner stops the debug service, sets Night Light as it was, and starts
+  the service again.
 - **Private state is compared by hand.** Recovery restores only journaled keys and preferences;
   no automatic post-run comparison of Tideo's private stores is built. Run
   `--preflight` before and after and compare the two records (RUNBOOK playbook 9).
