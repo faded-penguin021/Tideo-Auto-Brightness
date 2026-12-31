@@ -58,9 +58,9 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
-   the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
-   grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (148 on 2026-12-31;
+   the 38 newest, Live Debug's helper and experimental cards, the one-tap grants, the battery card's
+   description, the live HDR help, Night Light's Shizuku line and item 6's, are not on #143 yet).
 2. **[2026-12-31] Merge the redesign.** Your phone check, the phone E2E suite (DF-061) and the Carbon review (DF-062) are done, and
    nothing they found blocks it. Squash-merge the pull request from `claude/chart-labels-grant-button`, but do not tag: tag 1.18.0
    only once `claude/finer-brightness-steps`, which holds the fixes, is merged too. Check: `gh pr list --head
@@ -84,11 +84,6 @@ Every unit below runs on the owner's go-ahead.
    "unknown" and the questions before a reset; they show in English until then, which does not block a release.
    Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
    prints 0 with it once they are in (11 on 2026-12-30).
-7. **[2026-12-31] Decide whether three small fixes from the Carbon review go into the second merge.** They are: "Try root" in
-   Setup freezes the app until root answers, for at most 15 seconds; the guide wrongly says applied settings are lost on a restart
-   and the Quick Settings tile can pause; and one Simplified Chinese line about Night Light leaves out that Tideo must be allowed
-   in Shizuku. Options: all three, only the texts, or none. Recommended: all three, as one unit before 1.18.0 is tagged. No
-   command settles it, only your answer (DF-062).
 
 ## Decided non-items
 
@@ -100,8 +95,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
-- 2026-12-31 — **The Carbon review of the redesign's merge: 11 findings, none blocks it; three small fixes wait for the
-  owner's answer (DF-062).**
+- 2026-12-31 — **The Carbon review of the redesign's merge: 11 findings, none blocks it (DF-062); its three small fixes, "Try
+  root" in Setup, the guide and one Simplified Chinese line, are in 1.18.0 on the owner's go (DF-063).**
 - 2026-12-31 — **The phone E2E suite ran on 1.18.0-debug: 20 pass, 4 skip, 1 fail that is the phone's; two harness gaps are parked
   until before its next run (DF-061).**
 - 2026-12-31 — **The redesign plan is finished and archived in `docs/history/` with its phone-check script and results; four

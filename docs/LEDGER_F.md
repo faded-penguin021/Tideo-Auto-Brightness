@@ -441,3 +441,9 @@
   granted earlier when Shizuku stops. Parked likewise, new in 1.18.0: with the service off the widget's sizes follow a new font size
   only at its next update, and a third HDR change within one running call briefly stores the second's value. The README's
   troubleshooting and tier wording waits for the next edit there.
+- DF-063: **The three fixes DF-062 parked for the owner's answer are in 1.18.0 (owner, 2026-12-31).** Setup's "Try root" runs `su`
+  off the main thread through `ShizukuGrantsViewModel.tryRootGrant`, says "Asking for root…" and stays disabled until root answers.
+  Accepted: rotating meanwhile loses the outcome until Setup resumes, as "Use Shizuku" beside it does.
+  The guide no longer says Apply is lost on a restart or that the tile can pause. Both Chinese guides lose the same words and nothing
+  else, so their translations stay instead of being deleted under DD-026: a pure cut leaves nothing outdated. The Simplified Chinese
+  `pd_night_light_needs_shizuku` is deleted under DD-026 and shows in English until it is translated.

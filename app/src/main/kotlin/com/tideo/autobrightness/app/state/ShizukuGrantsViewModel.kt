@@ -86,6 +86,10 @@ class ShizukuGrantsViewModel @JvmOverloads constructor(
         }
     }
 
+    fun tryRootGrant(onResult: (Boolean) -> Unit) {
+        viewModelScope.launch { onResult(withContext(io) { privilegeManager.tryGrantViaRoot() }) }
+    }
+
     private fun requestViaRoot(grant: ShizukuGrant) {
         _state.update { it.copy(requested = grant, message = GrantMessage(R.string.pd_grant_root_requesting)) }
         viewModelScope.launch {

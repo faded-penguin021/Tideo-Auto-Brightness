@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.state.DisplayTogglesViewModel
@@ -28,6 +30,7 @@ import com.tideo.autobrightness.app.state.PrivilegedDisplayUiState
 import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
 import com.tideo.autobrightness.app.state.ShizukuGrantsViewModel
 import com.tideo.autobrightness.app.ui.onboarding.OnboardingContent
+import com.tideo.autobrightness.app.ui.onboarding.OnboardingScreen
 import com.tideo.autobrightness.app.ui.onboarding.OnboardingUiState
 import com.tideo.autobrightness.app.ui.screens.PrivilegedDisplayContent
 import com.tideo.autobrightness.app.ui.screens.ToolsContent
@@ -330,6 +333,28 @@ class ShizukuGrantsUiTest {
             io.scheduler.runCurrent()
             assertTrue(asks.asked.isEmpty())
         }
+    }
+
+    @Test
+    fun setup_tryRoot_waitsOffTheMainThread_andSaysSo() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        var asked = 0
+        val vm = ShizukuGrantsViewModel(
+            app,
+            object : PrivilegeManager by AndroidPrivilegeManager(app) {
+                override fun tryGrantViaRoot() = false.also { asked++ }
+            },
+            io,
+        )
+        show { OnboardingScreen(rememberNavController(), vm) }
+        compose.onNodeWithTag("grant_root").performScrollTo().performClick()
+        compose.onNodeWithText(app.getString(R.string.pd_grant_root_requesting)).assertExists()
+        compose.onNodeWithTag("grant_root").assertIsNotEnabled()
+        assertEquals(0, asked, "su must not run on the caller's thread")
+        io.scheduler.runCurrent()
+        compose.onNodeWithText(app.getString(R.string.pd_grant_root_failed)).assertExists()
+        compose.onNodeWithTag("grant_root").assertIsEnabled()
+        assertEquals(1, asked)
     }
 
     private fun displayVm(
