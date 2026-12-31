@@ -282,7 +282,7 @@ controls one by one, and gave the other pairs a quick look: "looks good to me". 
   white, 5.02:1 on the live-readout cards) with white `onSecondary`, and `tertiary` becomes the
   normal teal (5.17:1 on white). Text drawn with a raw `AabGold` on a light surface moves to the role,
   and so do the gold borders of the active profile and rule, which sit beside that text. Dark theme, the
-  gold banners, the Menu icon and the gold chart lines stay (m3_audit §2.4), and so does gold on a dark
+  gold banners, the Menu icon (until DF-059) and the gold chart lines stay (m3_audit §2.4), and so does gold on a dark
   ground in both themes: the Menu wordmark and the two Resume buttons. "Shown in gold" in
   `settings_diff_changed` still holds in dark and is near enough in light, so it stays. (b) Leave
   light theme as it is. **Recommend (a).** The User Guide already does this with `#8A6500`, which

@@ -66,10 +66,8 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
    the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
    grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
-2. **[2026-12-31] Say whether the Menu's Profiles & Contexts icon becomes bronze in light theme, then merge the redesign.**
-   Options: bronze in light theme only (recommended, gold is pale on that card), or keep the gold, which the redesign plan's D11 lists
-   as an exception. After your answer, a session archives the plan and `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`, runs the phone E2E suite and
-   the Carbon review, and you merge; tag 1.18.0 only once `claude/finer-brightness-steps`, which holds the fixes, is merged too. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
+2. **[2026-12-31] Merge the redesign, once a session has closed it out.** Your phone check is complete. The session archives the
+   plan and `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`, runs the phone E2E suite and the Carbon review, and then you merge; tag 1.18.0 only once `claude/finer-brightness-steps`, which holds the fixes, is merged too. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
    prints a line once it is merged.
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
@@ -101,7 +99,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
-- 2026-12-31 — **The four fixes from the redesign's phone check passed on the owner's phone.**
+- 2026-12-31 — **The four fixes from the redesign's phone check passed on the owner's phone, and the Menu card's
+  icon is bronze in light theme (DF-059).**
 - 2026-12-31 — **The owner's redesign phone check is in (`docs/plans/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`), and its findings are fixed here: the widget's Reset (DF-057), readable
   red, an untinted rule editor and a dashed night line (DF-058).**
 - 2026-12-31 — **Finer steps Unit 1: the calculation and its rules, in `FinerBrightness` (DF-056). Nothing uses them yet.**

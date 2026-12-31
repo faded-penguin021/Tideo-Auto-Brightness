@@ -107,10 +107,10 @@ Sanctioned raw-colour uses, the same in both themes:
 - **Chart series:** `AabChartBlue`/`AabGold`/`AabTeal` (Chart.js dataset parity, S13d). These encode
   data and are not theme roles.
 - **Gold as a fill, and gold on a dark ground:** the `AabGold`/`AabOnGold` banners and their Resume
-  buttons, and the Menu's sun and wordmark; also the Menu card's icon tint (Tasker gold-sun).
+  buttons, and the Menu's sun and wordmark.
 
-Gold **text or a gold border on a normal surface** is always `secondary`, never a raw `AabGold`: raw
-gold is too pale to read there in light theme (owner, 2026-12-23).
+Gold **text, a gold icon or a gold border on a normal surface** is always `secondary`, never a raw `AabGold`: raw
+gold is too pale to read there in light theme (owner, 2026-12-23; the Menu card's icon, DF-059).
 
 ### 2.5 Component blueprints for S13b (owner UI-overhaul direction, 2026-06-20)
 
@@ -128,7 +128,7 @@ B4's key style. **Still standing:** B4's gold values (`secondary`, so amber in l
 | # | Component (S13b) | Spec | Palette/token mapping |
 |---|---|---|---|
 | B1 | **`SectionHeader`** (exists — enhance) | group label above settings clusters | `titleSmall`/`titleMedium`, color `primary` (teal) + a thin `outlineVariant` `Divider` immediately below |
-| B2 | **`HeroNavCard`** (exists in MenuScreen — promote to shared) | large `ElevatedCard`, **teal left-edge accent** bar, title + optional subtitle + right-aligned chevron | `large` shape, `cardElevationRaised`; left accent = `primary`; icon tint `AabGold` (Tasker gold-sun, sanctioned); trailing `Icons.AutoMirrored.Filled.KeyboardArrowRight` |
+| B2 | **`HeroNavCard`** (exists in MenuScreen — promote to shared) | large `ElevatedCard`, **teal left-edge accent** bar, title + optional subtitle + right-aligned chevron | `large` shape, `cardElevationRaised`; left accent = `primary`; icon tint `secondary` (gold, amber in light theme; DF-059); trailing `Icons.AutoMirrored.Filled.KeyboardArrowRight` |
 | B3 | **`NavRow`** | clickable row grouped *inside* an `AabCard` (no full-width dividers — card groups), text left + grey chevron right | `onSurface` text, `onSurfaceVariant` chevron; rows share one `AabCard` container |
 | B4 | **`KeyValueRow`** (NEW — the critical data readout) | `SpaceBetween` row: **Key** left (`bodyLarge`, `onSurface`) · **Value** right (`bodyLarge` **Bold**, **gold**); subtle bottom border | value color = `secondary` (`AabGold`); bottom border = `outlineVariant`. **This is the high-contrast data-pop the spec calls CRITICAL** — use for every derived/live numeric (Dashboard lux/target, derived form2A/form3A, throttle, dimming readouts) |
 | B5 | **`ActionButtonBar`** (exists as `DraftApplyBar` pattern — generalise) | horizontal weight-even tonal/outlined buttons, each with a leading icon | `rowGap` between; `FilledTonalButton`/`OutlinedButton`; equal `weight(1f)` |

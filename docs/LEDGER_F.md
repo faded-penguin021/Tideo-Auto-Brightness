@@ -415,3 +415,6 @@
   dark theme and #B3261E in light, everywhere the role is used and in the widget's copy, since #D32F2F did not read on dark cards. The rule
   editor takes the screens' `background`: its tonal elevation mixed in the accent, blue in debug and greenish in release, and hid
   the trigger cards in light theme. The taper graph's night line is dashed, as debug draws both lines blue.
+- DF-059: **The icon on the Menu's Profiles & Contexts card follows `secondary`, so it is bronze in light theme (owner, on renders,
+  2026-12-31).** The redesign plan's D11 had kept it raw gold as an exception, which the owner had not noticed when approving D11. Dark theme
+  is unchanged, and the banner's sun and wordmark stay gold, on a dark ground in both themes.
