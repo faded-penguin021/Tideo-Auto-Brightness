@@ -447,3 +447,5 @@
   The guide no longer says Apply is lost on a restart or that the tile can pause. Both Chinese guides lose the same words and nothing
   else, so their translations stay instead of being deleted under DD-026: a pure cut leaves nothing outdated. The Simplified Chinese
   `pd_night_light_needs_shizuku` is deleted under DD-026 and shows in English until it is translated.
+- DF-064: **Both of DF-015's issue forms open from `main` with the box for the pasted report (owner, 2026-12-31).** #177, the owner's
+  own "It works" report, got its label and stays open on purpose, as an example for new users.

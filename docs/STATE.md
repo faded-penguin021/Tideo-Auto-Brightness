@@ -60,7 +60,7 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (148 on 2026-12-31;
    the 38 newest, Live Debug's helper and experimental cards, the one-tap grants, the battery card's
-   description, the live HDR help, Night Light's Shizuku line and item 6's, are not on #143 yet).
+   description, the live HDR help, Night Light's Shizuku line and item 5's, are not on #143 yet).
 2. **[2026-12-31] Do not tag 1.18.0 until `claude/finer-brightness-steps` is merged too.** You merged the redesign (#176) on
    2026-12-31; the second merge brings the finer brightness steps and the three fixes from the Carbon review (DF-063). Check:
    `gh pr list --head claude/finer-brightness-steps --state merged` prints a line once you can tag.
@@ -70,15 +70,11 @@ Every unit below runs on the owner's go-ahead.
    working reports for both app rules and Disable HDR from three phone brands other than OnePlus,
    OPPO and realme, with no open breakage report (DF-038). Check: `gh issue list -R faded-penguin021/Tideo-Auto-Brightness --state all
    --label experimental-works`, and the same with `--state open --label experimental-broke`.
-4. **[2026-12-27] Open both report forms once; #176, which holds them, is merged.** In Tideo: Live Debug →
-   Experimental fast paths → Report on GitHub, then "It works" and "Something got worse". Each should
-   open a form with a box for the pasted report; GitHub shows them only from `main`. No command
-   settles it, only your look (DF-015).
-5. **[2026-12-29] Once 1.18.0 is on your phone, check the teal text in dark theme.**
+4. **[2026-12-29] Once 1.18.0 is on your phone, check the teal text in dark theme.**
    Teal text on dark dialogs has slightly less contrast, because the approved grey is lighter than the old one.
    The debug build draws blue instead of teal, so the phone check covered only the red. Look at a dialog with teal
    buttons; it is fine if you read them without effort. No command settles it, only your look (DF-046).
-6. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
+5. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
    the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:", the Dashboard's
    "unknown" and the questions before a reset; they show in English until then, which does not block a release.
    Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
@@ -94,6 +90,7 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-31 — **Both experimental report forms open correctly, checked by the owner (DF-064).**
 - 2026-12-31 — **The Carbon review of the redesign's merge: 11 findings, none blocks it (DF-062); its three small fixes, "Try
   root" in Setup, the guide and one Simplified Chinese line, are in 1.18.0 on the owner's go (DF-063).**
 - 2026-12-31 — **The phone E2E suite ran on 1.18.0-debug: 20 pass, 4 skip, 1 fail that is the phone's; two harness gaps are parked
