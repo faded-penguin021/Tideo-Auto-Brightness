@@ -568,8 +568,11 @@ Findings and dispositions: "Unit 1: the review" below.
   Remove and Fix verdicts all hold, the R findings of the units that ran are gone, every Keep item is
   unchanged but for D11's light shade, nothing overlaps or clips beyond the parked R16, and TalkBack
   reads each label as written.
+- The steps are in `DESIGN_TELLS_PHONE_CHECK.md`, the owner's results in `DESIGN_TELLS_PHONE_CHECK_RESULTS.md`.
 - Once it passes: one ledger row for the redesign, a STATE Changelog line, the Active work item
-  removed, and this file deleted. Code comments cite the ledger row, never this file.
+  removed, and this file with those two moved to `docs/history/`. Code comments cite the ledger row, never this file.
+- **Then, before the merge (owner, 2026-12-31, all deferred until the phone check):** the phone E2E suite, then the
+  PR-time Carbon review, which must see the tree with this plan already archived.
 
 ## Unit 1: the review
 

@@ -2,12 +2,12 @@
 
 ## Status
 
-- **Revised draft for the owner, no unit has run.** The owner asked for this plan on 2026-12-30, after the Pixel
-  reporter's test passed (AdvancedAutoBrightness issue 26). Building it needs the owner's go-ahead.
+- **Approved, no unit has run.** The owner asked for this plan on 2026-12-30, after the Pixel
+  reporter's test passed (AdvancedAutoBrightness issue 26), and gave the go on 2026-12-31.
 - **Decided by the owner, 2026-12-30:** a separate toggle, opt-in, and it stays opt-in; the README gets a
   troubleshooting bullet; build on the call the reporter already tested, and ask the reporter for no more tests.
-- **Decided here, open to the owner:** the rest of D1 to D10. D3 differs from what the owner was first told: with
-  the switch on, every brightness write uses the new call, not only the dark ones.
+- **Decided by the owner, 2026-12-31:** D3 (the switch covers every write), D4 (falling back) and D10 as written; D6 without
+  extra detection below level 3, which the README says; D9, in 1.18.0 as a second merge after the redesign.
 - Gemini 4 Neon reviewed the first draft, which used a newer form of the call and a second test app. The owner asked for
   no second review, so what is new since then has been read by nobody else. "The review" lists it.
 - Claims are marked **measured** (on a phone, or computed), **read** (Android's documentation
@@ -198,26 +198,22 @@ dimming, PWM mode and the debug texts. Golden vectors and reference tests stay b
 
 ### D6. Noticing the user's own change
 
-This matters only with Override Detection on; it is off by default. Below level 3 today's method is nearly blind: it ignores
-a change of one level, and there one level is up to 14 % of the slider.
+This matters only with Override Detection on; it is off by default. Tideo looks when it does today, on a change of the whole
+setting. After a write through the new call, a change is the user's when **both** hold:
 
-| Last write | What makes Tideo look | What counts as the user's change |
-|---|---|---|
-| Below level 3 | Today's signal, or Android's brightness event for the main display | The slider reading differs by more than 1 point |
-| Level 3 and up | Today's signal | Today's rule, more than one whole level (DC-005), *and* the slider reading differs by more than 1 point |
+- today's rule: more than one whole level away from the last write (DC-005);
+- the slider reading is more than 1 point away from what was read back after that write.
 
-- **Why the second row needs both.** The whole setting can lag behind a fast fade, and a hot phone that lowers its maximum
+- **Why both.** The whole setting can lag behind a fast fade, and a hot phone that lowers its maximum
   changes the slider reading without anyone touching it: at level 10, a 10 % lower maximum moves it by 2.2 points (computed).
   Neither does both at once.
-- **Why 1 point is safe below level 3.** There the same 10 % moves the reading by about 1 point or less (computed).
-- **One exception, for one second after a write below level 3:** a reading that is exactly that write rounded to a whole
-  number is Android's sync arriving late (fact 3). After that second it is the user's. Without the time limit, someone who
-  drags from 1.4 down to 1 would be ignored for good. The cost of being wrong is one missed drag within that second.
-- **During a fade,** the existing band check with its two-level tolerance stays. So a small nudge *during* a fade
-  at the dark end is still missed, as today. **Parked:** reopens on a report of it.
+- **What is missed (owner, 2026-12-31).** A move of one level or less, as today. In the darkest levels one level is up to
+  14 % of the slider, so a small move there goes unnoticed. The README says so. **Parked:** listening to Android's brightness
+  event and comparing slider readings below level 3, the earlier version of this decision, reopens on a user's report.
+- Android's late sync (fact 3) rounds the last write to a whole number, so it is never more than one level away.
+- **During a fade,** the existing band check with its two-level tolerance stays.
 - The pause, the settle delay and the notification are unchanged. The training point and the diagnostics carry the
   decimal: the stored point already is a decimal number, but the steps before it are whole numbers today.
-- **Not chosen:** polling. The event exists wherever the call does.
 
 ### D7. Panic, and leaving the fraction behind
 
@@ -237,9 +233,13 @@ whole level. That is less than half a level off, and an extra write could hit a 
 
 ### D9. When to build it
 
-After the redesign is merged and tagged, so 1.18.0 does not grow, and **before** the SDK 37 plan, because a user is
-waiting and this work does not need it. The alternative, after SDK 37, has one real gain: that plan adds an Android 17
-emulator in CI, which could try a fast fade before release. A minor version bump, as it is a new feature.
+The owner's decision, 2026-12-31: in 1.18.0, since the reporter has waited since October. **Two merges, one release:** the
+redesign goes first, untagged, and this follows from `claude/finer-brightness-steps`, based on that branch. The SDK 37 plan
+starts after the tag.
+
+- **No version bump here.** The tree is already 1.18.0 / vc36, and `release-preflight.yml` compares with the last release tag
+  (v1.17.0 / vc35), not with `main`. So this PR passes, as long as 1.18.0 is not tagged before it is merged.
+- **After the redesign's squash merge,** merge `main` into this branch; a rebase would need a force push.
 
 ### D10. No more tests by the reporter
 
@@ -259,7 +259,11 @@ For Troubleshooting, landing with Unit 4 (final wording to match the card):
 >   large: on a Pixel 8 Pro, going from 1 to 2 moves the slider by about 14 %. On Android 16 QPR2 or later, *Live Debug* →
 >   *Finer brightness steps* lets Tideo use the levels in between. It is off by default. If you don't see it, your phone
 >   doesn't offer this, or *Brightness scale* isn't on 0–255. Some phones, such as a OnePlus 13, refuse it: Tideo then keeps
->   using whole steps and says so there. For the darkest levels, also lower *Minimum brightness*.
+>   using whole steps and says so there. For the darkest levels, also lower *Min brightness*.
+> - **Tideo doesn't notice a small move of the brightness slider in the dark.** With *Use override detection* on, Tideo ignores
+>   a change of one step of Android's setting, so that rounding doesn't pause it. In the darkest steps that is a
+>   visible part of the slider, up to about 15 % on a Pixel 8 Pro, with or without *Finer brightness steps*. Move the slider
+>   further and Tideo pauses as usual.
 
 ## Units
 
@@ -267,33 +271,30 @@ One at a time, each ending as RUNBOOK playbook 5 says: STATE line, green ladder,
 two code units per session. Units 1 to 3 change nothing for users, because nothing can turn the switch on before Unit 4.
 
 **1. Calculation and rules (`:domain`).** As pure functions: the extra output (D5), also on the early return for a manual
-level; the grid (D3); level to percentage and back; the maximum from a level and a percentage (D1); D4's two tables; D6's table.
+level; the grid (D3); level to percentage and back; the maximum from a level and a percentage (D1); D4's two tables; D6's rule.
 - Acceptance: new tests cover the reporter's table (each whole setting predicts the others to 0.01), the step table,
-  levels below 1 and above the maximum, every row of D4 and D6, both OnePlus failures, a maximum that drops by 10 %, and a late sync inside
-  and after the second. `git diff` shows no change to a golden file, a reference or an existing test.
+  levels below 1 and above the maximum, every row of D4, both halves of D6, both OnePlus failures, a maximum that drops by 10 %, and a
+  late sync. `git diff` shows no change to a golden file, a reference or an existing test.
 
 **2. Writing and reading (`:platform`).** The call, the stored switch, maximum and refusal, the choice of method inside
-`AndroidScreenBrightnessController`, a separate whole-number write for panic and calibration, and the event beside the observer. The
+`AndroidScreenBrightnessController`, and a separate whole-number write for panic and calibration. The
 write result gains the exact level as an extra field with a default, so existing tests compile unchanged.
 - Acceptance: with the switch off, existing tests pass and the new call is never made. A fake phone that works, refuses, silently drops
   to the minimum, changes its maximum, and syncs late gives D4's outcome each time. With the device scale chosen, no fraction is
   written. Glue review.
-- **One check on the owner's OnePlus, run by the agent over adb:** a throwaway debug listener, never committed, records whether an app in the
-  background gets the brightness event when `settings put system screen_brightness` changes the level. Yes or no is recorded. A no does not stop the
-  plan: small moves below level 3 are then missed on such phones, as today.
 
 **3. The running service (`:app`).** Every place that treats the level as a whole number today: the cycle's starting level and its "did
 anything change" test, the fade, the write without animation, the initial brightness on wake, the settled level of an override,
 its training point and its diagnostics. Also D3's choice per cycle, D4's second check, D7 and the calibration.
 `BrightnessPipelineController.kt` is at its limit of 315 lines, which a test enforces, so new code goes in its own file.
 - Acceptance: tests for a fade from 30 to 1.4 with no whole-number write in it; 1.4 to 1.1 actually written; 200 under a maximum of 161 not
-  written again each cycle; the first cycle in whole steps and the second in fractions; a slider move from 1.2 to 1.5, and one from 1.4 to 1 after the second, that
-  pause; a late sync, a whole setting lagging after a fast fade to 25, and a maximum that drops by 10 % at level 10, that do not; the switch
+  written again each cycle; the first cycle in whole steps and the second in fractions; a slider move from 1.4 to 4 that
+  pauses; a move from 1.4 to 2, a late sync, a whole setting lagging after a fast fade to 25, and a maximum that drops by 10 % at level 10, that do not; the switch
   changed mid-fade; waking at 1.4 without a dip; panic mid-fade with a call that throws. Glue review.
 
-**4. The card, README and version.** The card and its strings, the README bullet, the Live Debug decimal,
-`codemap/features.toml`, new steps in `DEVICE_TEST_SCRIPT.md` with their `e2e/scenarios.toml` rows, the version bump with its
-F-Droid changelog and `MATH_EXPLAINED.md` check (DE-039), and the new strings added to the two translation items in the Owner queue.
+**4. The card, README and changelog.** The card and its strings, both README bullets, the Live Debug decimal,
+`codemap/features.toml`, new steps in `DEVICE_TEST_SCRIPT.md` with their `e2e/scenarios.toml` rows, a line in the F-Droid
+changelog of vc36 (it has 483 of its 500 bytes, so another line gets shorter), the `MATH_EXPLAINED.md` check (DE-039), and the new strings added to the two translation items in the Owner queue.
 - Acceptance: full ladder green, and the card rendered in both themes as off, on and untried, working, refused, failed for now, and disabled during
   calibration, then looked at beside its neighbours.
 
@@ -312,8 +313,7 @@ the owner to post once the release is out. Their answer, if any, is handled as a
 | A fast fade on a real phone loses its last fraction | One method per cycle (D3). What is left is today's whole step |
 | The worked-out maximum is wrong or changes | D4's second check, and working it out again |
 | A phone accepts the call and does something else | Read-back and fallback (D4) |
-| Tideo pauses for its own change | Both conditions from level 3 up, the one-second exception below it (D6), and today's settle window |
-| A phone gets much hotter in the dark, below level 3 | Not covered: a maximum that drops by well over 10 % there could cause one pause |
+| Tideo pauses for its own change | Both conditions (D6), and today's settle window |
 | More distinct writes at the dark end cost battery | Android saves each stored level. Today a fade from 1 to 2 stores one; then it would be one per frame, 50 at most by default. The dead band still decides when a fade starts. Not measured |
 | Nobody has seen the result before release | Opt-in for good, and the fallback |
 
@@ -321,9 +321,8 @@ the owner to post once the release is out. Their answer, if any, is handled as a
 
 | Assumed | Tested by |
 |---|---|
-| Twenty or more fractional writes, 5 to 30 ms apart, end on the last one | Nothing before release, unless SDK 37's emulator comes first (D9) |
+| Twenty or more fractional writes, 5 to 30 ms apart, end on the last one | Nothing before release |
 | Level 1 is 0 % on phones that accept the call. It is 8.6 % on the OnePlus, which refuses (DF-032) | D4's second check, on each phone: a phone where it is not falls back |
-| An app with a foreground service receives the brightness event. DF-033 did not show it | Unit 2, on the owner's OnePlus only |
 | Finer steps look better, not only read better | Users, after release |
 
 ## Findings
@@ -335,7 +334,7 @@ None yet. Entries follow PROTOCOLS → Session discipline 5.
 Gemini 4 Neon, effort medium, 2026-12-30, on the **first draft**, with excerpts of the Android source. It read the code
 but ran nothing. The repository claims below were checked before they were accepted.
 
-**Not reviewed by anyone else,** at the owner's request: working out the maximum (D1), the second table in D4, the split at level 3 in D6,
+**Not reviewed by anyone else,** at the owner's request: working out the maximum (D1), the second table in D4,
 the calibration exception in D3, and shipping without a Pixel test (D10).
 
 | Finding on the first draft | What became of it |
@@ -344,7 +343,7 @@ the calibration exception in D3, and shipping without a Pixel test (D10).
 | Cycle, wake and override code compare whole numbers, so 1.4 → 1.1 would never be written | Accepted, Unit 3 lists each place |
 | A level above the panel's maximum could restart the fade every cycle | Accepted, D4 |
 | One odd reading would have turned the feature off until a system update | Accepted: a second try, and only refusals are remembered that long |
-| "A rounded copy of our write is ours" would ignore a drag from 1.4 to 1 for good | Accepted in part: limited to one second. Neon would drop it unless a test sees a late sync; one phone cannot rule that out |
+| "A rounded copy of our write is ours" would ignore a drag from 1.4 to 1 for good | Gone with the simpler D6: a move that small is missed anyway |
 | A lagging whole setting after a fast fade could cause a false pause | Accepted, D6 |
 | Changing the switch mid-fade mixes the two methods | Accepted, D3 |
 | Changing Brightness scale would hide the card but keep the fractions | Accepted, D2 and Unit 2 |

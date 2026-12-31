@@ -31,16 +31,16 @@ Every unit below runs on the owner's go-ahead.
 - **Minor redesign: remove the AI design tells, keep the good design** —
   `docs/plans/DESIGN_TELLS_REDESIGN.md` (owner, 2026-11-16). The owner decided every pair from the
   before-and-after canvas; the plan's "Unit 2: the owner's answers" wins over its older wording (DF-044).
-  [x] 0 to 9 and 11 to 19 (8 dropped) · [ ] 10 phone check and close-out, next.
+  [x] 0 to 9 and 11 to 19 (8 dropped) · [ ] 10 phone check and close-out, next (Owner queue 2).
   Findings: 25 (21 fixed, 1 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
-  is merged and its version is tagged.
+  and the finer steps are merged and 1.18.0 is tagged.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
   Kotlin 2.4.21 · 4 compile and target 37 · 5 accessibility checks, optional · 6 phone and close-out.
   Findings: 0.
-- **Finer brightness steps** — `docs/plans/FINER_BRIGHTNESS_STEPS.md` (owner, 2026-12-30), waiting for the owner's
-  go (Owner queue 2).
-  [x] 0 plan · [ ] 1 calculation · 2 writing and reading · 3 the running service · 4 card, README, version ·
+- **Finer brightness steps** — `docs/plans/FINER_BRIGHTNESS_STEPS.md` (owner, 2026-12-30), a go since
+  2026-12-31: in 1.18.0 without a bump of its own, as a second merge from `claude/finer-brightness-steps`.
+  [x] 0 plan · [ ] 1 calculation · 2 writing and reading · 3 the running service · 4 card, README, changelog ·
   5 the owner's phone and close-out.
   Findings: 0.
 
@@ -66,11 +66,12 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
    the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
    grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
-2. **[2026-12-30] Read the plan for finer brightness steps and say whether it may be built.** It is
-   `docs/plans/FINER_BRIGHTNESS_STEPS.md`; the Pixel reporter's test passed (issue 26, DF-054). Look at D3 (the
-   switch covers every brightness write), D4 and D6 (the risky parts: falling back, and noticing your slider), D9 (built after
-   the redesign, before SDK 37) and D10 (what is first seen after release, now that the reporter tests nothing more).
-   Recommended: go, once the redesign is merged and tagged.
+2. **[2026-12-31] Check the redesign on your phone, then merge it in this order.** The steps are in
+   `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`, your results go in `docs/plans/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`. After a
+   pass, a session archives the redesign plan with both files, runs the phone E2E suite and then the Carbon review;
+   you deferred all three on 2026-12-31, and you merge after them. Do not tag 1.18.0 before the finer steps are merged too:
+   their version check compares with the last tag. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
+   prints a line once it is merged.
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
    them off. Options: the first release after 1.18.0, or once reports come in. Recommended: wait for
@@ -81,10 +82,10 @@ Every unit below runs on the owner's go-ahead.
    Experimental fast paths → Report on GitHub, then "It works" and "Something got worse". Each should
    open a form with a box for the pasted report; GitHub shows them only from `main`. No command
    settles it, only your look (DF-015).
-5. **[2026-12-29] When the redesign plan finishes, check the red and teal text in dark theme on your phone.**
-   Red and teal text on dark dialogs and error boxes has slightly less contrast, because the approved grey is
-   lighter than the old one. Look at a dialog with teal buttons and at a red error box; it is fine if you read
-   both without effort. If not, say which one. No command settles it, only your look (DF-046).
+5. **[2026-12-29] Once 1.18.0 is on your phone, check the teal text in dark theme.**
+   Teal text on dark dialogs has slightly less contrast, because the approved grey is lighter than the old one.
+   The debug build draws blue instead of teal, so item 2's check covers only the red. Look at a dialog with teal
+   buttons; it is fine if you read them without effort. No command settles it, only your look (DF-046).
 6. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
    the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:", the Dashboard's
    "unknown" and the questions before a reset; they show in English until then, which does not block a release.
@@ -101,6 +102,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-31 — **The owner's go for finer brightness steps: in 1.18.0, as a second merge after the redesign. Small slider
+  moves in the darkest levels stay unnoticed, as today, and the README will say so. The redesign's phone check has a script and a results form.**
 - 2026-12-30 — **The Pixel reporter's test passed, so finer brightness steps have a plan: an opt-in switch that stays
   opt-in (owner, DF-054). Neon reviewed the first draft; the owner then chose the tested percentage call and no more reporter tests.**
 - 2026-12-30 — **The widget shows Reset again at two rows and full width, from the owner's phone (DF-055).**
