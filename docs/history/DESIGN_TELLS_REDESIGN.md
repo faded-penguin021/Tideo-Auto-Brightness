@@ -37,7 +37,8 @@
 - **Unit 19 is done** (2026-12-30): the home-screen widget in three sizes, following the theme.
 - **Unit 17 is done** (2026-12-30): eight new screenshots, rendered in the release colours.
 - **Unit 9 is done** (2026-12-30): the design system matches the shipped app, and the canvas notes where they differ.
-- **Order of what is left:** 10.
+- **Unit 10 is done and the plan is archived** (2026-12-31, DF-060): the owner's phone check and recheck passed. The phone
+  E2E suite and the PR-time Carbon review still come before the merge.
 - Line numbers below were right when written and drift; find the code by its name.
 - **Updated on 2026-12-25** for the app's third language, Traditional Chinese (`zh-Hant`, #175), and
   with Unit 17. "Chinese" below means both scripts unless one is named. On that day
@@ -146,7 +147,7 @@ at a render, never a defect by itself.
 | R18 | **In dark theme a selected chip looks disabled and an unselected one looks selected.** With Monday to Friday chosen, those days are a faint grey fill (1.22:1 on the page) without an outline or a tick, while Sunday and Saturday stand out by their outline. The colour-correction chips do the same. This is a state cue, not the text contrast the owner found fine. | `TriggerEditors.kt:184`, `PrivilegedDisplayScreen.kt:460` | Unit 13 |
 | R19 | **When the phone and the profile disagree, Privileged Display can undo a switch flip, or drop an edit without asking.** The read-back takes a draft equal to the profile, or to the last draft it produced, as "no edit" and writes the device's value over it. Measured on Robolectric by the Unit 15 reviewer, 2026-12-23, and older than that unit: (a) device ON, profile OFF: flipping it OFF never holds; (b) after an Apply, flipping another switch back bounces once, since Apply and Discard keep the last read-back; (c) with the service on, the same flip holds, but is lost on leaving the app and returning, against device step 39a. | `readBackDraft` | Fixed 2026-12-23 (DF-024) |
 | R20 | **Discard does nothing when only the phone differs from the profile:** the read-back puts the same values straight back, so both buttons stay enabled. Older than Unit 15, but the pinned bar makes it easier to meet. | `DraftSettingsViewModel.discard`, the DB-034 read-back | Fixed with R19: Discard is greyed out where it would change nothing |
-| R21 | **A test can fail a full ladder at random.** `apply_snapsDraftToValidatedCommit_soDirtyClears_D164` waits for the store, then checks `dirty`, which the view model updates later (the race of DB-036). It failed one full run on 2026-12-29 and passed three runs of its class. No user impact. | `DraftSettingsViewModelTest` | Proposed: wait with the file's own `awaitVm`; changing an old test owes its fresh-context pass |
+| R21 | **A test can fail a full ladder at random.** `apply_snapsDraftToValidatedCommit_soDirtyClears_D164` waits for the store, then checks `dirty`, which the view model updates later (the race of DB-036). It failed one full run on 2026-12-29 and passed three runs of its class. No user impact. | `DraftSettingsViewModelTest` | Parked: reopens when it next fails a run. Fix: wait with the file's own `awaitVm`; changing an old test owes its fresh-context pass |
 | R22 | **On a wide window everything stretches.** Rendered on 2026-12-29 at 1280 × 800, 800 × 1280 and 891 × 411 dp (Dashboard, Menu, Curve, Misc): nothing overlaps or is cut off, but on the tablet in landscape buttons, fields and sliders are over 1,200 dp wide, and the chart is squashed to phone-landscape height. It exists today, whatever SDK the app targets. | Each screen's own scroll column; `ChartCanvas` caps its height at 160 dp in any landscape | Fixed 2026-12-30 (Unit 18) |
 | R23 | **The reason after "Degraded:" is English and technical** ("Background restricted: IllegalStateException"), in every language, because the service stores that text. It shows only when Android refused to start the service. | `AutoBrightnessRuntime.startMonitoring` | Parked: a runtime change, which this plan excludes; reopens on a user's report. |
 | R24 | **A rule card hides a battery range when the rule also asks for "plugged in"**: with "from 20 %" set too, it says only "plugged in". The rule itself checks both. | `ContextTriggers.summary` | Fixed 2026-12-30 (Unit 16): "plugged in · Battery 20-100%" |
@@ -156,7 +157,7 @@ The owner decided R25's look on pictures (Unit 19). None of R16, R17 and R19–R
 leaving R16, R17 and R23 changes nothing the user sees today. R24 makes the card say what the rule already checks. R3, R4 and R6 waited on the owner seeing D11
 and D12; the other findings change only layout, drawing or missing translations, except R19 and
 R20, which restore what DB-034 and device step 39a already promise. R1–R15, R18–R20,
-R22, R24 and R25 are fixed; R21 is proposed; R16, R17 and R23 are parked.
+R22, R24 and R25 are fixed; R16, R17, R21 and R23 are parked (DF-060).
 
 **Looked at and kept.**
 - **"Dim shell" never shows on the dimming chart**, since it lies exactly under "Dim %". That is

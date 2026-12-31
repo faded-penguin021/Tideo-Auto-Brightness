@@ -28,11 +28,6 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 
 Every unit below runs on the owner's go-ahead.
 
-- **Minor redesign: remove the AI design tells, keep the good design** —
-  `docs/plans/DESIGN_TELLS_REDESIGN.md` (owner, 2026-11-16). The owner decided every pair from the
-  before-and-after canvas; the plan's "Unit 2: the owner's answers" wins over its older wording (DF-044).
-  [x] 0 to 9 and 11 to 19 (8 dropped) · [ ] 10 phone check and close-out, next (Owner queue 2).
-  Findings: 25 (21 fixed, 1 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   and the finer steps are merged and 1.18.0 is tagged.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
@@ -66,8 +61,8 @@ Every unit below runs on the owner's go-ahead.
    app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
    the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
    grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
-2. **[2026-12-31] Merge the redesign, once a session has closed it out.** Your phone check is complete. The session archives the
-   plan and `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`, runs the phone E2E suite and the Carbon review, and then you merge; tag 1.18.0 only once `claude/finer-brightness-steps`, which holds the fixes, is merged too. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
+2. **[2026-12-31] Merge the redesign, once a session has run its last two checks.** Your phone check is complete and the plan is
+   archived (DF-060). A session still runs the phone E2E suite and the Carbon review, and then you merge; tag 1.18.0 only once `claude/finer-brightness-steps`, which holds the fixes, is merged too. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
    prints a line once it is merged.
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
@@ -99,9 +94,11 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2026-12-31 — **The redesign plan is finished and archived in `docs/history/` with its phone-check script and results; four
+  findings stay parked (DF-060).**
 - 2026-12-31 — **The four fixes from the redesign's phone check passed on the owner's phone, and the Menu card's
   icon is bronze in light theme (DF-059).**
-- 2026-12-31 — **The owner's redesign phone check is in (`docs/plans/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`), and its findings are fixed here: the widget's Reset (DF-057), readable
+- 2026-12-31 — **The owner's redesign phone check is in (`docs/history/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`), and its findings are fixed here: the widget's Reset (DF-057), readable
   red, an untinted rule editor and a dashed night line (DF-058).**
 - 2026-12-31 — **Finer steps Unit 1: the calculation and its rules, in `FinerBrightness` (DF-056). Nothing uses them yet.**
 - 2026-12-31 — **The owner's go for finer brightness steps: in 1.18.0, as a second merge after the redesign. Small slider

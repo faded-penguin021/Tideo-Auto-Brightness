@@ -418,3 +418,9 @@
 - DF-059: **The icon on the Menu's Profiles & Contexts card follows `secondary`, so it is bronze in light theme (owner, on renders,
   2026-12-31).** The redesign plan's D11 had kept it raw gold as an exception, which the owner had not noticed when approving D11. Dark theme
   is unchanged, and the banner's sun and wordmark stay gold, on a dark ground in both themes.
+- DF-060: **The redesign plan is finished and archived: the owner's phone check and recheck passed (2026-12-31), with the two
+  Chinese versions and TalkBack skipped.** Four findings are parked. Text cut off or overlapping at font scale 2 (top-bar titles, Menu
+  wordmark, chart axes) and the English reason after "Degraded:" each reopen on a user's report; the repeated words on Privileged
+  Display and the calibration card reopen when a unit edits those strings. The random failure of
+  `apply_snapsDraftToValidatedCommit_soDirtyClears_D164`, which checks `dirty` without waiting for it, reopens when it next fails a
+  ladder or CI run; the fix is the file's own `awaitVm`, and it owes the fresh-context pass.

@@ -3,7 +3,7 @@
 ## Status
 
 - **Reviewed draft, no unit has run.** The owner asked for this plan on 2026-12-29, to start once the minor
-  redesign (`docs/plans/DESIGN_TELLS_REDESIGN.md`) is finished. That request covers the plan only.
+  redesign (DF-060) is finished. That request covers the plan only.
 - The owner was away while it was written and asked for forks to be decided here. D1–D9 are the
   session's choices, each with its reason. They hold unless the owner changes one.
 - Gemini 4 Carbon reviewed it the same day; "The review" holds each finding and what became of it.
