@@ -700,3 +700,23 @@ reason = "needs a rooted phone, an HDR video and the root manager's own prompt"
 id = "s23_90"
 status = "manual"
 reason = "needs a rooted phone, the root manager's own prompt and Android's usage access screen"
+
+[[scenario]]
+id = "s24_91"
+status = "manual"
+reason = "changes a device-local switch the suite does not journal"
+
+[[scenario]]
+id = "s24_92"
+status = "manual"
+reason = "needs a phone that refuses the call, and an eye on flicker"
+
+[[scenario]]
+id = "s24_93"
+status = "manual"
+reason = "needs a phone that accepts the call, a dark room and an eye on the fade"
+
+[[scenario]]
+id = "s24_94"
+status = "manual"
+reason = "the display calibration needs the owner, and the second half a phone with its own scale"

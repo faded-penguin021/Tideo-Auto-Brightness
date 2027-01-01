@@ -597,6 +597,16 @@
     <string name="brightness_scale_device">0–%1$d (this phone\'s reported maximum)</string>
     <string name="brightness_scale_help">This phone says it uses 0–%1$d, but many such phones really use 0–255, so Tideo cannot tell on its own. Switch, then check that brightness follows the light. Applies to this phone only, never saved in profiles. If you calibrated the display range, run it again.</string>
 
+    <!-- Live Debug: finer brightness steps (DF-065), shown only where Android has the call and the scale is 0–255. -->
+    <string name="finer_brightness_title">Finer brightness steps</string>
+    <string name="finer_brightness_info">In the dark, one step of Android\'s brightness setting can be a visible jump. This lets Tideo use the levels in between. Some phones refuse it.</string>
+    <string name="finer_brightness_switch">Use finer steps</string>
+    <string name="finer_brightness_status" translatable="false">@string/debug_night_light_status</string>
+    <string name="finer_brightness_untried">Not tried yet</string>
+    <string name="finer_brightness_working">Working</string>
+    <string name="finer_brightness_refused">This phone refused, using whole steps</string>
+    <string name="finer_brightness_failed">Didn\'t work this time, using whole steps until Tideo restarts</string>
+
     <!-- Live Debug: proximity sensor switch (DE-072, AAB v3.4.12's Debug scene), shown only where the phone has the sensor. -->
     <string name="proximity_title">Proximity sensor</string>
     <string name="debug_proximity">Proximity</string>

@@ -18,6 +18,8 @@
     `OverrideDiagnostic.settledExact` is the level the user left the slider at.
   - One addition to D6: the fade's band check also skips a whole setting that lags while the slider is where Tideo left it,
     and any reading while a wrong value's late sync is due (DF-066).
+- **Unit 4 is done (2027-01-01, DF-067):** the Live Debug card with its status, the decimal in Brightness Writes, both README
+  bullets, the changelog line, the guide, and `DEVICE_TEST_SCRIPT.md` steps 91 to 94. Unit 5 uses steps 91, 92 and 94.
 - **Decided by the owner, 2026-12-30:** a separate toggle, opt-in, and it stays opt-in; the README gets a
   troubleshooting bullet; build on the call the reporter already tested, and ask the reporter for no more tests.
 - **Decided by the owner, 2026-12-31:** D3 (the switch covers every write), D4 (falling back) and D10 as written; D6 without
@@ -336,7 +338,7 @@ its training point and its diagnostics. Also D3's choice per cycle, D4's second 
   pauses; a move from 1.4 to 2, a late sync, a whole setting lagging after a fast fade to 25, and a maximum that drops by 10 % at level 10, that do not; the switch
   changed mid-fade; waking at 1.4 without a dip; panic mid-fade with a call that throws. Glue review.
 
-- [ ] **4 — The card, README and changelog.**
+- [x] **4 — The card, README and changelog.**
 
 The card and its strings, both README bullets, the Live Debug decimal,
 `codemap/features.toml`, new steps in `DEVICE_TEST_SCRIPT.md` with their `e2e/scenarios.toml` rows (then run

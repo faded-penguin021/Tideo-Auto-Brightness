@@ -1,7 +1,7 @@
 New:
 - a cleaner Dashboard card and plainer labels
 - Traditional Chinese
-- Live Debug: an experimental switch (off by default): app rules act at once with Shizuku, Disable HDR with Shizuku or root
+- Live Debug, off by default: finer brightness steps (Android 16 QPR2+); instant app rules (Shizuku) and Disable HDR (Shizuku or root)
 
 Fixes:
 - chart labels no longer overlap
@@ -9,5 +9,5 @@ Fixes:
 - selected chips stand out in dark theme
 - readable gold and red text
 - widget Reset ends a manual change
-- Privileged Display pins Apply, asks before dropping edits, and no longer flips a switch back
+- Privileged Display pins Apply, asks before dropping edits, and switches stay put
 - Gradle 8.14.9

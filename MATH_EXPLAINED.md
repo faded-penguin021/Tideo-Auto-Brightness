@@ -385,6 +385,10 @@ After the curve’s base brightness is calculated, it's adjusted and limited in 
 With circadian scaling on, the scaled value is first rounded to one decimal place. A base of
 exactly 0 skips scaling entirely and returns Min, so Offset isn't added in that case.
 
+With Live Debug → **Finer brightness steps** on (off by default, and shown only on phones that offer
+it), a target below 25 is rounded to one decimal place instead of a whole number, and Tideo sets it
+as a position on Android's brightness slider. The Dashboard still shows whole numbers.
+
 | Setting | Default | Range | What it does |
 |---|---|---|---|
 | **Scale** | 1.0 | 0.1 – 10 | Multiplies the whole curve: 0.8 gives 20 % lower control values everywhere and 1.15 gives 15 % higher ones (control values, not perceived brightness, §1). Because it is a multiplier, it moves bright light levels by more brightness steps than dark ones. **This is not used while circadian scaling is on**: the field then shows "Scale (auto — dynamic)". |
@@ -674,7 +678,8 @@ animation time  ≈ steps × wait
 These are nominal waits. Writing to the display and scheduling add latency. A higher α
 doesn't always mean a longer animation: with the defaults, α 1.0 is faster than α 0.5. Extra
 steps can't write additional brightness either. A move from 40 to 42 spread over
-20 steps just repeats values.
+20 steps just repeats values, unless **Finer brightness steps** (§4) is on and working: then each
+step is a fraction.
 
 | Setting | Default | What it does |
 |---|---|---|

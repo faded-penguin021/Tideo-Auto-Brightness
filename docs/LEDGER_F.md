@@ -460,3 +460,7 @@
   it, and any reading while a wrong value's late sync is due: without that, a fade was cut short, and a phone that drops to the minimum
   paused Tideo on a dark screen. Panic sends 100 % before the whole 255, and the
   calibration waits 250 ms and writes whole numbers. Seen only on a fake phone so far.
+- DF-067: **Live Debug's Finer brightness steps card switches DF-065's fractions on (2027-01-01).** It shows only where the phone has
+  the call and the scale is 0–255, and is locked while the display calibration runs. The status shows only while the switch is on and
+  follows what the service stores, through the preference file's change listener. Brightness Writes shows the fraction asked for and
+  the level an override settled on; the whole number after the arrow is what Android's setting should round to, not a read-back.

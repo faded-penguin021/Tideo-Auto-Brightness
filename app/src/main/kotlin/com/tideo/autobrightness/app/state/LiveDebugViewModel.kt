@@ -18,7 +18,10 @@ import com.tideo.autobrightness.app.control.ControlPrefsStore
 import com.tideo.autobrightness.app.storage.controlPrefsDataStore
 import com.tideo.autobrightness.app.storage.flashPrefsDataStore
 import com.tideo.autobrightness.app.storage.settingsDataStore
+import com.tideo.autobrightness.platform.brightness.AndroidBrightnessSlider
 import com.tideo.autobrightness.platform.brightness.BrightnessScalePrefs
+import com.tideo.autobrightness.platform.brightness.FinerBrightnessChoice
+import com.tideo.autobrightness.platform.brightness.FinerBrightnessPrefs
 import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
 import com.tideo.autobrightness.platform.experimental.ExperimentalPathsPrefs
 import com.tideo.autobrightness.platform.privilege.PrivilegeManager
@@ -55,6 +58,7 @@ data class LiveDebugUiState(
     val nightLight: NightLightDebug = NightLightDebug(),
     val scaleOfferedMaximum: Int? = null,
     val useDeviceScale: Boolean = false,
+    val finerBrightness: FinerBrightnessChoice? = null,
     val calibrating: Boolean = false,
     val hasProximitySensor: Boolean = false,
     val proximityEnabled: Boolean = true,
@@ -67,6 +71,7 @@ private data class LocalSwitches(
     val calibrating: Boolean,
     val proximity: Boolean,
     val experimental: ExperimentalPaths,
+    val finerBrightness: FinerBrightnessChoice,
 )
 
 data class NightLightDebug(
@@ -111,6 +116,7 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
     private val flashStore = FlashPrefsStore(app.flashPrefsDataStore)
     private val scalePrefs = BrightnessScalePrefs(app)
     private val useDeviceScale = MutableStateFlow(scalePrefs.useDeviceMaximum)
+    private val finerPrefs = FinerBrightnessPrefs(app)
     private val experimentalPrefs = ExperimentalPathsPrefs(app)
     private val experimental = MutableStateFlow(experimentalPrefs.read())
     private val controlPrefs = ControlPrefsStore(app.controlPrefsDataStore)
@@ -125,7 +131,8 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             globalToasts,
             flashStore.visibility,
             combine(
-                useDeviceScale, LiveRuntimeState.calibrating, controlPrefs.proximityEnabled, experimental, ::LocalSwitches,
+                useDeviceScale, LiveRuntimeState.calibrating, controlPrefs.proximityEnabled, experimental,
+                finerPrefs.changes(), ::LocalSwitches,
             ),
             ::Triple,
         ),
@@ -152,6 +159,9 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
             ),
             scaleOfferedMaximum = scalePrefs.offeredMaximum,
             useDeviceScale = local.deviceScale,
+            finerBrightness = local.finerBrightness.takeIf {
+                offersFinerBrightness(AndroidBrightnessSlider.isAvailable, scalePrefs.offeredMaximum, local.deviceScale)
+            },
             calibrating = local.calibrating,
             hasProximitySensor = hasProximity,
             proximityEnabled = local.proximity,
@@ -199,6 +209,10 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun setFinerBrightness(enabled: Boolean) {
+        finerPrefs.enabled = enabled
+    }
+
     fun setProximityEnabled(value: Boolean) {
         viewModelScope.launch { controlPrefs.setProximityEnabled(value) }
     }
@@ -221,6 +235,9 @@ class LiveDebugViewModel(application: Application) : AndroidViewModel(applicatio
     private fun readA11ySetting(): String? =
         Settings.Secure.getString(app.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
 }
+
+internal fun offersFinerBrightness(hasCall: Boolean, offeredMaximum: Int?, useDeviceScale: Boolean): Boolean =
+    hasCall && (offeredMaximum == null || !useDeviceScale)
 
 enum class GlobalFlashStatus { ON, LISTED_NOT_RUNNING, OFF }
 

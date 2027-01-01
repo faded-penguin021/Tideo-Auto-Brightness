@@ -35,8 +35,8 @@ Every unit below runs on the owner's go-ahead.
   Findings: 0.
 - **Finer brightness steps** — `docs/plans/FINER_BRIGHTNESS_STEPS.md` (owner, 2026-12-30), a go since
   2026-12-31: in 1.18.0 without a bump of its own, as a second merge from `claude/finer-brightness-steps`.
-  [x] 0 plan · 1 calculation · 2 writing and reading · 3 the running service · [ ] 4 card, README, changelog ·
-  5 the owner's phone and close-out. Units 2 to 4 run hands-off in the plan runner; the plan's "Running it" says how.
+  [x] 0 plan · 1 calculation · 2 writing and reading · 3 the running service · 4 card, README, changelog ·
+  [ ] 5 the owner's phone (`DEVICE_TEST_SCRIPT.md` steps 91, 92 and 94) and close-out.
   Findings: 0.
 
 ## Owner queue
@@ -58,8 +58,8 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (148 on 2026-12-31;
-   the 38 newest, Live Debug's helper and experimental cards, the one-tap grants, the battery card's
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (155 on 2027-01-01;
+   the 45 newest, Live Debug's helper, experimental and finer steps cards, the one-tap grants, the battery card's
    description, the live HDR help, Night Light's Shizuku line and item 5's, are not on #143 yet).
 2. **[2026-12-31] Do not tag 1.18.0 until `claude/finer-brightness-steps` is merged too.** You merged the redesign (#176) on
    2026-12-31; the second merge brings the finer brightness steps and the three fixes from the Carbon review (DF-063). Check:
@@ -76,9 +76,9 @@ Every unit below runs on the owner's go-ahead.
    buttons; it is fine if you read them without effort. No command settles it, only your look (DF-046).
 5. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
    the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:", the Dashboard's
-   "unknown" and the questions before a reset; they show in English until then, which does not block a release.
+   "unknown", the questions before a reset and Live Debug's finer steps card; they show in English until then, which does not block a release.
    Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
-   prints 0 with it once they are in (11 on 2026-12-30).
+   prints 0 with it once they are in (18 on 2027-01-01).
 
 ## Decided non-items
 
@@ -90,6 +90,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2027-01-01 — **Finer steps Unit 4: the Live Debug card that turns it on, off by default, with the README, changelog, guide and
+  device steps (DF-067). No parity source: a Tideo addition.**
 - 2027-01-01 — **Finer steps Unit 3: the running service moves in fractions while the writer allows it: cycle, fade, wake-up,
   override, calibration and panic (DF-066). Nothing turns it on yet.**
 - 2027-01-01 — **Finer steps Unit 2: the brightness writer can store fractions, checks them and falls back by itself (DF-065).

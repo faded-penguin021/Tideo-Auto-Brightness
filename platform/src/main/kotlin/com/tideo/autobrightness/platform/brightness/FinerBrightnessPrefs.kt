@@ -1,10 +1,20 @@
 package com.tideo.autobrightness.platform.brightness
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import java.util.UUID
 
 enum class FinerBrightnessStatus { UNTRIED, WORKING, REFUSED, FAILED_FOR_NOW }
+
+data class FinerBrightnessChoice(
+    val enabled: Boolean = false,
+    val status: FinerBrightnessStatus = FinerBrightnessStatus.UNTRIED,
+)
 
 class FinerBrightnessPrefs(
     context: Context,
@@ -38,6 +48,14 @@ class FinerBrightnessPrefs(
         set(value) {
             if (value != status) prefs.edit().putString(KEY_OUTCOME, value.stamped()).apply()
         }
+
+    fun changes(): Flow<FinerBrightnessChoice> = callbackFlow {
+        fun read() = FinerBrightnessChoice(enabled, status)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> trySend(read()) }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(read())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate()
 
     private fun FinerBrightnessStatus.stamped(): String =
         "$name|" + if (this == FinerBrightnessStatus.FAILED_FOR_NOW) process else build
