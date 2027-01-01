@@ -32,7 +32,8 @@ to the run by `observe`; Tideo's teardown in stage 1 writes over whatever it wri
 the owner stops the service; a kill between an indirect write and its `observe` leaves a
 conflict for the owner rather than a restore. The exception is `DRIVEN`: under a run during
 which the pipeline could write brightness, an owner's hand change to brightness is
-indistinguishable from the pipeline's own and is restored over.
+indistinguishable from the pipeline's own and is restored over. So is one to the Night Light
+temperature while circadian tracking is on.
 """
 
 from __future__ import annotations
@@ -98,7 +99,8 @@ def journal_effects(journal: Journal, port: Port, effects) -> Footprint:
     if fp.runtime:
         running = port.service_running()
         journal.set_runtime(running, port.paused(), port.owner_mode(),
-                            driven=running or fp.starts_service)
+                            driven=running or fp.starts_service,
+                            night_tracked=port.read(PREF, NIGHT_TRACKING) == "true")
     if fp.grant:
         journal.watch(GRANT, WRITE_SECURE_SETTINGS, port.read(GRANT, WRITE_SECURE_SETTINGS))
     for key in sorted(fp.settings):
@@ -156,13 +158,17 @@ def recover(journal: Journal, port: Port) -> Report:
 # observe could keep pace, so any value they hold under a runtime journal is the run's.
 DRIVEN = frozenset({"system/screen_brightness", "secure/reduce_bright_colors_level"})
 MODE = "system/screen_brightness_mode"
+# DF-061: driven too, but only while Tideo's circadian tracking is on.
+NIGHT_TEMP = "secure/night_display_color_temperature"
+NIGHT_TRACKING = "aab_settings/nightLightCircadianEnabled"
 
 
 def _attributable(journal: Journal, e: Entry, value: str | None) -> bool:
     if value is None:
         return False
-    if journal.runtime is not None and journal.runtime.driven and e.kind == SETTING \
-            and e.key in DRIVEN:
+    rt = journal.runtime
+    if rt is not None and rt.driven and e.kind == SETTING \
+            and (e.key in DRIVEN or (e.key == NIGHT_TEMP and rt.night_tracked)):
         return True
     return value == e.original or value in e.attributable or value == e.expected
 

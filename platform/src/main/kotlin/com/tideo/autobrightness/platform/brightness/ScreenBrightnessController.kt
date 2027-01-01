@@ -2,6 +2,7 @@ package com.tideo.autobrightness.platform.brightness
 
 import android.content.ContentResolver
 import android.content.Context
+import android.os.SystemClock
 import android.provider.Settings
 
 // DC-002: WRITTEN_UNACKNOWLEDGED is not a failure, and DENIED is not REFUSED.
@@ -15,6 +16,7 @@ data class BrightnessWriteResult(
     val acknowledgedDomain: Int?,
     val settingsApiMax: Int,
     val status: WriteStatus,
+    val exactLevel: Double? = null,
 )
 
 // Tasker: task696/698 write Settings.System.SCREEN_BRIGHTNESS; task554 reads it back.
@@ -22,15 +24,27 @@ data class BrightnessWriteResult(
 interface ScreenBrightnessController {
     fun read(): Int
     fun write(level: Int): BrightnessWriteResult
+    fun beginCycle() = Unit
+    fun readExact(): Double = read().toDouble()
+    fun writeExact(level: Double): BrightnessWriteResult = write(Math.round(level).toInt())
+    fun writeWhole(level: Int): BrightnessWriteResult = write(level)
+    fun writeForPanic(level: Int): BrightnessWriteResult = write(level)
+    val writesFractions: Boolean get() = false
+    val rewriteDue: Boolean get() = false
+    fun isOwnChange(settledLevel: Int): Boolean = false
     fun forceManualMode(): Boolean
     fun handOffToSystem(): Boolean
     fun reclaimFromSystem(): Boolean
     fun reconcileHandoff(): Boolean
     fun restoreMode()
     fun isManualMode(): Boolean
-    /** True if raw device value equals last write (task567 self-write vs override). */
+    /** True if the raw value is the last write's (task567) or, after a fraction, too close to be the user's (DF-065). */
     fun isSelfWrite(rawDeviceValue: Int): Boolean
     fun clearSelfWriteMarker()
+
+    companion object {
+        const val LATE_SYNC_MS = 250L
+    }
 }
 
 class AndroidScreenBrightnessController(
@@ -40,8 +54,12 @@ class AndroidScreenBrightnessController(
     private val rawWrite: ((Int) -> Boolean)? = null,
     private val rawRead: (() -> Int?)? = null,
     private val rawModeWrite: ((Int) -> Boolean)? = null,
+    finerPrefs: FinerBrightnessPrefs = FinerBrightnessPrefs(context),
+    slider: BrightnessSlider? = AndroidBrightnessSlider.of(context),
+    clock: () -> Long = SystemClock::elapsedRealtime,
 ) : ScreenBrightnessController {
     private val resolver: ContentResolver get() = context.contentResolver
+    private val finer = FinerBrightnessWriter(finerPrefs, slider, clock)
 
     // D-134, DD-073: saved mode and hand-off marker survive process death; commit(), never apply().
     private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
@@ -95,10 +113,61 @@ class AndroidScreenBrightnessController(
         return toDomain(raw, settingsApiMax())
     }
 
+    override val rewriteDue: Boolean get() = finer.rewriteDue
+
+    override val writesFractions: Boolean get() = finer.writesFractions
+
+    override fun isOwnChange(settledLevel: Int): Boolean = finer.isOwnChange(settledLevel)
+
+    @Synchronized
+    override fun beginCycle() = finer.beginCycle(settingsApiMax(), ::readRawOrNull)
+
+    @Synchronized
+    override fun readExact(): Double = finer.level(read(), settingsApiMax())
+
+    override fun write(level: Int): BrightnessWriteResult = writeExact(level.toDouble())
+
     // DC-002: @Synchronized so the marker pair and the flag cannot interleave. Uncontended today.
     @Synchronized
-    override fun write(level: Int): BrightnessWriteResult {
+    override fun writeExact(level: Double): BrightnessWriteResult =
+        writeFraction(level.coerceIn(0.0, 255.0)) ?: writeWhole(Math.round(level).toInt())
+
+    private fun writeFraction(level: Double): BrightnessWriteResult? {
         val max = settingsApiMax()
+        selfWriteInProgress = true
+        try {
+            val kept = finer.write(level, max) ?: return null
+            val requested = Math.round(level).toInt()
+            lastSelfWriteDevice = kept.wholeLevel
+            lastRequestedDevice = kept.wholeLevel
+            return BrightnessWriteResult(
+                requestedDomain = requested,
+                requestedSettingValue = requested,
+                readBackSettingValue = null,
+                acknowledgedDomain = kept.wholeLevel,
+                settingsApiMax = max,
+                status = WriteStatus.ACKNOWLEDGED,
+                exactLevel = level,
+            )
+        } finally {
+            selfWriteInProgress = false
+        }
+    }
+
+    @Synchronized
+    override fun writeWhole(level: Int): BrightnessWriteResult {
+        val max = settingsApiMax()
+        val before = if (finer.isInUse(max)) readRawOrNull() else null
+        return writeSetting(level, max).also { finer.onWholeWrite(it, before) }
+    }
+
+    @Synchronized
+    override fun writeForPanic(level: Int): BrightnessWriteResult {
+        if (finer.fractionIsLast) finer.sendFullBrightness()
+        return writeWhole(level)
+    }
+
+    private fun writeSetting(level: Int, max: Int): BrightnessWriteResult {
         val requestedDomain = level.coerceIn(0, 255)
         val requestedSettingValue = toDevice(level, max)
         val previous = lastSelfWriteDevice
@@ -152,6 +221,7 @@ class AndroidScreenBrightnessController(
         }.getOrElse { if (it is SecurityException) false else throw it }
 
     override fun handOffToSystem(): Boolean {
+        synchronized(this) { finer.forgetLastWrite() }
         val alreadyHandedOff = handedOff()
         if (!alreadyHandedOff) {
             val current = currentMode()
@@ -207,9 +277,11 @@ class AndroidScreenBrightnessController(
     }
 
     override fun isSelfWrite(rawDeviceValue: Int): Boolean = selfWriteInProgress ||
-        rawDeviceValue == lastSelfWriteDevice || rawDeviceValue == lastRequestedDevice
+        rawDeviceValue == lastSelfWriteDevice || rawDeviceValue == lastRequestedDevice || finer.isOwnChange(rawDeviceValue)
 
+    @Synchronized
     override fun clearSelfWriteMarker() {
+        finer.forgetLastWrite()
         lastSelfWriteDevice = null
         lastRequestedDevice = null
     }

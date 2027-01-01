@@ -187,11 +187,13 @@ fun OnboardingScreen(navController: NavHostController, grantsVm: ShizukuGrantsVi
             }
         },
         onTryRoot = {
-            val ok = privilegeManager.tryGrantViaRoot()
-            ui = ui.copy(
-                elevatedMessage = GrantMessage(if (ok) R.string.pd_grant_root_ok else R.string.pd_grant_root_failed),
-            )
-            reprobe()
+            ui = ui.copy(elevatedMessage = GrantMessage(R.string.pd_grant_root_requesting))
+            grantsVm.tryRootGrant { ok ->
+                ui = ui.copy(
+                    elevatedMessage = GrantMessage(if (ok) R.string.pd_grant_root_ok else R.string.pd_grant_root_failed),
+                )
+                reprobe()
+            }
         },
         onRequestUsageAccess = { usageLauncher.launch(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
         onDone = { navController.completeOnboarding() }, // G2R-F57: land on Menu hub
@@ -399,7 +401,11 @@ private fun ElevatedStepCard(
                         Text(stringResource(R.string.onboarding_use_shizuku))
                     }
                 }
-                TextButton(onClick = onTryRoot, modifier = Modifier.testTag("grant_root")) {
+                TextButton(
+                    onClick = onTryRoot,
+                    enabled = state.elevatedMessage?.res != R.string.pd_grant_root_requesting,
+                    modifier = Modifier.testTag("grant_root"),
+                ) {
                     Text(stringResource(R.string.onboarding_try_root))
                 }
             }

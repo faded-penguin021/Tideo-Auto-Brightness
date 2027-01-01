@@ -133,6 +133,8 @@ class Runtime:
     owner_mode: str | None = None
     # Whether the pipeline could write brightness during the run: on at the start, or startable.
     driven: bool = False
+    # Whether circadian tracking also writes the Night Light temperature then.
+    night_tracked: bool = False
 
 
 class Journal:
@@ -249,11 +251,11 @@ class Journal:
             self._persist()
 
     def set_runtime(self, service_on: bool, paused: bool, owner_mode: str | None = None,
-                    driven: bool = False) -> None:
+                    driven: bool = False, night_tracked: bool = False) -> None:
         """Record the runtime state once, before the first action that may change it."""
         self._check()
         if self.runtime is None:
-            self.runtime = Runtime(service_on, paused, owner_mode, driven)
+            self.runtime = Runtime(service_on, paused, owner_mode, driven, night_tracked)
             self._persist()
 
     def set_points(self, points: list[str]) -> None:

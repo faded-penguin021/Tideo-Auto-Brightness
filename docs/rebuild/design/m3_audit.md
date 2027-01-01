@@ -17,8 +17,8 @@ that still shows the older look there is pending, not a precedent.
 
 - **Color is fixed.** The teal+gold `AabLightColorScheme`/`AabDarkColorScheme` (S12.5a, `Color.kt`)
   stay. The restyle is **layout / spacing / elevation / typography / motion**, never recoloring. The
-  owner approved two exceptions, both in §2.4's table: darker `secondary` and `tertiary` in light
-  theme, and the app's own neutrals for the container roles (DF-046). Any other recolour needs the owner.
+  owner approved three exceptions, all in §2.4's table: darker `secondary` and `tertiary` in light
+  theme, the app's own neutrals for the container roles (DF-046), and a readable `error` (DF-058). Any other recolour needs the owner.
 - **No new dependencies** — Compose M3 + foundation only.
 - **Hard fence (do not modify):** `ChartCanvas.kt`, `domain/`, golden vectors, `runtime/`, gradle,
   manifest, `SettingsValidator`. Charts (S13d) build *on top of* `ChartCanvas`.
@@ -78,7 +78,7 @@ UI renders today are restated with standard metrics; the rest inherit M3 default
 
 ### 2.4 ColorScheme role-mapping (the S12.5a scheme, with the owner's 2026-12-29 changes, DF-046)
 
-The palette is frozen but for §1's two exceptions; this is the contract for *which semantic role*
+The palette is frozen but for §1's three exceptions; this is the contract for *which semantic role*
 carries *which brand colour*, so UI code reaches for `MaterialTheme.colorScheme.*` and never a raw
 `AabTeal`/`AabGold` literal outside the sanctioned uses below the table.
 
@@ -101,16 +101,16 @@ carries *which brand colour*, so UI code reaches for `MaterialTheme.colorScheme.
 | `surfaceContainerHigh` | #404040 | #F6F8F7 | dialogs |
 | `surfaceContainerHighest` | #404040 | #DCE5E1 | switch off state, raw `Card`s; no teal text on it in light |
 | `onSurface` / `onSurfaceVariant` | `AabOnDark` #ECECEC | `AabOnLight` #1A1C1B | body / secondary text |
-| `error` | `AabError` #D32F2F | `AabError` | invalid-field red (`_RedInvalidFormulae` family) |
+| `error` | `AabErrorDark` #FF8A80 | `AabErrorLight` #B3261E | invalid-field red, lighter or deeper than Tasker's #D32F2F so it reads (DF-058); `onError` is #333333 in dark, white in light |
 
 Sanctioned raw-colour uses, the same in both themes:
 - **Chart series:** `AabChartBlue`/`AabGold`/`AabTeal` (Chart.js dataset parity, S13d). These encode
   data and are not theme roles.
 - **Gold as a fill, and gold on a dark ground:** the `AabGold`/`AabOnGold` banners and their Resume
-  buttons, and the Menu's sun and wordmark; also the Menu card's icon tint (Tasker gold-sun).
+  buttons, and the Menu's sun and wordmark.
 
-Gold **text or a gold border on a normal surface** is always `secondary`, never a raw `AabGold`: raw
-gold is too pale to read there in light theme (owner, 2026-12-23).
+Gold **text, a gold icon or a gold border on a normal surface** is always `secondary`, never a raw `AabGold`: raw
+gold is too pale to read there in light theme (owner, 2026-12-23; the Menu card's icon, DF-059).
 
 ### 2.5 Component blueprints for S13b (owner UI-overhaul direction, 2026-06-20)
 
@@ -128,7 +128,7 @@ B4's key style. **Still standing:** B4's gold values (`secondary`, so amber in l
 | # | Component (S13b) | Spec | Palette/token mapping |
 |---|---|---|---|
 | B1 | **`SectionHeader`** (exists — enhance) | group label above settings clusters | `titleSmall`/`titleMedium`, color `primary` (teal) + a thin `outlineVariant` `Divider` immediately below |
-| B2 | **`HeroNavCard`** (exists in MenuScreen — promote to shared) | large `ElevatedCard`, **teal left-edge accent** bar, title + optional subtitle + right-aligned chevron | `large` shape, `cardElevationRaised`; left accent = `primary`; icon tint `AabGold` (Tasker gold-sun, sanctioned); trailing `Icons.AutoMirrored.Filled.KeyboardArrowRight` |
+| B2 | **`HeroNavCard`** (exists in MenuScreen — promote to shared) | large `ElevatedCard`, **teal left-edge accent** bar, title + optional subtitle + right-aligned chevron | `large` shape, `cardElevationRaised`; left accent = `primary`; icon tint `secondary` (gold, amber in light theme; DF-059); trailing `Icons.AutoMirrored.Filled.KeyboardArrowRight` |
 | B3 | **`NavRow`** | clickable row grouped *inside* an `AabCard` (no full-width dividers — card groups), text left + grey chevron right | `onSurface` text, `onSurfaceVariant` chevron; rows share one `AabCard` container |
 | B4 | **`KeyValueRow`** (NEW — the critical data readout) | `SpaceBetween` row: **Key** left (`bodyLarge`, `onSurface`) · **Value** right (`bodyLarge` **Bold**, **gold**); subtle bottom border | value color = `secondary` (`AabGold`); bottom border = `outlineVariant`. **This is the high-contrast data-pop the spec calls CRITICAL** — use for every derived/live numeric (Dashboard lux/target, derived form2A/form3A, throttle, dimming readouts) |
 | B5 | **`ActionButtonBar`** (exists as `DraftApplyBar` pattern — generalise) | horizontal weight-even tonal/outlined buttons, each with a leading icon | `rowGap` between; `FilledTonalButton`/`OutlinedButton`; equal `weight(1f)` |
@@ -176,7 +176,7 @@ help · **`AabCard`** = elevated section container (medium shape, `cardElevation
 - **7 Misc** — Brightness-range / Animation / Notifications each in an `AabCard`; derived throttle + auto-scale readouts → gold `KeyValueRow` (B4).
 - **8 Tools** — `WizardCard`, the diagnostics report, and the power-draw section → `AabCard`.
 - **9 Live Debug** — already fully component-consistent via the glass-box `DiagnosticCard` (surfaceVariant + teal title + gold values); left as the right semantic component rather than flattening to a generic `AabCard`. No log list exists yet, so no `EmptyState` was needed. Longer help opens from a title ⓘ (`DiagnosticCard`'s `help`) or a switch's ⓘ, and help and notes are `bodySmall` through `HelperText` (DE-078).
-- **10 Profiles & Contexts** — profile/rule/legacy rows → `AabCard`; "no profiles"/"no rules" inline hints → `EmptyState`; rule-editor modal gains `tonalElevation`, and each trigger its own `AabCard`. **Deferred:** the 3-dot overflow for a row's secondary actions and dropping the app-picker `heightIn(max=400.dp)` — both kept as-is because the existing screen tests find `apply/overwrite/delete_*` directly (an overflow menu hides them until expanded) and the picker lives inside a `verticalScroll` parent (a `weight` child is illegal there). Recorded for S14.
+- **10 Profiles & Contexts** — profile/rule/legacy rows → `AabCard`; "no profiles"/"no rules" inline hints → `EmptyState`; rule-editor modal has the screens' `background` (DF-058), and each trigger its own `AabCard`. **Deferred:** the 3-dot overflow for a row's secondary actions and dropping the app-picker `heightIn(max=400.dp)` — both kept as-is because the existing screen tests find `apply/overwrite/delete_*` directly (an overflow menu hides them until expanded) and the picker lives inside a `verticalScroll` parent (a `weight` child is illegal there). Recorded for S14.
 - **Cross-cutting motion (§4):** app-wide screen enter/exit wired via `AabMotion.screenEnter/Exit` on the `AppNavGraph` `NavHost`; hero press-scale via `HeroNavCard`.
 
 **Not in S13c (handled in S13d):** About + User-Guide static screens, the six remaining charts

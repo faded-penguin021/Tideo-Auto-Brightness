@@ -70,6 +70,7 @@ import com.tideo.autobrightness.app.ui.components.SwitchSettingRow
 import com.tideo.autobrightness.app.ui.components.fmt
 import com.tideo.autobrightness.app.ui.components.fmtAlpha
 import com.tideo.autobrightness.app.ui.components.fmtInt
+import com.tideo.autobrightness.app.ui.components.fmtLevel
 import com.tideo.autobrightness.app.ui.components.fmtLux
 import com.tideo.autobrightness.app.ui.components.fmtPercent
 import com.tideo.autobrightness.app.ui.components.goldValue
@@ -77,6 +78,9 @@ import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.relativeAgeLabel
 import com.tideo.autobrightness.app.ui.components.rememberToaster
 import com.tideo.autobrightness.app.ui.theme.Dimens
+import com.tideo.autobrightness.platform.brightness.BrightnessWriteResult
+import com.tideo.autobrightness.platform.brightness.FinerBrightnessChoice
+import com.tideo.autobrightness.platform.brightness.FinerBrightnessStatus
 import com.tideo.autobrightness.platform.experimental.ExperimentalPaths
 import com.tideo.autobrightness.platform.privilege.ShizukuHelperStats
 import kotlinx.coroutines.launch
@@ -121,6 +125,7 @@ fun LiveDebugScreen(navController: NavHostController, vm: LiveDebugViewModel = v
         },
         onSetFlashVisibility = vm::setFlashVisibility,
         onSetUseDeviceScale = vm::setUseDeviceScale,
+        onSetFinerBrightness = vm::setFinerBrightness,
         onSetProximityEnabled = vm::setProximityEnabled,
         onSetExperimentalPaths = vm::setExperimentalPaths,
         onCopyExperimentalReport = {
@@ -147,6 +152,7 @@ fun LiveDebugContent(
     onEnableGlobalToasts: () -> Unit = {},
     onSetFlashVisibility: (FlashVisibility) -> Unit = {},
     onSetUseDeviceScale: (Boolean) -> Unit = {},
+    onSetFinerBrightness: (Boolean) -> Unit = {},
     onSetProximityEnabled: (Boolean) -> Unit = {},
     onSetExperimentalPaths: (Boolean) -> Unit = {},
     onCopyExperimentalReport: () -> Unit = {},
@@ -204,6 +210,8 @@ fun LiveDebugContent(
             state.scaleOfferedMaximum?.let {
                 BrightnessScaleCard(it, state.useDeviceScale, !state.calibrating, onSetUseDeviceScale)
             }
+
+            state.finerBrightness?.let { FinerBrightnessCard(it, !state.calibrating, onSetFinerBrightness) }
 
             // Performance & Timings — full Tasker parity (G2R-F29).
             DiagnosticCard(stringResource(R.string.debug_performance_title), "debug_performance") {
@@ -424,6 +432,37 @@ private fun BrightnessScaleCard(
     }
 }
 
+@Composable
+internal fun FinerBrightnessCard(choice: FinerBrightnessChoice, enabled: Boolean, onSet: (Boolean) -> Unit) {
+    DiagnosticCard(stringResource(R.string.finer_brightness_title), "finer_brightness_card") {
+        HelperText(stringResource(R.string.finer_brightness_info), Modifier.testTag("finer_brightness_info"))
+        SwitchSettingRow(
+            label = stringResource(R.string.finer_brightness_switch),
+            checked = choice.enabled,
+            onCheckedChange = onSet,
+            enabled = enabled,
+            testTag = "switch_finerBrightness",
+        )
+        if (choice.enabled) {
+            Metric(
+                stringResource(R.string.finer_brightness_status),
+                stringResource(
+                    when (choice.status) {
+                        FinerBrightnessStatus.UNTRIED -> R.string.finer_brightness_untried
+                        FinerBrightnessStatus.WORKING -> R.string.finer_brightness_working
+                        FinerBrightnessStatus.REFUSED -> R.string.finer_brightness_refused
+                        FinerBrightnessStatus.FAILED_FOR_NOW -> R.string.finer_brightness_failed
+                    },
+                ),
+                "finer_brightness_status",
+            )
+        }
+    }
+}
+
+private fun roundTrip(write: BrightnessWriteResult, dash: String): String =
+    "${fmtLevel(write.exactLevel ?: write.requestedDomain.toDouble())} → ${write.acknowledgedDomain ?: dash}"
+
 /** DC-007: identifies a mechanism CLASS — clamp, refusal, mode conflict — never the writer. */
 @Composable
 private fun BrightnessWriteCard(p: PipelineState) {
@@ -436,7 +475,7 @@ private fun BrightnessWriteCard(p: PipelineState) {
         write?.let {
             Metric(
                 stringResource(R.string.debug_write_roundtrip),
-                "${it.requestedDomain} → ${it.acknowledgedDomain ?: dash}",
+                roundTrip(it, dash),
                 "debug_write_roundtrip",
             )
             Metric(stringResource(R.string.debug_write_status), it.status.name, "debug_write_status")
@@ -452,12 +491,12 @@ private fun BrightnessWriteCard(p: PipelineState) {
             )
             Metric(
                 stringResource(R.string.debug_override_values),
-                "${d.observed} / ${d.settled} / ${d.expected ?: dash}",
+                "${d.observed} / ${fmtLevel(d.settledExact)} / ${d.expected ?: dash}",
                 "debug_override_values",
             )
             Metric(
                 stringResource(R.string.debug_override_write),
-                d.write?.let { w -> "${w.requestedDomain} → ${w.acknowledgedDomain ?: dash} (${w.status.name})" }
+                d.write?.let { w -> "${roundTrip(w, dash)} (${w.status.name})" }
                     ?: dash,
                 "debug_override_write",
             )

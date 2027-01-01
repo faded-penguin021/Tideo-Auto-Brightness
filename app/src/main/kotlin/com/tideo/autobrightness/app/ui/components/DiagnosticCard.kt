@@ -119,6 +119,8 @@ private fun fmtStored(value: Double, movePoint: Int, maxDigits: Int): String {
 /** Lux as stored (task535: 2 dp below Zone1End, 0 dp above), capped at task554's 3 dp for raw floats. */
 internal fun fmtLux(value: Double?): String = value?.let { fmtStored(it, 0, 3) } ?: "—"
 
+internal fun fmtLevel(value: Double): String = fmtStored(value, 0, 1)
+
 /** G2R-F56: a round3 0..1 fraction as a percentage at its full precision (%AAB_ThreshDynamic is a percent). */
 internal fun fmtPercent(value: Double?): String = value?.let { "${fmtStored(it, 2, 1)}%" } ?: "—"
 

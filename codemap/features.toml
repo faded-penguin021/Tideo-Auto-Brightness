@@ -44,6 +44,12 @@ keywords = ["flash", "toast"]
 anchors = ["BrightnessScalePrefs", "AndroidScreenBrightnessController"]
 keywords = ["scale"]
 
+[finer-brightness]
+anchors = ["FinerBrightness", "FinerBrightnessWriter", "FinerBrightnessPrefs", "FinerBrightnessChoice",
+           "BrightnessSlider", "AndroidBrightnessSlider", "AndroidScreenBrightnessController", "OverrideRules",
+           "BrightnessMove", "FinerBrightnessCard", "offersFinerBrightness"]
+keywords = ["finer"]
+
 [experimental-paths]
 anchors = ["ExperimentalPathsPrefs", "ExperimentalPaths", "ExperimentalVerdict", "ExperimentalReport", "ExperimentalIssueForm"]
 keywords = ["experimental"]

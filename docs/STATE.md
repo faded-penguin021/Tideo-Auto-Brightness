@@ -28,20 +28,10 @@ investigation stays closed (DB-051…DB-060), and Scorecard.dev is a run-once lo
 
 Every unit below runs on the owner's go-ahead.
 
-- **Minor redesign: remove the AI design tells, keep the good design** —
-  `docs/plans/DESIGN_TELLS_REDESIGN.md` (owner, 2026-11-16). The owner decided every pair from the
-  before-and-after canvas; the plan's "Unit 2: the owner's answers" wins over its older wording (DF-044).
-  [x] 0 to 9 and 11 to 19 (8 dropped) · [ ] 10 phone check and close-out, next (Owner queue 2).
-  Findings: 25 (21 fixed, 1 proposed, 3 parked).
 - **Target SDK 37 (Android 17)** — `docs/plans/TARGET_SDK_37.md` (owner, 2026-12-29), after the redesign
   and the finer steps are merged and 1.18.0 is tagged.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
   Kotlin 2.4.21 · 4 compile and target 37 · 5 accessibility checks, optional · 6 phone and close-out.
-  Findings: 0.
-- **Finer brightness steps** — `docs/plans/FINER_BRIGHTNESS_STEPS.md` (owner, 2026-12-30), a go since
-  2026-12-31: in 1.18.0 without a bump of its own, as a second merge from `claude/finer-brightness-steps`.
-  [x] 0 plan · [ ] 1 calculation · 2 writing and reading · 3 the running service · 4 card, README, changelog ·
-  5 the owner's phone and close-out.
   Findings: 0.
 
 ## Owner queue
@@ -63,34 +53,31 @@ Every unit below runs on the owner's go-ahead.
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (147 on 2026-12-30;
-   the 37 newest, Live Debug's Shizuku helper and experimental cards, the one-tap Shizuku and root
-   grants, the battery card's description, the live HDR help and item 6's, are not on #143 yet).
-2. **[2026-12-31] Check the redesign on your phone, then merge it in this order.** The steps are in
-   `docs/plans/DESIGN_TELLS_PHONE_CHECK.md`, your results go in `docs/plans/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`. After a
-   pass, a session archives the redesign plan with both files, runs the phone E2E suite and then the Carbon review;
-   you deferred all three on 2026-12-31, and you merge after them. Do not tag 1.18.0 before the finer steps are merged too:
-   their version check compares with the last tag. Check: `gh pr list --head claude/chart-labels-grant-button --state merged`
-   prints a line once it is merged.
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (155 on 2027-01-01;
+   the 45 newest, Live Debug's helper, experimental and finer steps cards, the one-tap grants, the battery card's
+   description, the live HDR help, Night Light's Shizuku line and item 5's, are not on #143 yet).
+2. **[2026-12-31] Do not tag 1.18.0 until `claude/finer-brightness-steps` is merged too.** You merged the redesign (#176) on
+   2026-12-31; the second merge brings the finer brightness steps and the three fixes from the Carbon review (DF-063). Check:
+   `gh pr list --head claude/finer-brightness-steps --state merged` prints a line once you can tag.
 3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
    them off. Options: the first release after 1.18.0, or once reports come in. Recommended: wait for
    working reports for both app rules and Disable HDR from three phone brands other than OnePlus,
    OPPO and realme, with no open breakage report (DF-038). Check: `gh issue list -R faded-penguin021/Tideo-Auto-Brightness --state all
    --label experimental-works`, and the same with `--state open --label experimental-broke`.
-4. **[2026-12-27] After this branch is merged, open both report forms once.** In Tideo: Live Debug →
-   Experimental fast paths → Report on GitHub, then "It works" and "Something got worse". Each should
-   open a form with a box for the pasted report; GitHub shows them only from `main`. No command
-   settles it, only your look (DF-015).
-5. **[2026-12-29] Once 1.18.0 is on your phone, check the teal text in dark theme.**
+4. **[2026-12-29] Once 1.18.0 is on your phone, check the teal text in dark theme.**
    Teal text on dark dialogs has slightly less contrast, because the approved grey is lighter than the old one.
-   The debug build draws blue instead of teal, so item 2's check covers only the red. Look at a dialog with teal
+   The debug build draws blue instead of teal, so the phone check covered only the red. Look at a dialog with teal
    buttons; it is fine if you read them without effort. No command settles it, only your look (DF-046).
-6. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
+5. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
    the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:", the Dashboard's
-   "unknown" and the questions before a reset; they show in English until then, which does not block a release.
+   "unknown", the questions before a reset and Live Debug's finer steps card; they show in English until then, which does not block a release.
    Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
-   prints 0 with it once they are in (11 on 2026-12-30).
+   prints 0 with it once they are in (18 on 2027-01-01).
+6. **[2027-01-01] Once 1.18.0 is released, tell the Pixel reporter on AdvancedAutoBrightness issue 26.** You can post: "Tideo 1.18.0
+   is out, with finer brightness steps: turn on Live Debug → Finer brightness steps → Use finer steps, and lower Min brightness
+   for the darkest levels." They were promised no more tests, so don't ask for one (DF-068). Check:
+   `gh issue view 26 -R faded-penguin021/AdvancedAutoBrightness --comments | grep -c "1.18.0 is out"` prints 1 or more once posted.
 
 ## Decided non-items
 
@@ -102,6 +89,21 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2027-01-01 — **The Carbon review of the finer steps: four small fixes, to override detection, panic and hand-off, none of which
+  matters until a fraction has been written (DF-069).**
+- 2027-01-01 — **Finer brightness steps are finished: built in four units (DF-056, DF-065…DF-067), and the fallback passed on the
+  owner's OnePlus (DF-068). The plan is deleted. No parity source: a Tideo addition.**
+- 2026-12-31 — **Both experimental report forms open correctly, checked by the owner (DF-064).**
+- 2026-12-31 — **The Carbon review of the redesign's merge: 11 findings, none blocks it (DF-062); its three small fixes, "Try
+  root" in Setup, the guide and one Simplified Chinese line, are in 1.18.0 on the owner's go (DF-063).**
+- 2026-12-31 — **The phone E2E suite ran on 1.18.0-debug: 20 pass, 4 skip, 1 fail that is the phone's; two harness gaps are parked
+  until before its next run (DF-061).**
+- 2026-12-31 — **The redesign plan is finished and archived in `docs/history/` with its phone-check script and results; four
+  findings stay parked (DF-060).**
+- 2026-12-31 — **The four fixes from the redesign's phone check passed on the owner's phone, and the Menu card's
+  icon is bronze in light theme (DF-059).**
+- 2026-12-31 — **The owner's redesign phone check is in (`docs/history/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`), and its findings are fixed here: the widget's Reset (DF-057), readable
+  red, an untinted rule editor and a dashed night line (DF-058).**
 - 2026-12-31 — **The owner's go for finer brightness steps: in 1.18.0, as a second merge after the redesign. Small slider
   moves in the darkest levels stay unnoticed, as today, and the README will say so. The redesign's phone check has a script and a results form.**
 - 2026-12-30 — **The Pixel reporter's test passed, so finer brightness steps have a plan: an opt-in switch that stays

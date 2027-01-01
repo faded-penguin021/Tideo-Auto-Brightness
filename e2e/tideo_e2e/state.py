@@ -40,6 +40,7 @@ PREF_DEFAULTS = {
     "aab_settings/daltonizerMode": '"OFF"',
     "aab_settings/nightLightEnabled": "false",
     "aab_settings/nightLightTemperature": "null",
+    "aab_settings/nightLightCircadianEnabled": "false",
     "aab_settings/alwaysOnDisplayEnabled": "false",
     "aab_settings/hdrForceSdrEnabled": "false",
     "aab_settings/debugLevel": "0",

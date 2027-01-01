@@ -1109,6 +1109,27 @@ which must hold WRITE_SECURE_SETTINGS.
     usage access screen agrees. In Tools → Battery optimization, turn **Exempt Tideo** on and off: Android's own
     battery setting for Tideo follows both times.
 
+## 24. Finer brightness steps (DF-056, DF-065…DF-067)
+
+E2E auto: none; every row, with its reason, is in `e2e/scenarios.toml`.
+
+Setup **[BASIC]**: Android 16 QPR2 or later, service running, changing light, **Live Debug → Brightness scale**
+(if shown) on 0–255. Without the **Finer brightness steps** card the phone does not have the call: skip this section.
+
+91. **Off by default, and local to the phone.** **Expected:** **Use finer steps** is off and the card shows no
+    status. Turn it on: the status reads **Not tried yet**. Load a profile: the switch stays on.
+92. **A phone that refuses (OnePlus 13, DF-032).** With the switch on, change the light twice (the first change still
+    goes in whole steps, to learn the panel's maximum), both ending above the minimum. **Expected:** the status reads
+    **This phone refused, using whole steps**, with no flicker or dark screen; brightness, a manual override and the
+    panic gesture work as before. Switch off and on: **Not tried yet**, then refused again after the light changes.
+93. **A phone that accepts (Pixel 8 Pro).** **Min brightness** 1, switch on: first some light, then the dark. **Expected:** from the second
+    brightness change the status reads **Working**, **Brightness Writes** shows a decimal such as **1.4 → 1**, and fades
+    at the dark end have no visible jump. With **Use override detection** on, Tideo does not pause by itself over ten
+    minutes of changing light, and a clear move of the slider does pause it.
+94. **Locked during calibration, hidden on the phone's own scale.** While the display calibration runs the switch is
+    greyed out. On a phone with the **Brightness scale** card, choosing its reported maximum hides the card, and 0–255
+    brings it back.
+
 ---
 
 **On completion:** flip the affected `PARITY_CHECKLIST.md` rows to `device-verified`; record any failures

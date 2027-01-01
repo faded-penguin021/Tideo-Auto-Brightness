@@ -4,6 +4,12 @@ import android.app.Application
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import com.tideo.autobrightness.app.runtime.AmbientMonitoringService
+import com.tideo.autobrightness.app.runtime.AppProcessScope
+import com.tideo.autobrightness.app.storage.settingsDataStore
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -29,11 +35,22 @@ class WidgetActionReceiverTest {
     }
 
     @Test
-    fun reset_dispatchesReapplyToTheMonitoringService() {
-        WidgetActionReceiver().onReceive(application, Intent(WidgetActionReceiver.ACTION_RESET))
-        val intent = shadowOf(application).nextStartedService
-        assertEquals(AmbientMonitoringService::class.java.name, intent.component?.className)
-        assertEquals(AmbientMonitoringService.ACTION_REAPPLY, intent.action)
+    fun reset_whileServiceEnabled_resumes_DF057() {
+        val intent = resetWith(serviceEnabled = true)
+        assertEquals(AmbientMonitoringService::class.java.name, intent?.component?.className)
+        assertEquals(AmbientMonitoringService.ACTION_RESUME, intent?.action)
     }
 
+    @Test
+    fun reset_whileServiceDisabled_startsNothing_D140() {
+        assertNull(resetWith(serviceEnabled = false), "RESUME starts a stopped service, so Reset must not send it")
+    }
+
+    private fun resetWith(serviceEnabled: Boolean): Intent? {
+        runBlocking { application.settingsDataStore.updateData { it.copy(serviceEnabled = serviceEnabled) } }
+        val running = AppProcessScope.coroutineContext.job.children.toSet()
+        WidgetActionReceiver().onReceive(application, Intent(WidgetActionReceiver.ACTION_RESET))
+        runBlocking { withTimeout(10_000) { (AppProcessScope.coroutineContext.job.children.toSet() - running).joinAll() } }
+        return shadowOf(application).nextStartedService
+    }
 }

@@ -106,10 +106,11 @@ internal class PipelineCycleRunner(
             }
             // DD-074: decided after smoothing and before the write.
             val handedOff = handoff.ownsScreen(settings, output.smoothedLux)
-            val from = brightness.read()
+            if (!handedOff) brightness.beginCycle()
             // task661 act22-26 / task698 step 3: hardware floor in PWM-sensitive mode (D-050); readout tracks perceived (D-109).
             val target = applyPwmFloor(output.targetBrightness, settings)
             val perceived = output.targetBrightness
+            val move = brightness.planMove(target, output, settings)
 
             // D-023, G2-F15, G2R-F48: debug metrics.
             debug.emit(DebugCategory.LIGHT_EVAL, settings.debugLevel) {
@@ -119,26 +120,25 @@ internal class PipelineCycleRunner(
                 "scale ${round3(output.scaleDynamic)} · compress ${output.scaleDynamicCompress}"
             }
 
-            val brightnessChanged = !handedOff && target != from
+            val brightnessChanged = !handedOff && move.to != move.from
             var writeResult: BrightnessWriteResult? = null
-            // Nothing written: `from` came from brightness.read(), so target already names the screen.
-            var applied: Int? = if (handedOff) null else if (brightnessChanged) s.lastAppliedBrightness else target
+            // Nothing written: the move starts at the level read, so its goal already names the screen.
+            var applied: Int? = if (handedOff) null else if (brightnessChanged) s.lastAppliedBrightness else move.wholeGoal(s.lastBrightnessWrite)
             if (brightnessChanged) {
                 brightness.forceManualMode()
                 // G3-F5: publish target early so dashboard animates during sweep (D-109: perceived, not floored).
                 ctx.update { it.copy(targetBrightness = perceived, sensor = it.sensor.stage(CycleStage.ANIMATE, claim)) }
                 if (settings.debugLevel == DebugCategory.SKIP_ANIMATIONS.level) {
-                    writeResult = brightness.write(target)
+                    writeResult = brightness.writeExact(move.to)
                     applied = baselineAfter(writeResult, applied)
                     debug.emit(DebugCategory.SKIP_ANIMATIONS, settings.debugLevel) { "skip → $target" }
                 } else {
                     debug.emit(DebugCategory.ANIMATION_DETAILS, settings.debugLevel) {
-                        "animate $from→$target in ${output.animationSteps}×${output.animationWaitMs}ms"
+                        "animate ${Math.round(move.from)}→$target in ${output.animationSteps}×${output.animationWaitMs}ms"
                     }
                     // D-126: suppress override detection during post-init/resume settle window (F64).
-                    val outcome = animationRunner.animate(
-                        from = from,
-                        to = target,
+                    val outcome = move.fade(
+                        runner = animationRunner,
                         steps = output.animationSteps,
                         waitMs = output.animationWaitMs,
                         detectOverrides = settings.detectOverrides && !ctx.overrideSuppressed(),
@@ -160,6 +160,10 @@ internal class PipelineCycleRunner(
                         ctx.postOverrideDetected(outcome.triggerObserved, OverrideSource.ANIMATION_BAND)
                         return
                     }
+                }
+                if (move.fellBack(brightness)) {
+                    writeResult = brightness.settleOnWhole(target)
+                    applied = baselineAfter(writeResult, applied)
                 }
             }
 
@@ -247,6 +251,7 @@ internal class PipelineCycleRunner(
         val s2 = ctx.stateValue
         if (!canPause(s2)) return
         val settled = brightness.read()
+        val settledExact = if (brightness.writesFractions) brightness.readExact() else settled.toDouble()
         val manualMode = brightness.isManualMode()
 
         // DC-009: reclaim BEFORE the drift branch, or a framework value inside the deadband is
@@ -255,9 +260,9 @@ internal class PipelineCycleRunner(
         val modeRecovered = if (manualMode) null else recovered
 
         // Settled to what we actually put on screen → transient, not override (D-049 #1, DC-005).
-        if (OverrideRules.isRepresentationalDrift(settled, s2.lastAppliedBrightness)) {
+        if (OverrideRules.isRepresentationalDrift(settled, s2.lastAppliedBrightness) || brightness.isOwnChange(settled)) {
             recordDiagnostic(
-                s2, source, OverrideDisposition.DISMISSED_DRIFT, observed, settled, manualMode, modeRecovered,
+                s2, source, OverrideDisposition.DISMISSED_DRIFT, observed, settled, settledExact, manualMode, modeRecovered,
             )
             return
         }
@@ -265,20 +270,20 @@ internal class PipelineCycleRunner(
             val disposition =
                 if (recovered) OverrideDisposition.DISMISSED_MODE
                 else OverrideDisposition.MODE_RECOVERY_FAILED
-            recordDiagnostic(s2, source, disposition, observed, settled, manualMode, modeRecovered)
+            recordDiagnostic(s2, source, disposition, observed, settled, settledExact, manualMode, modeRecovered)
             return
         }
         val history = OverrideRules.recordOverridePoint(
             history = s2.overrideHistory,
             lux = s2.smoothedLux ?: 0.0,
-            brightness = settled.toDouble(),
+            brightness = settledExact,
             dynamicCompress = s2.scaleDynamicCompress,
             scalingUse = s2.scalingUse,
         )
         brightness.clearSelfWriteMarker()
         dimming.disengage()
         val diagnostic =
-            diagnosticOf(s2, source, OverrideDisposition.PAUSED, observed, settled, manualMode, null)
+            diagnosticOf(s2, source, OverrideDisposition.PAUSED, observed, settled, settledExact, manualMode, null)
         // pausedByOverride: detected override (G2R-F35, D-044(c)).
         ctx.update {
             it.copy(
@@ -304,9 +309,10 @@ internal class PipelineCycleRunner(
         disposition: OverrideDisposition,
         observed: Int,
         settled: Int,
+        settledExact: Double,
         manualMode: Boolean,
         modeRecovered: Boolean?,
-    ) = s.buildOverrideDiagnostic(source, disposition, observed, settled, manualMode, modeRecovered, clock())
+    ) = s.buildOverrideDiagnostic(source, disposition, observed, settled, manualMode, modeRecovered, clock(), settledExact)
 
     private fun recordDiagnostic(
         s: PipelineState,
@@ -314,15 +320,16 @@ internal class PipelineCycleRunner(
         disposition: OverrideDisposition,
         observed: Int,
         settled: Int,
+        settledExact: Double,
         manualMode: Boolean,
         modeRecovered: Boolean?,
     ) {
-        val diagnostic = diagnosticOf(s, source, disposition, observed, settled, manualMode, modeRecovered)
+        val diagnostic = diagnosticOf(s, source, disposition, observed, settled, settledExact, manualMode, modeRecovered)
         ctx.update { it.copy(overrideDiagnostic = diagnostic) }
     }
 
     /** task618 block#1: Set Initial Brightness; act20/act27 recompute both scales, so they are published (DD-062). */
-    fun setInitialBrightness(settings: AabSettings) {
+    suspend fun setInitialBrightness(settings: AabSettings) {
         val s = ctx.stateValue
         // DB-082: arm BEFORE the lux guard (wake has no lux) and before the write (its own echo).
         ctx.armInitialSettle(clock() + INITIAL_SETTLE_MS)
@@ -333,8 +340,11 @@ internal class PipelineCycleRunner(
             val output = engine.evaluate(buildInput(lux, settings, PipelineState()))
             val target = applyPwmFloor(output.targetBrightness, settings)
             val perceived = output.targetBrightness
+            brightness.beginCycle()
+            val move = brightness.planMove(target, output, settings)
             brightness.forceManualMode()
-            val result = brightness.write(target)
+            var result = brightness.writeExact(move.to)
+            if (move.fellBack(brightness)) result = brightness.settleOnWhole(target)
             applyDimming(output, settings)
             // F64: re-arm from the END of the write so the full window covers the transition too.
             ctx.armInitialSettle(clock() + INITIAL_SETTLE_MS)

@@ -39,6 +39,7 @@ import com.tideo.autobrightness.app.state.ShizukuGrantsUiState
 import com.tideo.autobrightness.app.ui.components.BrightnessInstrument
 import com.tideo.autobrightness.app.ui.components.SettingsDiffList
 import com.tideo.autobrightness.app.ui.graph.CircadianScaleChart
+import com.tideo.autobrightness.app.ui.graph.TaperChart
 import com.tideo.autobrightness.app.ui.graph.nowUtcHour
 import com.tideo.autobrightness.app.ui.onboarding.OnboardingContent
 import com.tideo.autobrightness.app.ui.onboarding.OnboardingUiState
@@ -48,6 +49,7 @@ import com.tideo.autobrightness.app.ui.screens.ContextRulesSection
 import com.tideo.autobrightness.app.ui.screens.CurveBrightnessContent
 import com.tideo.autobrightness.app.ui.screens.DashboardContent
 import com.tideo.autobrightness.app.ui.screens.ErrorBanner
+import com.tideo.autobrightness.app.ui.screens.FinerBrightnessCard
 import com.tideo.autobrightness.app.ui.screens.HandoffContent
 import com.tideo.autobrightness.app.ui.screens.LicenseGroup
 import com.tideo.autobrightness.app.ui.screens.LiveDebugContent
@@ -63,7 +65,12 @@ import com.tideo.autobrightness.app.ui.screens.RuleEditor
 import com.tideo.autobrightness.app.ui.screens.SuperDimmingContent
 import com.tideo.autobrightness.app.ui.screens.ToolsContent
 import com.tideo.autobrightness.app.ui.theme.TideoTheme
+import com.tideo.autobrightness.domain.brightness.BrightnessCurveConfig
 import com.tideo.autobrightness.domain.wizard.OverridePoint
+import com.tideo.autobrightness.platform.brightness.BrightnessWriteResult
+import com.tideo.autobrightness.platform.brightness.FinerBrightnessChoice
+import com.tideo.autobrightness.platform.brightness.FinerBrightnessStatus
+import com.tideo.autobrightness.platform.brightness.WriteStatus
 import com.tideo.autobrightness.platform.display.NightLightAutoMode
 import com.tideo.autobrightness.platform.privilege.ShizukuAvailability
 import com.tideo.autobrightness.platform.privilege.ShizukuGrant
@@ -101,6 +108,17 @@ class ScreenRenderTest {
             TideoTheme { LoadManageDialog(emptyList(), {}, {}, {}, {}, {}, {}, {}, {}) }
         }
         button?.let { compose.onNodeWithTag(it).performScrollTo().performClick() }
+        compose.waitForIdle()
+        draw(name, ShadowDialog.getLatestDialog().window!!.decorView)
+    }
+
+    private fun addRuleWindow(name: String) {
+        compose.setContent {
+            TideoTheme {
+                Column { ContextRulesSection(emptyList(), listOf("Default"), emptyList(), onSave = {}, onDelete = {}) }
+            }
+        }
+        compose.onNodeWithTag("add_context_rule").performClick()
         compose.waitForIdle()
         draw(name, ShadowDialog.getLatestDialog().window!!.decorView)
     }
@@ -167,6 +185,10 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = NARROW) fun privilegedDisplay_grantNarrow() = screen("privileged-display-grant-360dp") { PrivilegedDisplay(Tier.BASIC) }
     @Test @Config(qualifiers = LIGHT) fun liveDebug_light() = screen("live-debug-light") { LiveDebug() }
     @Test @Config(qualifiers = DARK) fun liveDebug_dark() = screen("live-debug-dark") { LiveDebug() }
+    @Test @Config(qualifiers = "w411dp-h1400dp-xhdpi") fun finerSteps_light() = screen("finer-steps-light") { FinerStates() }
+    @Test @Config(qualifiers = "w411dp-h1400dp-night-xhdpi") fun finerSteps_dark() = screen("finer-steps-dark") { FinerStates() }
+    @Test @Config(qualifiers = "w360dp-h3400dp-night-xhdpi", fontScale = 2f) fun finerSteps_largeText() =
+        screen("finer-steps-large-text") { FinerStates() }
     @Test @Config(qualifiers = LIGHT) fun ruleCards_light() = screen("rule-cards-light") { RuleCards() }
     @Test @Config(qualifiers = DARK) fun ruleCards_dark() = screen("rule-cards-dark") { RuleCards() }
     @Test @Config(qualifiers = LIGHT) fun profileParts_light() = screen("profile-parts-light") { ProfileParts() }
@@ -180,6 +202,10 @@ class ScreenRenderTest {
     @Test @Config(qualifiers = "b+zh+Hant-$PHONE") fun restoreQuestion_zhHant() = loadManage("restore-question-zh-hant", "restore_factory")
     @Test @Config(qualifiers = NARROW, fontScale = 2f) fun restoreQuestion_largeText() =
         loadManage("restore-question-large-text", "restore_factory")
+    @Test @Config(qualifiers = PHONE) fun addRule_light() = addRuleWindow("add-rule-window-light")
+    @Test @Config(qualifiers = PHONE_DARK) fun addRule_dark() = addRuleWindow("add-rule-window-dark")
+    @Test @Config(qualifiers = PHONE) fun taper_light() = screen("taper-light") { TaperChart(BrightnessCurveConfig(), 15) }
+    @Test @Config(qualifiers = PHONE_DARK) fun taper_dark() = screen("taper-dark") { TaperChart(BrightnessCurveConfig(), 15) }
     @Test @Config(qualifiers = LIGHT) fun ruleEditor_light()= screen("rule-editor-light") { Editor() }
     @Test @Config(qualifiers = DARK) fun ruleEditor_dark() = screen("rule-editor-dark") { Editor() }
     @Test @Config(qualifiers = LIGHT) fun ruleEditor_newRule_light() = screen("rule-editor-new-light") { Editor(NEW_RULE) }
@@ -334,11 +360,23 @@ class ScreenRenderTest {
     @Composable
     private fun LiveDebug() = LiveDebugContent(
         LiveDebugUiState(
-            pipeline = LIVE, serviceRunning = true, scaleOfferedMaximum = 4095, hasProximitySensor = true,
+            pipeline = LIVE.copy(
+                lastBrightnessWrite = BrightnessWriteResult(1, 1, null, 1, 255, WriteStatus.ACKNOWLEDGED, exactLevel = 1.4),
+            ),
+            serviceRunning = true, scaleOfferedMaximum = 4095, hasProximitySensor = true,
             debugLevel = 1, nightLight = NightLightDebug(enabled = true, temperatureK = 3200),
+            finerBrightness = FinerBrightnessChoice(enabled = true, status = FinerBrightnessStatus.WORKING),
         ),
         onSelectDebug = {}, onBack = {},
     )
+
+    @Composable
+    private fun FinerStates() = Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+        FinerBrightnessCard(FinerBrightnessChoice(), enabled = true) {}
+        FinerBrightnessStatus.entries.forEach { FinerBrightnessCard(FinerBrightnessChoice(true, it), enabled = true) {} }
+        FinerBrightnessCard(FinerBrightnessChoice(true, FinerBrightnessStatus.WORKING), enabled = false) {}
+        FinerBrightnessCard(FinerBrightnessChoice(), enabled = false) {}
+    }
 
     @Composable
     private fun RuleCards() = Column {

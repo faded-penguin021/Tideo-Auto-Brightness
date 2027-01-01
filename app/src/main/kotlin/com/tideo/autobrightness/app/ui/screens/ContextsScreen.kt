@@ -66,7 +66,6 @@ import com.tideo.autobrightness.app.ui.components.parseCoord
 import com.tideo.autobrightness.app.ui.components.currentResources
 import com.tideo.autobrightness.app.ui.components.readableWidth
 import com.tideo.autobrightness.app.ui.components.summary
-import com.tideo.autobrightness.app.ui.theme.Dimens
 import com.tideo.autobrightness.domain.context.SolarTimeTokens
 import java.util.UUID
 
@@ -152,7 +151,7 @@ fun ContextRulesSection(
         )
     }
 
-    // Edit/add opens in modal; editor owns its scroll, host provides full-screen Surface.
+    // Edit/add opens in modal; editor owns its scroll, host provides full-screen Surface, untinted (DF-058).
     val current = editing
     if (current != null) {
         Dialog(
@@ -160,7 +159,7 @@ fun ContextRulesSection(
             // Edge-to-edge; top inset positions field below status bar, bottom handled in RuleEditor (D-098).
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         ) {
-            Surface(modifier = Modifier.fillMaxSize().testTag("rule_editor_modal"), tonalElevation = Dimens.cardElevationRaised) {
+            Surface(modifier = Modifier.fillMaxSize().testTag("rule_editor_modal"), color = MaterialTheme.colorScheme.background) {
                 RuleEditor(
                     rule = current,
                     profileNames = profileNames,

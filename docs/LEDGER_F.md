@@ -403,3 +403,75 @@
   report, 2026-12-30).** Their OnePlus gives 5 × 2 cells 340 × 186 dp and lays the widget out at 402 × 179, under the 190 dp the full
   layout needs, so DF-052's widget dropped Reset there. Android picks the closest size that fits, not the largest, so the full
   layout is listed at both widths; otherwise the wide one would win on a tall widget.
+- DF-056 [cited]: **Finer brightness steps turn a level into a slider percentage with DE-006's curve, and work out the panel's
+  maximum from one ordinary whole write (2026-12-31).** On DF-054's phone setting 2 read 13.69 % and 3 read 19.36 %: each gives
+  0.630 and predicts the other to 0.01 points. A maximum that shifts the setting by one level or less goes unseen. A user's change needs both a whole setting
+  more than one level off (DC-005) and a slider more than 1 point off, so small moves in the darkest levels stay unnoticed (owner).
+- DF-057 [cited]: **The widget's Reset did nothing after a manual change, because it sent REAPPLY, which leaves a pause in place
+  (owner's phone, 2026-12-31; also in v1.17.0).** D-091's G3-F11 moved the Dashboard's "Reset to auto" to RESUME for the same
+  reason and missed the widget. Reset now sends RESUME, only while the service is switched on, because RESUME starts a stopped
+  service (D-140, D-160).
+- DF-058 [cited]: **Three colour fixes from the owner's phone check, chosen on pictures (2026-12-31).** `error` becomes #FF8A80 in
+  dark theme and #B3261E in light, everywhere the role is used and in the widget's copy, since #D32F2F did not read on dark cards. The rule
+  editor takes the screens' `background`: its tonal elevation mixed in the accent, blue in debug and greenish in release, and hid
+  the trigger cards in light theme. The taper graph's night line is dashed, as debug draws both lines blue.
+- DF-059: **The icon on the Menu's Profiles & Contexts card follows `secondary`, so it is bronze in light theme (owner, on renders,
+  2026-12-31).** The redesign plan's D11 had kept it raw gold as an exception, which the owner had not noticed when approving D11. Dark theme
+  is unchanged, and the banner's sun and wordmark stay gold, on a dark ground in both themes.
+- DF-060: **The redesign plan is finished and archived: the owner's phone check and recheck passed (2026-12-31), with the two
+  Chinese versions and TalkBack skipped.** Four findings are parked. Text cut off or overlapping at font scale 2 (top-bar titles, Menu
+  wordmark, chart axes) and the English reason after "Degraded:" each reopen on a user's report; the repeated words on Privileged
+  Display and the calibration card reopen when a unit edits those strings. The random failure of
+  `apply_snapsDraftToValidatedCommit_soDirtyClears_D164`, which checks `dirty` without waiting for it, reopens when it next fails a
+  ladder or CI run; the fix is the file's own `awaitVm`, and it owes the fresh-context pass.
+- DF-061: **RUNBOOK playbook 9 on 1.18.0-debug vc36 (72033d7's app code; the owner's CPH2653, Android 17, 2026-12-31), for the
+  redesign's merge: 20 pass, 4 skip by rule, 1 fail that is the phone's.** s11_36 fails as in DF-039: 48 samples of `dumpsys package`
+  during a rerun kept `WRITE_SECURE_SETTINGS: granted=true` after `pm revoke`. Recovery now counts a changed Night Light temperature as
+  the run's while Tideo's circadian tracking is on, since each tick moved it and the conflict blocked every later scenario. Most
+  scenarios ran one by one with `--recover` between, and s02_10a passed on its second run, the first having found no Discard button to
+  clean up with. Recovery still writes Night Light back while Tideo is stopped, so Tideo took the running value as the owner's own
+  (off, 2215 K became on, 2196 K); that and an s11_36 that skips when the revoke does not take are parked until before the next playbook 9 run.
+- DF-062: **The Carbon review of PR #176 at 67845f9 (2026-12-31) gave 11 findings, each checked against the code, and none blocks
+  the merge.** Wrong or meant: on a revoke Shizuku's server force-stops Tideo and removes its helper, so no app listener stays behind;
+  `tryRootGrant` does set `rootAvailable`; and a first HDR change asks root by design (DF-041, `RootHdrLivePathTest`). Parked until the
+  owner answers STATE's queue: Setup's "Try root" waits for `su` on the main thread, up to 15 s, and the guide says Apply is lost on a
+  restart and the tile can pause (all in 1.17.0 too), and the Simplified Chinese `pd_night_light_needs_shizuku` missed its new English
+  meaning. Parked until a user reports it, all in 1.17.0 too: rotating closes a running power calibration or an open rule editor, "Add
+  home-screen widget" stays after adding one, the widget may keep the old language on Android 12, and Privileged Display misses a root
+  granted earlier when Shizuku stops. Parked likewise, new in 1.18.0: with the service off the widget's sizes follow a new font size
+  only at its next update, and a third HDR change within one running call briefly stores the second's value. The README's
+  troubleshooting and tier wording waits for the next edit there.
+- DF-063: **The three fixes DF-062 parked for the owner's answer are in 1.18.0 (owner, 2026-12-31).** Setup's "Try root" runs `su`
+  off the main thread through `ShizukuGrantsViewModel.tryRootGrant`, says "Asking for root…" and stays disabled until root answers.
+  Accepted: rotating meanwhile loses the outcome until Setup resumes, as "Use Shizuku" beside it does.
+  The guide no longer says Apply is lost on a restart or that the tile can pause. Both Chinese guides lose the same words and nothing
+  else, so their translations stay instead of being deleted under DD-026: a pure cut leaves nothing outdated. The Simplified Chinese
+  `pd_night_light_needs_shizuku` is deleted under DD-026 and shows in English until it is translated.
+- DF-064: **Both of DF-015's issue forms open from `main` with the box for the pasted report (owner, 2026-12-31).** #177, the owner's
+  own "It works" report, got its label and stays open on purpose, as an example for new users.
+- DF-065 [cited]: **`AndroidScreenBrightnessController` writes DF-056's fractions, one method per cycle, and falls back to whole steps by
+  itself (2026-12-31 plan, built 2027-01-01).** The panel's maximum comes only from a whole write that changed the setting, since Android
+  ignores a repeated value and leaves the old fraction. A throwing setter counts as the phone's refusal, kept for the OS build, only if the whole write
+  after it lands, because a revoked permission fails both; any other failure lasts until Tideo's process ends. Switching off and on clears
+  either. Seen only on a fake phone so far.
+- DF-066 [cited]: **The running service moves brightness in fractions while DF-065's writer allows it, and ends on the whole target in a
+  cycle that falls back (2027-01-01).** `BrightnessMove` holds a cycle's start, goal and method; with the switch off the same whole
+  numbers are written as before. The fade's band check also skips a whole setting that lags while the slider is still where Tideo left
+  it, and any reading while a wrong value's late sync is due: without that, a fade was cut short, and a phone that drops to the minimum
+  paused Tideo on a dark screen. Panic sends 100 % before the whole 255, and the
+  calibration waits 250 ms and writes whole numbers. Seen only on a fake phone so far. Corrected by DF-069.
+- DF-067: **Live Debug's Finer brightness steps card switches DF-065's fractions on (2027-01-01).** It shows only where the phone has
+  the call and the scale is 0–255, and is locked while the display calibration runs. The status shows only while the switch is on and
+  follows what the service stores, through the preference file's change listener. Brightness Writes shows the fraction asked for and
+  the level an override settled on; the whole number after the arrow is what Android's setting should round to, not a read-back.
+- DF-068: **Finer brightness steps fall back as meant on the owner's OnePlus, which refuses them, and the plan is closed (owner's
+  report on the debug build, 2027-01-01).** The refusal, normal changes, an override, the retry and panic went as
+  `DEVICE_TEST_SCRIPT.md` step 92 expects, with no flicker; step 91's profile load and step 94 were not in that test. Tideo's own
+  fractions have never been seen on a phone: a fast fade keeping its last one, no pause by itself, level 1 being 0 % on other phones,
+  and how it looks. The owner wants no more reporter tests, so step 93 waits for a user's report.
+- DF-069 [cited]: **The Carbon review of the finer steps branch at 38c49c9 gave 9 findings; four are fixed, each with a test seen failing
+  first (2027-01-01).** Another app's whole write reached the observer before the slider followed it and was taken for Tideo's own, so
+  it is read again after 250 ms; during a fade it can still be missed. Panic could end dark on a phone that drops to the minimum: it
+  now sends 100 % only when a fraction is the last write, and after a wrong reading writes 255 again, before the mode is restored. A
+  hand-off forgets the last fraction, and a reading below 0 is no reading. Not changed: "Try root" stays tappable while Shizuku is asked,
+  "until Tideo restarts" means its process, and switching Tideo off within 250 ms of such a drop can leave the screen at the minimum.

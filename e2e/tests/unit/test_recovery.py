@@ -290,6 +290,19 @@ def test_pipeline_drift_on_driven_keys_is_the_runs(tmp_path):
     assert_converged(tmp_path, dev, before)
 
 
+@pytest.mark.parametrize("tracked", [True, False])
+def test_night_light_temperature_is_the_runs_only_while_tideo_tracks_it(tmp_path, tracked):
+    dev = FakeDevice()
+    dev.state[(PREF, recovery.NIGHT_TRACKING)] = "true" if tracked else "false"
+    dev.state[(SETTING, recovery.NIGHT_TEMP)] = "2327"
+    with Journal.for_run(tmp_path, ID) as j:
+        journal_effects(j, dev, ["service_toggle"])
+        dev.state[(SETTING, recovery.NIGHT_TEMP)] = "2318"  # moved between two observations
+    with Journal.for_recovery(tmp_path) as j:
+        assert recover(j, dev).clean is tracked
+    assert dev.state[(SETTING, recovery.NIGHT_TEMP)] == ("2327" if tracked else "2318")
+
+
 def test_service_that_does_not_start_keeps_the_runtime_entry(tmp_path):
     dev = FakeDevice()
     crashed_run(tmp_path, dev)

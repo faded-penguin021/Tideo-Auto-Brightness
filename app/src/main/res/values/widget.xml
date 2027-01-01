@@ -6,7 +6,7 @@
     <color name="widget_value">#7A5900</color>
     <color name="widget_teal">#007C63</color>
     <color name="widget_dot_active">#007C63</color>
-    <color name="widget_dot_off">#D32F2F</color>
+    <color name="widget_dot_off">#B3261E</color>
 
     <style name="WidgetText">
         <item name="android:layout_width">wrap_content</item>

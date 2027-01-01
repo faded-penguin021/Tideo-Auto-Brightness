@@ -19,7 +19,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.tideo.autobrightness.R
 import com.tideo.autobrightness.app.ui.theme.AabAmberLight
-import com.tideo.autobrightness.app.ui.theme.AabError
+import com.tideo.autobrightness.app.ui.theme.AabErrorDark
+import com.tideo.autobrightness.app.ui.theme.AabErrorLight
 import com.tideo.autobrightness.app.ui.theme.AabGold
 import com.tideo.autobrightness.app.ui.theme.AabOnDark
 import com.tideo.autobrightness.app.ui.theme.AabOnLight
@@ -179,7 +180,7 @@ class WidgetLayoutTest {
             use(night = night)
             val waiting = if (night) AabGold else AabAmberLight
             val states = listOf(
-                Triple("Off", off, AabError),
+                Triple("Off", off, if (night) AabErrorDark else AabErrorLight),
                 Triple("Starting…", active.copy(running = false), waiting),
                 Triple("Paused", active.copy(paused = true), waiting),
                 Triple("Android", active.copy(handedOff = true), AabTeal),

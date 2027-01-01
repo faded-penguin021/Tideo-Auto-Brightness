@@ -71,7 +71,7 @@ Back to English.
 | E2 | Two rows high, full width. | The on/off button and Reset are both there, and whole. |
 | E3 | Three rows high, full width. | Also lux, profile, context and the name, nothing cut. |
 | E4 | Switch between dark and light theme. | The card follows the theme and everything stays easy to read. |
-| E5 | Tap the on/off button twice, then Reset. | The status follows each tap. |
+| E5 | Tap the on/off button twice. Then move Android's brightness slider, wait for "Paused", and tap Reset. | The status follows each tap. Reset brings back "Active" and the automatic brightness. |
 
 ## Afterwards
 

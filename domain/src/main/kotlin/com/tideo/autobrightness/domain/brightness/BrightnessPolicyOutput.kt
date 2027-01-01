@@ -25,4 +25,5 @@ data class BrightnessPolicyOutput(
     val outcome: EvaluationOutcome = EvaluationOutcome.SMOOTHED,
     val threshDynamicPercent: Double = 0.0,
     val lastRawLux: Double = 0.0,
+    val exactBrightness: Double = targetBrightness.toDouble(),
 )

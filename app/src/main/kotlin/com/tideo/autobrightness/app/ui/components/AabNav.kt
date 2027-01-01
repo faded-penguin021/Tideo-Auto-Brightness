@@ -30,7 +30,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.tideo.autobrightness.app.ui.theme.AabGold
 import com.tideo.autobrightness.app.ui.theme.Dimens
 
 /**
@@ -84,7 +83,7 @@ fun HeroNavCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.rowGapWide),
         ) {
-            Icon(icon, contentDescription = null, tint = AabGold)
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
