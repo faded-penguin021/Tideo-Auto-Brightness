@@ -7,7 +7,18 @@
 - **Order: 1, 2, 3, 4, 5. Units 2, 3 and 4 run hands-off in the plan runner,** one fresh session each, with no further
   approval. Unit 5 is the owner's, so the runner ends there. "Running it" under Units says how.
 - **Unit 1 is done (2026-12-31, DF-056):** the calculation and its rules, in `FinerBrightness`, and `exactBrightness` on the
-  engine's output. Nothing calls them yet. Unit 2 is next.
+  engine's output.
+- **Unit 2 is done (2027-01-01, DF-065):** the call, the stored switch, maximum and outcome, and the fallback, inside
+  `AndroidScreenBrightnessController`. It writes whole steps until something calls `beginCycle()`, which picks the method and runs
+  D4's second check, so nothing changes for users yet. Unit 3 is next, and needs to know:
+  - `beginCycle()` goes at the start of a cycle and of the wake-up write. `readExact()` is the starting level, `writeExact()`
+    the write, and `exactLevel` on its result says that a fraction was stored. The defaults in the interface keep old fakes working.
+  - `rewriteDue` is true after a wrong reading: at the end of that cycle wait 250 ms, then `writeWhole(target)`.
+  - `writeWhole()` is for the calibration and panic. It does not send panic's 100 % first (D7), and adding a second
+    `write` to `PanicHandler` would break its existing test, so D7 needs a call of its own on the interface, with a default.
+  - `isSelfWrite()` already applies D6 to the event. The settled level in `handleOverride` still needs D6's second half, also
+    as a new call on the interface (`FinerBrightnessWriter.isOwnChange` is the rule).
+  - `FinerBrightnessPrefs.status` is what Unit 4's card shows, and `AndroidBrightnessSlider.isAvailable` whether it is shown.
 - **Decided by the owner, 2026-12-30:** a separate toggle, opt-in, and it stays opt-in; the README gets a
   troubleshooting bullet; build on the call the reporter already tested, and ask the reporter for no more tests.
 - **Decided by the owner, 2026-12-31:** D3 (the switch covers every write), D4 (falling back) and D10 as written; D6 without
@@ -305,7 +316,7 @@ level; the grid (D3); level to percentage and back; the maximum from a level and
   levels below 1 and above the maximum, every row of D4, both halves of D6, both OnePlus failures, a maximum that drops by 10 %, and a
   late sync. `git diff` shows no change to a golden file, a reference or an existing test.
 
-- [ ] **2 — Writing and reading (`:platform`).**
+- [x] **2 — Writing and reading (`:platform`).**
 
 The call, the stored switch, maximum and refusal, the choice of method inside
 `AndroidScreenBrightnessController`, and a separate whole-number write for panic and calibration. A stored maximum

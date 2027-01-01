@@ -449,3 +449,8 @@
   `pd_night_light_needs_shizuku` is deleted under DD-026 and shows in English until it is translated.
 - DF-064: **Both of DF-015's issue forms open from `main` with the box for the pasted report (owner, 2026-12-31).** #177, the owner's
   own "It works" report, got its label and stays open on purpose, as an example for new users.
+- DF-065 [cited]: **`AndroidScreenBrightnessController` writes DF-056's fractions, one method per cycle, and falls back to whole steps by
+  itself (2026-12-31 plan, built 2027-01-01).** The panel's maximum comes only from a whole write that changed the setting, since Android
+  ignores a repeated value and leaves the old fraction. A throwing setter counts as the phone's refusal, kept for the OS build, only if the whole write
+  after it lands, because a revoked permission fails both; any other failure lasts until Tideo's process ends. Switching off and on clears
+  either. Seen only on a fake phone so far.

@@ -67,7 +67,7 @@ object FinerBrightness {
     private fun isWithinOneLevel(wholeSetting: Int, level: Double, maximum: Double): Boolean =
         abs(wholeSetting - reachableLevel(level, maximum)) <= OverrideRules.DOMAIN_DRIFT_TOLERANCE
 
-    private fun isStill(readBackPercent: Double, currentPercent: Double?, tolerance: Double): Boolean =
+    fun isStill(readBackPercent: Double, currentPercent: Double?, tolerance: Double): Boolean =
         currentPercent != null && abs(currentPercent - readBackPercent) <= tolerance
 
     private fun hlg(share: Double): Double {

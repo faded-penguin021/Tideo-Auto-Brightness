@@ -39,6 +39,13 @@
             "anchors": [
               "BrightnessScalePrefs"
             ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/FinerBrightnessWriter.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "BrightnessScalePrefs"
+            ],
             "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessController.kt"
           }
         ],
@@ -48,6 +55,7 @@
         ],
         "tests": [
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/brightness/BrightnessScalePrefsTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/brightness/FinerBrightnessWriteTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessControllerTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/observe/BrightnessObserverTest.kt"
         ]
@@ -636,6 +644,27 @@
           "symbol": "com.tideo.autobrightness.domain.brightness.OverrideRules"
         },
         {
+          "anchor": "BrightnessSlider",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/BrightnessSlider.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.brightness.BrightnessSlider"
+        },
+        {
+          "anchor": "FinerBrightnessPrefs",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/FinerBrightnessPrefs.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.brightness.FinerBrightnessPrefs"
+        },
+        {
+          "anchor": "FinerBrightnessWriter",
+          "files": [
+            "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/FinerBrightnessWriter.kt"
+          ],
+          "symbol": "com.tideo.autobrightness.platform.brightness.FinerBrightnessWriter"
+        },
+        {
           "anchor": "AndroidScreenBrightnessController",
           "files": [
             "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessController.kt"
@@ -672,16 +701,38 @@
               "OverrideRules"
             ],
             "path": "domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/FinerBrightness.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "BrightnessSlider",
+              "FinerBrightness",
+              "FinerBrightnessPrefs"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/FinerBrightnessWriter.kt"
+          },
+          {
+            "ambiguous": [],
+            "anchors": [
+              "BrightnessSlider",
+              "FinerBrightnessPrefs",
+              "FinerBrightnessWriter"
+            ],
+            "path": "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessController.kt"
           }
         ],
         "owners": [
           "domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/FinerBrightness.kt",
           "domain/src/main/kotlin/com/tideo/autobrightness/domain/brightness/OverrideRules.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/BrightnessSlider.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/FinerBrightnessPrefs.kt",
+          "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/FinerBrightnessWriter.kt",
           "platform/src/main/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessController.kt"
         ],
         "tests": [
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/brightness/FinerBrightnessTest.kt",
           "domain/src/test/kotlin/com/tideo/autobrightness/domain/brightness/OverrideRulesTest.kt",
+          "platform/src/test/kotlin/com/tideo/autobrightness/platform/brightness/FinerBrightnessWriteTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/brightness/ScreenBrightnessControllerTest.kt",
           "platform/src/test/kotlin/com/tideo/autobrightness/platform/observe/BrightnessObserverTest.kt"
         ]
