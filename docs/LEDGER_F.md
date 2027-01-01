@@ -464,3 +464,8 @@
   the call and the scale is 0–255, and is locked while the display calibration runs. The status shows only while the switch is on and
   follows what the service stores, through the preference file's change listener. Brightness Writes shows the fraction asked for and
   the level an override settled on; the whole number after the arrow is what Android's setting should round to, not a read-back.
+- DF-068: **Finer brightness steps fall back as meant on the owner's OnePlus, which refuses them, and the plan is closed (owner's
+  report on the debug build, 2027-01-01).** The refusal, normal changes, an override, the retry and panic went as
+  `DEVICE_TEST_SCRIPT.md` step 92 expects, with no flicker; step 91's profile load and step 94 were not in that test. Tideo's own
+  fractions have never been seen on a phone: a fast fade keeping its last one, no pause by itself, level 1 being 0 % on other phones,
+  and how it looks. The owner wants no more reporter tests, so step 93 waits for a user's report.

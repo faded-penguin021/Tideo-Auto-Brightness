@@ -33,11 +33,6 @@ Every unit below runs on the owner's go-ahead.
   [x] 0 plan · [ ] 1 Robolectric 4.18.1, native tests · 2 emulator job in CI · 3 AGP 9.5.3, Gradle 9.9.4,
   Kotlin 2.4.21 · 4 compile and target 37 · 5 accessibility checks, optional · 6 phone and close-out.
   Findings: 0.
-- **Finer brightness steps** — `docs/plans/FINER_BRIGHTNESS_STEPS.md` (owner, 2026-12-30), a go since
-  2026-12-31: in 1.18.0 without a bump of its own, as a second merge from `claude/finer-brightness-steps`.
-  [x] 0 plan · 1 calculation · 2 writing and reading · 3 the running service · 4 card, README, changelog ·
-  [ ] 5 the owner's phone (`DEVICE_TEST_SCRIPT.md` steps 91, 92 and 94) and close-out.
-  Findings: 0.
 
 ## Owner queue
 
@@ -79,6 +74,10 @@ Every unit below runs on the owner's go-ahead.
    "unknown", the questions before a reset and Live Debug's finer steps card; they show in English until then, which does not block a release.
    Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
    prints 0 with it once they are in (18 on 2027-01-01).
+6. **[2027-01-01] Once 1.18.0 is released, tell the Pixel reporter on AdvancedAutoBrightness issue 26.** You can post: "Tideo 1.18.0
+   is out, with finer brightness steps: turn on Live Debug → Finer brightness steps → Use finer steps, and lower Min brightness
+   for the darkest levels." They were promised no more tests, so don't ask for one (DF-068). Check:
+   `gh issue view 26 -R faded-penguin021/AdvancedAutoBrightness --comments | grep -c "1.18.0 is out"` prints 1 or more once posted.
 
 ## Decided non-items
 
@@ -90,13 +89,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
-- 2027-01-01 — **Finer steps Unit 4: the Live Debug card that turns it on, off by default, with the README, changelog, guide and
-  device steps (DF-067). No parity source: a Tideo addition.**
-- 2027-01-01 — **Finer steps Unit 3: the running service moves in fractions while the writer allows it: cycle, fade, wake-up,
-  override, calibration and panic (DF-066). Nothing turns it on yet.**
-- 2027-01-01 — **Finer steps Unit 2: the brightness writer can store fractions, checks them and falls back by itself (DF-065).
-  Nothing turns it on yet.**
-- 2026-12-31 — **The finer steps plan is laid out for the plan runner: Units 2 to 4 hands-off, Unit 5 the owner's. No decision in it changed.**
+- 2027-01-01 — **Finer brightness steps are finished: built in four units (DF-056, DF-065…DF-067), and the fallback passed on the
+  owner's OnePlus (DF-068). The plan is deleted. No parity source: a Tideo addition.**
 - 2026-12-31 — **Both experimental report forms open correctly, checked by the owner (DF-064).**
 - 2026-12-31 — **The Carbon review of the redesign's merge: 11 findings, none blocks it (DF-062); its three small fixes, "Try
   root" in Setup, the guide and one Simplified Chinese line, are in 1.18.0 on the owner's go (DF-063).**
@@ -108,7 +102,6 @@ Newest first; ledger rows are the durable detail.
   icon is bronze in light theme (DF-059).**
 - 2026-12-31 — **The owner's redesign phone check is in (`docs/history/DESIGN_TELLS_PHONE_CHECK_RESULTS.md`), and its findings are fixed here: the widget's Reset (DF-057), readable
   red, an untinted rule editor and a dashed night line (DF-058).**
-- 2026-12-31 — **Finer steps Unit 1: the calculation and its rules, in `FinerBrightness` (DF-056). Nothing uses them yet.**
 - 2026-12-31 — **The owner's go for finer brightness steps: in 1.18.0, as a second merge after the redesign. Small slider
   moves in the darkest levels stay unnoticed, as today, and the README will say so. The redesign's phone check has a script and a results form.**
 - 2026-12-30 — **The Pixel reporter's test passed, so finer brightness steps have a plan: an opt-in switch that stays
