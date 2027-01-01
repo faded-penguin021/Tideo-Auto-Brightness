@@ -49,35 +49,22 @@ Every unit below runs on the owner's go-ahead.
 > escalations land here too.
 
 1. **[2026-10-04] Get the untranslated Simplified Chinese strings translated; they show in English until
-   then.** #143 lists every key the command below lists (body updated 2026-12-14); paste the replies into
+   then.** #143 lists every key the command below lists (body updated 2027-01-01); paste the replies into
    `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
    release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
    app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (155 on 2027-01-01;
-   the 45 newest, Live Debug's helper, experimental and finer steps cards, the one-tap grants, the battery card's
-   description, the live HDR help, Night Light's Shizuku line and item 5's, are not on #143 yet).
-2. **[2026-12-31] Do not tag 1.18.0 until `claude/finer-brightness-steps` is merged too.** You merged the redesign (#176) on
-   2026-12-31; the second merge brings the finer brightness steps and the three fixes from the Carbon review (DF-063). Check:
-   `gh pr list --head claude/finer-brightness-steps --state merged` prints a line once you can tag.
-3. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
+   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (155 on 2027-01-01).
+2. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
    them off. Options: the first release after 1.18.0, or once reports come in. Recommended: wait for
    working reports for both app rules and Disable HDR from three phone brands other than OnePlus,
    OPPO and realme, with no open breakage report (DF-038). Check: `gh issue list -R faded-penguin021/Tideo-Auto-Brightness --state all
    --label experimental-works`, and the same with `--state open --label experimental-broke`.
-4. **[2026-12-29] Once 1.18.0 is on your phone, check the teal text in dark theme.**
-   Teal text on dark dialogs has slightly less contrast, because the approved grey is lighter than the old one.
-   The debug build draws blue instead of teal, so the phone check covered only the red. Look at a dialog with teal
-   buttons; it is fine if you read them without effort. No command settles it, only your look (DF-046).
-5. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
+3. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
    the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:", the Dashboard's
    "unknown", the questions before a reset and Live Debug's finer steps card; they show in English until then, which does not block a release.
    Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
    prints 0 with it once they are in (18 on 2027-01-01).
-6. **[2027-01-01] Once 1.18.0 is released, tell the Pixel reporter on AdvancedAutoBrightness issue 26.** You can post: "Tideo 1.18.0
-   is out, with finer brightness steps: turn on Live Debug → Finer brightness steps → Use finer steps, and lower Min brightness
-   for the darkest levels." They were promised no more tests, so don't ask for one (DF-068). Check:
-   `gh issue view 26 -R faded-penguin021/AdvancedAutoBrightness --comments | grep -c "1.18.0 is out"` prints 1 or more once posted.
 
 ## Decided non-items
 
@@ -89,6 +76,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2027-01-01 — **Owner queue after 1.18.0: the owner finds the teal text on dark dialogs easy to read (DF-046) and has answered the
+  Pixel reporter on AdvancedAutoBrightness issue 26 (DF-068). #143 now lists all 155 open Simplified Chinese strings.**
 - 2027-01-01 — **The Carbon review of the finer steps: four small fixes, to override detection, panic and hand-off, none of which
   matters until a fraction has been written (DF-069).**
 - 2027-01-01 — **Finer brightness steps are finished: built in four units (DF-056, DF-065…DF-067), and the fallback passed on the
