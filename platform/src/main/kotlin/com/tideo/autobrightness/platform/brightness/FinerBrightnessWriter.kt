@@ -30,6 +30,8 @@ internal class FinerBrightnessWriter(
 
     val writesFractions: Boolean get() = cycleMaximum != null
 
+    val fractionIsLast: Boolean get() = kept != null
+
     fun isInUse(settingMaximum: Int): Boolean = slider != null && settingMaximum == BrightnessScalePrefs.STANDARD_MAX &&
         prefs.enabled && prefs.status.let { it == FinerBrightnessStatus.UNTRIED || it == FinerBrightnessStatus.WORKING }
 
@@ -145,5 +147,5 @@ internal class FinerBrightnessWriter(
         return percentOrNull() ?: Double.NaN
     }
 
-    private fun percentOrNull(): Double? = runCatching { slider?.percent() }.getOrNull()?.takeUnless { it.isNaN() }
+    private fun percentOrNull(): Double? = runCatching { slider?.percent() }.getOrNull()?.takeIf { it >= 0.0 }
 }

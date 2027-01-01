@@ -459,7 +459,7 @@
   numbers are written as before. The fade's band check also skips a whole setting that lags while the slider is still where Tideo left
   it, and any reading while a wrong value's late sync is due: without that, a fade was cut short, and a phone that drops to the minimum
   paused Tideo on a dark screen. Panic sends 100 % before the whole 255, and the
-  calibration waits 250 ms and writes whole numbers. Seen only on a fake phone so far.
+  calibration waits 250 ms and writes whole numbers. Seen only on a fake phone so far. Corrected by DF-069.
 - DF-067: **Live Debug's Finer brightness steps card switches DF-065's fractions on (2027-01-01).** It shows only where the phone has
   the call and the scale is 0–255, and is locked while the display calibration runs. The status shows only while the switch is on and
   follows what the service stores, through the preference file's change listener. Brightness Writes shows the fraction asked for and
@@ -469,3 +469,9 @@
   `DEVICE_TEST_SCRIPT.md` step 92 expects, with no flicker; step 91's profile load and step 94 were not in that test. Tideo's own
   fractions have never been seen on a phone: a fast fade keeping its last one, no pause by itself, level 1 being 0 % on other phones,
   and how it looks. The owner wants no more reporter tests, so step 93 waits for a user's report.
+- DF-069 [cited]: **The Carbon review of the finer steps branch at 38c49c9 gave 9 findings; four are fixed, each with a test seen failing
+  first (2027-01-01).** Another app's whole write reached the observer before the slider followed it and was taken for Tideo's own, so
+  it is read again after 250 ms; during a fade it can still be missed. Panic could end dark on a phone that drops to the minimum: it
+  now sends 100 % only when a fraction is the last write, and after a wrong reading writes 255 again, before the mode is restored. A
+  hand-off forgets the last fraction, and a reading below 0 is no reading. Not changed: "Try root" stays tappable while Shizuku is asked,
+  "until Tideo restarts" means its process, and switching Tideo off within 250 ms of such a drop can leave the screen at the minimum.

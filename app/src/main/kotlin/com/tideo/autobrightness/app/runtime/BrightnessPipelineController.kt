@@ -199,8 +199,8 @@ class BrightnessPipelineController(
         consumer?.join(); consumerJob = null
         proximityTracker.stop()
         admission.release()
-        panicHandler.execute() // task528 act6-8: restore 255 + drop dimming
         _state.value = PipelineState(serviceOn = false)
+        panicHandler.executeAndSettle() // task528 act6-8: restore 255 + drop dimming
     }
 
     @Synchronized

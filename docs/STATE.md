@@ -89,6 +89,8 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2027-01-01 — **The Carbon review of the finer steps: four small fixes, to override detection, panic and hand-off, none of which
+  matters until a fraction has been written (DF-069).**
 - 2027-01-01 — **Finer brightness steps are finished: built in four units (DF-056, DF-065…DF-067), and the fallback passed on the
   owner's OnePlus (DF-068). The plan is deleted. No parity source: a Tideo addition.**
 - 2026-12-31 — **Both experimental report forms open correctly, checked by the owner (DF-064).**

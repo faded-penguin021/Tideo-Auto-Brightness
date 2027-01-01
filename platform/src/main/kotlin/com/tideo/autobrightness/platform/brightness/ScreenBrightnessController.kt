@@ -163,7 +163,7 @@ class AndroidScreenBrightnessController(
 
     @Synchronized
     override fun writeForPanic(level: Int): BrightnessWriteResult {
-        if (finer.writesFractions || finer.isInUse(settingsApiMax())) finer.sendFullBrightness()
+        if (finer.fractionIsLast) finer.sendFullBrightness()
         return writeWhole(level)
     }
 
@@ -221,6 +221,7 @@ class AndroidScreenBrightnessController(
         }.getOrElse { if (it is SecurityException) false else throw it }
 
     override fun handOffToSystem(): Boolean {
+        synchronized(this) { finer.forgetLastWrite() }
         val alreadyHandedOff = handedOff()
         if (!alreadyHandedOff) {
             val current = currentMode()

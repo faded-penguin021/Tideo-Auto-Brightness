@@ -29,6 +29,7 @@ class FinerBrightnessWriteTest {
         var refuses = false
         var dropsToMinimum = false
         var getterThrows = false
+        var offScale = false
         var permissionRevoked = false
         var level = 1.0
         val sent = mutableListOf<Double>()
@@ -62,6 +63,7 @@ class FinerBrightnessWriteTest {
         override fun percent(): Double {
             reads++
             if (getterThrows) error("getter")
+            if (offScale) return -1.0
             return FinerBrightness.percentFor(level, panelMaximum)
         }
 
@@ -419,5 +421,23 @@ class FinerBrightnessWriteTest {
         assertNull(cycle(30.0).exactLevel)
         assertEquals(30.5, cycle(30.5).exactLevel)
         assertEquals(0.63, assertNotNull(prefs.maximum), 1e-6)
+    }
+
+    @Test
+    fun androidsOwnLevelDuringAHandOff_saysNothingAboutTheMaximum() {
+        fractionsOn()
+        cycle(250.0)
+        controller.handOffToSystem()
+        phone.userMovesTo(255.0)
+        controller.reclaimFromSystem()
+        assertEquals(1.4, cycle(1.4).exactLevel)
+    }
+
+    @Test
+    fun aReadingBelowTheSlider_isNotALevel() {
+        fractionsOn()
+        phone.offScale = true
+        phone.setting = 80
+        assertEquals(80.0, controller.readExact())
     }
 }

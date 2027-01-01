@@ -9,6 +9,7 @@ import com.tideo.autobrightness.platform.brightness.AndroidScreenBrightnessContr
 import com.tideo.autobrightness.platform.brightness.BrightnessSlider
 import com.tideo.autobrightness.platform.brightness.FinerBrightnessPrefs
 import com.tideo.autobrightness.platform.brightness.FinerBrightnessStatus
+import com.tideo.autobrightness.platform.observe.AndroidBrightnessObserver
 import com.tideo.autobrightness.platform.observe.BrightnessObserver
 import com.tideo.autobrightness.platform.sensor.LightSample
 import com.tideo.autobrightness.platform.sensor.LightSensorSource
@@ -50,6 +51,7 @@ class FinerBrightnessPipelineTest {
         val sent = mutableListOf<Double>()
         val wholeWrites = mutableListOf<Int>()
         val wholeWriteTimes = mutableListOf<Long>()
+        val wholeWriteModes = mutableListOf<Int>()
         val levels = mutableListOf<Double>()
         var lastSentAt = 0L
         var level = 80.0
@@ -63,9 +65,14 @@ class FinerBrightnessPipelineTest {
                 if (changed) onSetting(value)
             }
 
+        var mode: Int
+            get() = Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0)
+            set(value) { Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, value) }
+
         fun writeSetting(raw: Int): Boolean {
             wholeWrites += raw
             wholeWriteTimes += now()
+            wholeWriteModes += mode
             if (raw == setting) return true
             setting = raw
             scope.launch { delay(syncMs); level = FinerBrightness.reachableLevel(raw.toDouble(), panelMaximum) }
@@ -94,13 +101,13 @@ class FinerBrightnessPipelineTest {
         }
     }
 
-    private class Rig(private val test: TestScope, var settings: AabSettings) {
+    private class Rig(private val test: TestScope, var settings: AabSettings, androidsObserver: Boolean, startingMode: Int) {
         val scope = CoroutineScope(UnconfinedTestDispatcher(test.testScheduler))
         private val context: Context = ApplicationProvider.getApplicationContext()
         private val now = { 10_000L + test.testScheduler.currentTime }
         private val light = MutableSharedFlow<LightSample>(extraBufferCapacity = 16)
         val external = MutableSharedFlow<Int>(extraBufferCapacity = 64)
-        val phone = FakePhone(context, scope, now).apply { userMovesTo(80.0) }
+        val phone = FakePhone(context, scope, now).apply { userMovesTo(80.0); mode = startingMode }
         val prefs = FinerBrightnessPrefs(context).apply { enabled = true }
         val brightness = AndroidScreenBrightnessController(
             context, rawWrite = phone::writeSetting, finerPrefs = prefs, slider = phone, clock = now,
@@ -112,7 +119,7 @@ class FinerBrightnessPipelineTest {
                     light.onStart { onRegistered(true) }
             },
             brightness = brightness,
-            brightnessObserver = object : BrightnessObserver {
+            brightnessObserver = if (androidsObserver) AndroidBrightnessObserver(context, brightness) else object : BrightnessObserver {
                 override fun externalChanges(): Flow<Int> = external
             },
             settingsProvider = { settings },
@@ -126,7 +133,13 @@ class FinerBrightnessPipelineTest {
         val state: PipelineState get() = pipeline.state.value
 
         init {
-            phone.onSetting = { raw -> if (!brightness.isSelfWrite(raw)) external.tryEmit(raw) }
+            phone.onSetting = { raw ->
+                if (androidsObserver) {
+                    context.contentResolver.notifyChange(Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS), null)
+                } else if (!brightness.isSelfWrite(raw)) {
+                    external.tryEmit(raw)
+                }
+            }
             pipeline.start()
         }
 
@@ -158,8 +171,13 @@ class FinerBrightnessPipelineTest {
         minBrightness = 1, zone1End = 1_000, form1A = 10.0,
     )
 
-    private fun pipeline(settings: AabSettings = this.settings, body: Rig.(TestScope) -> Unit) = runTest {
-        val rig = Rig(this, settings)
+    private fun pipeline(
+        settings: AabSettings = this.settings,
+        androidsObserver: Boolean = false,
+        startingMode: Int = Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL,
+        body: Rig.(TestScope) -> Unit,
+    ) = runTest {
+        val rig = Rig(this, settings, androidsObserver, startingMode)
         try {
             rig.body(this)
         } finally {
@@ -450,4 +468,64 @@ class FinerBrightnessPipelineTest {
             assertEquals(1, phone.sent.size)
             assertEquals(1.4, phone.level, 1e-4)
         }
+
+    @Test
+    fun panicRightAfterADropToTheMinimum_staysAtFullBrightness() = pipeline {
+        cycleInFractions(30.0)
+        phone.dropsToMinimum = true
+        lightFor(20.0)
+        it.advanceTimeBy(5)
+        assertTrue(brightness.rewriteDue)
+        it.launch { pipeline.emergencyStop() }
+        it.advanceUntilIdle()
+        assertEquals(255, phone.setting)
+        assertFalse(state.serviceOn)
+    }
+
+    @Test
+    fun panicBeforeAnyFraction_doesNotTryTheNewCall() = pipeline {
+        cycle(40.0)
+        phone.dropsToMinimum = true
+        it.launch { pipeline.emergencyStop() }
+        it.advanceUntilIdle()
+        assertEquals(0, phone.sent.size)
+        assertEquals(255, phone.setting)
+    }
+
+    @Test
+    fun panicsSecondWrite_comesBeforeAdaptiveBrightnessIsBack() =
+        pipeline(startingMode = Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC) {
+            cycleInFractions(30.0)
+            phone.dropsToMinimum = true
+            lightFor(20.0)
+            it.advanceTimeBy(5)
+            it.launch { pipeline.emergencyStop() }
+            it.advanceUntilIdle()
+            assertEquals(listOf(255, 255), phone.wholeWrites.takeLast(2))
+            assertEquals(List(2) { Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL }, phone.wholeWriteModes.takeLast(2))
+            assertEquals(Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC, phone.mode)
+        }
+
+    @Test
+    fun aPanicThatIsCancelledWhileItWaits_stillEndsAtFullBrightness() = pipeline {
+        cycleInFractions(30.0)
+        phone.dropsToMinimum = true
+        lightFor(20.0)
+        it.advanceTimeBy(5)
+        val panic = it.launch { pipeline.emergencyStop() }
+        it.advanceTimeBy(100)
+        assertFalse(state.serviceOn, "nothing may restart the cycles meanwhile")
+        panic.cancel()
+        it.advanceUntilIdle()
+        assertEquals(255, phone.setting)
+    }
+
+    @Test
+    fun anotherAppsWholeWrite_pauses_throughAndroidsObserver() = pipeline(androidsObserver = true) {
+        cycleInFractions(1.4)
+        phone.writeSetting(150)
+        it.advanceUntilIdle()
+        assertTrue(state.pausedByOverride)
+        assertEquals(listOf(150.0), recorded)
+    }
 }

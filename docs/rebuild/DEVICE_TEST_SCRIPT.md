@@ -1119,10 +1119,10 @@ Setup **[BASIC]**: Android 16 QPR2 or later, service running, changing light, **
 91. **Off by default, and local to the phone.** **Expected:** **Use finer steps** is off and the card shows no
     status. Turn it on: the status reads **Not tried yet**. Load a profile: the switch stays on.
 92. **A phone that refuses (OnePlus 13, DF-032).** With the switch on, change the light twice (the first change still
-    goes in whole steps, to learn the panel's maximum), ending above the minimum. **Expected:** the status reads
+    goes in whole steps, to learn the panel's maximum), both ending above the minimum. **Expected:** the status reads
     **This phone refused, using whole steps**, with no flicker or dark screen; brightness, a manual override and the
     panic gesture work as before. Switch off and on: **Not tried yet**, then refused again after the light changes.
-93. **A phone that accepts (Pixel 8 Pro).** **Min brightness** 1, switch on, in the dark. **Expected:** from the second
+93. **A phone that accepts (Pixel 8 Pro).** **Min brightness** 1, switch on: first some light, then the dark. **Expected:** from the second
     brightness change the status reads **Working**, **Brightness Writes** shows a decimal such as **1.4 → 1**, and fades
     at the dark end have no visible jump. With **Use override detection** on, Tideo does not pause by itself over ten
     minutes of changing light, and a clear move of the slider does pause it.
