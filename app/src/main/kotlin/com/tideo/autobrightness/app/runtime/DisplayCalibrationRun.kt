@@ -91,6 +91,7 @@ internal class DisplayCalibrationRun(
         cause = null
         try {
             handoff.release()
+            if (brightness.writesFractions) delay(ScreenBrightnessController.LATE_SYNC_MS)
             val handedOff = ctx.stateValue.handedOff
             // Never forces MANUAL: a mode write could land after stop()'s restoreMode() (DD-077).
             if (handedOff || !brightness.isManualMode()) {
@@ -107,7 +108,7 @@ internal class DisplayCalibrationRun(
                 record = sweep()
             } finally {
                 withContext(NonCancellable) {
-                    val restored = brightness.write(original).landed()
+                    val restored = brightness.writeWhole(original).landed()
                     if (!restored) {
                         record = null
                         cause = INTERRUPTED
@@ -131,7 +132,7 @@ internal class DisplayCalibrationRun(
         val points = ArrayList<Point>(DisplayCalibration.LEVELS.size)
         var previous = -1.0
         for ((i, level) in DisplayCalibration.LEVELS.withIndex()) {
-            if (!brightness.write(level).landed()) return fail(INTERRUPTED, "level $level: write refused")
+            if (!brightness.writeWhole(level).landed()) return fail(INTERRUPTED, "level $level: write refused")
             if (i == 0) delay(FIRST_POINT_SETTLE_MS)
             val raw = readStable(level, previous) ?: return fail(unread, "level $level: no stable reading")
             if (raw == previous) {
@@ -145,7 +146,7 @@ internal class DisplayCalibrationRun(
     }
 
     private suspend fun ceiling(points: MutableList<Point>, plateau: Double): DisplayCalibrationRecord? {
-        if (!brightness.write(TOP).landed()) return fail(INTERRUPTED, "level $TOP: write refused")
+        if (!brightness.writeWhole(TOP).landed()) return fail(INTERRUPTED, "level $TOP: write refused")
         val top = readStable(TOP, plateau) ?: return fail(unread, "level $TOP: no stable reading")
         if (top != plateau) return fail(UNSTEADY, "level $TOP: left the plateau at $plateau")
         if (!DisplayBrightnessDump.isHbmBoundary(corroboration, plateau)) {

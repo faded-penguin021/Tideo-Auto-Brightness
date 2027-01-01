@@ -28,7 +28,10 @@ interface ScreenBrightnessController {
     fun readExact(): Double = read().toDouble()
     fun writeExact(level: Double): BrightnessWriteResult = write(Math.round(level).toInt())
     fun writeWhole(level: Int): BrightnessWriteResult = write(level)
+    fun writeForPanic(level: Int): BrightnessWriteResult = write(level)
+    val writesFractions: Boolean get() = false
     val rewriteDue: Boolean get() = false
+    fun isOwnChange(settledLevel: Int): Boolean = false
     fun forceManualMode(): Boolean
     fun handOffToSystem(): Boolean
     fun reclaimFromSystem(): Boolean
@@ -38,6 +41,10 @@ interface ScreenBrightnessController {
     /** True if the raw value is the last write's (task567) or, after a fraction, too close to be the user's (DF-065). */
     fun isSelfWrite(rawDeviceValue: Int): Boolean
     fun clearSelfWriteMarker()
+
+    companion object {
+        const val LATE_SYNC_MS = 250L
+    }
 }
 
 class AndroidScreenBrightnessController(
@@ -108,6 +115,10 @@ class AndroidScreenBrightnessController(
 
     override val rewriteDue: Boolean get() = finer.rewriteDue
 
+    override val writesFractions: Boolean get() = finer.writesFractions
+
+    override fun isOwnChange(settledLevel: Int): Boolean = finer.isOwnChange(settledLevel)
+
     @Synchronized
     override fun beginCycle() = finer.beginCycle(settingsApiMax(), ::readRawOrNull)
 
@@ -148,6 +159,12 @@ class AndroidScreenBrightnessController(
         val max = settingsApiMax()
         val before = if (finer.isInUse(max)) readRawOrNull() else null
         return writeSetting(level, max).also { finer.onWholeWrite(it, before) }
+    }
+
+    @Synchronized
+    override fun writeForPanic(level: Int): BrightnessWriteResult {
+        if (finer.writesFractions || finer.isInUse(settingsApiMax())) finer.sendFullBrightness()
+        return writeWhole(level)
     }
 
     private fun writeSetting(level: Int, max: Int): BrightnessWriteResult {

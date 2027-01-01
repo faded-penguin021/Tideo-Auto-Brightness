@@ -22,6 +22,7 @@ data class OverrideDiagnostic(
     val modeRecovered: Boolean?,
     val write: BrightnessWriteResult?,
     val timestampMs: Long,
+    val settledExact: Double = settled.toDouble(),
 )
 
 /** Tasker runtime state holder (pipeline_spec.md §5). All writes from pipeline coroutine only. */

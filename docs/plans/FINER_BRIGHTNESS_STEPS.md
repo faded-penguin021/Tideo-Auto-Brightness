@@ -9,16 +9,15 @@
 - **Unit 1 is done (2026-12-31, DF-056):** the calculation and its rules, in `FinerBrightness`, and `exactBrightness` on the
   engine's output.
 - **Unit 2 is done (2027-01-01, DF-065):** the call, the stored switch, maximum and outcome, and the fallback, inside
-  `AndroidScreenBrightnessController`. It writes whole steps until something calls `beginCycle()`, which picks the method and runs
-  D4's second check, so nothing changes for users yet. Unit 3 is next, and needs to know:
-  - `beginCycle()` goes at the start of a cycle and of the wake-up write. `readExact()` is the starting level, `writeExact()`
-    the write, and `exactLevel` on its result says that a fraction was stored. The defaults in the interface keep old fakes working.
-  - `rewriteDue` is true after a wrong reading: at the end of that cycle wait 250 ms, then `writeWhole(target)`.
-  - `writeWhole()` is for the calibration and panic. It does not send panic's 100 % first (D7), and adding a second
-    `write` to `PanicHandler` would break its existing test, so D7 needs a call of its own on the interface, with a default.
-  - `isSelfWrite()` already applies D6 to the event. The settled level in `handleOverride` still needs D6's second half, also
-    as a new call on the interface (`FinerBrightnessWriter.isOwnChange` is the rule).
-  - `FinerBrightnessPrefs.status` is what Unit 4's card shows, and `AndroidBrightnessSlider.isAvailable` whether it is shown.
+  `AndroidScreenBrightnessController`.
+- **Unit 3 is done (2027-01-01, DF-066):** the cycle, fade and wake-up write use it through `BrightnessMove`; the
+  override, calibration and panic use it directly. Nothing changes for users, since nothing can turn the switch on. Unit 4 is next, and needs to know:
+  - `FinerBrightnessPrefs.enabled` is the switch, `status` what the card shows, and `AndroidBrightnessSlider.isAvailable`
+    whether the card is shown. The prefs are read at the start of each cycle, so the card only has to store the switch.
+  - For Live Debug's decimal: `BrightnessWriteResult.exactLevel` is the fraction asked for, null for a whole write, and
+    `OverrideDiagnostic.settledExact` is the level the user left the slider at.
+  - One addition to D6: the fade's band check also skips a whole setting that lags while the slider is where Tideo left it,
+    and any reading while a wrong value's late sync is due (DF-066).
 - **Decided by the owner, 2026-12-30:** a separate toggle, opt-in, and it stays opt-in; the README gets a
   troubleshooting bullet; build on the call the reporter already tested, and ask the reporter for no more tests.
 - **Decided by the owner, 2026-12-31:** D3 (the switch covers every write), D4 (falling back) and D10 as written; D6 without
@@ -326,7 +325,7 @@ write result gains the exact level as an extra field with a default, so existing
   to the minimum, changes its maximum, and syncs late gives D4's outcome each time. With the device scale chosen, no fraction is
   written. Glue review.
 
-- [ ] **3 — The running service (`:app`).**
+- [x] **3 — The running service (`:app`).**
 
 Every place that treats the level as a whole number today: the cycle's starting level and its "did
 anything change" test, the fade, the write without animation, the initial brightness on wake, the settled level of an override,

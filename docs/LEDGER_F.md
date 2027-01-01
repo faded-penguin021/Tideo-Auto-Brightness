@@ -454,3 +454,9 @@
   ignores a repeated value and leaves the old fraction. A throwing setter counts as the phone's refusal, kept for the OS build, only if the whole write
   after it lands, because a revoked permission fails both; any other failure lasts until Tideo's process ends. Switching off and on clears
   either. Seen only on a fake phone so far.
+- DF-066 [cited]: **The running service moves brightness in fractions while DF-065's writer allows it, and ends on the whole target in a
+  cycle that falls back (2027-01-01).** `BrightnessMove` holds a cycle's start, goal and method; with the switch off the same whole
+  numbers are written as before. The fade's band check also skips a whole setting that lags while the slider is still where Tideo left
+  it, and any reading while a wrong value's late sync is due: without that, a fade was cut short, and a phone that drops to the minimum
+  paused Tideo on a dark screen. Panic sends 100 % before the whole 255, and the
+  calibration waits 250 ms and writes whole numbers. Seen only on a fake phone so far.

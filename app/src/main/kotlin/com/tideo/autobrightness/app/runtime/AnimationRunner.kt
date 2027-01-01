@@ -42,6 +42,22 @@ open class AnimationRunner(
         steps: Int,
         waitMs: Long,
         detectOverrides: Boolean,
+    ): AnimationOutcome = sweep(from.toDouble(), to.toDouble(), steps, waitMs, detectOverrides) { i, frames ->
+        controller.write(if (i == frames) to else from + ((to - from) * i) / frames)
+    }
+
+    suspend fun animateExact(from: Double, to: Double, steps: Int, waitMs: Long, detectOverrides: Boolean): AnimationOutcome =
+        sweep(from, to, steps, waitMs, detectOverrides) { i, frames ->
+            controller.writeExact(if (i == frames) to else from + (to - from) * i / frames)
+        }
+
+    private suspend fun sweep(
+        from: Double,
+        to: Double,
+        steps: Int,
+        waitMs: Long,
+        detectOverrides: Boolean,
+        writeFrame: (Int, Int) -> BrightnessWriteResult,
     ): AnimationOutcome {
         val frames = steps.coerceAtLeast(1)
         val minTarget = if (from < to) from else to - 1
@@ -64,8 +80,7 @@ open class AnimationRunner(
                     consecutiveOutOfBounds = 0
                 }
             }
-            val frame = if (i == frames) to else from + ((to - from) * i) / frames
-            val result = controller.write(frame)
+            val result = writeFrame(i, frames)
             lastResult = result
             // DC-004: only an ACKNOWLEDGED frame says anything about what is on screen.
             if (result.status == WriteStatus.ACKNOWLEDGED) {
@@ -88,18 +103,19 @@ open class AnimationRunner(
     }
 
     // Out of band: overshoots either end by more than ±2 (task696 java L126). DC-008 shifts the band
-    // by the provider's normalization offset; the DC-004 equality is kept alongside it.
+    // by the provider's normalization offset; the DC-004 equality is kept, and a lagging setting is ours (DF-066).
     private fun isForeignRead(
         observed: Int,
-        minTarget: Int,
-        maxTarget: Int,
+        minTarget: Double,
+        maxTarget: Double,
         offset: Int,
         acknowledged: BrightnessWriteResult?,
     ): Boolean {
         val low = minOf(minTarget, minTarget + offset) - BAND_TOLERANCE
         val high = maxOf(maxTarget, maxTarget + offset) + BAND_TOLERANCE
         val outOfBand = observed > high || observed < low
-        return outOfBand && observed != acknowledged?.acknowledgedDomain
+        return outOfBand && observed != acknowledged?.acknowledgedDomain &&
+            !controller.isOwnChange(observed) && !controller.rewriteDue
     }
 
     private companion object {

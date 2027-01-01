@@ -12,6 +12,7 @@ internal fun PipelineState.buildOverrideDiagnostic(
     manualMode: Boolean,
     modeRecovered: Boolean?,
     timestampMs: Long,
+    settledExact: Double,
 ) = OverrideDiagnostic(
     source = source,
     disposition = disposition,
@@ -22,6 +23,7 @@ internal fun PipelineState.buildOverrideDiagnostic(
     modeRecovered = modeRecovered,
     write = lastBrightnessWrite,
     timestampMs = timestampMs,
+    settledExact = settledExact,
 )
 
 // DC-004: acknowledged wins; unconfirmed records what we asked; unlanded keeps the previous baseline.

@@ -28,11 +28,13 @@ internal class FinerBrightnessWriter(
 
     val rewriteDue: Boolean get() = wrongReadingAt != null
 
+    val writesFractions: Boolean get() = cycleMaximum != null
+
     fun isInUse(settingMaximum: Int): Boolean = slider != null && settingMaximum == BrightnessScalePrefs.STANDARD_MAX &&
         prefs.enabled && prefs.status.let { it == FinerBrightnessStatus.UNTRIED || it == FinerBrightnessStatus.WORKING }
 
     fun beginCycle(settingMaximum: Int, wholeSetting: () -> Int?) {
-        if (lastWriteAt?.let { clock() - it < SETTLE_MS } == true) return
+        if (lastWriteAt?.let { clock() - it < ScreenBrightnessController.LATE_SYNC_MS } == true) return
         cycleMaximum = null
         if (!isInUse(settingMaximum)) {
             previousCheckWasOff = false
@@ -101,7 +103,7 @@ internal class FinerBrightnessWriter(
         refusalToConfirm = false
         if (!landed) return
         kept = null
-        if (wrongReadingAt?.let { now - it >= SETTLE_MS } == true) wrongReadingAt = null
+        if (wrongReadingAt?.let { now - it >= ScreenBrightnessController.LATE_SYNC_MS } == true) wrongReadingAt = null
         changedTo = when {
             result.settingsApiMax != BrightnessScalePrefs.STANDARD_MAX || result.readBackSettingValue != raw -> null
             before != null && before != raw -> raw
@@ -120,6 +122,10 @@ internal class FinerBrightnessWriter(
     fun isOwnChange(wholeSetting: Int): Boolean = kept?.let {
         !FinerBrightness.isUserMove(it.level, it.maximum, wholeSetting, it.percent, percentOrNull())
     } ?: false
+
+    fun sendFullBrightness() {
+        runCatching { slider?.setPercent(100.0) }
+    }
 
     fun forgetLastWrite() {
         kept = null
@@ -140,8 +146,4 @@ internal class FinerBrightnessWriter(
     }
 
     private fun percentOrNull(): Double? = runCatching { slider?.percent() }.getOrNull()?.takeUnless { it.isNaN() }
-
-    companion object {
-        const val SETTLE_MS = 250L
-    }
 }

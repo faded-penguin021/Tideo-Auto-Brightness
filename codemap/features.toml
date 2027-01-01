@@ -46,7 +46,7 @@ keywords = ["scale"]
 
 [finer-brightness]
 anchors = ["FinerBrightness", "FinerBrightnessWriter", "FinerBrightnessPrefs", "BrightnessSlider",
-           "AndroidScreenBrightnessController", "OverrideRules"]
+           "AndroidScreenBrightnessController", "OverrideRules", "BrightnessMove"]
 keywords = ["finer"]
 
 [experimental-paths]

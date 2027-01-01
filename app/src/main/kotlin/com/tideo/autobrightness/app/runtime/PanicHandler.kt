@@ -10,7 +10,7 @@ class PanicHandler(
     fun execute() {
         // Each operation independent, best-effort (DA-038): failure doesn't block later screen-safety ops.
         runCatching { brightness.forceManualMode() }
-        runCatching { brightness.write(PANIC_BRIGHTNESS) }
+        runCatching { brightness.writeForPanic(PANIC_BRIGHTNESS) }
         runCatching { brightness.restoreMode() }
         runCatching { dimming.disengage() }
     }
