@@ -48,23 +48,12 @@ Every unit below runs on the owner's go-ahead.
 > fork, options, recommendation (D-167), dated (DA-006); credential leaks and external-content
 > escalations land here too.
 
-1. **[2026-10-04] Get the untranslated Simplified Chinese strings translated; they show in English until
-   then.** #143 lists every key the command below lists (body updated 2027-01-01); paste the replies into
-   `values-b+zh+Hans/strings.xml`. Missing keys fall back to English, so this does not block a
-   release (owner, 2026-10-08). Settles it: `comm -23 <(grep -v 'translatable="false"'
-   app/src/main/res/values/strings.xml | grep -o 'name="[^"]*"' | sort) <(grep -o 'name="[^"]*"'
-   app/src/main/res/values-b+zh+Hans/strings.xml | sort) | wc -l` prints 0 (155 on 2027-01-01).
-2. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
+1. **[2026-12-27] Choose the release that turns the experimental fast paths on for everyone who never
    touched the switch.** You decided they will become opt-out; someone who switched them off keeps
    them off. Options: the first release after 1.18.0, or once reports come in. Recommended: wait for
    working reports for both app rules and Disable HDR from three phone brands other than OnePlus,
    OPPO and realme, with no open breakage report (DF-038). Check: `gh issue list -R faded-penguin021/Tideo-Auto-Brightness --state all
    --label experimental-works`, and the same with `--state open --label experimental-broke`.
-3. **[2026-12-30] Ask alanchan-io, who translated Traditional Chinese in #175, for its new strings.** They are
-   the words on a rule card ("plugged in", "near …"), the guide's "Tip:" and "Warning:", the Dashboard's
-   "unknown", the questions before a reset and Live Debug's finer steps card; they show in English until then, which does not block a release.
-   Item 1's command with `values-b+zh+Hant` in place of `values-b+zh+Hans` names them without its `| wc -l`, and
-   prints 0 with it once they are in (18 on 2027-01-01).
 
 ## Decided non-items
 
@@ -76,6 +65,9 @@ proposing work; changing it is legislation under PROTOCOLS' rule-review protocol
 
 Newest first; ledger rows are the durable detail.
 
+- 2027-01-02 — **Both translation asks are out, so they left the Owner queue: #143 lists the 155 open Simplified Chinese
+  strings, and the owner's comment on #175 gives alanchan-io the 18 open Traditional Chinese ones. Replies go into
+  `values-b+zh+Hans/strings.xml` and `values-b+zh+Hant/strings.xml`; until then the keys show in English, which blocks no release.**
 - 2027-01-01 — **Owner queue after 1.18.0: the owner finds the teal text on dark dialogs easy to read (DF-046) and has answered the
   Pixel reporter on AdvancedAutoBrightness issue 26 (DF-068). #143 now lists all 155 open Simplified Chinese strings.**
 - 2027-01-01 — **The Carbon review of the finer steps: four small fixes, to override detection, panic and hand-off, none of which
