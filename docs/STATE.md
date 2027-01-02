@@ -72,7 +72,8 @@ Newest first; ledger rows are the durable detail.
   cropped from `docs/screenshots/curve.png`, so a new Curve screenshot owes a new banner. Source: option C on
   https://claude.ai/artifact/SzvjR3CkEya7X7pM6ZcRGR. The owner writes "auto brightness" without a hyphen.**
 - 2027-01-01 — **Owner queue after 1.18.0: the owner finds the teal text on dark dialogs easy to read (DF-046) and has answered the
-  Pixel reporter on AdvancedAutoBrightness issue 26 (DF-068). #143 now lists all 155 open Simplified Chinese strings.**
+  Pixel reporter on AdvancedAutoBrightness issue 26 (DF-068). #143 now lists all 155 open Simplified Chinese strings.
+  1.18.0 was tagged with the finer steps merged (#178), as the queue asked.**
 - 2027-01-01 — **The Carbon review of the finer steps: four small fixes, to override detection, panic and hand-off, none of which
   matters until a fraction has been written (DF-069).**
 - 2027-01-01 — **Finer brightness steps are finished: built in four units (DF-056, DF-065…DF-067), and the fallback passed on the
