@@ -68,6 +68,9 @@ Newest first; ledger rows are the durable detail.
 - 2027-01-02 — **Both translation asks are out, so they left the Owner queue: #143 lists the 155 open Simplified Chinese
   strings, and the owner's comment on #175 gives alanchan-io the 18 open Traditional Chinese ones. Replies go into
   `values-b+zh+Hans/strings.xml` and `values-b+zh+Hant/strings.xml`; until then the keys show in English, which blocks no release.**
+- 2027-01-02 — **New README banner, chosen by the owner from pictures, which ends the redesign's "banner stays as is". Its graph is
+  cropped from `docs/screenshots/curve.png`, so a new Curve screenshot owes a new banner. Source: option C on
+  https://claude.ai/artifact/SzvjR3CkEya7X7pM6ZcRGR. The owner writes "auto brightness" without a hyphen.**
 - 2027-01-01 — **Owner queue after 1.18.0: the owner finds the teal text on dark dialogs easy to read (DF-046) and has answered the
   Pixel reporter on AdvancedAutoBrightness issue 26 (DF-068). #143 now lists all 155 open Simplified Chinese strings.**
 - 2027-01-01 — **The Carbon review of the finer steps: four small fixes, to override detection, panic and hand-off, none of which
